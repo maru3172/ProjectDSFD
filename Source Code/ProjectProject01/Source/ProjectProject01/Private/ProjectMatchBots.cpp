@@ -7,6 +7,7 @@
 #include "AIController.h"
 #include "Engine/World.h"
 #include "Engine/TriggerBox.h"
+#include "ProjectPlaygroundFire.h"
 #include "GameFramework/GameStateBase.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
@@ -38,7 +39,14 @@ namespace
         if(const auto* Survivor=Cast<APlayerCharacter>(Target);Survivor&&Survivor->IsPlaygroundFlashlightOn())return true;
         return AMannequinReactiveLight::IsPointLit(World,Target->GetActorLocation());
     }
-    float SightRangeTo(const UWorld* World,const AActor* Target){return LitFor(World,Target)?BotSightRange:BotDarkSightRange;}
+    // Custom game darkness (both sides) and sound-only bodies (survivors looking): nobody sees further than the rule.
+    float RuleSight(const UWorld* World,const AActor* Target)
+    {
+        const auto* GM=World?World->GetAuthGameMode<AMultiplayTestGameMode>():nullptr;
+        const float Rule=GM?GM->GetPlaygroundSightRange(Cast<AMannequinAICharacter>(Target)!=nullptr):0.f;
+        return Rule>0.f?Rule:BotSightRange;
+    }
+    float SightRangeTo(const UWorld* World,const AActor* Target){return FMath::Min(LitFor(World,Target)?BotSightRange:BotDarkSightRange,RuleSight(World,Target));}
     bool Sees(APawn* Observer,AActor* Target)
     {
         if(!Observer||!Target||Target->IsHidden()||!Observer->GetController())return false;
@@ -55,7 +63,7 @@ namespace
         if(Cue.A<100||!Observer||!Target||Target->IsHidden()||!Observer->GetController())return false;
         FVector Eye;FRotator Facing;Observer->GetActorEyesViewPoint(Eye,Facing);
         const FVector Offset=Target->GetActorLocation()-Eye;
-        return Offset.SizeSquared()<FMath::Square(BotSightRange)&&FVector::DotProduct(Facing.Vector(),Offset.GetSafeNormal())>-.17f&&Observer->GetController()->LineOfSightTo(Target);
+        return Offset.SizeSquared()<FMath::Square(FMath::Min(BotSightRange,RuleSight(Observer->GetWorld(),Target)))&&FVector::DotProduct(Facing.Vector(),Offset.GetSafeNormal())>-.17f&&Observer->GetController()->LineOfSightTo(Target);
     }
     // A world pulse (falling dust, kicked-up dust, flashing exit sign) in the last second within 6 m of the survivor,
     // in this observer's line of sight and lit range: the player watching sees where it came from.
@@ -749,6 +757,7 @@ bool UProjectMatchBots::ChooseExploreGoal(APawn* Pawn,FBotPlayState& State,doubl
         FNavLocation Point;if(!Nav->GetRandomReachablePointInRadius(Here,3200.f,Point))continue;
         const float Far=FVector::Dist2D(Point.Location,Here);if(Far<1200.f)continue;
         if(CrossesTrip(Point.Location))continue;
+        if(Mode()->HasPlaygroundFire()){bool Burning=false;for(TActorIterator<AProjectPlaygroundFire> It(Pawn->GetWorld());It&&!Burning;++It)Burning=It->Contains(Point.Location);if(Burning)continue;} // Not into the fire.
         float Nearest=MAX_flt;for(const FVector& Seen:State.Visited)Nearest=FMath::Min(Nearest,FVector::Dist2D(Seen,Point.Location));
         const float Score=FMath::Min(Nearest,2000.f)+.2f*Far;
         if(Score>BestScore){BestScore=Score;Best=Point.Location;}
@@ -817,6 +826,32 @@ void UProjectMatchBots::GiveRogueInfo(AMultiplayTestPlayerController* PC,const F
     for(auto& Pair:Specs)if(Controllers.FindRef(Pair.BotId).Get()==PC)
         for(const auto& Entry:Objectives)if(Entry.IsValid()&&FVector::Dist2D(Entry->GetActorLocation(),At)<500.f)
         {Plays.FindOrAdd(Pair.BotId).KnownExits.Add(Entry);UE_LOG(LogTemp,Display,TEXT("[BotRogue] Survivor info exit"));return;}
+}
+void UProjectMatchBots::StepAwayFromHide(AMultiplayTestPlayerController* PC)
+{
+    auto* GM=Mode();APawn* Pawn=PC?PC->GetPawn():nullptr;auto* B=Pawn?Brains.Find(Pawn):nullptr;if(!GM||!B||!B->Initialized)return;
+    // Out of the 4 m circle (Docs/CustomGamePlayground.md 4.4). Tell: it leaves its spot; weak spot: the move is heard.
+    FNavLocation Step;auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GM->GetWorld());const FVector Here=Pawn->GetActorLocation();
+    for(int32 Try=0;Nav&&Try<6;++Try)if(Nav->GetRandomReachablePointInRadius(Here,800.f,Step)&&FVector::Dist2D(Step.Location,Here)>500.f)
+    {
+        B->DustStepTo=Step.Location;B->DustStepUntil=GM->GetWorld()->GetTimeSeconds()+4.;
+        UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor hide warning: steps out"));return;
+    }
+}
+void UProjectMatchBots::LearnBrokenWay(AMultiplayTestPlayerController* PC,AActor* Way)
+{
+    auto* GM=Mode();if(!GM||!PC||!Way)return;
+    for(const auto& Spec:Specs)if(Controllers.FindRef(Spec.BotId).Get()==PC)
+    {
+        auto& Mine=Plays.FindOrAdd(Spec.BotId);
+        if(const double* Until=Mine.UnreachableUntil.Find(Way);Until&&*Until>GM->GetWorld()->GetTimeSeconds()+500.)return;
+        Mine.UnreachableUntil.Add(Way,GM->GetWorld()->GetTimeSeconds()+600.);Mine.Objective.Reset();
+        UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s broken way %s given up"),*Spec.BotId.Left(8),*GetNameSafe(Way));
+        // Tells its bot partner, as players say "this one is broken" (voice or a ping): the partner skips it too.
+        for(const auto& Other:Specs)if(Other.Role==TEXT("Survivor")&&Other.BotId!=Spec.BotId&&Controllers.FindRef(Other.BotId).IsValid())
+        {Plays.FindOrAdd(Other.BotId).UnreachableUntil.Add(Way,GM->GetWorld()->GetTimeSeconds()+600.);UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s told broken way"),*Other.BotId.Left(8));}
+        return;
+    }
 }
 int32 UProjectMatchBots::LevelOf(const FString& UserId)const
 {
@@ -960,6 +995,8 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     if(Pawn->IsAwaitingMultiplayerRescue()){Pawn->SetBotSprint(false);return;} // Held in the rescue cell: wait for the partner.
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();auto& B=Brains.FindOrAdd(Pawn);
     InitializeBrain(B,Spec,0);
+    // Diagnostics (grep "[BotFloor]"): lives and match time as this survivor starts a floor.
+    if(!B.FloorLogged){B.FloorLogged=true;UE_LOG(LogTemp,Display,TEXT("[BotFloor] Survivor=%s World=%s Lives=%d At=%.0f"),*Spec.BotId.Left(8),*GetNameSafe(World),Pawn->GetRemainingDeathCount(),GM->GetElapsedMatchSeconds());}
     // Today's form: a small swing inside the level's band (never reaching a neighbouring level).
     // Own value table beside a human (helper) and in a bot-only team; same test as HumanTeam below.
     bool HelperTeam=HumanTeamOverride()&&SoloDiagnostic()!=1&&Spec.DisplayName==TEXT("SimHelper");
@@ -995,7 +1032,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(const auto& Pair:GM->MatchPlayerRecords)HumanTeam|=Pair.Key.Get()!=PC&&Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bServerBot;
     // Level-scaled team tactics and psychological plays only when no human is on this team.
     // Beside a human, bots stay helpers (see Policy: no deception, short cover).
-    const bool TeamPlay=!HumanTeam;
+    const bool TeamPlay=!HumanTeam&&GM->GetPlaygroundEscapeMode()!=int32(ProjectPlaygroundRules::EEscapeMode::FirstOutWins); // A race: no team plays.
     // Survivor plan: together suits careful/supportive characters, split suits bold runners. Beside a human the
     // bot stays a helper, so the plan shows only lightly.
     {
@@ -1268,6 +1305,39 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
         if(!B.FlickerSpots.IsEmpty()&&Now>=B.TellLogAt){B.TellLogAt=Now+5;UE_LOG(LogTemp,Display,TEXT("[BotTell] Survivor=%s flicker spots=%d"),*Spec.BotId.Left(8),B.FlickerSpots.Num());}
     }
     for(const FVector& Spot:B.FlickerSpots)DangerViews.Add({V(Spot),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Spot)),false});
+    // Custom game broken escalators: the red STOP light over a broken escalator is seen from about 15 m; a bot that sees
+    // it gives that escalator up without walking in, and tells its partner (LearnBrokenWay), as a player would.
+    if(GM->HasPlaygroundEscalators()&&Now>=B.BrokenScanAt)
+    {
+        B.BrokenScanAt=Now+.5;
+        // Simulation only (-BotSimKnowWorking, cause check): the working escalators are known from the start.
+        static const bool KnowWorkingForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimKnowWorking"));
+        if(KnowWorkingForTest){ScanObjectives();for(const auto& Entry:Objectives)if(const auto* T=Cast<AProjectProject01LevelTransitionTrigger>(Entry.Get());T&&T->IsEscortObjective()&&!T->IsSideTrip()&&!T->IsPlaygroundBroken()){KnowsExit(Mine,Spec,T,Level);Mine.KnownExits.Add(Entry);}}
+        // The soft green light over a working escalator (everyone sees it): within sight it becomes a known way out.
+        for(TActorIterator<AProjectPlaygroundExitMark> It(World);It;++It)
+            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundExitMark::SeenFromCm)&&PC->LineOfSightTo(*It))
+            {
+                ScanObjectives();
+                for(const auto& Entry:Objectives)if(Entry.IsValid()&&FVector::DistSquared2D(Entry->GetActorLocation(),It->GetActorLocation())<FMath::Square(300.f)&&!Mine.KnownExits.Contains(Entry))
+                {KnowsExit(Mine,Spec,Entry.Get(),Level);Mine.KnownExits.Add(Entry);UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s sees working way"),*Spec.BotId.Left(8));}
+            }
+        for(TActorIterator<AProjectPlaygroundBrokenMark> It(World);It;++It)
+            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundBrokenMark::SeenFromCm)&&PC->LineOfSightTo(*It))
+                for(const auto& Marked:It->Ways)if(Marked.IsValid())LearnBrokenWay(PC,Marked.Get());
+    }
+    // Custom game spreading fire (Docs/CustomGamePlayground.md 12.1): stamina drains inside and then a death count goes,
+    // so nearby cells are danger spots; standing in one, step out at once. Tell: it skirts the flames; weak spot: the
+    // long way round, which a body can cut off.
+    if(GM->HasPlaygroundFire())for(TActorIterator<AProjectPlaygroundFire> It(World);It;++It)
+    {
+        const float D=FVector::Dist2D(Pawn->GetActorLocation(),It->GetActorLocation());
+        if(D<2000.f)DangerViews.Add({V(It->GetActorLocation()),FMath::Max(0.f,D-AProjectPlaygroundFire::Radius),false});
+        if(It->Contains(Pawn->GetActorLocation())&&Now>=B.DustStepUntil)
+        {
+            B.DustStepTo=Pawn->GetActorLocation()+(Pawn->GetActorLocation()-It->GetActorLocation()).GetSafeNormal2D()*(AProjectPlaygroundFire::Radius+250.f);B.DustStepUntil=Now+2.;
+            UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s steps out of fire"),*Spec.BotId.Left(8));
+        }
+    }
     const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt)):Vec{};
     const bool Danger=Retreat.Length()>.5f;
     // Partner relay: every nearby threat is being frozen by the teammate, so this one makes ground.
@@ -1493,9 +1563,11 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     // B05: 10 s in one spot drops dust over it. 7.5 s in, step out of the spot (a hide or a listen ends).
     // Tell: it leaves a hiding place with nothing in sight; weak spot: the step is heard and the hide is given up.
     bool DustStep=false;
-    if(GM->HasAffixRule(TEXT("B05"))&&!Danger)
+    // The same step also answers the custom game's hide warning (StepAwayFromHide sets DustStepUntil).
+    if((GM->HasAffixRule(TEXT("B05"))||Now<B.DustStepUntil)&&!Danger)
     {
-        if(B.DustAnchorSince<0||FVector::DistSquared2D(B.DustAnchor,Here)>FMath::Square(200.f)){B.DustAnchor=Here;B.DustAnchorSince=Now;B.DustRolled=false;}
+        if(!GM->HasAffixRule(TEXT("B05"))){}
+        else if(B.DustAnchorSince<0||FVector::DistSquared2D(B.DustAnchor,Here)>FMath::Square(200.f)){B.DustAnchor=Here;B.DustAnchorSince=Now;B.DustRolled=false;}
         else if(!B.DustRolled&&Now-B.DustAnchorSince>7.5)
         {
             B.DustRolled=true;FNavLocation Step;auto* StepNav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
@@ -1507,6 +1579,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
             }
         }
         DustStep=Now<B.DustStepUntil;
+        if(DustStep)for(Play Kind:{Play::HideStill,Play::Listen})if(Dir.Active(Kind))Dir.Finish(Kind,Level,Now,ReliefNow);
         if(DustStep&&!PlayMove){Goal=B.DustStepTo;HasGoal=true;}
     }
     // B02: two survivors running side by side raise dust over the shelves. One of them (a bot beside a human, else the
@@ -1567,21 +1640,28 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
             UE_LOG(LogTemp,Display,TEXT("[BotTripDiag] Survivor=%s Stairs=%d StairsDist=%.0f Buddy=%d BuddyToStairs=%.0f Danger=%d Helper=%d Human=%d Since=%.0f"),*Spec.BotId.Left(8),Stairs?1:0,StairsDist<MAX_flt?StairsDist:-1.f,
                 Buddy?1:0,Buddy&&Stairs?FVector::Dist2D(Buddy->GetActorLocation(),Stairs->GetActorLocation()):-1.f,Danger?1:0,HelperTeam?1:0,HumanAlly?1:0,B.BlockedSince>=0?Now-B.BlockedSince:-1.);
         }
-        if(Stairs&&!B.TripTo.IsValid()&&!Danger)
+        if(!B.TripTo.IsValid())B.TripFleeing=false;
+        // Chased: a body seen within 12 m in the last 8 s (user, 2026-11-28: "쫓길 때만"; every survivor here is on its
+        // last life, so a life count says nothing). Being chased may lead straight down; the other reasons wait for calm.
+        const bool Chased=B.Threats.ContainsByPredicate([&](const auto& T){return Now-T.At<8.&&FVector::Dist2D(T.Position,Here)<1200.f;});
+        if(Stairs&&!B.TripTo.IsValid()&&(!Danger||Chased))
         {
-            if(PartnerWaiting&&Now>=B.TripFollowAt)
+            if(Danger){}
+            else if(PartnerWaiting&&Now>=B.TripFollowAt)
             {
                 B.TripFollowAt=Now+8.;
                 if(B.Policy.Random()<TripFollowChance(Level)){B.TripTo=Stairs;UE_LOG(LogTemp,Display,TEXT("[BotTrip] Survivor=%s L%d follow %s"),*Spec.BotId.Left(8),Level.Level,Basement?TEXT("up"):TEXT("down"));}
             }
+            if(Danger){}
             else if(Basement&&B.TripReady&&Buddy)
             {B.TripTo=Stairs;UE_LOG(LogTemp,Display,TEXT("[BotTrip] Survivor=%s L%d back up"),*Spec.BotId.Left(8),Level.Level);}
             // Just came back up from the basement (this floor was entered by its stairs): that trip is spent, head out.
-            else if(!Basement&&!GM->OptionsString.Contains(TEXT("ElevatorArrival=F1_FromB1"))&&Buddy&&!HelperTeam&&!HumanAlly&&!NearBody&&StairsDist<3000.f&&FVector::Dist2D(Buddy->GetActorLocation(),Stairs->GetActorLocation())<3500.f&&Now>=B.TripRollAt)
+            if(!B.TripTo.IsValid()&&!Basement&&!GM->OptionsString.Contains(TEXT("ElevatorArrival=F1_FromB1"))&&Buddy&&!HelperTeam&&!HumanAlly&&!NearBody&&StairsDist<3000.f&&FVector::Dist2D(Buddy->GetActorLocation(),Stairs->GetActorLocation())<3500.f&&Now>=B.TripRollAt)
             {
                 // Who would be held below instead of being out: a bot by anyone, a person only by another person.
                 const bool SelfPerson=StandsInForPerson(PC),PartnerPerson=HumanAlly||StandsInForPerson(BuddyPC);
-                const bool Safety=!ForceBlocked&&((Pawn->GetRemainingDeathCount()<=1&&(!SelfPerson||PartnerPerson))||(Buddy->GetRemainingDeathCount()<=1&&(!PartnerPerson||SelfPerson))); // The forced test checks the blocked reason alone.
+                (void)PartnerPerson;
+                const bool Safety=!ForceBlocked&&Chased&&(!SelfPerson||PartnerPerson); // The forced test checks the blocked reason alone.
                 const AActor* Exit=Mine.Objective.Get();
                 const bool Guarded=Exit&&B.SeenAt>=0&&Now-B.SeenAt<8.&&FVector::Dist2D(B.Known,InsideGoal(Exit))<1000.f;
                 int32 Known=0,Open=0;
@@ -1595,11 +1675,11 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
                 {
                     B.TripRollAt=Now+20.;
                     if(B.Policy.Random()<DescendChance(Level))
-                    {B.TripTo=Stairs;UE_LOG(LogTemp,Display,TEXT("[BotTrip] Survivor=%s L%d down reason=%s"),*Spec.BotId.Left(8),Level.Level,Blocked?TEXT("blocked"):TEXT("safety"));}
+                    {B.TripTo=Stairs;B.TripFleeing=Safety&&!Blocked;UE_LOG(LogTemp,Display,TEXT("[BotTrip] Survivor=%s L%d down reason=%s"),*Spec.BotId.Left(8),Level.Level,Blocked?TEXT("blocked"):TEXT("chased"));}
                 }
             }
         }
-        if(B.TripTo.IsValid()&&!Danger&&!PlayMove){Goal=InsideGoal(B.TripTo.Get());HasGoal=true;Tripping=true;}
+        if(B.TripTo.IsValid()&&(!Danger||B.TripFleeing)&&!PlayMove){Goal=InsideGoal(B.TripTo.Get());HasGoal=true;Tripping=true;} // Fleeing down goes on under danger.
     }
     // Rescue mode, bots-only survivors (user, 2026-11-28): the partner is held at the station. Rolled once per detention
     // (RescueChance); going means walking there for real, pressing once, then pressing again inside the timing window
@@ -1645,6 +1725,25 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
                 }
             }
         }
+    }
+    // Custom game "together" escape: the exit lets anyone out only when every survivor in play stands in it, so head for
+    // the exit the partner is already standing in. Tell: both end up at one exit; weak spot: one exit is easy to guard.
+    if(GM->GetPlaygroundEscapeMode()==int32(ProjectPlaygroundRules::EEscapeMode::Together)&&Buddy&&!Danger&&!Tripping&&!Rescuing)
+        for(const auto& Entry:Objectives)if(AActor* O=Entry.Get();O&&O->IsA<ATriggerBox>()&&O->GetComponentsBoundingBox(true).ExpandBy(50.f).IsInsideXY(Buddy->GetActorLocation()))
+        {
+            if(Mine.Objective.Get()!=O)UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s joins partner at exit"),*Spec.BotId.Left(8));
+            Mine.Objective=O;Goal=InsideGoal(O);HasGoal=true;break;
+        }
+    // Custom game escort (Docs/CustomGamePlayground.md 16): the escapee walks itself; survivors stay within reach of it
+    // (skilled ones closer) and keep their eyes on the body nearest to it. Exits do nothing for survivors here.
+    // Tell: everyone gathers round the escapee; weak spot: one predictable group.
+    FVector EscortWatch=FVector::ZeroVector;
+    if(GM->HasPlaygroundEscort())if(APlayerCharacter* Escapee=GM->GetPlaygroundEscapee();Escapee&&Escapee!=Pawn&&!Danger&&!Rescuing)
+    {
+        const FVector At=Escapee->GetActorLocation();const float Keep=450.f+400.f*(1.f-Level.Skill);
+        float Nearest=1500.f;for(const auto& T:B.Threats)if(const float D=FVector::Dist2D(T.Position,At);D<Nearest){Nearest=D;EscortWatch=T.Position;}
+        if(FVector::Dist2D(Here,At)>Keep){Goal=At+(Here-At).GetSafeNormal2D()*250.f;HasGoal=true;}else HasGoal=false;
+        if(Now>=B.TripLogAt){B.TripLogAt=Now+10.;UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s escort dist=%.0f watch=%d"),*Spec.BotId.Left(8),FVector::Dist2D(Here,At),EscortWatch.IsZero()?0:1);}
     }
     // Tells: freezes to listen; hiding keeps it frozen and silent (no footsteps) until the steps pass.
     const bool Listening=Dir.Signalling(Play::Listen,Now)||Dir.Active(Play::HideStill);
@@ -1803,6 +1902,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     if(!Knows&&Buddy&&Dir.Executing(Play::BackToBack,Now)&&FMath::Sin(static_cast<float>(Now)*1.1f+Quirks.Phase)>0.f)Look=-Buddy->GetActorForwardVector();
     if(!Knows&&(Dir.Active(Play::Listen)||Dir.Active(Play::HideStill)))Look=Mine.Point-Pawn->GetActorLocation();
     if(Rescuing&&FVector::DistSquared2D(Here,RescueAt)<FMath::Square(400.f))Look=RescueAt-Pawn->GetActorLocation(); // Faces the station to press it.
+    if(!EscortWatch.IsZero())Look=EscortWatch-Pawn->GetActorLocation(); // Escort: eyes on the body nearest the escapee.
     if(!Knows&&Holding&&Now<B.BackCheckUntil)Look=B.BackDirection;
     if(!LookingAway&&Knows&&(Tactic==Action::Cover||Tactic==Action::Observe||Tactic==Action::Lure||Baiting))Look=B.Known-Pawn->GetActorLocation();
     if(LookingAway&&Holding)Look=B.GlanceDirection;
@@ -1941,6 +2041,21 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     ReadForecasts(GM->GetAffixRuntime(),Mine.ForecastWas,Mine.ForecastHeed,AffixCareChance(Level),[]{return FMath::FRand();},TEXT("Mannequin"),Spec.BotId,Forecast);
     const float ForecastDrive=FMath::Max3(Forecast[0]&&Mine.ForecastHeed[0]?.4f:0.f,Forecast[1]&&Mine.ForecastHeed[1]?.2f:0.f,
         Forecast[3]&&Mine.ForecastHeed[3]&&GM->GetAffixRuntime()?.1f*GM->GetAffixRuntime()->GetClosingStage():0.f);
+    // Broken escalators: the mannequin player sees which ways still work (green EXIT on its screen only), so now and
+    // then (AffixCareChance, every 30 s) the viewed body goes to stand by the nearest working way. Tell: a body
+    // lingers at a working way; weak spot: it hunts nowhere else meanwhile.
+    static const bool NoGuardForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimNoGuard")); // Simulation only: cause check.
+    if(GM->HasPlaygroundEscalators()&&!NoGuardForTest&&Now>=Mine.GuardRollAt)
+    {
+        Mine.GuardRollAt=Now+30.;
+        if(auto* Guard=PC->GetViewedMannequin();Guard&&FMath::FRand()<AffixCareChance(Level))if(auto* GB=Brains.Find(Guard);GB&&GB->Initialized)
+        {
+            const AActor* Best=nullptr;float BestD=MAX_flt;
+            for(TActorIterator<AProjectProject01LevelTransitionTrigger> It(World);It;++It)if(It->IsEscortObjective()&&!It->IsPlaygroundBroken())
+                if(const float D=FVector::Dist2D(It->GetActorLocation(),Guard->GetActorLocation());D<BestD){BestD=D;Best=*It;}
+            if(Best){GB->LostCheck=InsideGoal(Best);GB->LostCheckUntil=Now+12.;UE_LOG(LogTemp,Display,TEXT("[BotPlay] Mannequin=%s guards working way"),*Spec.BotId.Left(8));}
+        }
+    }
     const float Drive=FMath::Max3(FMath::Max3(Urgency,.3f*Resolve,.6f*ExitThreat),FMath::Max(Blitz?.1f*PlanStrength:0.f,Stalled?.6f:0.f),ForecastDrive);
     // Self-made combos add eagerness for the learned follow-up right after its opener.
     // In the endgame the direct plays come first; waiting plays less.

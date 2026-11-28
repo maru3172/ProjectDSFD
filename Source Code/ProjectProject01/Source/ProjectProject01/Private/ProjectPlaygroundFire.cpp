@@ -147,11 +147,11 @@ AProjectPlaygroundExitMark::AProjectPlaygroundExitMark()
     Glow->SetupAttachment(RootComponent);
     Glow->SetRelativeLocation(FVector(0.f, 0.f, 160.f));
     Glow->SetIntensityUnits(ELightUnits::Candelas);
-    Glow->SetIntensity(30.f);
+    Glow->SetIntensity(60.f);   // 2026-11-28: brighter and wider so it reads from across the floor (steady, no blinking).
     Glow->SetLightColor(FLinearColor(.4f, 1.f, .55f));
-    Glow->SetAttenuationRadius(450.f);
+    Glow->SetAttenuationRadius(900.f);
     Glow->SetCastShadows(false);
-    Glow->SetVisibility(false);
+    Glow->SetVisibility(true); // Everyone sees the soft green light (2026-11-28); only the EXIT label is the mannequin's.
     Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
     Label->SetupAttachment(RootComponent);
     Label->SetRelativeLocation(FVector(0.f, 0.f, 220.f));
@@ -163,6 +163,45 @@ AProjectPlaygroundExitMark::AProjectPlaygroundExitMark()
     Label->SetCastShadow(false);
     Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Label->SetVisibility(false);
+}
+
+AProjectPlaygroundBrokenMark::AProjectPlaygroundBrokenMark()
+{
+    bReplicates = true;
+    bAlwaysRelevant = true;
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickInterval = .25f;
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
+    Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT("Glow"));
+    Glow->SetupAttachment(RootComponent);
+    Glow->SetRelativeLocation(FVector(0.f, 0.f, 160.f));
+    Glow->SetIntensityUnits(ELightUnits::Candelas);
+    Glow->SetIntensity(18.f);
+    Glow->SetLightColor(FLinearColor(1.f, .18f, .12f));
+    Glow->SetAttenuationRadius(500.f);
+    Glow->SetCastShadows(false);
+    Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
+    Label->SetupAttachment(RootComponent);
+    Label->SetRelativeLocation(FVector(0.f, 0.f, 220.f));
+    Label->SetHorizontalAlignment(EHTA_Center);
+    Label->SetVerticalAlignment(EVRTA_TextCenter);
+    Label->SetWorldSize(48.f);
+    Label->SetTextRenderColor(FColor(255, 90, 70));
+    Label->SetText(FText::FromString(TEXT("STOP")));
+    Label->SetCastShadow(false);
+    Label->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AProjectPlaygroundBrokenMark::Tick(const float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (GetNetMode() == NM_DedicatedServer) return;
+    const APlayerController* Local = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
+    if (Local && Local->PlayerCameraManager)
+    {
+        const FVector ToCamera = Local->PlayerCameraManager->GetCameraLocation() - Label->GetComponentLocation();
+        if (!ToCamera.IsNearlyZero()) Label->SetWorldRotation(ToCamera.Rotation());
+    }
 }
 
 bool AProjectPlaygroundExitMark::IsSeenBy(const APlayerController* Local)
@@ -177,7 +216,7 @@ void AProjectPlaygroundExitMark::Tick(const float DeltaSeconds)
     if (GetNetMode() == NM_DedicatedServer) return;
     const APlayerController* Local = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
     const bool bShow = IsSeenBy(Local);
-    if (Glow->IsVisible() != bShow) { Glow->SetVisibility(bShow); Label->SetVisibility(bShow); }
+    if (Label->IsVisible() != bShow) Label->SetVisibility(bShow);
     if (bShow && Local->PlayerCameraManager)
     {
         const FVector ToCamera = Local->PlayerCameraManager->GetCameraLocation() - Label->GetComponentLocation();

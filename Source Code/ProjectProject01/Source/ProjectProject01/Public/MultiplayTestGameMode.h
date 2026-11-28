@@ -146,6 +146,12 @@ public:
     bool HasPlaygroundFlashlight()const{return CustomMatchRules.bEnabled&&CustomMatchRules.bFlashlight;}
     /** Custom game escort (Docs/CustomGamePlayground.md 16). */
     bool HasPlaygroundEscort()const{return CustomMatchRules.bEnabled&&CustomMatchRules.bEscort;}
+    // What bots read of the custom game rules (user, 2026-11-27: bots play by the same rules a player sees).
+    class APlayerCharacter* GetPlaygroundEscapee()const{return PlaygroundEscapee.Get();}
+    /** How far anyone sees (darkness, sound-only bodies for survivors); 0 = no limit. Mannequins: darkness only. */
+    float GetPlaygroundSightRange(bool bSurvivorLooking)const{return bSurvivorLooking?PlaygroundVisionRange():PlaygroundDarknessRange();}
+    int32 GetPlaygroundEscapeMode()const{return CustomMatchRules.bEnabled?CustomMatchRules.EscapeMode:0;}
+    class UProjectMatchBots* GetMatchBots()const{return MatchBots;}
     /** Custom game broken escalators (Docs/CustomGamePlayground.md 17). */
     bool HasPlaygroundEscalators()const{return CustomMatchRules.bEnabled&&CustomMatchRules.EscalatorWorking>0;}
     /** The escapee was caught (contact or direct attack): the mannequin side takes this floor's round. */
@@ -575,6 +581,7 @@ private:
 	void ApplyMannequinHandicap();
 	/** Custom game darkness / sound-only: how far a survivor's freezing gaze reaches (cm). 0 = no limit. */
 	float PlaygroundVisionRange() const;
+	float PlaygroundDarknessRange() const;
 	/** Infection: the body each infected player (by user id, or display name in ticket-free play) plays this floor. */
 	TMap<FString, TWeakObjectPtr<class AMannequinAICharacter>> InfectedBodies;
 	static FString InfectedKey(const FMultiplayTestServerPlayerRecord& Record) { return Record.UserId.IsEmpty() ? Record.DisplayName : Record.UserId; }

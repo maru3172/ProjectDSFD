@@ -903,6 +903,47 @@ bool FProjectCustomRulesEscalatorsTest::RunTest(const FString&)
     TestTrue(TEXT("Working ways get a mark"),Mode->PlaygroundExitMarks.Num()>0);
     TestFalse(TEXT("A survivor's screen does not show the mark"),AProjectPlaygroundExitMark::IsSeenBy(nullptr));
     TestNotNull(TEXT("A working way is found for travel"),Mode->FindWorkingFloorTrigger());
+    // Per escalator (user, 2026-11-28): ways of one escalator (a few metres apart) work or stop together; a broken
+    // escalator gets a STOP mark everyone sees, holding its ways; at least a third of the escalators work.
+    {
+        TArray<AProjectProject01LevelTransitionTrigger*> Twins;
+        for(int32 I=0;I<2;++I)
+        {
+            auto* Way=World->SpawnActor<AProjectProject01LevelTransitionTrigger>(AProjectProject01LevelTransitionTrigger::StaticClass(),FTransform(FVector(2000.f,400.f*(I+1),90)),Spawn);
+            Destination->SetPropertyValue_InContainer(Way,FSoftObjectPtr(FSoftObjectPath(TEXT("/Game/MyProject/Level/MultiplayTest.MultiplayTest"))));
+            Twins.Add(Way);
+        }
+        bool bTogether=true;
+        for(int32 Roll=0;Roll<20;++Roll)
+        {
+            Mode->bPlaygroundEscalatorsChosen=false;Mode->TickPlaygroundEscalators();
+            bTogether&=Ways[0]->IsPlaygroundBroken()==Twins[0]->IsPlaygroundBroken()&&Twins[0]->IsPlaygroundBroken()==Twins[1]->IsPlaygroundBroken();
+        }
+        TestTrue(TEXT("Ways of one escalator work or stop together"),bTogether);
+        int32 Marks=0;bool bHolds=true;
+        for(TActorIterator<AProjectPlaygroundBrokenMark> It(World);It;++It){++Marks;bHolds&=!It->Ways.IsEmpty();}
+        TestTrue(TEXT("Broken escalators get a STOP mark that holds their ways"),Marks>0&&bHolds);
+        TArray<AActor*> Extra(Twins);
+        for(int32 I=0;I<2;++I)
+        {
+            auto* Way=World->SpawnActor<AProjectProject01LevelTransitionTrigger>(AProjectProject01LevelTransitionTrigger::StaticClass(),FTransform(FVector(8000.f+2000.f*I,0,90)),Spawn);
+            Destination->SetPropertyValue_InContainer(Way,FSoftObjectPtr(FSoftObjectPath(TEXT("/Game/MyProject/Level/MultiplayTest.MultiplayTest"))));
+            Extra.Add(Way);
+        }
+        Mode->CustomMatchRules.EscalatorWorking=1; // Five escalators now, host maximum one.
+        bool bThird=true;
+        for(int32 Roll=0;Roll<20;++Roll)
+        {
+            Mode->bPlaygroundEscalatorsChosen=false;Mode->TickPlaygroundEscalators();
+            int32 Working=0;for(TActorIterator<AProjectProject01LevelTransitionTrigger> It(World);It;++It)Working+=It->IsPlaygroundBroken()?0:1;
+            bThird&=Working>=2; // Five escalators (one of them three ways close together): at least two escalators work.
+        }
+        TestTrue(TEXT("At least a third of the escalators work, above the host's maximum"),bThird);
+        Mode->CustomMatchRules.EscalatorWorking=2;
+        for(AActor* A:Extra)A->Destroy();
+        for(TActorIterator<AProjectPlaygroundBrokenMark> It(World);It;++It)It->Destroy();
+        Mode->bPlaygroundEscalatorsChosen=false;Mode->TickPlaygroundEscalators(); // Back to the three test ways.
+    }
 
     // A broken way refuses a survivor.
     auto* PC=World->SpawnActor<AMultiplayTestPlayerController>(AMultiplayTestPlayerController::StaticClass(),FTransform::Identity,Spawn);

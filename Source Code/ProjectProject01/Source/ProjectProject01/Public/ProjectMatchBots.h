@@ -71,14 +71,14 @@ struct FProjectMatchBotBrain
     // it chose to lower, and since when it has been turning to it.
     TWeakObjectPtr<AActor> ShutterRolled,ShutterToClose,ShutterLogged;double ShutterCloseSince=-1,ShutterScanAt=0;
     // Flickering reactive lights this bot can see (a crowd of bodies nearby), refreshed twice a second.
-    TArray<FVector,TInlineAllocator<4>> FlickerSpots;double LightScanAt=0,TellLogAt=0;
+    TArray<FVector,TInlineAllocator<4>> FlickerSpots;double LightScanAt=0,TellLogAt=0,BrokenScanAt=0;bool FloorLogged=false;
     // Own tells a survivor minds (B05 dust, B02 trail, B03 red light; see TickSurvivor).
     FVector DustAnchor=FVector::ZeroVector,DustStepTo=FVector::ZeroVector;double DustAnchorSince=-1,DustStepUntil=0,TrailYieldUntil=0,TrailRolledAt=-100;
     double ApartSince=-1,ApartRollAt=0,RegroupUntil=0;bool DustRolled=false,DryRolled=false,DryCare=false;float DryLast=1.f;
     // Rescue mode: the detention it rolled for, whether it goes, the first press and when the second one lands.
     // Basement side trip: the stairs it is heading for, roll timers, how long it stays below, and whether the way back
     // up counts as its exit yet (read by ChooseObjective).
-    TWeakObjectPtr<AActor> TripTo;double TripRollAt=0,TripFollowAt=0,StayUntil=-1,BlockedSince=-1,TripLogAt=0;bool TripReady=false;
+    TWeakObjectPtr<AActor> TripTo;double TripRollAt=0,TripFollowAt=0,StayUntil=-1,BlockedSince=-1,TripLogAt=0;bool TripReady=false,TripFleeing=false;
     TWeakObjectPtr<AActor> RescueFor;bool RescueGoing=false;double RescuePressAt=-1,RescueSecondAt=-1,RescueRetryAt=0,RescueLogAt=0;
     // Cached environment-based tactic point and rest-spot hunt state.
     FVector TacticGoal=FVector::ZeroVector,TacticKnown=FVector::ZeroVector;
@@ -151,6 +151,10 @@ public:
      * exit there becomes known. Mannequin bots: the viewed body goes to look there.
      */
     void GiveRogueInfo(class AMultiplayTestPlayerController* PC,const FVector& At);
+    /** Custom game "staying hidden gives you away": the warning a person gets; the bot steps out of the spot. */
+    void StepAwayFromHide(class AMultiplayTestPlayerController* PC);
+    /** Custom game broken escalators: refused once, this way is given up for the floor (as a person would). */
+    void LearnBrokenWay(class AMultiplayTestPlayerController* PC,AActor* Way);
     /** A bot's level by its match user id ("Bot:<id>"), 3 when unknown. */
     int32 LevelOf(const FString& UserId)const;
     /** Simulation only: this survivor bot stands in for a person (ladder M/P cells; not the P helper). Always false in play. */
@@ -246,6 +250,7 @@ private:
         double StallLogAt=0; // Next diagnostic line while the match is stalled.
         // Affix countdowns read this match (0 shift, 1 rush, 2 quake, 3 closing): showing last tick, and heeded.
         bool ForecastWas[4]={},ForecastHeed[4]={};
+        double GuardRollAt=0; // Broken escalators: next time the mannequin bot may send a body to a working way.
         // Exits it could not find a way to (no path from here): skipped for a while so another exit is tried.
         TMap<TWeakObjectPtr<AActor>,double> UnreachableUntil;
         // Pair plays run on both partners: the starter holds the Director slot, the partner follows this.

@@ -5,6 +5,8 @@
 #include "MultiplayTestGameMode.h"
 #include "ProjectMultiplayerRescue.h"
 #include "ProjectItemRoguelike.h"
+#include "ProjectCustomMatchRules.h"
+#include "Dom/JsonObject.h"
 #include "ProjectItemRoguelikeRuntime.h"
 #include "ProjectOpenObserver.h"
 #include "Editor.h"
@@ -111,6 +113,16 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
             // Solo stand-in: bot 3 is the helper partner (named so the bot code can tell), bot 2 plays the human.
             for(int32 I=0;I<3;++I)Specs.Add({FGuid::NewGuid().ToString(),I==2&&ProjectBots::HumanTeamOverride()?FString(TEXT("SimHelper")):FString::Printf(TEXT("봇 %d"),I+1),I==0?TEXT("Mannequin"):TEXT("Survivor"),I==0?Level:SurvivorLevel});
             FString Error;if(!Mode->MatchBots->AcceptRoster(Room,State->Match,Specs,Error)){AddError(Error);End();return true;}
+            // -BotSimCustom=darkness:2;escapeMode:1;spreadingFire:true: a custom game with these rules (keys as in the room JSON).
+            if(FString Custom;FParse::Value(FCommandLine::Get(),TEXT("BotSimCustom="),Custom,false)&&!Custom.IsEmpty())
+            {
+                const TSharedRef<FJsonObject> Json=FProjectCustomMatchRules().ToJson();Json->SetBoolField(TEXT("enabled"),true); // Defaults for every field.
+                TArray<FString> Pairs;Custom.ParseIntoArray(Pairs,TEXT(";"));
+                for(const FString& Pair:Pairs){FString Key,Value;if(!Pair.Split(TEXT(":"),&Key,&Value))continue;
+                    if(Value==TEXT("true")||Value==TEXT("false"))Json->SetBoolField(Key,Value==TEXT("true"));else Json->SetNumberField(Key,FCString::Atod(*Value));}
+                FProjectCustomMatchRules Rules;
+                if(!FProjectCustomMatchRules::Parse(Json,Rules)||!Mode->AcceptCustomRules(State->Match,Rules,Error)){AddError(TEXT("Custom rules refused: ")+Error);End();return true;}
+            }
             // -BotSimRoguelike: the item roguelike mode (card picks on every floor; bots choose by their own judgment).
             if(FParse::Param(FCommandLine::Get(),TEXT("BotSimRoguelike"))&&!Mode->AcceptMatchMode(State->Match,EProjectMatchMode::ItemRoguelike,Error)){AddError(Error);End();return true;}
             // -BotSimAffixes=A02,B09,C05: run the match with these affixes (custom affix mode).

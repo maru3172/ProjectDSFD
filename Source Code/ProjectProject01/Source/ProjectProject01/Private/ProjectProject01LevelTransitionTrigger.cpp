@@ -2,6 +2,7 @@
 
 #include "ProjectProject01LevelTransitionTrigger.h"
 #include "ProjectShutterLayout.h"
+#include "ProjectMatchBots.h"
 
 #include "MultiplayTestGameMode.h"
 #include "MultiplayTestPlayerController.h"
@@ -135,6 +136,9 @@ void AProjectProject01LevelTransitionTrigger::HandleBeginOverlap(
 	{
 		if (AMultiplayTestPlayerController* Told = Cast<AMultiplayTestPlayerController>(Survivor->GetController()); Told && !Told->IsServerControlledBot())
 			Told->ClientShowAffixNotice(TEXT("이 에스컬레이터는 고장 나서 움직이지 않습니다. 다른 길을 찾으세요."), 3.f);
+		else if (Told)
+			if (const AMultiplayTestGameMode* Rules = GetWorld() ? GetWorld()->GetAuthGameMode<AMultiplayTestGameMode>() : nullptr; Rules && Rules->GetMatchBots())
+				Rules->GetMatchBots()->LearnBrokenWay(Told, this); // A bot finds out the same way and looks elsewhere.
 		return;
 	}
 	// Custom game escort (Docs/CustomGamePlayground.md 16): survivors do not move floors themselves; the round's end does.

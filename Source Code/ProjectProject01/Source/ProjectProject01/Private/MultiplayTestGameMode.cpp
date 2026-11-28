@@ -2444,6 +2444,7 @@ void AMultiplayTestGameMode::NotifySurvivorDeathCountLost(APlayerCharacter* Surv
 {
 	if (!HasAuthority() || !IsValid(Survivor) || AuthoritativeMatchPhase != EMultiplayTestMatchPhase::InProgress) return;
 	if (AffixRuntime) AffixRuntime->OnSurvivorHit(Survivor, false); // Item roguelike S08 bell, S14 partner.
+	UE_LOG(LogTemp, Display, TEXT("[Lives] lost World=%s Left=%d At=%.0f"), *GetNameSafe(GetWorld()), Survivor->GetRemainingDeathCount(), GetElapsedMatchSeconds());
 	if (FMultiplayTestServerPlayerRecord* Record = FindSurvivorRecord(Survivor);
 		Record && Record->SurvivorState == EMultiplayTestSurvivorState::Active &&
 		Record->RemainingDeathCount != Survivor->GetRemainingDeathCount())
@@ -2655,6 +2656,14 @@ float AMultiplayTestGameMode::PlaygroundVisionRange()const
     return Range;
 }
 
+float AMultiplayTestGameMode::PlaygroundDarknessRange()const
+{
+    // Darkness only (sound-only bodies are a survivor-side rule): what the mannequin side sees of survivors.
+    if(!CustomMatchRules.bEnabled)return 0.f;
+    static constexpr float DarknessRange[]={0.f,3000.f,2000.f,1200.f};
+    return DarknessRange[FMath::Clamp(CustomMatchRules.Darkness,0,3)];
+}
+
 bool AMultiplayTestGameMode::ApplyPlaygroundGazeLimit(AMannequinAICharacter* Body,const bool bObserved)
 {
     // Docs/CustomGamePlayground.md 12.1: a body watched without a break for longer than the limit stops obeying the
@@ -2773,8 +2782,12 @@ void AMultiplayTestGameMode::ShowPlaygroundReveal(const FVector& At)const
     // The mannequin side only: a red light where the survivor stayed (client lights last at most 3 s, so a 5 s reveal
     // is two lights). Steady fade, no blinking.
     for(const auto& Pair:MatchPlayerRecords)
-        if(auto* Controller=Pair.Key.Get();Controller&&!Controller->IsServerControlledBot()&&Pair.Value.Role==TEXT("Mannequin"))
+        if(auto* Controller=Pair.Key.Get();Controller&&Pair.Value.Role==TEXT("Mannequin"))
+        {
+            // A mannequin bot sees the same outline and decides whether to go (user, 2026-11-27: bots read what players see).
+            if(Controller->IsServerControlledBot()){if(MatchBots&&FMath::FRand()<ProjectBots::RescueAlarmChance(ProjectBots::Difficulty::For(MatchBots->LevelOf(Pair.Value.UserId))))MatchBots->GiveRogueInfo(Controller,At);continue;}
             Controller->ClientAffixPulse(At+FVector(0,0,120),FColor(220,40,40),3.f,320.f);
+        }
 }
 
 void AMultiplayTestGameMode::TickPlaygroundHideReveal(float DeltaSeconds)
@@ -2798,6 +2811,7 @@ void AMultiplayTestGameMode::TickPlaygroundHideReveal(float DeltaSeconds)
         {
         case FPlaygroundHideTracker::EStep::Warn:
             if(bTell)Controller->ClientShowAffixNotice(TEXT("10초 뒤 위치가 마네킹에게 드러납니다. 움직이세요."),3.f);
+            else if(Controller&&MatchBots)MatchBots->StepAwayFromHide(Controller); // A bot gets the same warning (Docs/CustomGamePlayground.md 4.4).
             break;
         case FPlaygroundHideTracker::EStep::Reveal:
         {
@@ -5032,6 +5046,7 @@ void AMultiplayTestGameMode::EndPlaygroundEscortRound(const bool bSurvivorsWon)
 	bEscortRoundOver = true;
 	++(bSurvivorsWon ? EscortSurvivorWins : EscortMannequinWins);
 	++EscortRoundsPlayed;
+	UE_LOG(LogTemp, Display, TEXT("[Escort] Round %d over SurvivorsWon=%d Score=%d:%d"), EscortRoundsPlayed, bSurvivorsWon ? 1 : 0, EscortSurvivorWins, EscortMannequinWins);
 	RecordTimeline(bSurvivorsWon ? EProjectMatchEvent::Escaped : EProjectMatchEvent::DeathCountLost, TEXT("탈출자"), PlaygroundEscortScore());
 	if (APlayerCharacter* Escapee = PlaygroundEscapee.Get())
 	{
@@ -5098,20 +5113,50 @@ void AMultiplayTestGameMode::TickPlaygroundEscalators()
 {
 	if (!HasPlaygroundEscalators() || bPlaygroundEscalatorsChosen || !IsValid(GetWorld())) return;
 	bPlaygroundEscalatorsChosen = true;
-	TArray<AProjectProject01LevelTransitionTrigger*> Ways;
-	for (TActorIterator<AProjectProject01LevelTransitionTrigger> It(GetWorld()); It; ++It) if (It->IsEscortObjective()) Ways.Add(*It);
-	if (Ways.Num() < 2) return;
-	for (int32 I = Ways.Num() - 1; I > 0; --I) Ways.Swap(I, FMath::RandRange(0, I));
-	const int32 Working = FMath::RandRange(1, FMath::Min(CustomMatchRules.EscalatorWorking, Ways.Num()));
-	for (int32 I = 0; I < Ways.Num(); ++I)
+	// The basement stairs are a side trip, not a way to the next floor: never broken.
+	TArray<AProjectProject01LevelTransitionTrigger*> All;
+	for (TActorIterator<AProjectProject01LevelTransitionTrigger> It(GetWorld()); It; ++It) if (It->IsEscortObjective() && !It->IsSideTrip()) All.Add(*It);
+	// One escalator works or stands still as a whole (user, 2026-11-28): its ways in (floor strips at its riding end, a
+	// few metres apart) are grouped by distance. Ways more than 12 m from every way of a group are another escalator.
+	TArray<TArray<AProjectProject01LevelTransitionTrigger*>> Escalators;
+	for (AProjectProject01LevelTransitionTrigger* Way : All)
 	{
-		Ways[I]->SetPlaygroundBroken(I >= Working);
-		if (I >= Working) continue;
-		FActorSpawnParameters Spawn; Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		if (AActor* Mark = GetWorld()->SpawnActor<AProjectPlaygroundExitMark>(AProjectPlaygroundExitMark::StaticClass(), FTransform(Ways[I]->GetActorLocation()), Spawn))
-			PlaygroundExitMarks.Add(Mark);
+		TArray<AProjectProject01LevelTransitionTrigger*> Merged{Way};
+		for (int32 G = Escalators.Num() - 1; G >= 0; --G)
+			if (Escalators[G].ContainsByPredicate([Way](const AProjectProject01LevelTransitionTrigger* O) { return FVector::Dist2D(O->GetActorLocation(), Way->GetActorLocation()) < 1200.f; }))
+			{ Merged.Append(Escalators[G]); Escalators.RemoveAt(G); }
+		Escalators.Add(MoveTemp(Merged));
 	}
-	BroadcastMatchNotice(FString::Printf(TEXT("다음 층으로 가는 길 %d곳 중 일부만 움직입니다. 움직이는 곳을 찾으세요"), Ways.Num()), false, 5.f);
+	if (Escalators.Num() < 2) return;
+	for (int32 I = Escalators.Num() - 1; I > 0; --I) Escalators.Swap(I, FMath::RandRange(0, I));
+	// At least a third of the escalators work (rounded up), even above the host's maximum (user, 2026-11-28).
+	const int32 AtLeast = FMath::DivideAndRoundUp(Escalators.Num(), 3);
+	const int32 Working = FMath::Clamp(FMath::Max(AtLeast, FMath::RandRange(1, FMath::Min(CustomMatchRules.EscalatorWorking, Escalators.Num()))), 1, Escalators.Num() - 1);
+	FActorSpawnParameters Spawn; Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	for (int32 I = 0; I < Escalators.Num(); ++I)
+	{
+		const bool bBroken = I >= Working;
+		FVector Center = FVector::ZeroVector;
+		for (AProjectProject01LevelTransitionTrigger* Way : Escalators[I]) { Way->SetPlaygroundBroken(bBroken); Center += Way->GetActorLocation(); }
+		Center /= float(Escalators[I].Num());
+		if (!bBroken)
+		{
+			for (AProjectProject01LevelTransitionTrigger* Way : Escalators[I])
+				if (AActor* Mark = GetWorld()->SpawnActor<AProjectPlaygroundExitMark>(AProjectPlaygroundExitMark::StaticClass(), FTransform(Way->GetActorLocation()), Spawn))
+					PlaygroundExitMarks.Add(Mark);
+			continue;
+		}
+		// Everyone sees a broken escalator from about 15 m (no need to walk in).
+		if (auto* Mark = GetWorld()->SpawnActor<AProjectPlaygroundBrokenMark>(AProjectPlaygroundBrokenMark::StaticClass(), FTransform(Center), Spawn))
+		{ for (AProjectProject01LevelTransitionTrigger* Way : Escalators[I]) Mark->Ways.Add(Way); PlaygroundExitMarks.Add(Mark); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Escalators] %d escalator(s) from %d way(s), %d working"), Escalators.Num(), All.Num(), Working);
+	for (const auto& Group : Escalators)
+	{
+		FString At; for (const auto* Way : Group) At += Way->GetActorLocation().ToCompactString() + TEXT(" ");
+		UE_LOG(LogTemp, Display, TEXT("[Escalators] group of %d broken=%d at %s"), Group.Num(), Group[0]->IsPlaygroundBroken() ? 1 : 0, *At);
+	}
+	BroadcastMatchNotice(FString::Printf(TEXT("다음 층으로 가는 에스컬레이터 %d곳 중 일부만 움직입니다. 움직이는 곳을 찾으세요"), Escalators.Num()), false, 5.f);
 }
 
 AProjectProject01LevelTransitionTrigger* AMultiplayTestGameMode::FindWorkingFloorTrigger() const

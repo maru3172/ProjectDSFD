@@ -52,8 +52,30 @@ class PROJECTPROJECT01_API AProjectPlaygroundExitMark final : public AActor
 public:
     AProjectPlaygroundExitMark();
     virtual void Tick(float DeltaSeconds) override;
-    /** True when this screen belongs to the mannequin player (the only one who sees the mark). */
+    /** True when this screen belongs to the mannequin player (the only one who sees the EXIT label). Since 2026-11-28
+     *  everyone sees the soft green light (user: survivors may tell working escalators apart). */
     static bool IsSeenBy(const class APlayerController* Local);
+    /** How far the green light is made out across the floor (user, 2026-11-28: "더 멀리 보이게"). */
+    static constexpr float SeenFromCm=4000.f;
+private:
+    UPROPERTY(VisibleAnywhere) TObjectPtr<class UPointLightComponent> Glow;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> Label;
+};
+
+/**
+ * Custom game broken escalators (user, 2026-11-28): a steady dim red light and "STOP" over a broken escalator's way in,
+ * seen by everyone from about 15 m, so nobody has to walk in to find out. No blinking.
+ */
+UCLASS(NotBlueprintable)
+class PROJECTPROJECT01_API AProjectPlaygroundBrokenMark final : public AActor
+{
+    GENERATED_BODY()
+public:
+    AProjectPlaygroundBrokenMark();
+    virtual void Tick(float DeltaSeconds) override;
+    static constexpr float SeenFromCm=1500.f;
+    /** Server: the ways of the escalator it marks (a bot that sees the mark gives them up). */
+    TArray<TWeakObjectPtr<AActor>> Ways;
 private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UPointLightComponent> Glow;
     UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> Label;
