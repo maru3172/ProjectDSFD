@@ -68,8 +68,8 @@ struct Difficulty
     // MannequinVsSolo = against one human with a bot partner. Every curve stays strictly increasing.
     static float SideSkill(int Level,BotTeam Team)
     {
-        static constexpr float S[]={0.f,.035f,.05f,.55f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
-        static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.02f,.18f,.3f,.4f,.6f};
+        static constexpr float S[]={0.f,.035f,.05f,.58f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -1012,12 +1012,12 @@ inline bool& ReferenceStandIns(){static bool Value=false;return Value;}
 // of a helper, to measure how much of the solo gap the deliberately weaker helper accounts for.
 inline int& SoloDiagnostic(){static int Value=0;return Value;}
 // Seconds of endgame before the endgame parking count applies (against two humans only; user, 2026-11-21).
-inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={75,30,0,0,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,7,3},E[]={9,7,6,6,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,20,30,0,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,8,3},E[]={9,7,5,5,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
-inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,8,7,7,3};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,8,7,8,3};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
 inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1,1,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
