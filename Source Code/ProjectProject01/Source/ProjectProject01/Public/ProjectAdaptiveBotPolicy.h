@@ -1012,7 +1012,7 @@ inline bool& ReferenceStandIns(){static bool Value=false;return Value;}
 // of a helper, to measure how much of the solo gap the deliberately weaker helper accounts for.
 inline int& SoloDiagnostic(){static int Value=0;return Value;}
 // Seconds of endgame before the endgame parking count applies (against two humans only; user, 2026-11-21).
-inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,20,30,0,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
+inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,20,12,11,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
 inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,8,3},E[]={9,7,5,5,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
