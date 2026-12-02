@@ -68,7 +68,7 @@ struct Difficulty
     // MannequinVsSolo = against one human with a bot partner. Every curve stays strictly increasing.
     static float SideSkill(int Level,BotTeam Team)
     {
-        static constexpr float S[]={0.f,.035f,.0485f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        static constexpr float S[]={0.f,.028f,.0485f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f};
         const int I=std::max(1,std::min(5,Level))-1;
@@ -85,11 +85,13 @@ struct Difficulty
         Difficulty D=For(Level);D.Team=Team;const float S=ConditionSkill(D.Level,Condition,Team);
         D.Reaction=1.65f-1.25f*S;D.Memory=2.5f+8.5f*S;D.Sharing=.15f+.75f*S;D.Adaptation=.04f+.48f*S;
         D.Coordination=.12f+.78f*S;D.TurnRate=85.f+125.f*S;D.Skill=S;
-        // Bot-only survivor team, levels 1-2 (user, 2026-11-21; see BeginnerWeight): a beginner reacts a beat late and turns slowly.
-        // Level 5 (user, 2026-12-01): skill is capped at 1, so a master reacts and turns a little faster through this table.
+        // Bot-only survivor team, levels 1-2 only (user, 2026-11-21; see BeginnerWeight): a beginner reacts a beat late and turns slowly.
         // This table is not read by ConditionSkill, so no other level shifts.
-        if(Team==BotTeam::Survivor){static constexpr float Slow[]={1.35f,1.175f,1.f,1.f,.7f},Turn[]={.8f,.9f,1.f,1.f,1.2f};
+        if(Team==BotTeam::Survivor){static constexpr float Slow[]={1.35f,1.175f,1.f,1.f,1.f},Turn[]={.8f,.9f,1.f,1.f,1.f};
             D.Reaction*=Slow[D.Level-1];D.TurnRate*=Turn[D.Level-1];}
+        // Bot-only survivor team, level 5 (user, 2026-12-02): skill is capped at 1, so the master always passes on what it saw
+        // (Sharing is a probability) and leans harder into cover/regroup (Coordination scales those choices). Not read by ConditionSkill.
+        if(Team==BotTeam::Survivor&&D.Level==5){D.Sharing=1.f;D.Coordination=1.2f;}
         // Balance runs only: give a master one value of the expert curve to find what weakens it.
         if(D.Level==5&&Probe()>0)
         {
