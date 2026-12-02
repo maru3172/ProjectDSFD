@@ -88,7 +88,7 @@ struct Difficulty
         // Bot-only survivor team, levels 1-2 (user, 2026-11-21; see BeginnerWeight): a beginner reacts a beat late and turns slowly.
         // Level 5 (user, 2026-12-01): skill is capped at 1, so a master reacts and turns a little faster through this table.
         // This table is not read by ConditionSkill, so no other level shifts.
-        if(Team==BotTeam::Survivor){static constexpr float Slow[]={1.35f,1.175f,1.f,1.f,.85f},Turn[]={.8f,.9f,1.f,1.f,1.1f};
+        if(Team==BotTeam::Survivor){static constexpr float Slow[]={1.35f,1.175f,1.f,1.f,.7f},Turn[]={.8f,.9f,1.f,1.f,1.2f};
             D.Reaction*=Slow[D.Level-1];D.TurnRate*=Turn[D.Level-1];}
         // Balance runs only: give a master one value of the expert curve to find what weakens it.
         if(D.Level==5&&Probe()>0)
