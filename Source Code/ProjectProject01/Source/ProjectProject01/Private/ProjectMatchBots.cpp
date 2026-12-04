@@ -1260,16 +1260,31 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     TArray<ThreatView,TInlineAllocator<6>> Views;
     for(const auto& Threat:B.Threats)Views.Add({V(Threat.Position),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Threat.Position)),Threat.Covered});
     const int32 WatchIndex=PickWatchTarget(Views.GetData(),Views.Num(),2000.f);
+    // Bot-only survivor team, several bodies close (2026-12-04, S5 analysis: 66% of level-5 catches came while staring at
+    // a frozen body, the catcher already in view 69% of the time): a skilled survivor cuts the stare short and turns
+    // to the next body instead of the way ahead. Scales with skill, so beginners keep the old habit.
+    int32 NextIndex=-1;float NextDist=2000.f;
+    for(int32 I=0;I<Views.Num();++I)if(I!=WatchIndex&&Views[I].Distance<NextDist){NextDist=Views[I].Distance;NextIndex=I;}
+    const bool Crowd=Level.Team==BotTeam::Survivor&&WatchIndex>=0&&NextIndex>=0;
     // Same gaze budget as the policy's cover limit: hold the stare, then look away for a beat. Without it a
     // disciplined pair keeps the mannequin frozen for good and the match stalls at every level.
     bool Watching=WatchIndex>=0&&B.Disciplined&&!InWatchLapse(Now,Quirks.Phase,Level)&&Now>=B.LookAwayUntil;
     if(!Watching){if(Now>=B.LookAwayUntil)B.WatchSince=-1;}
     else if(B.WatchSince<0)B.WatchSince=Now;
-    else if(Now-B.WatchSince>GazeHoldLimit(Level,HumanTeam))
+    else if(Now-B.WatchSince>GazeHoldLimit(Level,HumanTeam)*(Crowd?1.f-.5f*Level.Skill:1.f))
     {
-        B.LookAwayUntil=Now+LookAwaySeconds(Level)*(.8f+.4f*B.Policy.Random());B.WatchSince=-1;Watching=false;
-        // Eyes go to the way ahead (or a quick look around), not back to the mannequin; skilled survivors also check behind.
-        B.GlanceDirection=Pawn->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis((B.Policy.Random()-.5f)*(120.f+180.f*Level.Skill),FVector::UpVector);
+        B.WatchSince=-1;Watching=false;
+        if(Crowd&&B.Policy.Random()<Level.Skill)
+        {
+            B.LookAwayUntil=Now+.4f+.3f*B.Policy.Random();
+            B.GlanceDirection=(U(Views[NextIndex].Position)-Pawn->GetActorLocation()).GetSafeNormal2D();
+        }
+        else
+        {
+            B.LookAwayUntil=Now+LookAwaySeconds(Level)*(.8f+.4f*B.Policy.Random());
+            // Eyes go to the way ahead (or a quick look around), not back to the mannequin; skilled survivors also check behind.
+            B.GlanceDirection=Pawn->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis((B.Policy.Random()-.5f)*(120.f+180.f*Level.Skill),FVector::UpVector);
+        }
     }
     const bool LookingAway=Now<B.LookAwayUntil;
     const FVector ObjectiveAt=Mine.Objective.IsValid()?Mine.Objective->GetActorLocation():Pawn->GetActorLocation();
@@ -1813,8 +1828,10 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
             {
                 FNavLocation On;
                 if(!Nav->ProjectPointToNavigation(Here,On,FVector(50,50,150))){if(Nav->ProjectPointToNavigation(Here,On,FVector(800,800,400)))B.StrandedTo=On.Location;}
-                else if(auto* Path=HasGoal?UNavigationSystemV1::FindPathToLocationSynchronously(World,Here,Goal,Pawn):nullptr;
-                    Path&&Path->IsValid()&&Path->PathPoints.Num()>1&&FVector::DistSquared2D(Path->PathPoints.Last(),Here)>FMath::Square(150.f))B.StrandedTo=Path->PathPoints.Last();
+                // Follow the partial path a corner at a time, not straight at its end (2026-12-04: a basement survivor pushed
+                // into a wall toward the path end 19 m away for whole matches).
+                else if(auto* Path=HasGoal?UNavigationSystemV1::FindPathToLocationSynchronously(World,Here,Goal,Pawn):nullptr;Path&&Path->IsValid())
+                    for(const FVector& Point:Path->PathPoints)if(FVector::DistSquared2D(Point,Here)>FMath::Square(150.f)){B.StrandedTo=Point;break;}
             }
             UE_LOG(LogTemp,Display,TEXT("[BotStranded] Survivor=%s At=%s To=%s"),*Spec.BotId.Left(8),*Here.ToCompactString(),*B.StrandedTo.ToCompactString());
         }
@@ -1824,7 +1841,9 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     // At an exit volume's goal but not through yet: step straight into the box (it triggers on overlap).
     // Covers the whole 3 m arrival radius (a 2-3 m gap used to get neither this push nor a walk-out); an off-navmesh
     // walk-out goes first, since pushing at the box is what left it stuck there.
-    const bool WalkingOut=B.StrandedSince>=0&&Now-B.StrandedSince>6.&&B.OffNav;
+    // A walk-out target under its own feet is no walk-out (2026-12-04: a survivor 2 m from an exit, just off the navmesh,
+    // had its nearest walkable spot at its feet and its exit push switched off for the rest of the match).
+    const bool WalkingOut=B.StrandedSince>=0&&Now-B.StrandedSince>6.&&B.OffNav&&FVector::DistSquared2D(B.StrandedTo,Here)>FMath::Square(60.f);
     if(ExitGoal&&!Holding&&!WalkingOut&&FVector::DistSquared2D(Here,Goal)<FMath::Square(320.f))
         Pawn->AddMovementInput((ExitObjective->GetComponentsBoundingBox(true).GetCenter()-Here).GetSafeNormal2D(),1.f);
     // Fidgets while waiting with nothing in sight (never during a silent hide, a stare or a play hold).
@@ -2592,11 +2611,19 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
                 const AActor* Tracked=Victim->Target.Get();const auto* TrackedBody=Cast<AMannequinAICharacter>(Tracked);
                 // CatcherSeenAgo: seconds since the victim last saw the catcher (-1 = never in its threat memory).
                 const auto* KnownCatcher=Victim->Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==Body;});
-                UE_LOG(LogTemp,Display,TEXT("[BotCatch] Plan=%s Play=%s Floor=%d Seconds=%.0f VictimKnows=%d Visible=%d Disciplined=%d LookingAway=%d Threats=%d CatcherInFront=%.2f Speed=%.0f CatcherIsTarget=%d TargetFrozen=%d CatcherSeenAgo=%.1f"),
+                // 2026-12-04 S5 analysis: how long the victim had been staring, how far the tracked body and the catcher (when last
+                // seen) were, whether it stood still, and where its partner was. Diagnostics only (metres, seconds; -1 = none).
+                const FVector VictimAt=Target->GetActorLocation();float PartnerDist=-1.f;bool PartnerWatching=false;
+                for(const auto& Pair:Brains)if(const AActor* Other=Pair.Key.Get();Other&&Other!=Target&&Other->GetClass()==Target->GetClass())
+                {PartnerDist=FVector::Dist2D(Other->GetActorLocation(),VictimAt)/100.f;PartnerWatching=Pair.Value.Visible;break;}
+                UE_LOG(LogTemp,Display,TEXT("[BotCatch] Plan=%s Play=%s Floor=%d Seconds=%.0f VictimKnows=%d Visible=%d Disciplined=%d LookingAway=%d Threats=%d CatcherInFront=%.2f Speed=%.0f CatcherIsTarget=%d TargetFrozen=%d CatcherSeenAgo=%.1f WatchFor=%.1f TrackedDist=%.1f CatcherSeenDist=%.1f Holding=%d IdleFor=%.1f TacticFor=%d PartnerDist=%.1f PartnerWatching=%d"),
                     ANSI_TO_TCHAR(MatchScript::Name(Script.Mannequin)),Dir.ActiveCount()>0?TEXT("yes"):TEXT("no"),FloorDepth,Now,
                     Victim->Target.IsValid()&&Now-Victim->SeenAt<=Victim->Policy.Profile.Memory,Victim->Visible,Victim->Disciplined,Now<Victim->LookAwayUntil,
                     Victim->Threats.Num(),FVector::DotProduct(Facing,FromVictim),Target->GetVelocity().Size2D(),
-                    Tracked==Body,TrackedBody&&TrackedBody!=Body&&TrackedBody->IsFrozenBySurvivorVision(),KnownCatcher?Now-KnownCatcher->At:-1.);
+                    Tracked==Body,TrackedBody&&TrackedBody!=Body&&TrackedBody->IsFrozenBySurvivorVision(),KnownCatcher?Now-KnownCatcher->At:-1.,
+                    Victim->WatchSince>=0?Now-Victim->WatchSince:-1.,TrackedBody?FVector::Dist2D(TrackedBody->GetActorLocation(),VictimAt)/100.f:-1.f,
+                    KnownCatcher?FVector::Dist2D(KnownCatcher->Position,VictimAt)/100.f:-1.f,Victim->WasHolding,Victim->IdleSince>=0?Now-Victim->IdleSince:-1.,
+                    static_cast<int32>(Victim->TacticFor),PartnerDist,PartnerWatching);
             }
         }
     }
