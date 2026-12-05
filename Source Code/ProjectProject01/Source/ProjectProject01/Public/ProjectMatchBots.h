@@ -98,6 +98,7 @@ struct FProjectMatchBotBrain
     // Emotion edges (near miss -> shaken -> "phew"), fidgeting while waiting, per-match condition refresh.
     bool WasNear=false,Shaken=false;
     bool RelayLogged=false,RearGuardOn=false; // Level-5 rear-guard diagnostics (edges only).
+    bool CaughtLogged=false; // "[BotCaught]" written once when this survivor is caught, by any body (2026-12-05 diagnostics).
     double IdleSince=-1,FidgetAt=0,ShuffleUntil=0,ConditionAt=-100,BreatheUntil=0,PressedAt=-100;
     // Gaze budget: a stare is held only so long, then the eyes leave it for a beat (the mannequin's window).
     double WatchSince=-1,LookAwayUntil=0;

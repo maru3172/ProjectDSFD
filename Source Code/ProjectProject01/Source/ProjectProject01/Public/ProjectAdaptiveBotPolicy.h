@@ -137,6 +137,9 @@ inline int ProbeIndex(const Difficulty& D,int ProbeId){const int I=std::max(1,st
 // beside a human the helper's cover stays short), and how long the look-away lasts: the mannequin's window.
 // Bot-only survivor team beginner weakness (user, 2026-11-21): full at level 1, half at level 2, none above.
 inline float BeginnerWeight(const Difficulty& D){static constexpr float W[]={1.f,.5f,0.f,0.f,0.f};return D.Team==BotTeam::Survivor?W[std::max(1,std::min(5,D.Level))-1]:0.f;}
+// Survivor bot team, level 1 only (user, 2026-12-05, S1 target 90-95): an exit in sight is recognised on a 0.5 s check only this
+// often, so a beginner walking past one for 1-2 s mostly misses it. Every other team and level notices at once.
+inline float ExitNoticeChance(const Difficulty& D){return D.Team==BotTeam::Survivor&&D.Level<=1?.1f:1.f;}
 // Bot-only survivor team, level 5 only (user, 2026-11-27): while the partner freezes every mannequin in view, this
 // bot covers the partner's back (see "Rear guard" in ProjectMatchBots.cpp). 46% of level-5 catches came from a body
 // the victim had never seen.
@@ -162,7 +165,9 @@ inline float RescueTimingSpread(const Difficulty& D){static constexpr float S[]=
 inline float DescendChance(const Difficulty& D){static constexpr float S[]={.2f,.4f,.6f,.75f,.9f};return S[std::max(1,std::min(5,D.Level))-1];}
 inline float TripFollowChance(const Difficulty& D){static constexpr float S[]={.6f,.7f,.8f,.9f,.95f};return S[std::max(1,std::min(5,D.Level))-1];}
 inline float RescueAlarmChance(const Difficulty& D){static constexpr float S[]={.35f,.5f,.65f,.8f,.9f};return S[std::max(1,std::min(5,D.Level))-1];}
-inline double GazeHoldLimit(const Difficulty& D,bool HumanAlly){return HumanAlly?2.+.5*D.Skill:(1.45+1.6*D.Skill)*(1.-.25*BeginnerWeight(D));}
+// Beginner cut of the hold (survivor bot team): level 1 .25, level 2 .125 (= .25 x BeginnerWeight). Level 1 .5 and 0 were tried
+// for S1 90-95 (2026-12-05): 73.3% and 71.7% vs 83.3% at .25 - no measurable effect either way.
+inline double GazeHoldLimit(const Difficulty& D,bool HumanAlly){static constexpr float Cut[]={.25f,.125f,0.f,0.f,0.f};return HumanAlly?2.+.5*D.Skill:(1.45+1.6*D.Skill)*(1.-(D.Team==BotTeam::Survivor?Cut[std::max(1,std::min(5,D.Level))-1]:0.f));}
 inline float LookAwaySeconds(const Difficulty& D){return std::max(.9f,D.Reaction*1.7f);}
 
 // How human the mistakes are: frequent and large at easy, rare micro-imperfections at master (never zero).

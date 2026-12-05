@@ -718,7 +718,7 @@ AActor* UProjectMatchBots::DiscoverExits(FBotPlayState& State,const FProjectMatc
                     FHitResult Hit;FCollisionQueryParams Query(SCENE_QUERY_STAT(BotExitRow),false,Eye);
                     if(!Eye->GetWorld()->LineTraceSingleByChannel(Hit,Eye->GetPawnViewLocation(),It->GetActorLocation()+FVector(0,0,150),ECC_Visibility,Query)||Hit.GetActor()==*It){Seen=true;break;}
                 }
-        if(Seen){State.KnownExits.Add(Entry);if(!Found)Found=Objective;}
+        if(Seen&&FMath::FRand()<ProjectBots::ExitNoticeChance(Level)){State.KnownExits.Add(Entry);if(!Found)Found=Objective;}
     }
     return Found;
 }
@@ -991,7 +991,31 @@ void UProjectMatchBots::TrackRelief(double Now)
 void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta)
 {
     using namespace ProjectBots;
-    auto* Pawn=Cast<AProjectMatchBotCharacter>(PC->GetPawn());if(!Pawn||Pawn->IsGameOver()||PC->GetSurvivorState()!=EMultiplayTestSurvivorState::Active)return;
+    auto* Pawn=Cast<AProjectMatchBotCharacter>(PC->GetPawn());if(!Pawn)return;
+    // Balance diagnostics (grep "[BotCaught]"), 2026-12-05: "[BotCatch]" only sees catches by the body the mannequin bot
+    // drives; AI-driven bodies catch through MannequinAICharacter and were missed (122 of 252 S5 catches logged). This
+    // fires once for every caught survivor, whoever caught it, from the survivor's last known state. Diagnostics only.
+    if(const auto State=PC->GetSurvivorState();State==EMultiplayTestSurvivorState::Eliminated||(Pawn->IsGameOver()&&State==EMultiplayTestSurvivorState::Active))
+        if(auto* Dead=Brains.Find(Pawn);Dead&&!Dead->CaughtLogged)
+        {
+            Dead->CaughtLogged=true;
+            auto* CaughtWorld=Mode()->GetWorld();const FVector At=Pawn->GetActorLocation();
+            const AMannequinAICharacter* Catcher=nullptr;float CatcherDist=MAX_flt;int32 Near5=0;
+            for(TActorIterator<AMannequinAICharacter> It(CaughtWorld);It;++It)
+            {const float D=FVector::Dist2D(It->GetActorLocation(),At);if(D<500.f)++Near5;if(D<CatcherDist){CatcherDist=D;Catcher=*It;}}
+            const auto* Known=Catcher?Dead->Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==Catcher;}):nullptr;
+            const auto* Tracked=Cast<AMannequinAICharacter>(Dead->Target.Get());
+            const double CaughtNow=CaughtWorld->GetTimeSeconds();
+            float PartnerDist=-1.f;int32 PartnerOut=-1;
+            for(const auto& Pair:Brains)if(const AActor* Other=Pair.Key.Get();Other&&Other!=Pawn&&Other->GetClass()==Pawn->GetClass())
+            {PartnerDist=FVector::Dist2D(Other->GetActorLocation(),At)/100.f;if(const auto* Partner=Cast<APlayerCharacter>(Other))PartnerOut=Partner->IsGameOver()?1:0;break;}
+            UE_LOG(LogTemp,Display,TEXT("[BotCaught] Survivor=%s Seconds=%.0f CatcherDist=%.1f CatcherPlayer=%d CatcherKnown=%d CatcherSeenAgo=%.1f CatcherInFront=%.2f BodiesWithin5m=%d Threats=%d Disciplined=%d LookingAway=%d WatchFor=%.1f TrackedIsCatcher=%d TrackedFrozen=%d TrackedDist=%.1f TacticFor=%d PartnerDist=%.1f PartnerOut=%d"),
+                *Spec.BotId.Left(8),Mode()->GetElapsedMatchSeconds(),Catcher?CatcherDist/100.f:-1.f,Catcher&&Catcher->IsManualControlEnabled(),Known!=nullptr,Known?CaughtNow-Known->At:-1.,
+                Catcher?FVector::DotProduct(Pawn->GetActorForwardVector().GetSafeNormal2D(),(Catcher->GetActorLocation()-At).GetSafeNormal2D()):0.f,Near5,Dead->Threats.Num(),Dead->Disciplined,CaughtNow<Dead->LookAwayUntil,
+                Dead->WatchSince>=0?CaughtNow-Dead->WatchSince:-1.,Tracked&&Tracked==Catcher,Tracked&&Tracked!=Catcher&&Tracked->IsFrozenBySurvivorVision(),
+                Tracked?FVector::Dist2D(Tracked->GetActorLocation(),At)/100.f:-1.f,static_cast<int32>(Dead->TacticFor),PartnerDist,PartnerOut);
+        }
+    if(Pawn->IsGameOver()||PC->GetSurvivorState()!=EMultiplayTestSurvivorState::Active)return;
     if(Pawn->IsAwaitingMultiplayerRescue()){Pawn->SetBotSprint(false);return;} // Held in the rescue cell: wait for the partner.
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();auto& B=Brains.FindOrAdd(Pawn);
     InitializeBrain(B,Spec,0);
@@ -1039,6 +1063,9 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
         const bool Together=Script.Survivors==SurvivorPlan::Together;
         PlanStrength=MatchScript::Commit(Level)*MatchScript::Fit(B.Policy.Character,!Together)*(TeamPlay?1.f:.4f);
         B.Policy.Cohesion=(Together?1.f:-1.f)*PlanStrength;
+        // Survivor bot team, level 1 (user, 2026-12-05, S1 target 90-95): beginners always drift apart, at the strongest split
+        // the policy takes (-1.2), whatever plan the match drew; alone they are caught more.
+        if(Level.Team==BotTeam::Survivor&&Level.Level<=1)B.Policy.Cohesion=-1.2f;
     }
     // Endgame: the other survivor is caught, escaped or through the exit -> hurry out.
     {
@@ -2031,7 +2058,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
         SoloHuman|=Humans==1&&SurvivorTotal==2;
     }
     // Own value table against two humans and against one human with a bot partner.
-    const Difficulty Level=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),ReferenceStandIns()&&ParkOverride()==0?BotTeam::ReferenceMannequin:SoloHuman?BotTeam::MannequinVsSolo:BotTeam::MannequinVsTwo);
+    const Difficulty Level=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),ReferenceStandIns()&&ParkOverride()>=0?BotTeam::ReferenceMannequin:SoloHuman?BotTeam::MannequinVsSolo:BotTeam::MannequinVsTwo);
     const float ReliefNow=MannequinRelief.Value(Now,Level);
     auto& Mine=Plays.FindOrAdd(Spec.BotId);LoadExperience(Mine,Spec,Level);auto& Dir=Mine.Director;Dir.Update(Level,Now,ReliefNow);
     // Play style decides how readily this bot reaches for each play; the Director still enforces level, tells and cooldowns.
