@@ -81,6 +81,8 @@ public:
 	void SetAffixStaminaRecoveryScale(float Scale) { AffixStaminaRecoveryScale = FMath::Clamp(Scale, 0.0f, 3.0f); }
 	/** Walk and sprint speed scale (replicated so the owner predicts it). */
 	void SetAffixSpeedScale(float Scale);
+	/** Survivor bot difficulty speed scale (server only: bots move on the server, so no owner predicts it). 1 for players. */
+	void SetBotSpeedScale(float Scale);
 	/** Custom game personal handicap (server): speed and stamina efficiency, kept apart from the per-tick affix scales. */
 	void SetPlaygroundHandicap(float SpeedScale, float StaminaScale);
 	float GetPlaygroundSpeedScale() const { return PlaygroundSpeedScale; }
@@ -338,6 +340,7 @@ private:
 	float AffixSpeedScale = 1.0f;
 	UPROPERTY(ReplicatedUsing = OnRep_PlayerWalkSpeed)
 	float PlaygroundSpeedScale = 1.0f;
+	float BotSpeedScale = 1.0f; // See SetBotSpeedScale.
 	UPROPERTY(Replicated)
 	float PlaygroundStaminaScale = 1.0f;
 	UPROPERTY(Replicated)

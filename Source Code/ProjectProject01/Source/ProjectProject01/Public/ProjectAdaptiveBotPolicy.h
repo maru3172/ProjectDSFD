@@ -142,9 +142,14 @@ inline float BeginnerWeight(const Difficulty& D){static constexpr float W[]={1.f
 // often, so a beginner walking past one for 1-2 s mostly misses it. Every other team and level notices at once.
 inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.1f,.5f,1.f,1.f,1.f};return D.Team==BotTeam::Survivor?C[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Wait in front of a closed working shutter before opening it: a human beat (.6 x reaction, at least .25 s). Survivor bot
-// team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0) and level 3 (3x; 1.5x had no effect, S3 target
-// 60-65); it still opens them.
-inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,1.f,3.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+// team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0). Level 3 1.5x and 3x were tried for S3
+// 60-65 (55.0%, 43.3% vs 55.0% at 1x) and reverted. It still opens them.
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,1.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+// Survivor bot team only (user, 2026-12-06): walk and sprint speed scale by level - the S-cell balance knob, as parked bodies
+// are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
+// ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
+// removed: bots rarely track more than 2 bodies anyway, so a cap of 2 changed nothing - S4 38.3% vs 36.7%.)
+inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,.9f,1.f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Bot-only survivor team, level 5 only (user, 2026-11-27): while the partner freezes every mannequin in view, this
 // bot covers the partner's back (see "Rear guard" in ProjectMatchBots.cpp). 46% of level-5 catches came from a body
 // the victim had never seen.

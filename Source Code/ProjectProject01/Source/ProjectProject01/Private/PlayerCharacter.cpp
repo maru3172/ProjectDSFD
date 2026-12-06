@@ -1470,7 +1470,7 @@ void APlayerCharacter::ApplyPlayerWalkSpeed()
 		return;
 	}
 
-	Movement->MaxWalkSpeed = (bIsSprinting ? PlayerSprintSpeed : PlayerWalkSpeed) * AffixSpeedScale * PlaygroundSpeedScale
+	Movement->MaxWalkSpeed = (bIsSprinting ? PlayerSprintSpeed : PlayerWalkSpeed) * AffixSpeedScale * PlaygroundSpeedScale * BotSpeedScale
 		* (bPlaygroundEscapee ? ProjectPlaygroundRules::EscortSpeedScale : 1.0f); // Custom game escort: the escapee walks slowly.
 }
 
@@ -2745,6 +2745,15 @@ void APlayerCharacter::SetAffixSpeedScale(const float Scale)
 	const float Clamped = FMath::Clamp(Scale, 0.5f, 1.5f);
 	if (FMath::IsNearlyEqual(Clamped, AffixSpeedScale, 0.005f)) return;
 	AffixSpeedScale = Clamped;
+	ApplyPlayerWalkSpeed();
+}
+
+void APlayerCharacter::SetBotSpeedScale(const float Scale)
+{
+	if (!HasAuthority()) return;
+	const float Clamped = FMath::Clamp(Scale, 0.5f, 1.2f);
+	if (FMath::IsNearlyEqual(Clamped, BotSpeedScale, 0.005f)) return;
+	BotSpeedScale = Clamped;
 	ApplyPlayerWalkSpeed();
 }
 

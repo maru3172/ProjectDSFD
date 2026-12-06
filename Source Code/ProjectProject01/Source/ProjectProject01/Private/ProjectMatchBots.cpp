@@ -1027,6 +1027,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(const auto& Pair:GM->MatchPlayerRecords)HelperTeam|=Pair.Key.Get()!=PC&&Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bServerBot;
     if(Now>=B.ConditionAt){B.ConditionAt=Now+5;B.Policy.Profile=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),HelperTeam?BotTeam::SurvivorHelper:ReferenceStandIns()&&ParkOverride()<0?BotTeam::ReferenceSurvivor:BotTeam::Survivor);}
     const auto Level=B.Policy.Profile;const float ReliefNow=SurvivorRelief.Value(Now,Level);B.Policy.Relief=ReliefNow;
+    Pawn->SetBotSpeedScale(SurvivorSpeedScale(Level)); // S-cell speed knob (no-op when unchanged; 1 for every other team).
     auto& Mine=Plays.FindOrAdd(Spec.BotId);LoadExperience(Mine,Spec,Level);auto& Dir=Mine.Director;Dir.Update(Level,Now,ReliefNow);
     // Play style decides how readily this bot reaches for each play; the Director still enforces level, tells and cooldowns.
     const uint8 StyleId=static_cast<uint8>(StyleFor(Persona::From(GetTypeHash(Spec.BotId)*2654435761u+1u),Spec.Role==TEXT("Mannequin")));
