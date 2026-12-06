@@ -597,7 +597,7 @@ bool UProjectMatchBots::Move(APawn* Pawn,FProjectMatchBotBrain& B,const FVector&
             if(Shutter->IsHeadingDown())
             {
                 if(B.ShutterSince<0)B.ShutterSince=Now;
-                if(Now>=B.ShutterAt&&Now-B.ShutterSince>=FMath::Max(.25f,.6f*B.Policy.Profile.Reaction)&&Shutter->ToggleByServer())
+                if(Now>=B.ShutterAt&&Now-B.ShutterSince>=ProjectBots::ShutterOpenDelay(B.Policy.Profile)&&Shutter->ToggleByServer())
                 {B.ShutterAt=Now+1.5;B.ShutterSince=-1;UE_LOG(LogTemp,Display,TEXT("[BotShutter] %s opened %s (%s)"),*GetNameSafe(Pawn),*GetNameSafe(Shutter),Shutter->GetLayoutRole()==EProjectShutterLayoutRole::Exit?TEXT("exit row"):TEXT("corridor"));}
             }
             if(FaceTravel){const FRotator Look=HumanLook(B,Pawn->GetActorRotation(),Travel.Rotation(),Delta);Pawn->SetActorRotation(FRotator(0,Look.Yaw,0));}

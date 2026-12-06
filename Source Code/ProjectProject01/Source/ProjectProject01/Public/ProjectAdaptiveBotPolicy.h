@@ -68,7 +68,7 @@ struct Difficulty
     // MannequinVsSolo = against one human with a bot partner. Every curve stays strictly increasing.
     static float SideSkill(int Level,BotTeam Team)
     {
-        static constexpr float S[]={0.f,.028f,.047f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f};
         const int I=std::max(1,std::min(5,Level))-1;
@@ -137,9 +137,14 @@ inline int ProbeIndex(const Difficulty& D,int ProbeId){const int I=std::max(1,st
 // beside a human the helper's cover stays short), and how long the look-away lasts: the mannequin's window.
 // Bot-only survivor team beginner weakness (user, 2026-11-21): full at level 1, half at level 2, none above.
 inline float BeginnerWeight(const Difficulty& D){static constexpr float W[]={1.f,.5f,0.f,0.f,0.f};return D.Team==BotTeam::Survivor?W[std::max(1,std::min(5,D.Level))-1]:0.f;}
-// Survivor bot team, level 1 only (user, 2026-12-05, S1 target 90-95): an exit in sight is recognised on a 0.5 s check only this
+// Survivor bot team, levels 1-2 (user: level 1 2026-12-05 for S1 90-95, level 2 2026-12-06 for S2 75-80; level 3 .7 had no effect): an exit in sight is
+// recognised on a 0.5 s check only this
 // often, so a beginner walking past one for 1-2 s mostly misses it. Every other team and level notices at once.
-inline float ExitNoticeChance(const Difficulty& D){return D.Team==BotTeam::Survivor&&D.Level<=1?.1f:1.f;}
+inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.1f,.5f,1.f,1.f,1.f};return D.Team==BotTeam::Survivor?C[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// Wait in front of a closed working shutter before opening it: a human beat (.6 x reaction, at least .25 s). Survivor bot
+// team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0) and level 3 (3x; 1.5x had no effect, S3 target
+// 60-65); it still opens them.
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,1.f,3.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
 // Bot-only survivor team, level 5 only (user, 2026-11-27): while the partner freezes every mannequin in view, this
 // bot covers the partner's back (see "Rear guard" in ProjectMatchBots.cpp). 46% of level-5 catches came from a body
 // the victim had never seen.
