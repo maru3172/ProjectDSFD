@@ -1072,7 +1072,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     {
         int32 Survivors=0,ActiveSurvivors=0;
         for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bReplacedByBot){++Survivors;ActiveSurvivors+=Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active;}
-        Urgency=EndgameUrgency(Level,Survivors,ActiveSurvivors);B.Policy.Urgency=Urgency;
+        Urgency=EndgameUrgency(Level,Survivors,ActiveSurvivors)*SurvivorEndgameScale(Level);B.Policy.Urgency=Urgency;
     }
     // Countdowns (user, 2026-11-28): heeded from the warning on. Shift (no running for 10 s): keep 3 m more from bodies;
     // rush (bodies 12% faster): 1.5 m more, and running is cheap, so it does not stop early to save stamina; quake

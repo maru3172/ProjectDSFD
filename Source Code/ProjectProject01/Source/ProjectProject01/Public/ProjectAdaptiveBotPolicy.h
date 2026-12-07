@@ -149,7 +149,12 @@ inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3
 // are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
 // ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
 // removed: bots rarely track more than 2 bodies anyway, so a cap of 2 changed nothing - S4 38.3% vs 36.7%.)
-inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,.9f,1.f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
+inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,1.f,1.f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// Survivor bot team only (user, 2026-12-07): scale on the last-survivor urgency (EndgameUrgency) by level. 0 = a survivor left
+// alone never switches to the last-survivor plan (LoneApproach) and keeps playing as before. Hypothesis: from level 3 up most
+// survivor wins are one caught + one out, so the lone survivor's exit run decides S3-S4. Level-only table, no spill; mirror of
+// the mannequin's SoloEndgameScale.
+inline float SurvivorEndgameScale(const Difficulty& D){static constexpr float E[]={1.f,1.f,1.f,1.f,1.f};return D.Team==BotTeam::Survivor?E[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Bot-only survivor team, level 5 only (user, 2026-11-27): while the partner freezes every mannequin in view, this
 // bot covers the partner's back (see "Rear guard" in ProjectMatchBots.cpp). 46% of level-5 catches came from a body
 // the victim had never seen.
@@ -944,7 +949,9 @@ struct PlayTuning
 // ---------------------------------------------------------------------------------------------
 // Map familiarity: chance a bot already knows an exit when a floor begins. The rest it finds by
 // seeing it, a teammate's word or a ping. Masters know the building; beginners explore.
-inline float MapFamiliarity(const Difficulty& D){static constexpr float F[]={.1f,.25f,.45f,.7f,.9f};return F[ProbeIndex(D,8)]*(1.f-BeginnerWeight(D));}
+// Survivor bot team has its own table (user, 2026-12-07, S-cell targets): levels 3-4 start knowing far fewer exits (.45 -> .2,
+// .7 -> .3), so the exit-finding weaknesses that moved S1-S2 reach them too. Still rising by level. Every other team keeps F.
+inline float MapFamiliarity(const Difficulty& D){static constexpr float F[]={.1f,.25f,.45f,.7f,.9f},S[]={.1f,.25f,.2f,.3f,.9f};return (D.Team==BotTeam::Survivor?S:F)[ProbeIndex(D,8)]*(1.f-BeginnerWeight(D));}
 inline bool KnowsExitAtStart(const Difficulty& D,uint32_t Hash){return static_cast<float>(Hash%1000u)/1000.f<MapFamiliarity(D);}
 
 // Emotions. Fear jumps on a near miss and fades in seconds; frustration builds on lost or frozen

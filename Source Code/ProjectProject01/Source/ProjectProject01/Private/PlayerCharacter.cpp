@@ -2755,6 +2755,8 @@ void APlayerCharacter::SetBotSpeedScale(const float Scale)
 	if (FMath::IsNearlyEqual(Clamped, BotSpeedScale, 0.005f)) return;
 	BotSpeedScale = Clamped;
 	ApplyPlayerWalkSpeed();
+	// Balance diagnostics (grep "[BotSpeed]"): once per change, so the speed knob can be confirmed in ladder logs.
+	UE_LOG(LogTemp, Display, TEXT("[BotSpeed] %s Scale=%.2f MaxWalkSpeed=%.0f"), *GetName(), BotSpeedScale, IsValid(GetCharacterMovement()) ? GetCharacterMovement()->MaxWalkSpeed : -1.0f);
 }
 
 void APlayerCharacter::SetAffixSprintBlocked(const bool bBlocked)
