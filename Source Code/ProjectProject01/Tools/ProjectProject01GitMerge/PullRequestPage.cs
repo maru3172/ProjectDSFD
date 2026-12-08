@@ -64,6 +64,8 @@ internal sealed partial class ManagerForm
         layout.RowStyles.Add(new(SizeType.Percent, 55)); layout.RowStyles.Add(new(SizeType.Percent, 45));
         var actions = Flow();
         actions.Controls.Add(Button("PR 새로고침", RefreshPullRequests));
+        actions.Controls.Add(Button("PR 만들기", CreatePullRequest));
+        actions.Controls.Add(Button("충돌 미리 진단", DiagnoseConflicts));
         actions.Controls.Add(Button("PR 웹으로 열기", () => { OpenUrl(SelectedPullRequest().Url); return Task.CompletedTask; }));
         actions.Controls.Add(Button("변경 파일 보기", ShowPullRequestFiles));
         actions.Controls.Add(Button("검사 다시 실행", RerunPullRequestChecks));
@@ -215,6 +217,45 @@ internal sealed partial class ManagerForm
         if (!Confirm($"PR #{pr.Number} '{pr.Title}'\n{pr.Head} → {pr.Base}\n\n'Rebase and merge'로 합칩니다(병합 커밋 없음). 작업 브랜치는 지우지 않습니다.", true)) return;
         Append((await Gh("pr", "merge", pr.Number.ToString(), "--rebase", "--match-head-commit", pr.HeadSha)).Display);
         status.Text = $"PR #{pr.Number}을 병합했습니다."; await RefreshPullRequests();
+    }
+
+    // Opens a PR from the current branch into main. The branch must be pushed already and must not be main itself.
+    private async Task CreatePullRequest()
+    {
+        var branch = await Service.CurrentBranch();
+        if (string.IsNullOrEmpty(branch) || branch is "main" or "master") throw new InvalidOperationException("작업 브랜치에서 PR을 만듭니다. 브랜치 탭에서 작업 브랜치로 바꾸세요.");
+        await Service.Git("fetch", "--prune", "origin");
+        var upstream = await Service.Git(new[] { "rev-parse", "--abbrev-ref", branch + "@{upstream}" }, false);
+        if (upstream.Code != 0) throw new InvalidOperationException($"'{branch}'가 아직 원격에 없습니다. 원격 탭에서 먼저 push하세요.");
+        var ahead = (await Service.Git("rev-list", "--count", "@{upstream}..HEAD")).Output.Trim();
+        if (ahead != "0") throw new InvalidOperationException($"푸시하지 않은 커밋이 {ahead}개 있습니다. 먼저 push하세요.");
+        var last = (await Service.Git("log", "-1", "--format=%s")).Output.Trim();
+        var answer = Ask("PR 만들기", ("제목 (이 프로젝트는 영어)", last), ("설명: 무엇을 왜 바꿨는지, 확인한 빌드·테스트·측정", ""));
+        if (answer == null) return;
+        if (string.IsNullOrWhiteSpace(answer[0])) throw new InvalidOperationException("제목을 입력하세요.");
+        Append((await Gh("pr", "create", "--base", "main", "--head", branch, "--title", answer[0], "--body", answer[1])).Display);
+        await RefreshPullRequests();
+    }
+
+    // Checks, without touching the working folder, whether the selected PR's branch (or the current branch) is behind main
+    // and whether merging it into the latest main would conflict (git merge-tree, git 2.38+). Asset conflicts are flagged.
+    private async Task DiagnoseConflicts()
+    {
+        var pr = pullRequests.CurrentRow?.Tag as PullRequestInfo;
+        var branch = pr?.Head ?? await Service.CurrentBranch();
+        await Service.Git("fetch", "--prune", "origin");
+        var refName = (await Service.Git(new[] { "rev-parse", "--verify", "--quiet", "origin/" + branch }, false)).Code == 0 ? "origin/" + branch : "HEAD";
+        var counts = (await Service.Git("rev-list", "--left-right", "--count", $"origin/main...{refName}")).Output.Trim().Split('\t', ' ');
+        var tree = await Service.Git(new[] { "merge-tree", "--write-tree", "--name-only", "origin/main", refName }, false);
+        var lines = tree.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var conflicts = tree.Code == 1 ? lines.Skip(1).TakeWhile(l => l.Trim().Length > 0).ToArray() : [];
+        var assets = conflicts.Where(f => f.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".umap", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var text = $"대상: {branch} ({refName}) → main\r\nmain이 앞선 커밋: {counts[0]}개 · 이 브랜치가 앞선 커밋: {counts[^1]}개\r\n" +
+            (tree.Code == 0 ? "글자 충돌: 없음 (그대로 합칠 수 있음)" : tree.Code == 1 ? $"글자 충돌: {conflicts.Length}개 파일\r\n  " + string.Join("\r\n  ", conflicts) : "진단 실패:\r\n" + tree.Display) +
+            (assets.Length > 0 ? $"\r\n\r\n에셋 충돌 {assets.Length}개: 바이너리라 섞을 수 없습니다. 어느 쪽을 남길지 정하고, 다음부터는 git lfs lock으로 미리 잠그세요." : "") +
+            (counts[0] != "0" ? "\r\n\r\nmain이 앞서 있습니다: 병합 전에 작업 브랜치를 최신 main으로 rebase해 푸시하고, 자동 검사가 다시 통과하는지 보세요." : "") +
+            "\r\n\r\n합치면 깨지는 충돌(의미 충돌)은 PR 자동 검사(main과 합친 결과로 빌드·테스트)가 확인합니다.";
+        pullRequestDetails.Text = text; Append($"충돌 진단: {branch} · 뒤처짐 {counts[0]} · 충돌 {conflicts.Length}");
     }
 
     private static void OpenUrl(string url) { if (string.IsNullOrEmpty(url)) throw new InvalidOperationException("열 주소가 없습니다."); Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
