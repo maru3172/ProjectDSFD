@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   build:
+    # Public repository: never run fork PRs on the self-hosted machine (their code would run on this PC).
+    # Only PRs from branches of this repository, or a manual run by a maintainer, reach the runner.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, unreal]
     timeout-minutes: 300
     defaults:
