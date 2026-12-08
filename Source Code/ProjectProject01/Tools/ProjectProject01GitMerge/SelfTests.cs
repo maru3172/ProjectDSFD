@@ -74,7 +74,9 @@ internal static class SelfTests
             try { Wait(form.CheckoutForTest("destination")); } catch (InvalidOperationException error) { rejected = error.Message.Contains("미커밋"); }
             Check(rejected && Await(git.CurrentBranch()) == "source", "미커밋 변경을 지닌 브랜치 전환 차단");
             File.Delete(Path.Combine(fixture, "dirty-check.txt"));
-            Check(form.ActionNames.Count >= 55 && form.Pages.TabPages.Count == 8, "관리 기능과 8개 분류 탭 구성");
+            Check(form.ActionNames.Count >= 65 && form.Pages.TabPages.Count == 9 && form.ActionNames.Contains("병합 (Rebase and merge)"), "관리 기능과 9개 분류 탭 구성 (PR · 자동 검사 포함)");
+            var prs = PullRequestInfo.Parse("""[{"number":7,"title":"t","author":{"login":"a"},"headRefName":"Develop/X","baseRefName":"main","url":"u","reviewDecision":"APPROVED","mergeStateStatus":"CLEAN","isDraft":false,"headRefOid":"abcdef1","statusCheckRollup":[{"status":"COMPLETED","conclusion":"SUCCESS"},{"status":"IN_PROGRESS","conclusion":""},{"status":"COMPLETED","conclusion":"CANCELLED"},{"state":"SUCCESS"}]}]""");
+            Check(prs.Count == 1 && prs[0].Passed == 2 && prs[0].Pending == 1 && prs[0].Failed == 1 && !prs[0].AllPassed && prs[0].ReviewText == "승인됨", "PR 검사 결과 해석(통과·진행·실패·상태 검사)");
             for (int i = 0; i < form.Pages.TabPages.Count; i++)
             {
                 form.Pages.SelectedIndex = i; Application.DoEvents();

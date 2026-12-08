@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace ProjectDFSDGitManager;
 
-internal sealed class ManagerForm : Form
+internal sealed partial class ManagerForm : Form
 {
     private readonly TextBox repository = new() { Dock = DockStyle.Fill };
     private readonly Label location = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, 38) };
@@ -166,6 +166,7 @@ internal sealed class ManagerForm : Form
         worktrees.Columns.Add("Branch", "브랜치"); worktrees.Columns[1].FillWeight = 30; worktrees.Columns.Add("Hash", "커밋"); worktrees.Columns[2].FillWeight = 15;
         treeLayout.Controls.Add(worktrees, 0, 1); treePage.Controls.Add(treeLayout);
 
+        BuildPullRequestPage();
         var advancedPage = Page("추가 Git 명령"); var advancedLayout = Flow(); advancedLayout.Dock = DockStyle.Top; advancedLayout.Height = 100;
         advancedLayout.Controls.Add(new Label { Text = "git", Width = 28, TextAlign = ContentAlignment.MiddleLeft }); advancedLayout.Controls.Add(advanced);
         advancedLayout.Controls.Add(Button("명령 실행", Advanced)); advancedPage.Controls.Add(advancedLayout);
