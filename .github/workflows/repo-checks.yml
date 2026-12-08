@@ -1,0 +1,45 @@
+# Lightweight repository checks that need no engine (GitHub-hosted runner).
+# Runs on every push to main / Develop/** / Document/** and on PRs into main.
+name: Repo checks
+
+on:
+  push:
+    branches: [main, 'Develop/**', 'Document/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false   # only the LFS pointer files are needed
+
+      - name: Unreal assets are stored in Git LFS
+        run: |
+          bad=0
+          while IFS= read -r f; do
+            head=$(git cat-file -p "HEAD:$f" | head -c 40 | tr -d '\0')
+            case "$head" in
+              "version https://git-lfs"*) ;;
+              *) echo "::error file=$f::not stored in Git LFS (.gitattributes: *.uasset, *.umap)"; bad=1 ;;
+            esac
+          done < <(git ls-files '*.uasset' '*.umap')
+          exit $bad
+
+      - name: No file over 100 MB (GitHub limit)
+        run: |
+          git ls-tree -r -l HEAD | awk -F'\t' '{split($1,a," "); if (a[4]+0 > 104857600) {print "::error file=" $2 "::" a[4] " bytes"; bad=1}} END {exit bad}'
+
+      - name: No engine-generated folders committed
+        run: |
+          if git ls-files | grep -E '(^|/)(Saved|Binaries|Intermediate|DerivedDataCache)/'; then
+            echo "::error::engine-generated folders are committed (see .gitignore)"; exit 1
+          fi
+
+      - name: No obvious secrets
+        run: |
+          if git grep -nIE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}' -- ':!*.uasset' ':!*.umap'; then
+            echo "::error::possible secret committed"; exit 1
+          fi

@@ -1,0 +1,52 @@
+# Unreal build + unit tests on the team's self-hosted Windows runner (label: unreal).
+# The runner works in its own checkout, never in the developers' working folders.
+# Follows the BuildGuard rule: never build while an editor, a balance measurement (UnrealEditor-Cmd)
+# or another UnrealBuildTool runs on this PC - it waits instead.
+name: Unreal build
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: unreal-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, Windows, unreal]
+    timeout-minutes: 300
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Wait until no editor, measurement or build is running
+        run: |
+          $names = 'UnrealEditor','UnrealEditor-Cmd','UnrealBuildTool','UbaHost','LiveCodingConsole'
+          $idle = 0
+          while ($idle -lt 3) {
+            if (Get-Process -Name $names -ErrorAction SilentlyContinue) { $idle = 0; Write-Host "busy, waiting"; Start-Sleep 60 }
+            else { $idle++; Start-Sleep 20 }
+          }
+
+      - name: Build ProjectDFSDEditor (SafeBuild)
+        run: pwsh -NoProfile -File "Source Code/ProjectProject01/Tools/BuildGuard/SafeBuild.ps1"
+
+      - name: Unit tests (all found tests must complete, none may fail)
+        run: |
+          $proj = Resolve-Path "Source Code/ProjectProject01"
+          $log = Join-Path $proj "Saved/Logs/CI-Unit.log"
+          & "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" (Join-Path $proj "ProjectDFSD.uproject") `
+            -ExecCmds="Automation RunTests ProjectProject01.Bots.AdaptivePolicy+ProjectProject01.Operations; Quit" `
+            -unattended -nopause -nosplash -RenderOffscreen -abslog="$log" | Out-Null
+          $text = (Get-Content $log -Raw) -replace "`0",''
+          $found = [int]([regex]::Match($text,'Found (\d+) automation tests').Groups[1].Value)
+          $done = ([regex]::Matches($text,'Test Completed\. Result=')).Count
+          $fail = ([regex]::Matches($text,'Result=\{Fail\}')).Count
+          Write-Host "found=$found completed=$done failed=$fail"
+          if ($found -eq 0 -or $done -lt $found -or $fail -gt 0) { exit 1 }
