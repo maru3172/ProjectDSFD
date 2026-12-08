@@ -1,4 +1,5 @@
 #include "ProjectElevatorSynthComponent.h"
+#include "ProjectSynthStartGuard.h"
 #include "ProjectProject01SpatialAudio.h"
 
 UProjectElevatorSynthComponent::UProjectElevatorSynthComponent(const FObjectInitializer& Initializer) : Super(Initializer)
@@ -17,12 +18,12 @@ bool UProjectElevatorSynthComponent::Init(int32& SampleRate)
 }
 void UProjectElevatorSynthComponent::SetMotor(bool bEnabled, float Gain)
 {
-	if (bEnabled && !IsPlaying()) Start();
+	if (bEnabled && !IsPlaying() && ProjectSynth::CanStart(this)) Start();
 	SynthCommand([this,bEnabled,Gain]() { MotorTarget = bEnabled ? 0.12f*FMath::Clamp(Gain,0.0f,1.0f) : 0.0f; });
 }
 void UProjectElevatorSynthComponent::Ding()
 {
-	if (!IsPlaying()) Start();
+	if (!IsPlaying() && ProjectSynth::CanStart(this)) Start();
 	SynthCommand([this]() { DingFrame = 0; bDingActive = true; });
 }
 int32 UProjectElevatorSynthComponent::OnGenerateAudio(float* OutAudio, int32 NumSamples)

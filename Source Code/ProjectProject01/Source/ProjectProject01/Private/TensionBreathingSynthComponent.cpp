@@ -1,4 +1,5 @@
 #include "TensionBreathingSynthComponent.h"
+#include "ProjectSynthStartGuard.h"
 
 UTensionBreathingSynthComponent::UTensionBreathingSynthComponent(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -18,7 +19,7 @@ UTensionBreathingSynthComponent::UTensionBreathingSynthComponent(const FObjectIn
 void UTensionBreathingSynthComponent::SetTension(float Tension)
 {
 	const float SafeTension = FMath::IsFinite(Tension) ? FMath::Clamp(Tension, 0.0f, 1.0f) : 0.0f;
-	if (!IsPlaying()) Start();
+	if (!IsPlaying() && ProjectSynth::CanStart(this)) Start();
 	SynthCommand([this, SafeTension]()
 	{
 		if (bReliefMode)
@@ -34,7 +35,7 @@ void UTensionBreathingSynthComponent::SetTension(float Tension)
 
 void UTensionBreathingSynthComponent::PlayReliefBreath()
 {
-	if (!IsPlaying()) Start();
+	if (!IsPlaying() && ProjectSynth::CanStart(this)) Start();
 	SynthCommand([this]()
 	{
 		bReliefMode = true;

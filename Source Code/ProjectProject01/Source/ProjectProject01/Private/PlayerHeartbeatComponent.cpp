@@ -2,6 +2,7 @@
 // Target: ProjectProject01 / ProjectProject01Editor Win64 Development, Unreal Engine 5.8.2
 
 #include "PlayerHeartbeatComponent.h"
+#include "ProjectSynthStartGuard.h"
 #include "TensionBreathingSynthComponent.h"
 #include "PlayerCharacter.h"
 #include "Async/Async.h"
@@ -197,7 +198,7 @@ void UPainGroanSynthComponent::TriggerPain(const bool bFatal, const float Intens
 	});
 	if (!IsPlaying())
 	{
-		Start();
+		if (ProjectSynth::CanStart(this)) Start();
 	}
 }
 
@@ -355,7 +356,7 @@ void UBodyFallSynthComponent::TriggerBodyFall()
 	});
 	if (!IsPlaying())
 	{
-		Start();
+		if (ProjectSynth::CanStart(this)) Start();
 	}
 }
 
@@ -447,7 +448,7 @@ void UMannequinCaptureSynthComponent::TriggerImpact(const bool bElimination)
 	});
 	if (!IsPlaying())
 	{
-		Start();
+		if (ProjectSynth::CanStart(this)) Start();
 	}
 }
 
@@ -1142,7 +1143,7 @@ bool UPlayerHeartbeatComponent::EnsureHeartbeatSFX(APawn& OwnerPawn)
 	Synth->SetVolumeMultiplier(HeartbeatSFXVolumeMultiplier * PresentedHeartbeatGain);
 	if (!Synth->IsPlaying())
 	{
-		Synth->Start();
+		if (ProjectSynth::CanStart(Synth)) Synth->Start();
 	}
 	return true;
 }

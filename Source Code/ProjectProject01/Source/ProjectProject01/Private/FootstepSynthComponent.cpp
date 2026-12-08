@@ -1,6 +1,7 @@
 // File: Source/ProjectProject01/Private/FootstepSynthComponent.cpp
 
 #include "FootstepSynthComponent.h"
+#include "ProjectSynthStartGuard.h"
 
 double UFootstepSynthComponent::AffixMuffleUntil = 0.0;
 #include "PlasticJointSynthComponent.h"
@@ -295,7 +296,7 @@ void UFootstepSynthComponent::TriggerFootstep(const bool bRunning)
 	// Default material-specific synthesis (also used when the opted-in asset list is empty).
 	if (!IsPlaying())
 	{
-		Start();
+		if (ProjectSynth::CanStart(this)) Start();
 	}
 
 	const EProjectProject01FootstepStyle Style = FootstepStyle;
@@ -331,7 +332,7 @@ void UFootstepSynthComponent::TriggerSkidStop()
 	LastTriggerTimeSeconds = World->GetTimeSeconds();
 	if (!IsPlaying())
 	{
-		Start();
+		if (ProjectSynth::CanStart(this)) Start();
 	}
 
 	const float Pitch = FMath::FRandRange(0.94f, 1.04f);

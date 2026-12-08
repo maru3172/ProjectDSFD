@@ -1,5 +1,6 @@
 // Fixture-local presentation only: no perception, movement, collision or match-rule changes.
 #include "MannequinReactiveLight.h"
+#include "ProjectSynthStartGuard.h"
 #include "ProjectLightVariation.h"
 #include "ProjectProject01GameInstance.h"
 #include "ProjectProject01SpatialAudio.h"
@@ -427,7 +428,7 @@ void AMannequinReactiveLight::Tick(float DeltaSeconds)
         }
         if (Settings) ElectricalSynth->SoundClass=Settings->GetSFXSoundClass();
         ElectricalSynth->SetVolumeMultiplier(FMath::Max(0.f,ElectricalSoundVolume));
-        if (!ElectricalSynth->IsPlaying()) ElectricalSynth->Start();
+        if (!ElectricalSynth->IsPlaying() && ProjectSynth::CanStart(ElectricalSynth)) ElectricalSynth->Start();
         ElectricalSynth->SetFault(Sound);
     }
     else if (ElectricalSynth)

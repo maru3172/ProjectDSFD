@@ -1,4 +1,5 @@
 #include "PlasticJointSynthComponent.h"
+#include "ProjectSynthStartGuard.h"
 
 #include "ProjectProject01SpatialAudio.h"
 
@@ -32,7 +33,7 @@ void UPlasticJointSynthComponent::BeginPlay()
 
 void UPlasticJointSynthComponent::TriggerMotion(uint32 Seed, float Delay, float Duration, float Gain, bool bRunning)
 {
-	if (!IsPlaying()) Start();
+	if (!IsPlaying() && ProjectSynth::CanStart(this)) Start();
 	SynthCommand([this, Seed, Delay, Duration, Gain, bRunning]()
 	{
 		MotionFrameIndex = 0;
