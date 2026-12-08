@@ -37,6 +37,9 @@ jobs:
             else { $idle++; Start-Sleep 20 }
           }
 
+      - name: Create Saved/Logs (not in git; SafeBuild and the unit tests write their logs there)
+        run: New-Item -ItemType Directory -Force "Source Code/ProjectProject01/Saved/Logs" | Out-Null
+
       - name: Build ProjectDFSDEditor (SafeBuild)
         run: pwsh -NoProfile -File "Source Code/ProjectProject01/Tools/BuildGuard/SafeBuild.ps1"
 
