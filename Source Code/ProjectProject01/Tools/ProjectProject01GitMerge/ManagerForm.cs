@@ -6,7 +6,7 @@ namespace ProjectDFSDGitManager;
 internal sealed partial class ManagerForm : Form
 {
     private readonly TextBox repository = new() { Dock = DockStyle.Fill };
-    private readonly Label location = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, 38) };
+    private readonly Label location = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, S(38)) };
     private readonly Label status = new() { Dock = DockStyle.Fill, Text = "저장소를 선택하세요.", AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly TabControl tabs = new() { Dock = DockStyle.Fill, Multiline = true };
     private readonly TextBox output = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false };
@@ -15,10 +15,10 @@ internal sealed partial class ManagerForm : Form
     private readonly TextBox commitMessage = new() { Multiline = true, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
     private readonly TextBox details = new() { Multiline = true, Dock = DockStyle.Fill, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false };
     private readonly TextBox assetReason = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true };
-    private readonly Label mergeSummary = new() { Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, 38) };
-    private readonly Label remoteDetails = new() { AutoSize = true, MaximumSize = new Size(1100, 0) };
+    private readonly Label mergeSummary = new() { Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, S(38)) };
+    private readonly Label remoteDetails = new() { AutoSize = true, MaximumSize = new Size(S(1100), 0) };
     private readonly Button prepare;
-    private readonly TextBox advanced = new() { Width = 740, PlaceholderText = "예: log --oneline --all --graph -30" };
+    private readonly TextBox advanced = new() { Width = S(740), PlaceholderText = "예: log --oneline --all --graph -30" };
     private readonly CheckBox amend = new() { Text = "마지막 커밋 수정 (amend)", AutoSize = true };
     private GitService? git;
     private List<BranchInfo> branchData = [];
@@ -27,18 +27,25 @@ internal sealed partial class ManagerForm : Form
     private bool busy, loading;
     internal List<string> ActionNames { get; } = [];
     internal TabControl Pages => tabs;
+    // Display scale (system DPI / 96). The app is system-DPI aware, so fonts in points grow with Windows scaling but
+    // fixed pixel sizes do not; every fixed size goes through S().
+    internal static readonly float DisplayScale = GetDisplayScale();
+    internal static int S(int pixels) => (int)Math.Round(pixels * DisplayScale);
+    private static float GetDisplayScale() { try { using var g = Graphics.FromHwnd(IntPtr.Zero); return Math.Max(1f, g.DpiX / 96f); } catch { return 1f; } }
     internal bool SuppressInitialRefresh { get; set; }
     internal bool Busy => busy;
 
     public ManagerForm(string? initialRepository)
     {
         Text = initialRepository is { Length: > 0 } repo && Directory.Exists(repo) ? $"{ProjectLayout.DisplayName(repo)} · Git 관리" : "Git 관리"; StartPosition = FormStartPosition.CenterScreen;
-        Size = new Size(1360, 900); MinimumSize = new Size(1080, 740); AutoScaleMode = AutoScaleMode.None;
+        AutoScaleMode = AutoScaleMode.None; var work = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, S(1360), S(900));
+        // Sizes below are 96-DPI pixels scaled by S(): at 200% scaling the fixed pixels were half size and buttons were cut (12-08).
+        MinimumSize = new Size(Math.Min(S(960), work.Width), Math.Min(S(640), work.Height)); Size = new Size(Math.Min(S(1360), work.Width), Math.Min(S(900), work.Height));
         Font = new Font("맑은 고딕", 9.5f);
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(14) };
         root.ColumnStyles.Add(new(SizeType.Percent, 100));
         root.RowStyles.Add(new(SizeType.AutoSize)); root.RowStyles.Add(new(SizeType.AutoSize));
-        root.RowStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.Absolute, 108)); root.RowStyles.Add(new(SizeType.AutoSize));
+        root.RowStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.Absolute, S(108))); root.RowStyles.Add(new(SizeType.AutoSize));
         var top = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6 };
         top.AutoSize = true; top.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         top.ColumnStyles.Add(new(SizeType.AutoSize)); top.ColumnStyles.Add(new(SizeType.Percent, 100));
@@ -51,7 +58,7 @@ internal sealed partial class ManagerForm : Form
 
         var merge = Page("에셋 보호 병합");
         var mergeLayout = PageLayout(5); mergeLayout.RowStyles.Add(new(SizeType.AutoSize)); mergeLayout.RowStyles.Add(new(SizeType.Percent, 100));
-        mergeLayout.RowStyles.Add(new(SizeType.Absolute, 62)); mergeLayout.RowStyles.Add(new(SizeType.AutoSize)); mergeLayout.RowStyles.Add(new(SizeType.AutoSize));
+        mergeLayout.RowStyles.Add(new(SizeType.Absolute, S(62))); mergeLayout.RowStyles.Add(new(SizeType.AutoSize)); mergeLayout.RowStyles.Add(new(SizeType.AutoSize));
         var selectors = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 2 };
         selectors.AutoSize = true; selectors.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         selectors.RowStyles.Add(new(SizeType.AutoSize)); selectors.RowStyles.Add(new(SizeType.AutoSize));
@@ -82,7 +89,7 @@ internal sealed partial class ManagerForm : Form
         source.SelectedIndexChanged += (_, _) => InvalidatePlan(); target.SelectedIndexChanged += (_, _) => InvalidatePlan();
 
         var changePage = Page("변경 · 커밋"); var changeLayout = PageLayout(3);
-        changeLayout.RowStyles.Add(new(SizeType.Percent, 100)); changeLayout.RowStyles.Add(new(SizeType.AutoSize)); changeLayout.RowStyles.Add(new(SizeType.Absolute, 140));
+        changeLayout.RowStyles.Add(new(SizeType.Percent, 100)); changeLayout.RowStyles.Add(new(SizeType.AutoSize)); changeLayout.RowStyles.Add(new(SizeType.AutoSize));
         changes.Columns.Add("Index", "스테이지"); changes.Columns[0].FillWeight = 10;
         changes.Columns.Add("Work", "작업 폴더"); changes.Columns[1].FillWeight = 10; changes.Columns.Add("Path", "파일 경로"); changes.Columns[2].FillWeight = 80;
         changeLayout.Controls.Add(changes, 0, 0);
@@ -93,7 +100,7 @@ internal sealed partial class ManagerForm : Form
         fileActions.Controls.Add(Button("선택 변경 비교", FileDiff));
         fileActions.Controls.Add(Button("선택 작업 변경 버리기", Discard));
         changeLayout.Controls.Add(fileActions, 0, 1);
-        var commitLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
+        var commitLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(0, S(140)) };
         commitLayout.ColumnStyles.Add(new(SizeType.Percent, 100)); commitLayout.ColumnStyles.Add(new(SizeType.AutoSize));
         commitMessage.PlaceholderText = "커밋 메시지"; commitLayout.Controls.Add(commitMessage);
         var commitActions = Flow(); commitActions.FlowDirection = FlowDirection.TopDown; commitActions.Controls.Add(amend);
@@ -103,7 +110,7 @@ internal sealed partial class ManagerForm : Form
 
         var historyPage = Page("커밋 이력"); var historyLayout = PageLayout(3);
         historyLayout.RowStyles.Add(new(SizeType.AutoSize)); historyLayout.RowStyles.Add(new(SizeType.Percent, 50)); historyLayout.RowStyles.Add(new(SizeType.Percent, 50));
-        var historyActions = Flow(); historyRef.Width = 245; historyActions.Controls.Add(historyRef);
+        var historyActions = Flow(); historyRef.Width = S(245); historyActions.Controls.Add(historyRef);
         historyActions.Controls.Add(Button("이력 보기", LoadHistory)); historyActions.Controls.Add(Button("선택 커밋 revert", Revert));
         historyActions.Controls.Add(Button("cherry-pick", CherryPick)); historyActions.Controls.Add(Button("이 커밋으로 reset", Reset));
         historyActions.Controls.Add(Button("커밋 메시지 수정", Reword)); historyActions.Controls.Add(Button("커밋 삭제", DropCommit));
@@ -140,7 +147,7 @@ internal sealed partial class ManagerForm : Form
         stashes.Columns.Add("Message", "보관 내용"); stashes.Columns[1].FillWeight = 85; stashLayout.Controls.Add(stashes, 0, 1); stashPage.Controls.Add(stashLayout);
 
         var remotePage = Page("원격 · 태그 · LFS"); var remoteLayout = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(10), AutoScroll = true };
-        var remoteActions = Flow(); remote.Width = 180; remoteActions.Controls.Add(remote);
+        var remoteActions = Flow(); remote.Width = S(180); remoteActions.Controls.Add(remote);
         remoteActions.Controls.Add(Button("fetch", () => RemoteAction("fetch"))); remoteActions.Controls.Add(Button("pull · fast-forward", () => RemoteAction("pull")));
         remoteActions.Controls.Add(Button("push", () => RemoteAction("push"))); remoteActions.Controls.Add(Button("안전 강제 push", () => RemoteAction("force")));
         remoteLayout.Controls.Add(remoteActions); remoteLayout.Controls.Add(remoteDetails);
@@ -168,9 +175,10 @@ internal sealed partial class ManagerForm : Form
 
         BuildPullRequestPage();
         BuildGitHelperPage();
-        var advancedPage = Page("추가 Git 명령"); var advancedLayout = Flow(); advancedLayout.Dock = DockStyle.Top; advancedLayout.Height = 100;
-        advancedLayout.Controls.Add(new Label { Text = "git", Width = 28, TextAlign = ContentAlignment.MiddleLeft }); advancedLayout.Controls.Add(advanced);
+        var advancedPage = Page("추가 Git 명령"); var advancedLayout = Flow(); advancedLayout.Dock = DockStyle.Top; advancedLayout.Height = S(100);
+        advancedLayout.Controls.Add(new Label { Text = "git", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, S(10), 3, 3) }); advancedLayout.Controls.Add(advanced);
         advancedLayout.Controls.Add(Button("명령 실행", Advanced)); advancedPage.Controls.Add(advancedLayout);
+        BuildEasyPage(); // last: it takes every page built above as an advanced page
         root.Controls.Add(output, 0, 3); var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         footer.ColumnStyles.Add(new(SizeType.Percent, 100)); footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.Controls.Add(status);
         footer.Controls.Add(Button("로그 복사", () => { if (output.TextLength > 0) Clipboard.SetText(output.Text); return Task.CompletedTask; })); root.Controls.Add(footer, 0, 4);
@@ -181,20 +189,21 @@ internal sealed partial class ManagerForm : Form
         Shown += async (_, _) => { if (!SuppressInitialRefresh && !string.IsNullOrWhiteSpace(repository.Text)) await Guard(() => RefreshRepository(repository.Text)); };
     }
 
-    private static ComboBox Combo() => new() { DropDownStyle = ComboBoxStyle.DropDownList, IntegralHeight = false, DropDownHeight = 360 };
+    private static ComboBox Combo() => new() { DropDownStyle = ComboBoxStyle.DropDownList, IntegralHeight = false, DropDownHeight = S(360) };
     private static DataGridView Grid() => new() { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false,
         RowHeadersVisible = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-        MultiSelect = false, BackgroundColor = Color.FromArgb(29, 34, 40), BorderStyle = BorderStyle.None, ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize, RowTemplate = { Height = 40 } };
+        MultiSelect = false, BackgroundColor = Color.FromArgb(29, 34, 40), BorderStyle = BorderStyle.None, ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize, RowTemplate = { Height = S(40) } };
     private static FlowLayoutPanel Flow() => new() { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Padding = new Padding(0, 5, 0, 0) };
     private static TableLayoutPanel PageLayout(int rows)
     {
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rows, Padding = new Padding(8) };
         panel.ColumnStyles.Add(new(SizeType.Percent, 100)); return panel;
     }
-    private TabPage Page(string name) { var page = new TabPage(name); tabs.TabPages.Add(page); return page; }
+    // A window smaller than the page content scrolls instead of cutting off the bottom buttons.
+    private TabPage Page(string name) { var page = new TabPage(name) { AutoScroll = true, AutoScrollMinSize = new Size(S(900), S(520)) }; tabs.TabPages.Add(page); return page; }
     private Button Button(string text, Func<Task> action)
     {
-        var button = new Button { Text = text, AutoSize = true, MinimumSize = new Size(85, 34), Margin = new Padding(3), FlatStyle = FlatStyle.Flat };
+        var button = new Button { Text = text, AutoSize = true, MinimumSize = new Size(S(85), S(34)), Margin = new Padding(3), FlatStyle = FlatStyle.Flat };
         button.Click += async (_, _) => await Guard(action); ActionNames.Add(text); return button;
     }
     private static void ApplyTheme(Control parent)
@@ -219,7 +228,7 @@ internal sealed partial class ManagerForm : Form
         if (busy) return;
         busy = true; tabs.Enabled = false; repository.Enabled = false; UseWaitCursor = true; status.Text = "작업 중…";
         try { await action(); }
-        catch (Exception error) { Append(error.Message); status.Text = "작업 실패 · 로그를 확인하세요."; MessageBox.Show(this, error.Message, "Git 관리", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception error) { Append(error.Message); status.Text = "작업 실패 · 로그를 확인하세요."; ShowMessage("Git 관리 · 작업 실패", error.Message, false, true); }
         finally { busy = false; tabs.Enabled = true; repository.Enabled = true; UseWaitCursor = false; }
     }
     private void Append(string text)
@@ -289,6 +298,7 @@ internal sealed partial class ManagerForm : Form
         await LoadHistory();
         location.Text = $"현재 작업 브랜치: {await Service.CurrentBranch()}    ·    {root}";
         var operation = await PendingOperation(); status.Text = operation.Length > 0 ? $"{operation} 진행 중 · 충돌 해결 후 계속 / 중단" : $"파일 {changes.Rows.Count}개 변경 · 로컬 브랜치 {branchData.Count(x => !x.Remote)}개";
+        try { await UpdateEasyStatus(); } catch (Exception error) { easyNext.Text = "상태를 읽지 못했습니다: " + error.Message; }
     }
     private static void FillBranches(ComboBox box, IEnumerable<BranchInfo> values, string? selected)
     {
@@ -352,7 +362,25 @@ internal sealed partial class ManagerForm : Form
     }
     private Task OpenReport() { if (planFile == null) throw new InvalidOperationException("먼저 비교하세요."); OpenPath(Path.ChangeExtension(planFile, ".md")); return Task.CompletedTask; }
     private static void OpenPath(string? path) { if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("열 대상이 없습니다."); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-    private bool Confirm(string text, bool danger = false) => MessageBox.Show(this, text, danger ? "변경 범위 확인" : "실행 확인", MessageBoxButtons.YesNo, danger ? MessageBoxIcon.Warning : MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    private bool Confirm(string text, bool danger = false) => ShowMessage(danger ? "변경 범위 확인" : "실행 확인", text, true, danger);
+    // Resizable replacement for MessageBox (a MessageBox cannot be resized and long texts were cut, 12-08). Yes/No dialogs
+    // default to "아니요" like before; Esc or closing the window also counts as "아니요".
+    private bool ShowMessage(string title, string text, bool yesNo, bool danger)
+    {
+        var line = TextRenderer.MeasureText("가", Font).Height; var work = Screen.FromControl(this).WorkingArea;
+        var lines = Math.Clamp(text.Split('\n').Sum(x => 1 + TextRenderer.MeasureText(x, Font).Width / S(820)), 2, 24);
+        using var dialog = new Form { Text = title, Size = new Size(Math.Min(S(900), work.Width - S(20)), Math.Min(S(150) + lines * (line + 4), work.Height - S(20))), MinimumSize = new Size(S(420), S(200)), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.Sizable, MaximizeBox = true, MinimizeBox = false, ShowInTaskbar = false, Font = Font };
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(S(14)) }; panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        var body = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, WordWrap = true, ScrollBars = ScrollBars.Vertical, BorderStyle = BorderStyle.None, TabStop = false, Text = (danger ? "⚠ " : "") + text.Replace("\r\n", "\n").Replace("\n", "\r\n") };
+        panel.Controls.Add(body, 0, 0);
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, S(8), 0, 0) };
+        Button Make(string label, DialogResult result) => new() { Text = label, DialogResult = result, AutoSize = true, MinimumSize = new Size(S(100), line + 16), FlatStyle = FlatStyle.Flat };
+        if (yesNo) { var no = Make("아니요", DialogResult.No); var yes = Make("예", DialogResult.Yes); buttons.Controls.AddRange([no, yes]); dialog.CancelButton = no; dialog.Shown += (_, _) => no.Focus(); }
+        else { var ok = Make("확인", DialogResult.OK); buttons.Controls.Add(ok); dialog.AcceptButton = ok; dialog.CancelButton = ok; dialog.Shown += (_, _) => ok.Focus(); }
+        panel.Controls.Add(buttons, 0, 1); dialog.Controls.Add(panel); ApplyTheme(dialog); body.SelectionLength = 0;
+        return dialog.ShowDialog(this) == DialogResult.Yes;
+    }
     private async Task Execute(string description, string[] args, bool danger = false, bool confirmation = true)
     {
         var current = await Service.CurrentBranch();
@@ -548,16 +576,27 @@ internal sealed partial class ManagerForm : Form
     }
     private string[]? Ask(string title, params (string Label, string Value)[] fields)
     {
-        using var dialog = new Form { Text = title, Size = new Size(620, 140 + fields.Length * 66), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, Font = Font };
-        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(16) }; var boxes = new List<TextBox>();
-        foreach (var field in fields) { panel.Controls.Add(new Label { Text = field.Label, AutoSize = true }); var box = new TextBox { Text = field.Value, Dock = DockStyle.Top }; panel.Controls.Add(box); boxes.Add(box); }
-        var buttons = Flow(); var yes = new Button { Text = "확인", DialogResult = DialogResult.OK, Width = 90 }; var no = new Button { Text = "취소", DialogResult = DialogResult.Cancel, Width = 90 }; buttons.Controls.AddRange([yes, no]); panel.Controls.Add(buttons);
-        dialog.Controls.Add(panel); dialog.AcceptButton = yes; dialog.CancelButton = no; ApplyTheme(dialog);
+        // Long-text fields (PR description, approval note, messages) get a multi-line box; the dialog is resizable and
+        // sized from the font so labels and boxes are not clipped on high-DPI screens (12-08: the PR dialog was too small).
+        static bool IsLong(string label) => label.StartsWith("설명") || label.Contains("메모") || label.Contains("메시지");
+        var line = TextRenderer.MeasureText("가", Font).Height; var longCount = fields.Count(f => IsLong(f.Label));
+        var height = 120 + line * 3 + fields.Length * (line * 2 + 24) + longCount * line * 8;
+        using var dialog = new Form { Text = title, Size = new Size(Math.Min(S(960), Screen.FromControl(this).WorkingArea.Width - S(20)), Math.Min(height, Screen.FromControl(this).WorkingArea.Height - S(20))), MinimumSize = new Size(S(640), S(220)), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.Sizable, MaximizeBox = true, MinimizeBox = false, ShowInTaskbar = false, Font = Font };
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(16), AutoScroll = true }; panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); var boxes = new List<TextBox>();
+        foreach (var field in fields)
+        {
+            panel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); panel.Controls.Add(new Label { Text = field.Label, AutoSize = true, Margin = new Padding(0, 8, 0, 4) });
+            var multi = IsLong(field.Label); var box = new TextBox { Text = field.Value, Dock = DockStyle.Fill, Multiline = multi, AcceptsReturn = multi, ScrollBars = multi ? ScrollBars.Vertical : ScrollBars.None, WordWrap = true };
+            panel.RowStyles.Add(multi ? new RowStyle(SizeType.Percent, 100f / Math.Max(1, longCount)) : new RowStyle(SizeType.Absolute, line + 14)); panel.Controls.Add(box); boxes.Add(box);
+        }
+        var buttons = Flow(); var yes = new Button { Text = "확인", DialogResult = DialogResult.OK, AutoSize = true, MinimumSize = new Size(S(100), line + 16) }; var no = new Button { Text = "취소", DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(S(100), line + 16) }; buttons.Controls.AddRange([yes, no]);
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); panel.Controls.Add(buttons);
+        dialog.Controls.Add(panel); dialog.AcceptButton = longCount > 0 ? null : yes; dialog.CancelButton = no; ApplyTheme(dialog);
         return dialog.ShowDialog(this) == DialogResult.OK ? boxes.Select(x => x.Text).ToArray() : null;
     }
     private void ShowText(string title, string text)
     {
-        using var dialog = new Form { Text = title, Size = new Size(1000, 700), StartPosition = FormStartPosition.CenterParent, Font = new Font("Consolas", 10) };
+        using var dialog = new Form { Text = title, Size = new Size(Math.Min(S(1000), Screen.FromControl(this).WorkingArea.Width - S(20)), Math.Min(S(700), Screen.FromControl(this).WorkingArea.Height - S(20))), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.Sizable, MaximizeBox = true, MinimumSize = new Size(S(420), S(240)), ShowInTaskbar = false, Font = new Font("Consolas", 10) };
         dialog.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Text = text.Replace("\r\n", "\n").Replace("\n", "\r\n") }); ApplyTheme(dialog); dialog.ShowDialog(this);
     }
 }
