@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: unreal-build
-  cancel-in-progress: false
+  group: unreal-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true   # a new push to the same PR/branch cancels the outdated run
 
 jobs:
   build:
