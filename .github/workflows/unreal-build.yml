@@ -1,12 +1,17 @@
 # Unreal build + unit tests on the team's self-hosted Windows runner (label: unreal).
-# The runner works in its own checkout, never in the developers' working folders.
-# Follows the BuildGuard rule: never build while an editor, a balance measurement (UnrealEditor-Cmd)
-# or another UnrealBuildTool runs on this PC - it waits instead.
+# Runs only when the change needs it (C++ source, plugins, config, .uproject, build scripts, this workflow), or when the PR
+# carries the label "unreal-build", or on a manual run. Otherwise the build job is skipped, which a required check counts
+# as passed, so asset-only or docs-only PRs are not blocked.
+# The runner works in its own checkout, never in the developers' working folders, and keeps its build output between
+# runs (clean: false) so later builds are incremental.
+# Follows the BuildGuard rule: never build while an editor, a balance measurement (UnrealEditor-Cmd) or another
+# UnrealBuildTool runs on this PC - it waits instead.
 name: Unreal build
 
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 concurrency:
@@ -14,10 +19,33 @@ concurrency:
   cancel-in-progress: true   # a new push to the same PR/branch cancels the outdated run
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      unreal: ${{ steps.detect.outputs.unreal }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0
+      - id: detect
+        name: Does this change need an Unreal build?
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "unreal=true" >> "$GITHUB_OUTPUT"; echo "manual run"; exit 0; fi
+          if [ "${{ contains(github.event.pull_request.labels.*.name, 'unreal-build') }}" = "true" ]; then echo "unreal=true" >> "$GITHUB_OUTPUT"; echo "label unreal-build"; exit 0; fi
+          files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "$files"
+          if echo "$files" | grep -qE '^Source Code/ProjectProject01/(Source/|Plugins/|Config/|Tools/BuildGuard/|[^/]+\.uproject$)|^\.github/workflows/unreal-build\.yml$'; then
+            echo "unreal=true" >> "$GITHUB_OUTPUT"; echo "-> build needed"
+          else
+            echo "unreal=false" >> "$GITHUB_OUTPUT"; echo "-> no build-relevant change, build skipped"
+          fi
+
   build:
-    # Public repository: never run fork PRs on the self-hosted machine (their code would run on this PC).
-    # Only PRs from branches of this repository, or a manual run by a maintainer, reach the runner.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: changes
+    # Public repository: never run fork PRs on the self-hosted machine (their code would run on this PC). The main guard is
+    # the repository setting that requires approval for every outside contributor's run.
+    if: needs.changes.outputs.unreal == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, Windows, unreal]
     timeout-minutes: 300
     defaults:
@@ -27,6 +55,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
+          clean: false   # keep Intermediate/Binaries from the last run so the build is incremental
 
       - name: Wait until no editor, measurement or build is running
         run: |
