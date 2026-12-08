@@ -2,6 +2,7 @@
 
 팀 전원이 따르는 Git 작업 방법이다. 2026-12-08부터 `main`은 보호되어 있어 **PR로만** 합칠 수 있다.
 자세한 규칙 원문은 개발 작업 규칙 개정안 3-7(브랜치·커밋)에 있다. 이 문서는 실제로 쓰는 방법만 담는다.
+**그림이 들어간 HTML 판:** 같은 폴더의 `GitWorkflowGuide.html`을 더블클릭해 브라우저로 연다.
 
 ---
 
@@ -141,6 +142,7 @@ git merge-tree --write-tree --name-only origin/main HEAD        # 종료 코드 
 | 언제부터 고장났는지 찾고 싶다 | "깃 보조 기능" 탭 → bisect 시작 (에디터·빌드 중에는 막힘, 길게 볼 땐 worktree에서) |
 | rebase 뒤 내용이 그대로인지 보고 싶다 | "깃 보조 기능" → rebase 전후 비교 (range-diff) |
 | 빌드·측정 중인데 다른 브랜치를 작업해야 한다 | "작업 폴더 · 복구" → worktree 추가 → 그 폴더에서 작업 (원래 폴더 파일은 그대로) |
+| 검사가 "cancelled"·"The operation was canceled"로 끝남 | 같은 브랜치에 바로 다음 push가 와서 옛 실행이 자동 취소된 것(정상). 새 커밋으로 다시 돈 실행의 결과를 본다 |
 | 작업 기록(WorkLog)만 올린다 | `Document/WorkLogUpload<순번>` 새 브랜치로 PR (8-1) |
 
 ---
