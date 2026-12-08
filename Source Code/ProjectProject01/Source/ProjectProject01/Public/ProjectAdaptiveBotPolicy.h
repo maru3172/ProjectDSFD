@@ -144,7 +144,7 @@ inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.
 // Wait in front of a closed working shutter before opening it: a human beat (.6 x reaction, at least .25 s). Survivor bot
 // team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0). Level 3 1.5x and 3x were tried for S3
 // 60-65 (55.0%, 43.3% vs 55.0% at 1x) and reverted. It still opens them.
-inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,1.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,2.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
 // Survivor bot team only (user, 2026-12-06): walk and sprint speed scale by level - the S-cell balance knob, as parked bodies
 // are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
 // ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
