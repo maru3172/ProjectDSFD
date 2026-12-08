@@ -51,9 +51,26 @@ git pull --ff-only
 
 ## 3. 사용 방법 — Git 관리 도구 하나로
 
-`Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/Start-GitManager.cmd` 더블클릭.
+`Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/Start-GitManager.cmd`를 **Windows 탐색기에서** 더블클릭.
+텍스트로 열린다면 VS Code·Rider·Visual Studio 같은 편집기나 GitHub 웹에서 연 것이다. 탐색기에서 폴더를 열고 더블클릭한다(처음 한 번은 빌드로 10–30초 뒤 "ProjectDFSD · Git 관리" 창이 뜬다).
 PR 관련 기능은 GitHub CLI 로그인이 필요하다(처음 한 번: `gh auth login`).
 
+
+**쉬운 작업 (첫 화면) — 대부분 이것만 쓰면 된다.** 위에 지금 브랜치·바뀐 파일·안 올린 커밋과 **다음 할 일 ▶**이 나온다. 그 번호의 버튼을 누른다.
+
+| 버튼 | 하는 일 |
+|---|---|
+| ① 최신 받기 | 원격 정보를 받는다. main에 있으면 main을 최신으로 (병합 커밋 없이) |
+| ② 새 작업 시작 | 최신 main에서 새 브랜치. 다음 순번 이름을 제안하고 이미 쓴 이름은 막는다. 바뀐 파일은 같이 옮겨 간다 |
+| ③ 저장하기 (커밋) | 아래 목록에서 **체크한 파일만** 커밋. 메시지는 영어 한 줄. Saved·Binaries·Intermediate는 처음부터 체크 해제 |
+| ④ 올리기 (push) | 작업 브랜치를 원격에 올린다 (main 거부, 강제 푸시 없음) |
+| ⑤ PR 만들기 | 작업 브랜치 → main PR. 이미 있으면 알려 준다 |
+| ⑥ 검사 · 승인 · 합치기 | 막힌 이유(검사 진행·실패, 승인 대기, 뒤처짐, 충돌)와 할 일을 알려 주고, 조건이 되면 Rebase and merge |
+| 팀원 PR 검토하기 | 검토할 팀원 PR 목록 → PR 탭에서 변경 파일 보기 → 검토 승인 |
+
+나머지 기능(10개 탭)은 아래쪽 **"고급 기능 보기"**를 체크하면 나타난다. 모든 창은 크기를 바꿀 수 있다.
+
+**고급 기능 (10개 탭)**
 | 할 일 | 탭 | 버튼 |
 |---|---|---|
 | 브랜치 만들기 | 브랜치 | 새 브랜치 — 이름은 `Develop/<영역><순번>` (문서는 `Document/<영역><순번>`), **PR마다 새 이름** (8-1) |
@@ -79,6 +96,26 @@ PR 관련 기능은 GitHub CLI 로그인이 필요하다(처음 한 번: `gh aut
 | 검토 | 승인됨 / 검토 필요 | 팀원 PR은 승인돼야 합칠 수 있음 |
 
 ---
+
+### 3-1. GitHub Desktop을 쓸 때
+
+**PR 열기**
+1. 오른쪽 위 **Fetch origin** → 위쪽 가운데 **Current branch**에서 작업 브랜치(예: `Document/GameDesign2`) 선택.
+2. 메뉴 **Branch → Create pull request** (`Ctrl+R`; 새 버전은 **Branch → Preview pull request** → **Create pull request**).
+3. 브라우저에서 **base: `main` ← compare: 작업 브랜치**인지 확인 → 제목(영어) → **Create pull request**.
+4. 검사가 끝나면 관리자에게 승인 요청.
+
+**새 작업 시작:** **Fetch origin** → **Current branch → New branch** → 이름은 8-1 형식, **Create branch based on…**은 `main`.
+
+**3-way 병합이 생기는 버튼 — 누르지 않는다**
+
+| 누르지 않는다 | 대신 |
+|---|---|
+| **Branch → Merge into current branch…** | **Branch → Rebase current branch…** → `main` |
+| 작업 브랜치의 **Update from main** | 위와 같이 **Rebase current branch** |
+| `main`에서 커밋하고 **Push origin** | 작업 브랜치를 먼저 만들고 그 브랜치에서 커밋 |
+
+명령을 쳐야 할 때는 **Repository → Open in Command Prompt**(또는 Git Bash)로 창을 열어 붙여 넣는다.
 
 ## 4. 자동 검사
 
@@ -129,12 +166,48 @@ git merge-tree --write-tree --name-only origin/main HEAD        # 종료 코드 
 
 ---
 
+### 5-4. 3-way 병합이 필요해 보일 때 — 이렇게 푼다
+
+3-way 병합이 꼭 필요한 상황은 사실상 없다. 충돌은 내 PC에서 rebase하며 풀고, 어려우면 Squash로 합친다. "선형 이력" 규칙을 끄거나 병합 커밋으로 합치지 않는다.
+
+| 상황 | 조치 |
+|---|---|
+| 충돌로 "Rebase and merge"가 막힘 (가장 흔함) | 내 PC에서 rebase하며 풀고, 결과를 **순번을 올린 새 브랜치**로 올려 새 PR. 옛 PR은 Close |
+| 커밋이 많아 rebase마다 충돌이 반복 | PR에서 **Squash and merge** (커밋 하나로, 병합 커밋 없음) · 8-4 rerere 켜기 |
+| 에셋(.uasset·.umap) 충돌 | 섞을 수 없다 → 고친 사람과 상의해 한쪽을 고른다 · 다음부터 LFS lock |
+| 여러 사람이 같이 쓰는 브랜치 | rebase하면 다른 사람 이력이 어긋난다 → **Squash and merge**, 이후 한 브랜치 한 사람 |
+
+```bash
+git fetch
+git switch Develop/<영역>
+git rebase origin/main              # 충돌이 나면 멈춤 → 파일을 고친 뒤
+git add <고친 파일>
+git rebase --continue               # 또 나면 반복, 꼬이면 git rebase --abort 로 시작 전으로
+git switch -c Develop/<영역>2       # 고친 결과를 새 이름으로
+git push -u origin Develop/<영역>2  # → 새 PR
+
+# 에셋 충돌 (rebase 중): 어느 쪽을 남길지
+git checkout --theirs <에셋 파일>   # 내 작업 쪽 (rebase 중에는 theirs = 내 커밋)
+git checkout --ours   <에셋 파일>   # main 쪽
+git add <에셋 파일>
+git rebase --continue
+```
+GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파일을 고치고 **Continue rebase**.
+
 ## 6. 상황별 대처
 
 | 상황 | 이렇게 |
 |---|---|
 | 내 PR이 "Merging is blocked (승인 필요)" | 자기 PR은 GitHub가 자기 승인을 막는다 → 팀원에게 검토·승인 요청 (관리자는 예외로 합칠 수 있음) |
-| 팀원 PR이 왔다 | 바뀐 파일·검사 결과를 보고 괜찮으면 "검토 승인" |
+| 누가 승인할 수 있나 | 쓰기 권한이 있는 사람 중 **PR을 올린 사람 말고 1명**: `maru3172`(관리자) · `isidore0` · `GHDsw` · `BAEKGYEONGCHEOL`. 서로 검토해 주고, 합치기는 각자. 자기 PR은 스스로 승인할 수 없다 |
+| "Awaiting requested review from …" | 그 사람에게 검토를 요청해 둔 상태. 그 사람이 Approve하면 사라진다 |
+| Review changes 버튼이 안 보인다 | **Files changed** 탭 오른쪽 위(새 화면은 "Submit review"). 창이 좁으면 접혀 있다. 자기 PR이면 Approve가 막혀 있다 |
+| Approve · Comment · Request changes | 합쳐도 됨 / 의견만 / 고쳐야 함(합치기 막힘). Request changes를 받으면 **같은 브랜치**에 고쳐 push → 같은 PR에 반영 → 다시 승인 (새 PR 아님) |
+| 커밋에 "A authored and B committed" | 정상. Rebase and merge를 누른 사람이 커미터로 남는다. 작성자(기여 기록)는 그대로 |
+| 팀원 PR이 왔다 (승인하는 쪽) | PR 화면 → **Files changed**에서 변경 확인 → 오른쪽 위 **Review changes** → **Approve** → **Submit review**. 도구에서는 변경 파일 보기 → 검토 승인 |
+| "쓰기 권한이 있는 검토자의 경우 최소 1개의 승인 검토가 필요합니다" | 쓰기 권한이 있는 팀원 1명의 승인이 필요하다는 뜻. 팀원 PR은 관리자가 승인, 자기 PR은 팀원에게 요청(관리자는 예외 병합 가능) |
+| PR에 "This branch is out-of-date with the base branch" | **"Update branch" 옆 화살표(▼) → "Update with rebase"**. 화살표 없이 "Update branch"는 병합 커밋을 만든다 |
+| `main`에 push했다가 `GH006: Protected branch update failed` | 보호가 정상으로 막은 것 → 6-1 |
 | 승인 뒤 새 커밋을 올렸다 | 이전 승인은 무효가 된다 → 다시 승인 받기 |
 | 리뷰 댓글이 남아 있다 | 대화를 해결(Resolve)해야 합칠 수 있다 |
 | 언리얼 빌드가 "대기"로 오래 있음 | 빌드 서버가 에디터·측정이 끝나기를 기다리는 중 → 기다리기 |
@@ -147,6 +220,23 @@ git merge-tree --write-tree --name-only origin/main HEAD        # 종료 코드 
 
 ---
 
+### 6-1. main에 직접 push가 거절됐을 때
+
+커밋은 사라지지 않고 내 PC에 그대로 있다. 커밋을 작업 브랜치로 옮겨 PR로 올리고, 로컬 main은 원격 main으로 맞춘다.
+```bash
+git config --local pull.ff only          # 처음 한 번
+git fetch
+git log --oneline origin/main..HEAD      # 내 커밋 확인
+git diff --name-only origin/main...HEAD  # 2-1의 에셋 6개가 보이면 멈추고 관리자에게
+git switch -c Develop/<영역>             # 내 커밋을 새 작업 브랜치에 (파일은 그대로)
+git push -u origin Develop/<영역>
+git branch -f main origin/main           # 로컬 main을 원격 main으로 (커밋은 위 브랜치에 남음)
+```
+1. GitHub(또는 GitHub Desktop의 Create pull request)에서 `Develop/<영역>` → `main` PR을 연다.
+2. 검사가 끝나면 관리자가 승인 → **Rebase and merge**. "out-of-date"가 뜨면 **Update with rebase**.
+3. 합친 뒤 내 PC를 최신으로: 다른 브랜치에 있는 상태에서 `git branch -f main origin/main` → 2-1의 `git checkout origin/main -- (에셋 6개)` → `git switch main` → `git status`가 깨끗하면 끝.
+4. 다음 작업은 순번을 올린 새 브랜치(`Develop/<영역>2`)를 최신 main에서.
+
 ## 7. 하지 않는 것
 
 - `main`에 직접 푸시, 강제 푸시(`--force`)
@@ -155,6 +245,7 @@ git merge-tree --write-tree --name-only origin/main HEAD        # 종료 코드 
 - `git add -A`로 한꺼번에 담기 (바꾼 파일만 골라 담기)
 - `Saved`·`Binaries`·`Intermediate`·`DerivedDataCache` 커밋
 - 에셋을 잠그지 않고 여럿이 동시에 고치기
+- "Update branch"(화살표 없이)·GitHub Desktop "Merge into current branch"·"Update from main" — 병합 커밋이 생긴다
 
 ---
 
