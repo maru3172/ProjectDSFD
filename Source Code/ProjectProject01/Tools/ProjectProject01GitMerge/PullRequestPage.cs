@@ -53,7 +53,7 @@ internal sealed partial class ManagerForm
 {
     private readonly DataGridView pullRequests = Grid();
     private readonly TextBox pullRequestDetails = new() { Multiline = true, Dock = DockStyle.Fill, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false };
-    private readonly Label pullRequestStatus = new() { Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, 38), Text = "새로고침을 누르면 GitHub 상태를 읽습니다." };
+    private readonly Label pullRequestStatus = new() { Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, S(38)), Text = "새로고침을 누르면 GitHub 상태를 읽습니다." };
     private const string RunnerTask = "GitHub Actions Runner (ProjectDSFD unreal)", BuildWorkflow = "unreal-build.yml";
     private string? ghLogin;
 
