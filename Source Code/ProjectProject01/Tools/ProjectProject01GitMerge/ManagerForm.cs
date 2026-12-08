@@ -167,6 +167,7 @@ internal sealed partial class ManagerForm : Form
         treeLayout.Controls.Add(worktrees, 0, 1); treePage.Controls.Add(treeLayout);
 
         BuildPullRequestPage();
+        BuildGitHelperPage();
         var advancedPage = Page("추가 Git 명령"); var advancedLayout = Flow(); advancedLayout.Dock = DockStyle.Top; advancedLayout.Height = 100;
         advancedLayout.Controls.Add(new Label { Text = "git", Width = 28, TextAlign = ContentAlignment.MiddleLeft }); advancedLayout.Controls.Add(advanced);
         advancedLayout.Controls.Add(Button("명령 실행", Advanced)); advancedPage.Controls.Add(advancedLayout);
