@@ -98,6 +98,7 @@ html { scroll-behavior: smooth; }
     <a href="#rejected">9-1. main push 거절</a>
     <a href="#dont">10. 하지 않는 것</a>
     <a href="#issues">10-1. 이슈 · 라벨</a>
+    <a href="#issue-howto">10-2. 이슈 쓰는 법</a>
     <a href="#admin">11. 관리자용</a>
   </nav>
 
@@ -532,6 +533,46 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
           <tr><td>PR 양식</td><td>PR을 열면 제목 형식(<code>&lt;타입&gt;(&lt;영역&gt;): &lt;제목&gt;</code>), 무엇을·왜, 연결된 이슈, 확인 목록이 미리 채워집니다</td></tr>
           <tr><td>자동 병합</td><td>PR 화면 <b>Enable auto-merge → Rebase and merge</b>: 승인과 검사가 다 끝나는 순간 저절로 합쳐집니다</td></tr>
           <tr><td>뒤처진 PR</td><td><b>Update branch</b> 버튼이 항상 보입니다 → 옆 ▼ → <b>Update with rebase</b></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="issue-howto">
+      <h2><span class="num">10-2</span>이슈 쓰는 법 — 처음부터 끝까지</h2>
+      <p>예: "M5 승률이 낮다"를 이슈로 올려 고치고 닫기까지.</p>
+      <h3>① 이슈 만들기</h3>
+      <ol class="steps">
+        <li>저장소 → <b>Issues</b> 탭 → 초록 <b>New issue</b>.</li>
+        <li>양식을 고른다: <b>작업</b>(만들기·고치기·정리) / <b>버그</b>(잘못된 동작·크래시·빌드 실패) / <b>밸런스 칸</b>(승률표 칸). 안 맞으면 아래쪽 <b>Blank issue</b>.</li>
+        <li>제목은 <code>[작업]</code>·<code>[버그]</code>·<code>[밸런스]</code> 뒤에 한 줄로. 예: <code>[밸런스] M5 생존자 승률 15.0%</code></li>
+        <li>양식 칸을 채운다(빨간 * 는 꼭). 밸런스 칸은 측정 이름·결과·목표·오차·바꿀 손잡이와 이유.</li>
+        <li>오른쪽 칸: <b>Assignees</b> 맡을 사람(나면 <i>assign yourself</i>) · <b>Labels</b> 양식 라벨에 <code>영역: …</code> 하나 더 · <b>Projects</b> 작업 보드는 이미 들어가 있음 · <b>Milestone</b> 이번 주면 <b>Week 15</b>, 모르면 비움.</li>
+        <li><b>Create</b> → 이슈 번호(예: <code>#21</code>)가 생긴다.</li>
+      </ol>
+      <h3>② 보드에서 순서 정하기</h3>
+      <p>새 카드는 <b>Backlog</b>에 들어갑니다. 이번 주에 할 거면 <b>Ready</b>로 끌어 놓고, 카드를 눌러 <b>Priority</b>(P0 급함 · P1 이번 주 · P2 여유)와 <b>Size</b>(XS 몇 분 ~ XL 며칠)를 고릅니다.</p>
+      <h3>③ 작업 시작</h3>
+      <p>카드를 <b>In progress</b>로 옮기고 브랜치를 만듭니다(쉬운 작업 ② 또는 <code>git switch -c Develop/&lt;영역&gt;&lt;순번&gt; origin/main</code>). 진행 상황은 이슈 댓글로, 다른 이슈·PR은 <code>#번호</code>로 쓰면 링크가 됩니다.</p>
+      <h3>④ PR 열기</h3>
+      <p>PR 설명의 <b>연결된 이슈</b> 칸에 <code>Closes #21</code>(여러 개면 줄마다 하나). 이슈에 PR이 연결되면 카드가 <b>In review</b>로 저절로 옮겨집니다.</p>
+      <h3>⑤ 합치면 끝</h3>
+      <p>PR이 main에 합쳐지면 이슈가 <b>자동으로 닫히고</b> 카드가 <b>Done</b>으로 갑니다. 하지 않기로 한 일은 <b>Close issue ▾ → Close as not planned</b>.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>질문</th><th>답</th></tr></thead>
+        <tbody>
+          <tr><td>PR 없이 끝난 일은?</td><td>결과를 댓글로 남기고 <b>Close issue</b></td></tr>
+          <tr><td>큰 일을 나누려면?</td><td>큰 이슈에서 <b>Create sub-issue</b>(하위 이슈)로 쪼갠다. 진행률이 부모 이슈에 보인다</td></tr>
+          <tr><td>다시 열어야 하면?</td><td><b>Reopen issue</b> → 카드가 In progress로 돌아온다</td></tr>
+          <tr><td>이슈 번호를 커밋에도?</td><td>커밋 꼬리말 <code>Refs: #21</code>(참고) 또는 <code>Resolves: #21</code>(합쳐지면 닫힘). 보통은 PR의 <code>Closes</code>로 충분</td></tr>
+          <tr><td>이번 주 진행률은?</td><td>Issues → <b>Milestones</b> → Week 15</td></tr>
+        </tbody>
+      </table></div>
+      <h3>그 밖에 자동으로 되는 것</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>상황</th><th>어떻게 되나 / 할 일</th></tr></thead>
+        <tbody>
+          <tr><td>push가 <b>"Push cannot contain secrets"</b>로 막힘</td><td>비밀값(토큰·비밀번호·API 키)이 든 커밋을 올리기 전에 막은 것. 화면의 파일·줄에서 비밀값을 지우고 다시 커밋(막힌 커밋은 아직 안 올라갔음). 진짜 비밀값이 아니면 관리자에게</td></tr>
+          <tr><td><b>dependabot</b>이 올린 <code>ci(...)</code> PR</td><td>Actions 새 버전 알림(매주 월요일). 검사 통과를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게</td></tr>
         </tbody>
       </table></div>
     </section>
