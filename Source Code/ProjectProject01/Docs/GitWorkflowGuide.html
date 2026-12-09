@@ -476,6 +476,8 @@ git worktree remove ../ProjectDSFD-wt-hotfix                               # 지
           <tr><td>커밋에 "A authored and B committed"</td><td>정상. Rebase and merge를 누른 사람이 커미터로 남는다. 작성자(기여 기록)는 그대로</td></tr>
           <tr><td>팀원 PR이 왔다 (승인하는 쪽)</td><td>PR 화면 → <b>Files changed</b> 탭에서 변경 확인 → 오른쪽 위 <b>Review changes</b> → <b>Approve</b> → <b>Submit review</b>. 도구에서는 변경 파일 보기 → 검토 승인</td></tr>
           <tr><td>PR에 "This branch is out-of-date with the base branch"</td><td><b>"Update branch" 옆 화살표(▼) → "Update with rebase"</b>. 화살표 없이 "Update branch"는 병합 커밋을 만든다. (Rebase and merge는 합칠 때 최신 main 위로 다시 얹으므로 관리자 예외 병합이면 생략 가능)</td></tr>
+          <tr><td>실수로 화살표 없이 "Update branch"를 눌렀다</td><td>PR 브랜치에 병합 커밋(<code>Merge branch 'main' into …</code>)이 생깁니다. <b>main에는 안 남습니다</b>(Rebase and merge가 빼고 일렬로 넣음). 그 브랜치를 PC에서 이어 쓰던 사람은 push가 거절되니, 강제 푸시 말고 <code>git fetch</code> → <code>git rebase origin/&lt;브랜치&gt;</code> → <code>git push</code>(아직 안 올린 내 커밋만 위에 얹힘)</td></tr>
+          <tr><td>push가 "rejected (non-fast-forward)"</td><td>누군가 같은 PR 브랜치를 먼저 바꿨습니다(Update branch 등). 위와 같이 <code>git fetch</code> → <code>git rebase origin/&lt;브랜치&gt;</code> → <code>git push</code>. <code>--force</code>는 쓰지 않습니다</td></tr>
           <tr><td><code>main</code>에 push했다가 <code>GH006: Protected branch update failed</code> · <code>Changes must be made through a pull request</code></td><td>보호가 정상으로 막은 것 → 아래 "main에 직접 push가 거절됐을 때"</td></tr>
           <tr><td>승인 뒤 새 커밋을 올렸다</td><td>이전 승인이 무효 → 다시 승인 받기</td></tr>
           <tr><td>리뷰 댓글이 남아 있다</td><td>대화를 해결(Resolve)해야 합칠 수 있다</td></tr>

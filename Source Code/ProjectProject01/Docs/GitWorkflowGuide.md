@@ -230,6 +230,8 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | 팀원 PR이 왔다 (승인하는 쪽) | PR 화면 → **Files changed**에서 변경 확인 → 오른쪽 위 **Review changes** → **Approve** → **Submit review**. 도구에서는 변경 파일 보기 → 검토 승인 |
 | "쓰기 권한이 있는 검토자의 경우 최소 1개의 승인 검토가 필요합니다" | 쓰기 권한이 있는 팀원 1명의 승인이 필요하다는 뜻. 팀원 PR은 관리자가 승인, 자기 PR은 팀원에게 요청(관리자는 예외 병합 가능) |
 | PR에 "This branch is out-of-date with the base branch" | **"Update branch" 옆 화살표(▼) → "Update with rebase"**. 화살표 없이 "Update branch"는 병합 커밋을 만든다 |
+| 실수로 화살표 없이 "Update branch"를 눌렀다 | PR 브랜치에 병합 커밋(`Merge branch 'main' into …`)이 생긴다. **main에는 안 남는다**(Rebase and merge가 빼고 일렬로 넣음). 그 브랜치를 PC에서 이어 쓰던 사람은 push가 거절되니, 강제 푸시 말고 `git fetch` → `git rebase origin/<브랜치>` → `git push`(아직 안 올린 내 커밋만 위에 얹힘) |
+| push가 "rejected (non-fast-forward)" | 누군가 같은 PR 브랜치를 먼저 바꿨다(Update branch 등). 위와 같이 `git fetch` → `git rebase origin/<브랜치>` → `git push`. `--force`는 쓰지 않는다 |
 | `main`에 push했다가 `GH006: Protected branch update failed` | 보호가 정상으로 막은 것 → 6-1 |
 | 승인 뒤 새 커밋을 올렸다 | 이전 승인은 무효가 된다 → 다시 승인 받기 |
 | 리뷰 댓글이 남아 있다 | 대화를 해결(Resolve)해야 합칠 수 있다 |

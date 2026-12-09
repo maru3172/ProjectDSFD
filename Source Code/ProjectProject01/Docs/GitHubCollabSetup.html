@@ -414,6 +414,7 @@ html { scroll-behavior: smooth; }
           <tr><td>dependabot PR에 커밋함</td><td>그 PR은 dependabot이 더 이상 관리하지 않는다(충돌 자동 해결 안 함). 고칠 게 있으면 따로 PR, 아니면 <code>@dependabot recreate</code></td></tr>
           <tr><td>Closed 경고 = 해결?</td><td>아니다. Auto-dismissed는 "위험 낮음"으로 닫은 것. Fixed만 고쳐진 것</td></tr>
           <tr><td>서버 도구 업데이트를 합침</td><td>저장소만 바뀐다. 서버 PC에서 <code>npm ci</code> · 빌드 · 재시작 전까지 옛 부품으로 돈다</td></tr>
+          <tr><td>PR에서 "Update branch"를 화살표 없이 누름</td><td>PR 브랜치에 병합 커밋(<code>Merge branch 'main' into …</code>)이 생긴다(12-09 PR #31). <b>main에는 안 남는다</b>: Rebase and merge가 병합 커밋을 빼고 일렬로 넣는다. 다만 그 브랜치를 PC에서 이어 쓰던 사람의 push가 거절된다 → 강제 푸시 말고 <code>git fetch</code> → <code>git rebase origin/&lt;브랜치&gt;</code>(아직 안 올린 내 커밋만 위에 얹힘) → <code>git push</code>. 다음부터 <b>▼ → Update with rebase</b></td></tr>
           <tr><td>큰 버전 업데이트</td><td>설정 방식이 바뀌어 빌드가 깨질 수 있다(12-09 Cloudflare 플러그인 2.x). 같은 큰 버전 안의 고친 판을 먼저 찾는다</td></tr>
         </tbody>
       </table></div>
