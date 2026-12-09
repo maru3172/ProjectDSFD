@@ -379,7 +379,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 | 이슈 만들기 | 저장소 → Issues → New issue → **작업 / 버그 / 밸런스 칸** 중 고르기(양식이 나옴). 빈 이슈도 됨 |
 | 라벨 | GitHub 기본 10개(bug, enhancement, documentation …)는 그대로 쓰고, 영역은 **`영역: <브랜치의 영역>`** (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 **자동으로** 붙는다(일부 영역만, 나머지는 직접) |
 | 보드 | **ProjectDSFD 작업 보드** (https://github.com/users/maru3172/projects/2, 이 저장소 전용). 칸: **Backlog**(언젠가) → **Ready**(이번 주) → **In progress**(브랜치 작업 중) → **In review**(PR 검사·승인 대기) → **Done**(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨진다. Priority(P0·P1·P2)·Size(XS–XL) 칸으로 우선순위와 크기를 적는다 |
-| 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
+| 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … (매주 월요일 자동 생성) 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
 | PR 양식 | PR을 열면 제목 형식(`<타입>(<영역>): <제목>`), "무엇을, 왜", "연결된 이슈", 확인 목록이 미리 채워진다 |
 | 자동 병합 | PR 화면의 **Enable auto-merge → Rebase and merge**: 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
 | 뒤처진 PR | PR 화면에 **Update branch** 버튼이 항상 보인다 → 옆 ▼ → **Update with rebase** |
@@ -429,6 +429,11 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 |---|---|
 | push가 **"Push cannot contain secrets"**로 막힘 | 비밀값(토큰·비밀번호·API 키)이 든 커밋을 GitHub이 올리기 전에 막은 것. 화면에 나온 파일·줄에서 비밀값을 지우고 다시 커밋(`git commit --amend` 또는 새 커밋, 막힌 커밋은 아직 안 올라갔음). 진짜 비밀값이 아니면 관리자에게 |
 | **dependabot**이 올린 `ci(...)` PR | 워크플로에서 쓰는 Actions의 새 버전 알림(매주 월요일). 다른 PR처럼 검사 통과를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게 |
+| **dependabot**이 올린 `fix(...)` PR | 협업 도구 부품에 보안 구멍이 알려져 고친 버전으로 올리는 PR(경고가 뜨면 바로). 검사 통과를 보고 승인 → 합치기. 합친 뒤 그 도구를 서버로 켜는 PC에서 `npm ci` → 빌드 → 다시 켜기 |
+| dependabot PR이 "main보다 뒤처짐" | PR에 댓글 `@dependabot rebase`. dependabot PR에는 직접 커밋하지 않는다(하면 dependabot이 손을 뗌) |
+| PR에 **Tools build** 검사가 붙음 | 협업 도구·Git 관리 도구 폴더를 바꾼 PR이면 GitHub 서버가 두 도구를 빌드해 본다. 실패하면 로그를 보고 고쳐 다시 push(필수 검사는 아님) |
+| 마일스톤 `Week N`이 저절로 생김 | 매주 월요일 09:00에 이번 주·다음 주 마일스톤이 자동으로 만들어진다. 손으로 만들 필요 없음 |
+| Security 탭 경고가 **Closed** | 이유를 본다: Fixed(고쳐짐) · Dismissed(사람이 닫음) · Auto-dismissed(개발용이라 위험 낮다고 GitHub이 닫음, 고친 건 아님). Open이 남은 문제 |
 
 ## 9. 관리자용 (빌드 서버 · 설정)
 

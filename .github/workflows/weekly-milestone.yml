@@ -1,0 +1,35 @@
+# Creates the weekly milestone ahead of time: every Monday 09:00 KST it makes "Week N+1" (Monday-Sunday, due that
+# Sunday) and also the current "Week N" if it is missing. Week numbers continue from Week 15 = 2026-12-07 ~ 12-13.
+name: Weekly milestone
+
+on:
+  schedule:
+    - cron: "0 0 * * 1" # Monday 00:00 UTC = 09:00 KST
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  milestone:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create this week's and next week's milestones if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          base=$(date -u -d "2026-12-07" +%s)
+          today=$(TZ=Asia/Seoul date +%F)
+          dow=$(TZ=Asia/Seoul date -d "$today" +%u)                     # 1 = Monday
+          monday=$(date -u -d "$today -$((dow-1)) days" +%F)
+          existing=$(gh api "repos/$REPO/milestones?state=all&per_page=100" --jq '.[].title')
+          for offset in 0 7; do
+            start=$(date -u -d "$monday +$offset days" +%F)
+            end=$(date -u -d "$start +6 days" +%F)
+            n=$(( 15 + ( $(date -u -d "$start" +%s) - base ) / 604800 ))
+            title="Week $n"
+            if echo "$existing" | grep -qx "$title"; then echo "$title exists"; continue; fi
+            gh api "repos/$REPO/milestones" -f title="$title" -f due_on="${end}T23:59:00Z" \
+              -f description="${n}주차 (${start:5} 월 ~ ${end:5} 일) 작업" --jq '"created \(.title) #\(.number)"'
+          done
