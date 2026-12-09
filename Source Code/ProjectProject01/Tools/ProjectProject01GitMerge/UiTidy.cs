@@ -86,7 +86,15 @@ internal sealed partial class ManagerForm
             more.Text = shown ? "접기 ▴" : $"더 보기 ▾ ({rare.Count})";
             if (rowRefreshers.TryGetValue(page, out var refresh)) foreach (var r in refresh) r();
         }
-        more.Click += (_, _) => { shown = !shown; Apply(); };
+        // Fold/unfold in one layout pass: each Visible change would otherwise re-lay out and repaint the whole page
+        // (user: "더보기 접기 누를때마다 아예 화면을 새로 렌더링하나보네").
+        more.Click += (_, _) =>
+        {
+            shown = !shown;
+            page.SuspendLayout(); foreach (var flow in flows) flow.SuspendLayout();
+            try { Apply(); }
+            finally { foreach (var flow in flows) flow.ResumeLayout(false); page.ResumeLayout(true); }
+        };
         home.Controls.Add(more); Apply();
     }
 
