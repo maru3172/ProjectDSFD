@@ -552,6 +552,15 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
         <div>잠그지 않은 에셋을 여럿이 동시에 고치기</div>
         <div>합친 브랜치로 다음 PR 올리기 (5장)</div>
         <div>"Update branch"(화살표 없이)·GitHub Desktop "Merge into current branch"·"Update from main" — 병합 커밋이 생긴다</div>
+        <div>빌드·테스트가 깨진 채 커밋, <code>--no-verify</code>로 검사 건너뛰기</div>
+        <div>비밀값(토큰·비밀번호·API 키) 커밋 — push가 막히고, 막히지 않아도 이력에 남는다</div>
+        <div>push한 커밋을 <code>amend</code>·rebase로 고쳐 쓰기, 이력 다시 쓰기(filter-repo 등) — 관리자와 상의</div>
+        <div>백업 없이 rebase·reset — 먼저 <code>git branch backup/&lt;날짜&gt;</code>, 잘못되면 <code>git reflog</code>로 되찾기</div>
+        <div><code>cherry-pick</code> — 같은 변경이 커밋 두 개로 생긴다. rebase를 쓴다</div>
+        <div>지난 커밋을 꺼내 본 상태(분리된 HEAD)에서 커밋</div>
+        <div>줄바꿈(CRLF/LF)·인코딩을 파일 전체에 걸쳐 바꾸기</div>
+        <div>무시된 파일을 <code>git add -f</code>로 억지로 넣기, 이유 없이 <code>.gitignore</code> 고치기</div>
+        <div><code>git config --global</code>·원격 주소 바꾸기(필요하면 이 저장소만 <code>--local</code>), 원격 브랜치 지우기(관리자가 정리), 이름 없는 stash 쌓아 두기(<code>git stash push -m "이유"</code>, 다 쓰면 정리)</div>
       </div>
     </section>
 
