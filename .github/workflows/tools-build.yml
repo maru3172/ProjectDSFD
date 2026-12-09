@@ -1,0 +1,66 @@
+# Builds the two team tools on GitHub-hosted runners when a PR or push changes them (not a required check; the Unreal
+# build PC is not used). CollaborationTool: npm ci + build. Git manager: dotnet build (its self-tests need a desktop).
+name: Tools build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Source Code/ProjectProject01/Tools/CollaborationTool/**"
+      - "Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/**"
+      - ".github/workflows/tools-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Source Code/ProjectProject01/Tools/CollaborationTool/**"
+      - "Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/**"
+      - ".github/workflows/tools-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: tools-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  collaboration-tool:
+    name: CollaborationTool (npm build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: "Source Code/ProjectProject01/Tools/CollaborationTool"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: |
+            Source Code/ProjectProject01/Tools/CollaborationTool
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "Source Code/ProjectProject01/Tools/CollaborationTool/package-lock.json"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Security audit (runtime packages)
+        run: npm audit --omit=dev --audit-level=high
+
+  git-manager:
+    name: Git manager (dotnet build)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: |
+            Source Code/ProjectProject01/Tools/ProjectProject01GitMerge
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - name: Build (warnings are errors)
+        shell: pwsh
+        run: dotnet build "Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/ProjectProject01GitMerge.csproj" -c Release -warnaserror --nologo

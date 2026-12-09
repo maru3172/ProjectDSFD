@@ -13,3 +13,18 @@ updates:
     commit-message:
       prefix: "ci"
       include: "scope"
+
+  # Team record tool (Tools/CollaborationTool): security updates only. open-pull-requests-limit 0 turns off routine
+  # version-update PRs; Dependabot security updates (repository setting) still open a PR when an alert has a fix.
+  - package-ecosystem: "npm"
+    directory: "/Source Code/ProjectProject01/Tools/CollaborationTool"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 0
+    labels:
+      - "영역: CollaborationTool"
+    commit-message:
+      prefix: "fix"
+      include: "scope"

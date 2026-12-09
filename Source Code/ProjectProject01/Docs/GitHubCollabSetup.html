@@ -80,17 +80,19 @@ html { scroll-behavior: smooth; }
   <header class="top">
     <div class="eyebrow">ProjectDSFD · 관리자용 · 2026-12-08 ~ 12-09</div>
     <h1>GitHub · CI · 협업 설정 기록</h1>
-    <p>PR과 자동 검사(CI)부터 빌드 서버, Git 관리 도구, 이슈·보드 자동화까지 — <b>지금 쓰는 법</b>, <b>처음부터 세팅하는 순서</b>, <b>앞으로의 규칙</b>, <b>어떻게 해 왔는지</b>, <b>다음 협업 때 체크리스트</b>. 팀원용 사용법은 "DSFD Git 작업 가이드".</p>
+    <p>PR과 자동 검사(CI)부터 빌드 서버, Git 관리 도구, 이슈·보드 자동화까지 — <b>지금 쓰는 법</b>, <b>처음부터 세팅하는 순서</b>, <b>앞으로의 규칙</b>, <b>어떻게 해 왔는지</b>, <b>다음 협업 때 체크리스트</b>. 게임 내용(밸런스 등)은 빼고 협업 · 자동화 · 세팅 · 편의 기능만 담아, <b>다른 프로젝트에 그대로 옮겨 쓸 수 있게</b> 했습니다(3-1장). 팀원용 사용법은 "DSFD Git 작업 가이드".</p>
   </header>
 
   <nav class="toc" aria-label="목차">
     <a href="#now">1. 지금 쓰는 법</a>
     <a href="#arch">2. 전체 구성</a>
     <a href="#setup">3. 처음부터 세팅 순서</a>
+    <a href="#move">3-1. 다른 프로젝트로 옮기기</a>
     <a href="#rules">4. 앞으로의 규칙</a>
     <a href="#history">5. 어떻게 해 왔나</a>
     <a href="#next">6. 다음 협업 체크리스트</a>
     <a href="#ref">7. 설정 위치 · 조심할 것</a>
+    <a href="#skip">8. 안 쓰는 것 · 나중에 볼 것</a>
   </nav>
 
   <main>
@@ -137,7 +139,11 @@ html { scroll-behavior: smooth; }
           <tr><td>빌드 서버 켜 두기</td><td>러너 창은 최소화(닫으면 꺼짐). 꺼졌으면 도구 "빌드 서버 켜기" 또는 <code>schtasks /Run /TN "GitHub Actions Runner (ProjectDSFD unreal)"</code></td></tr>
           <tr><td>팀원 빌드 PC 등록</td><td>도구 "팀원 빌드 서버 등록 토큰"(1시간) → 팀원이 <code>RegisterBuildRunner.ps1 -Token … -Login …</code></td></tr>
           <tr><td>외부인 PR</td><td>변경을 먼저 읽고 "외부 기여자 실행 승인"(그 코드가 빌드 PC에서 돈다)</td></tr>
-          <tr><td>매주 월요일</td><td>다음 주 마일스톤 <code>Week N+1</code> 만들기(기한 그 주 일요일), 보드 Ready 정리, dependabot PR 확인</td></tr>
+          <tr><td>매주 월요일</td><td>보드 Ready 정리, 지난주 Done 확인, dependabot PR 처리. 다음 주 마일스톤은 <b>자동</b>(09:00 KST, Weekly milestone)</td></tr>
+          <tr><td>dependabot PR</td><td>두 종류: Actions 버전 PR(매주 월요일, <code>ci(deps): …</code>) · 협업 도구 보안 PR(경고가 뜨면 바로, <code>fix(…)</code>). 검사 통과 보고 Approve → Rebase and merge. <b>직접 커밋하지 않기</b>(하면 dependabot이 손을 뗌). main보다 뒤처지면 댓글 <code>@dependabot rebase</code>. 이 버전을 건너뛰려면 <code>@dependabot ignore this major version</code>. "compatibility score"는 다른 저장소 통계라 참고만</td></tr>
+          <tr><td>보안 경고</td><td>Security → Dependabot alerts. <b>Open</b> = 남은 문제, <b>Closed</b>는 이유를 본다: Fixed(고쳐짐) · Dismissed(사람이 닫음) · Auto-dismissed(개발용이라 위험 낮다고 GitHub이 닫음, 고친 건 아님). 보안 PR이 안 오는 경고는 이슈(버그 양식)로 열고 고친다</td></tr>
+          <tr><td>협업 도구 서버</td><td>Daybook(<code>Tools/CollaborationTool</code>)은 관리자 PC에서 켜서 팀이 접속하는 서버. 부품이 바뀐 PR을 합친 뒤엔 그 PC에서 최신 main → <code>npm ci</code> → <code>npm run build</code> → 서버 다시 켜기(안 하면 옛 부품으로 돈다)</td></tr>
+          <tr><td>문제가 생기면</td><td>이슈로 연다(양식, 영역 라벨, Week N, 보드). 원인이 같은 여러 건은 부모 이슈 하나 + 하위 이슈(Create sub-issue, 부모에서 진행률이 보임). 고치는 PR에 <code>Closes #번호</code></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -195,6 +201,17 @@ html { scroll-behavior: smooth; }
         </div>
         <figcaption>보드 자동화(위 다섯 줄)는 보드의 ⋯ → Workflows에서, 라벨·업데이트 PR은 저장소 파일(.github)로, 푸시 막기는 저장소 보안 설정으로 켰습니다.</figcaption>
       </figure>
+      <h3>그 밖에 저절로 도는 것 (GitHub 서버, 빌드 PC 안 씀)</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>이름</th><th>언제</th><th>하는 일</th><th>파일 · 설정</th></tr></thead>
+        <tbody>
+          <tr><td>Tools build</td><td>두 도구 폴더가 바뀐 PR · push</td><td>협업 도구 <code>npm ci</code> + <code>npm run build</code> + 실행 부품 보안 검사(high 이상이면 실패), Git 관리 도구 <code>dotnet build</code>(경고도 실패). 필수 검사는 아님</td><td><code>.github/workflows/tools-build.yml</code></td></tr>
+          <tr><td>Weekly milestone</td><td>매주 월요일 09:00 KST (수동 실행 가능)</td><td>이번 주·다음 주 <code>Week N</code>이 없으면 만든다(월~일, 기한 일요일, Week 15 = 12-07 기준)</td><td><code>.github/workflows/weekly-milestone.yml</code></td></tr>
+          <tr><td>Dependabot 버전 업데이트</td><td>매주 월요일</td><td>워크플로의 Actions 새 버전 PR (<code>영역: Build</code>)</td><td><code>.github/dependabot.yml</code> (github-actions)</td></tr>
+          <tr><td>Dependabot 보안 업데이트</td><td>경고가 뜨면 바로</td><td>협업 도구 부품에 고친 판이 있으면 PR (<code>영역: CollaborationTool</code>). 평소 버전 PR은 끔</td><td><code>.github/dependabot.yml</code> (npm, <code>open-pull-requests-limit: 0</code>) + Settings → Advanced Security → Dependabot security updates</td></tr>
+          <tr><td>Dependabot 경고</td><td>늘</td><td>쓰는 부품에 보안 구멍이 알려지면 Security 탭에 경고</td><td>Settings → Advanced Security → Dependabot alerts</td></tr>
+        </tbody>
+      </table></div>
     </section>
 
     <section id="setup">
@@ -231,16 +248,56 @@ html { scroll-behavior: smooth; }
         <tbody>
           <tr><td>① 병합 설정</td><td>Settings → General → Pull Requests: Merge commit <b>끔</b>, Rebase · Squash 켬, Always suggest updating PR branches 켬, Allow auto-merge 켬, Automatically delete head branches <b>끔</b>(PR마다 새 브랜치 이름)</td></tr>
           <tr><td>② LFS</td><td><code>.gitattributes</code>에 <code>*.uasset</code> <code>*.umap</code> filter=lfs. 이미 일반 파일로 들어간 에셋은 LFS로 옮기는 커밋 하나(팀원은 한 번 <code>git checkout origin/main -- &lt;파일&gt;</code> 후 pull)</td></tr>
-          <tr><td>③ 가벼운 검사</td><td><code>.github/workflows/repo-checks.yml</code> (GitHub 서버, PR·push 때, 같은 PR 옛 실행 자동 취소)</td></tr>
+          <tr><td>③ 가벼운 검사</td><td><code>.github/workflows/repo-checks.yml</code> (GitHub 서버, PR·push 때, 같은 PR 옛 실행 자동 취소). 도구가 있으면 <code>tools-build.yml</code>(도구 폴더가 바뀔 때만 빌드, 필수 검사 아님)</td></tr>
           <tr><td>④ 빌드 PC</td><td><code>C:\actions-runner</code>, 라벨 <code>unreal</code> + <code>unreal-&lt;로그인&gt;</code>, 작업 스케줄러 "GitHub Actions Runner (ProjectDSFD unreal)" 로그온 시작. 팀원 PC는 <code>Tools/BuildGuard/RegisterBuildRunner.ps1</code></td></tr>
           <tr><td>⑤ 언리얼 빌드</td><td><code>.github/workflows/unreal-build.yml</code>: changes(경로·라벨 <code>unreal-build</code>·수동) → route(작성자 PC 먼저) → build(<code>clean: false</code>, 에디터·측정 대기, SafeBuild, 단위 테스트, 포크 PR 제외). 비밀값 <code>RUNNER_STATUS_TOKEN</code>(Administration: Read-only, 저장소 하나) — <b>아직 안 넣음</b>, 없으면 켜진 아무 PC로</td></tr>
           <tr><td>⑥ 외부인</td><td>Settings → Actions → General: Require approval for <b>all external contributors</b></td></tr>
           <tr><td>⑦ 첫 PR</td><td>작은 PR 하나로 checks · build가 한 번 돌게 한다(build는 워크플로 파일이 바뀌니 실제로 돈다)</td></tr>
           <tr><td>⑧ main 보호</td><td>Settings → Branches: 필수 검사 <code>checks</code> <code>build</code> + 최신 기준(strict), 승인 1명 + 새 커밋 시 무효, 대화 해결, 선형 이력, 강제 푸시·삭제 금지, 관리자 예외(Do not allow bypassing 끔)</td></tr>
-          <tr><td>⑨ 협업</td><td>라벨(기본 10 + <code>영역: …</code>), 마일스톤 <code>Week N</code>, <code>.github</code> 양식·labeler·dependabot PR, 보드 만들기·연결 → <b>칸 먼저</b>(Backlog·Ready·In progress·In review·Done) → Workflows → 공개 범위·팀원 Write</td></tr>
-          <tr><td>⑩ 보안 · 문서</td><td>Settings → Advanced Security: Secret Protection + Push protection. 가이드(<code>Docs/GitWorkflowGuide.*</code>), 인수인계(<code>Docs/BuildRunnerHandover.md</code>), Git 관리 도구(<code>Tools/ProjectProject01GitMerge</code>)</td></tr>
+          <tr><td>⑨ 협업</td><td>라벨(기본 10 + <code>영역: …</code>, 새 영역은 브랜치 이름과 같게 추가), 마일스톤 <code>Week N</code>(<code>weekly-milestone.yml</code>이 매주 만듦, 시작 주 번호만 고침), <code>.github</code> 양식·labeler·dependabot PR, 보드 만들기·연결 → <b>칸 먼저</b>(Backlog·Ready·In progress·In review·Done) → Workflows → 공개 범위·팀원 Write. 보드를 명령으로 만들려면 GitHub CLI에 보드 권한을 한 번 받는다: PowerShell에서 <code>gh auth refresh -s project</code></td></tr>
+          <tr><td>⑩ 보안 · 문서</td><td>Settings → Advanced Security: <b>켬</b> — Secret Protection + Push protection, Dependabot alerts, Dependabot security updates, Security advisories(기본). <b>꺼 둠</b> — Code scanning(언리얼 전체 빌드가 필요), Security policy · Private vulnerability reporting(외부 기여용, 선택). 켜자마자 옛 경고가 한꺼번에 뜰 수 있다(12-09: 75건). 가이드(<code>Docs/GitWorkflowGuide.*</code>), 인수인계(<code>Docs/BuildRunnerHandover.md</code>), 이 기록(<code>Docs/GitHubCollabSetup.html</code>), Git 관리 도구(<code>Tools/ProjectProject01GitMerge</code>). HTML 문서는 더블클릭으로 열리고, 공유 페이지로도 올려 두면 링크로 볼 수 있다(처음엔 비공개, Share로 공유)</td></tr>
         </tbody>
       </table></div>
+    </section>
+
+    <section id="move">
+      <h2><span class="num">03-1</span>다른 프로젝트로 옮기기 — 가져갈 것 · 바꿀 값</h2>
+      <p>아래 파일을 새 저장소의 같은 위치로 복사하고, 표의 값만 바꾼 뒤 3장 순서대로 켜면 됩니다. 엔진·게임 내용과 무관한 협업·자동화는 그대로 쓰고, 엔진에 붙은 부분(빌드)만 바꿉니다.</p>
+      <h3>가져갈 파일</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>파일</th><th>무엇</th><th>그대로?</th></tr></thead>
+        <tbody>
+          <tr><td><code>.github/workflows/repo-checks.yml</code></td><td>가벼운 검사(LFS · 100MB · 빌드 폴더 · 비밀값)</td><td>거의 그대로. 빌드 폴더 목록만 엔진에 맞게</td></tr>
+          <tr><td><code>.github/workflows/unreal-build.yml</code></td><td>필요할 때만 언리얼 빌드 + 단위 테스트, 작성자 PC 먼저</td><td>언리얼이면 값만 바꿈. 유니티면 이 파일 대신 유니티 빌드 워크플로를 새로(같은 구조: changes → route → build)</td></tr>
+          <tr><td><code>.github/workflows/labeler.yml</code> + <code>.github/labeler.yml</code></td><td>영역 라벨 자동</td><td>워크플로는 그대로, 경로 규칙(<code>labeler.yml</code>)은 새 폴더 구조에 맞게</td></tr>
+          <tr><td><code>.github/workflows/tools-build.yml</code></td><td>도구 빌드 검사</td><td>도구가 있으면 경로만 바꿈, 없으면 빼기</td></tr>
+          <tr><td><code>.github/workflows/weekly-milestone.yml</code></td><td>주간 마일스톤 자동</td><td>시작 날짜와 주 번호만 바꿈</td></tr>
+          <tr><td><code>.github/dependabot.yml</code></td><td>Actions 버전 PR + 부품 보안 PR</td><td>github-actions 항목은 그대로, npm 등은 새 폴더에 맞게</td></tr>
+          <tr><td><code>.github/ISSUE_TEMPLATE/</code> (작업 · 버그 · 프로젝트별 양식, <code>config.yml</code>)</td><td>이슈 양식</td><td>영역 목록 · 보드 번호 · 가이드 주소 바꿈. 프로젝트 전용 양식(여기선 밸런스 칸)은 새 프로젝트에 맞게 새로</td></tr>
+          <tr><td><code>.github/pull_request_template.md</code></td><td>PR 양식</td><td>그대로</td></tr>
+          <tr><td><code>Tools/BuildGuard/</code> (<code>SafeBuild.ps1</code>, <code>BuildStepGuard.ps1</code>, <code>BlockSourceEditsDuringBuild.ps1</code>, <code>RegisterBuildRunner.ps1</code>)</td><td>빌드 중 편집 막기 · 안전 빌드 · 빌드 PC 등록</td><td>언리얼 프로젝트면 경로·저장소 이름만 바꿈</td></tr>
+          <tr><td><code>Tools/ProjectProject01GitMerge/</code></td><td>Git 관리 도구(쉬운 화면, PR · 검사 · 승인 · 병합, worktree, bisect 등)</td><td>폴더째 복사. 저장소는 스스로 찾음. 빌드 서버 작업 이름만 확인</td></tr>
+          <tr><td><code>Docs/GitWorkflowGuide.md/.html</code>, <code>Docs/BuildRunnerHandover.md</code>, 이 파일</td><td>팀 가이드 · 빌드 서버 인수인계 · 관리자 기록</td><td>저장소 주소 · 보드 주소 · 영역 이름만 바꿈</td></tr>
+          <tr><td>개발작업규칙 개정안(언리얼 · 유니티) 3-7</td><td>브랜치 · 커밋 · 병합 · PR · CI · 이슈 규칙</td><td>그대로(엔진별 문서가 따로 있음)</td></tr>
+        </tbody>
+      </table></div>
+      <h3>프로젝트마다 바꿀 값</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>값</th><th>지금 (ProjectDSFD)</th><th>있는 곳</th></tr></thead>
+        <tbody>
+          <tr><td>저장소 · 계정</td><td><code>maru3172/ProjectDSFD</code></td><td><code>RegisterBuildRunner.ps1</code>(<code>-Repository</code>), <code>config.yml</code> 가이드 주소, 문서</td></tr>
+          <tr><td>프로젝트 폴더</td><td><code>Source Code/ProjectProject01</code></td><td><code>unreal-build.yml</code>(경로 필터 · SafeBuild · Saved/Logs), <code>tools-build.yml</code>, <code>labeler.yml</code>, <code>dependabot.yml</code></td></tr>
+          <tr><td>.uproject · 엔진</td><td><code>ProjectDFSD.uproject</code>, <code>C:\Program Files\Epic Games\UE_5.8</code></td><td><code>unreal-build.yml</code>(테스트 단계), <code>SafeBuild.ps1</code>, <code>RegisterBuildRunner.ps1</code>(<code>-EngineDir</code>)</td></tr>
+          <tr><td>단위 테스트 이름</td><td><code>ProjectProject01.Bots.AdaptivePolicy+ProjectProject01.Operations</code></td><td><code>unreal-build.yml</code></td></tr>
+          <tr><td>빌드 PC 라벨 · 작업 이름</td><td><code>unreal</code>, <code>unreal-&lt;로그인&gt;</code> · "GitHub Actions Runner (ProjectDSFD unreal)"</td><td><code>unreal-build.yml</code>, <code>RegisterBuildRunner.ps1</code>(<code>-TaskName</code>), Git 관리 도구 <code>PullRequestPage.cs</code>(<code>RunnerTask</code>)</td></tr>
+          <tr><td>보드 번호</td><td><code>maru3172/2</code></td><td>이슈 양식 3개의 <code>projects:</code></td></tr>
+          <tr><td>영역 이름</td><td>Bots · Multiplay · LoginAndDB · Level · VFX · Art · Build · GitTool · WorkLog · CollaborationTool</td><td>라벨, 이슈 양식 드롭다운, <code>labeler.yml</code></td></tr>
+          <tr><td>주차 기준</td><td>Week 15 = 2026-12-07(월)</td><td><code>weekly-milestone.yml</code>(<code>base</code> · <code>15</code>)</td></tr>
+          <tr><td>빌드 폴더</td><td>Saved · Binaries · Intermediate · DerivedDataCache (언리얼)</td><td><code>repo-checks.yml</code>, PR 양식 확인 목록. 유니티는 Library · Temp · Logs · obj</td></tr>
+          <tr><td>비밀값</td><td><code>RUNNER_STATUS_TOKEN</code>(관리 읽기 전용, 새 저장소용으로 새로 발급)</td><td>저장소 Settings → Secrets</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note warn"><b>옮길 때 순서가 중요한 곳</b>⑦ 첫 PR로 검사가 한 번 돌아야 ⑧ main 보호에서 고를 수 있고, ⑨ 보드 칸 이름을 정한 다음에 자동화를 켜야 합니다. 보안(⑩)을 켜면 옛 경고가 한꺼번에 뜰 수 있으니 시간을 잡고 처리하세요.</div>
     </section>
 
     <section id="rules">
@@ -253,7 +310,8 @@ html { scroll-behavior: smooth; }
           <tr><td>합치기</td><td>Rebase and merge만. 병합 커밋 · <code>git revert</code> · 강제 푸시 금지. pull은 <code>--ff-only</code></td></tr>
           <tr><td>검토</td><td>올린 사람 말고 1명 승인, 서로 검토, 합치기는 각자. 관리자 예외는 이유를 기록</td></tr>
           <tr><td>빌드 · 측정</td><td>빌드 중 소스 저장 금지(BuildGuard). 측정 중에는 원래 폴더 브랜치 전환 금지 → worktree</td></tr>
-          <tr><td>할 일</td><td>이슈 하나에 일 하나, PR에 <code>Closes #번호</code>, 이번 주 일은 Week N, 영역 라벨</td></tr>
+          <tr><td>할 일</td><td>문제·할 일은 이슈로(양식, 영역 라벨, Week N, 보드). 이슈 하나에 일 하나, 원인이 같은 여러 건은 부모 + 하위 이슈. PR에 <code>Closes #번호</code></td></tr>
+          <tr><td>dependabot · 보안</td><td>dependabot PR에 직접 커밋하지 않기, 검사 통과 후 승인 · 합치기. 보안 경고 Open은 남은 문제, Closed는 이유(Fixed/Dismissed/Auto-dismissed)를 보고 판단. 서버로 쓰는 도구는 부품 업데이트 후 서버 PC에서 다시 설치·빌드</td></tr>
           <tr><td>기록</td><td>작업마다 <code>Docs/WorkLogs/YYYY-MM-DD_작업명.md</code> (결정 · 실패 · 시험 · 커밋)</td></tr>
         </tbody>
       </table></div>
@@ -283,7 +341,7 @@ html { scroll-behavior: smooth; }
           </g>
         </svg>
         </div>
-        <figcaption>이틀 동안 PR 14개. 모두 Rebase and merge로 일렬.</figcaption>
+        <figcaption>12-08 ~ 12-09 이틀 동안 PR 30개 남짓, 모두 Rebase and merge로 일렬. 아래 표 마지막 네 줄은 그림 뒤에 이어진 일입니다.</figcaption>
       </figure>
       <div class="table-scroll"><table>
         <thead><tr><th>단계</th><th>한 일 · 결정</th><th>겪은 문제 → 고침</th></tr></thead>
@@ -296,7 +354,11 @@ html { scroll-behavior: smooth; }
           <tr><td>커밋 규칙</td><td>Conventional Commits + 7가지 규칙(공식 3개 글 대조)</td><td>처음 반영 때 빠진 항목 → 원문 대조로 보완</td></tr>
           <tr><td>빌드 분담</td><td>route 작업으로 작성자 PC 먼저, 등록 스크립트·토큰 버튼·인수인계</td><td>러너 창 닫아 꺼짐 → 다시 켬, 창은 최소화</td></tr>
           <tr><td>Git 도구</td><td>쉬운 화면, 200% 배율, 크기 조절, 왼쪽 메뉴, 보기/바꾸기/조심, 설명 말풍선</td><td>탭 줄 찌그러짐·로그 칸 높이·깜빡임 → 고침 / 깜빡임 수정이 PR 합친 뒤 올라가 빠짐 → PR #13</td></tr>
-          <tr><td>협업 기능</td><td>공식 문서 대조 → 라벨 규칙 새로 정함, 주 단위 마일스톤, 양식, labeler, dependabot, 보드, 푸시 막기, 자동 병합</td><td>보드 칸을 자동화 뒤에 바꿔 자동화 깨짐 → 다시 고름 / labeler는 <code>pull_request_target</code> 차단 → <code>pull_request</code></td></tr>
+          <tr><td>협업 기능</td><td>공식 문서 대조 → 라벨 규칙 새로 정함, 주 단위 마일스톤, 양식, labeler, dependabot, 보드, 푸시 막기, 자동 병합</td><td>보드 칸을 자동화 뒤에 바꿔 자동화 깨짐 → 다시 고름 / labeler는 <code>pull_request_target</code> 차단 → <code>pull_request</code> / PR #14 합친 뒤 같은 브랜치에 push해 옛 브랜치가 다시 생김 → 새 이름(#16), 승인 받고 지움</td></tr>
+          <tr><td>checkout v7</td><td>dependabot 첫 PR #15(v5 → v7, 큰 버전). 우리 워크플로는 <code>pull_request</code>라 v7 변경(포크 PR 체크아웃 막기)과 무관, 언리얼 빌드 통과 후 합침</td><td>"authored dependabot · committed maru3172"는 정상(합친 사람이 커미터)</td></tr>
+          <tr><td>보안 경고</td><td>Dependabot alerts 켜자 협업 도구에서 75건(심각 5) → 서버로 공유하는 도구라 바로 업데이트(PR #17: Next 16.5.1, React 19.3.1, Vite 8.4, zod 4 등) → 심각·높음 0. 남은 esbuild 1건은 이슈 #28 → overrides로 고침(PR #29)</td><td>Cloudflare 플러그인 2.x로 올렸다가 빌드 깨짐 → 1.x 최신 / 플러그인 버전 충돌 → 함께 올림 / Closed 22건은 "고침"이 아니라 Auto-dismissed였음</td></tr>
+          <tr><td>이슈 묶기</td><td>원인이 같은 문제 여러 건을 부모 이슈 하나 아래 하위 이슈로 묶음(이후 모든 문제는 양식 + 영역 라벨 + Week N + 보드 + 필요하면 부모·하위로)</td><td>—</td></tr>
+          <tr><td>반복 자동화</td><td>이슈 #30: 보안 업데이트 PR 자동, 도구 빌드 검사, 주간 마일스톤 자동</td><td>—</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -307,15 +369,16 @@ html { scroll-behavior: smooth; }
         <div class="rule"><b>첫날 — 세팅 (관리자, 반나절)</b><span>3장 ①~⑩ 순서대로. .github 폴더는 이 저장소 것을 복사해 이름·경로·보드 번호만 고친다. 빌드 PC는 관리자 PC 하나로 시작</span></div>
         <div class="rule"><b>팀원 첫날 (각자 10분)</b><span><code>git config --local pull.ff only</code>, gh 로그인, Git 관리 도구 실행, 가이드 읽기. 원하면 자기 PC 빌드 등록</span></div>
         <div class="rule"><b>매일</b><span>이슈 → 브랜치 → 커밋 → PR(<code>Closes</code>) → 서로 검토 → Rebase and merge. 보드가 저절로 따라간다</span></div>
-        <div class="rule"><b>매주 월요일</b><span>Week N+1 마일스톤, 보드 Ready 정리, 지난주 Done 확인, dependabot PR 처리</span></div>
+        <div class="rule"><b>매주 월요일</b><span>(마일스톤은 자동) 보드 Ready 정리, 지난주 Done 확인, dependabot PR 처리</span></div>
+        <div class="rule"><b>보안 경고가 뜨면</b><span>보안 PR이 오면 검사 보고 합치기, 안 오면 이슈로 열고 고침. 서버로 쓰는 도구면 서버 PC에서 다시 설치·빌드</span></div>
       </div>
       <h3>예시 — "적 AI 순찰 추가"가 끝까지 가는 모습</h3>
       <ol class="steps">
-        <li>팀원 A: Issues → 작업 양식 → <code>[작업] 적 AI 순찰 경로</code>, <code>영역: Bots</code>, Week 15 → <code>#30</code>. 보드 Backlog에 생김.</li>
+        <li>팀원 A: Issues → 작업 양식 → <code>[작업] 적 AI 순찰 경로</code>, <code>영역: Bots</code>, Week 16 → <code>#40</code>. 보드 Backlog에 생김.</li>
         <li>A가 카드를 Ready → In progress로, <code>Develop/Bots3</code> 브랜치에서 작업, 커밋 <code>feat(Bots): Add patrol routes for enemies</code>.</li>
-        <li>PR 설명에 <code>Closes #30</code> → 카드 In review, PR에 <code>영역: Bots</code> 자동, 소스가 바뀌어 A의 PC(꺼져 있으면 다른 팀 PC)에서 언리얼 빌드.</li>
+        <li>PR 설명에 <code>Closes #40</code> → 카드 In review, PR에 <code>영역: Bots</code> 자동, 소스가 바뀌어 A의 PC(꺼져 있으면 다른 팀 PC)에서 언리얼 빌드.</li>
         <li>팀원 B가 Files changed 보고 Approve → A가 Rebase and merge(또는 미리 auto-merge).</li>
-        <li>main에 들어가며 <code>#30</code> 자동 닫힘, 카드 Done, Week 15 진행률 오름.</li>
+        <li>main에 들어가며 <code>#40</code> 자동 닫힘, 카드 Done, Week 16 진행률 오름.</li>
       </ol>
     </section>
 
@@ -324,15 +387,16 @@ html { scroll-behavior: smooth; }
       <div class="table-scroll"><table>
         <thead><tr><th>무엇</th><th>설정한 내용</th><th>어디서 (다시 볼 곳)</th></tr></thead>
         <tbody>
-          <tr><td>라벨</td><td>GitHub 기본 10개는 그대로 + <code>영역: Bots · Multiplay · LoginAndDB · Level · VFX · Art · Build · GitTool · WorkLog</code> (브랜치 이름의 영역과 같게)</td><td>저장소 → Issues → Labels</td></tr>
-          <tr><td>마일스톤</td><td>주 단위 <code>Week 15</code>(12-07~12-13), <code>Week 16</code>(12-14~12-20)</td><td>Issues → Milestones</td></tr>
+          <tr><td>라벨</td><td>GitHub 기본 10개는 그대로 + <code>영역: Bots · Multiplay · LoginAndDB · Level · VFX · Art · Build · GitTool · WorkLog · CollaborationTool</code> (브랜치 이름의 영역과 같게)</td><td>저장소 → Issues → Labels</td></tr>
+          <tr><td>마일스톤</td><td>주 단위 <code>Week 15</code>(12-07~12-13), <code>Week 16</code>(12-14~12-20) … 매주 월요일 자동 생성</td><td>Issues → Milestones · <code>.github/workflows/weekly-milestone.yml</code></td></tr>
           <tr><td>보드</td><td>"ProjectDSFD 작업 보드", 저장소 연결, 칸 Backlog → Ready → In progress → In review → Done, Priority · Size, 공개, 팀원 Write</td><td>github.com/users/maru3172/projects/2 → ⋯ → Settings</td></tr>
           <tr><td>보드 자동화</td><td>위 그림의 다섯 줄 + 오래 끝난 카드 보관(Auto-archive)</td><td>보드 → ⋯ → Workflows</td></tr>
           <tr><td>이슈 양식</td><td>작업 · 버그 · 밸런스 칸 (만들면 보드에 바로 들어감)</td><td><code>.github/ISSUE_TEMPLATE/</code></td></tr>
           <tr><td>PR 양식</td><td>제목 형식, 무엇을·왜, Closes, 확인 목록</td><td><code>.github/pull_request_template.md</code></td></tr>
           <tr><td>영역 라벨 자동</td><td>바뀐 파일로 PR에 <code>영역:</code> 라벨</td><td><code>.github/labeler.yml</code>, <code>.github/workflows/labeler.yml</code></td></tr>
-          <tr><td>Actions 버전 알림</td><td>매주 월요일 dependabot 업데이트 PR</td><td><code>.github/dependabot.yml</code></td></tr>
-          <tr><td>비밀값 푸시 막기</td><td>Secret scanning + Push protection</td><td>저장소 → Settings → Advanced Security</td></tr>
+          <tr><td>Dependabot</td><td>Actions 버전 PR(매주 월요일) + 협업 도구 보안 PR(경고 뜨면) + 경고</td><td><code>.github/dependabot.yml</code> · Settings → Advanced Security</td></tr>
+          <tr><td>보안</td><td>Secret scanning + Push protection, Dependabot alerts · security updates, Security advisories</td><td>저장소 → Settings → Advanced Security · Security 탭</td></tr>
+          <tr><td>도구 빌드 검사</td><td>협업 도구 npm build + 보안 검사, Git 관리 도구 dotnet build (폴더가 바뀔 때만)</td><td><code>.github/workflows/tools-build.yml</code></td></tr>
           <tr><td>PR 편의</td><td>"Update branch" 버튼 항상 보이기, 자동 병합 허용</td><td>저장소 → Settings → General → Pull Requests</td></tr>
         </tbody>
       </table></div>
@@ -346,11 +410,43 @@ html { scroll-behavior: smooth; }
           <tr><td>Closes가 안 먹음</td><td>PR이 main으로 합쳐질 때만 동작. 다른 브랜치로 가는 PR이면 이슈를 손으로 닫기</td></tr>
           <tr><td>push가 비밀값으로 막힘</td><td>그 줄에서 비밀값을 지우고 다시 커밋. 막힌 커밋은 올라가지 않았다</td></tr>
           <tr><td>영역 라벨 자동 부착</td><td>포크(외부인) PR에는 안 붙는다(보안상 일부러). 경로 규칙에 없는 영역은 손으로</td></tr>
+          <tr><td>dependabot PR에 커밋함</td><td>그 PR은 dependabot이 더 이상 관리하지 않는다(충돌 자동 해결 안 함). 고칠 게 있으면 따로 PR, 아니면 <code>@dependabot recreate</code></td></tr>
+          <tr><td>Closed 경고 = 해결?</td><td>아니다. Auto-dismissed는 "위험 낮음"으로 닫은 것. Fixed만 고쳐진 것</td></tr>
+          <tr><td>서버 도구 업데이트를 합침</td><td>저장소만 바뀐다. 서버 PC에서 <code>npm ci</code> · 빌드 · 재시작 전까지 옛 부품으로 돈다</td></tr>
+          <tr><td>큰 버전 업데이트</td><td>설정 방식이 바뀌어 빌드가 깨질 수 있다(12-09 Cloudflare 플러그인 2.x). 같은 큰 버전 안의 고친 판을 먼저 찾는다</td></tr>
         </tbody>
       </table></div>
     </section>
 
-    <footer>기록: <code>Docs/WorkLogs/2026-12-08_PR병합_자동빌드확인.md</code> · <code>2026-12-09_팀_빌드서버_분담.md</code> · <code>2026-12-09_Git관리도구_화면정리.md</code> · <code>2026-12-09_GitHub_협업기능.md</code> · 규칙: 개발작업규칙 개정안 3-7</footer>
+    <section id="skip">
+      <h2><span class="num">08</span>일부러 안 쓰는 것 · 나중에 볼 것</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>기능</th><th>하는 일</th><th>안 쓰는 이유</th><th>쓸 때</th></tr></thead>
+        <tbody>
+          <tr><td>Agents</td><td>이슈를 AI에게 맡겨 GitHub 서버에서 PR</td><td>서버에 언리얼이 없어 C++ 빌드 확인 불가, 유료(Copilot)</td><td>Copilot을 쓰고 문서·도구 같은 작은 일</td></tr>
+          <tr><td>Code scanning</td><td>코드 자동 보안 분석(CodeQL)</td><td>C++ 분석에 언리얼 전체 빌드 필요, 빌드 PC 시간이 큼</td><td>서버·로그인 코드를 따로 배포할 때</td></tr>
+          <tr><td>병합 큐</td><td>합칠 PR을 줄 세워 하나씩 재검사·합침</td><td>PR이 적음, 개인 계정 지원 불확실, 측정 중엔 빌드 PC 대기로 줄이 멈춤</td><td>뒤처짐 → 재검사가 잦을 때</td></tr>
+          <tr><td>CODEOWNERS</td><td>폴더 주인 승인 필수</td><td>"서로 검토, 합치기는 각자" 결정과 다름, 4명</td><td>팀이 커지거나 영역 책임자를 정할 때</td></tr>
+          <tr><td>Discussions · Wiki</td><td>게시판 · 문서 공간</td><td>대화는 메신저, 문서는 <code>Docs</code> + PR 검토</td><td>외부 소통·공개 설명서</td></tr>
+          <tr><td>Releases · Packages · Pages</td><td>배포 · 라이브러리 저장소 · 웹사이트</td><td>아직 배포·공유·공개할 것이 없음</td><td>플레이 테스트·정식 배포, 공통 모듈, 소개 페이지</td></tr>
+          <tr><td>Codespaces</td><td>클라우드 개발 환경</td><td>언리얼이 안 돔, 유료 시간</td><td>가벼운 웹·서버 코드만 고칠 때</td></tr>
+          <tr><td>Security policy · 비공개 보안 신고</td><td>보안 신고 안내문 · 비공개 신고 창구</td><td>외부 기여용, 4명 팀이라 신고 올 일이 드묾</td><td>외부 사용자가 생길 때(비공개 신고는 켜도 부담 없음)</td></tr>
+        </tbody>
+      </table></div>
+      <h3>나중에 다시 볼 자동화</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>자동화</th><th>다시 볼 때</th></tr></thead>
+        <tbody>
+          <tr><td>PR 제목 형식 검사</td><td>PR 제목이 <code>type(영역): 제목</code>에서 자꾸 어긋날 때 (경고만 띄우기)</td></tr>
+          <tr><td>검토자 자동 지정</td><td>검토 요청을 자꾸 잊을 때</td></tr>
+          <tr><td>메신저 알림</td><td>디스코드·슬랙을 쓰게 될 때(카카오톡은 공식 연동 없음)</td></tr>
+          <tr><td>합친 브랜치 자동 삭제</td><td>원격 브랜치가 너무 쌓였을 때(PR마다 새 이름이라 켜도 문제없음)</td></tr>
+          <tr><td>릴리스 노트 · 패키지 자동 빌드</td><td>배포를 시작할 때</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <footer>기록: <code>Docs/WorkLogs/2026-12-08_PR병합_자동빌드확인.md</code> · <code>2026-12-09_팀_빌드서버_분담.md</code> · <code>2026-12-09_Git관리도구_화면정리.md</code> · <code>2026-12-09_GitHub_협업기능.md</code> · <code>2026-12-09_협업도구_보안업데이트.md</code> · <code>2026-12-09_반복작업_자동화.md</code> · 규칙: 개발작업규칙 개정안 3-7</footer>
   </main>
 </div>
 </body>
