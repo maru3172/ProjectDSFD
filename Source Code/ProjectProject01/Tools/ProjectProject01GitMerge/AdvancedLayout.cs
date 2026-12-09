@@ -16,6 +16,10 @@ internal sealed partial class ManagerForm
     private readonly Dictionary<Button, char> buttonKinds = [];
     internal int NavItems => navButtons.Count;
 
+    // Paint the whole window off-screen and show it at once (WS_EX_COMPOSITED): no flicker when folding buttons,
+    // switching screens or resizing.
+    protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x02000000; return p; } }
+
     private static readonly (string Group, string[] Pages)[] NavGroups =
     [
         ("", ["쉬운 작업"]),
