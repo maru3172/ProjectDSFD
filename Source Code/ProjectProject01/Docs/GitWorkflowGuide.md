@@ -463,7 +463,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 |---|---|
 | push가 **"Push cannot contain secrets"**로 막힘 | 비밀값(토큰·비밀번호·API 키)이 든 커밋을 GitHub이 올리기 전에 막은 것. 화면에 나온 파일·줄에서 비밀값을 지우고 다시 커밋(`git commit --amend` 또는 새 커밋, 막힌 커밋은 아직 안 올라갔음). 진짜 비밀값이 아니면 관리자에게 |
 | **dependabot**이 올린 `ci(...)` PR | 워크플로에서 쓰는 Actions의 새 버전 알림(매주 월요일). 다른 PR처럼 검사 통과를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게 |
-| **dependabot**이 올린 `fix(...)` PR | 협업 도구 부품에 보안 구멍이 알려져 고친 버전으로 올리는 PR(경고가 뜨면 바로). 검사 통과를 보고 승인 → 합치기. 합친 뒤 그 도구를 서버로 켜는 PC에서 `npm ci` → 빌드 → 다시 켜기 |
+| **dependabot**이 올린 `fix(...)` PR | 협업 도구 부품에 보안 구멍이 알려져 고친 버전으로 올리는 PR(경고가 뜨면 바로). 검사 통과를 보고 승인 → 합치기. 합친 뒤 관리자가 새 Daybook 배포본을 나눠 주면, Daybook을 완전히 닫고 `Daybook.exe` · `runtime` · `app`만 교체한다(자료 폴더는 그대로) |
 | dependabot PR이 "main보다 뒤처짐" | PR에 댓글 `@dependabot rebase`. dependabot PR에는 직접 커밋하지 않는다(하면 dependabot이 손을 뗌) |
 | PR에 **Tools build** 검사가 붙음 | 협업 도구·Git 관리 도구 폴더를 바꾼 PR이면 GitHub 서버가 두 도구를 빌드해 본다. 실패하면 로그를 보고 고쳐 다시 push(필수 검사는 아님) |
 | 마일스톤 `Week N`이 저절로 생김 | 매주 월요일 09:00에 이번 주·다음 주 마일스톤이 자동으로 만들어진다. 손으로 만들 필요 없음 |
