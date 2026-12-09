@@ -292,6 +292,7 @@ html { scroll-behavior: smooth; }
           <tr><td>빌드 PC 라벨 · 작업 이름</td><td><code>unreal</code>, <code>unreal-&lt;로그인&gt;</code> · "GitHub Actions Runner (ProjectDSFD unreal)"</td><td><code>unreal-build.yml</code>, <code>RegisterBuildRunner.ps1</code>(<code>-TaskName</code>), Git 관리 도구 <code>PullRequestPage.cs</code>(<code>RunnerTask</code>)</td></tr>
           <tr><td>보드 번호</td><td><code>maru3172/2</code></td><td>이슈 양식 3개의 <code>projects:</code></td></tr>
           <tr><td>영역 이름</td><td>Bots · Multiplay · LoginAndDB · Level · VFX · Art · Build · GitTool · WorkLog · CollaborationTool</td><td>라벨, 이슈 양식 드롭다운, <code>labeler.yml</code></td></tr>
+          <tr><td>도구 런타임</td><td>Node 24(npm 11) · .NET 8</td><td><code>tools-build.yml</code>. 잠금 파일을 만든 PC와 같은 Node 큰 버전을 쓴다(npm 10은 npm 11이 만든 잠금 파일을 거부한 적 있음)</td></tr>
           <tr><td>주차 기준</td><td>Week 15 = 2026-12-07(월)</td><td><code>weekly-milestone.yml</code>(<code>base</code> · <code>15</code>)</td></tr>
           <tr><td>빌드 폴더</td><td>Saved · Binaries · Intermediate · DerivedDataCache (언리얼)</td><td><code>repo-checks.yml</code>, PR 양식 확인 목록. 유니티는 Library · Temp · Logs · obj</td></tr>
           <tr><td>비밀값</td><td><code>RUNNER_STATUS_TOKEN</code>(관리 읽기 전용, 새 저장소용으로 새로 발급)</td><td>저장소 Settings → Secrets</td></tr>
