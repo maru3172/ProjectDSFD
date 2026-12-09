@@ -367,6 +367,20 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 
 ---
 
+### 8-7. 이슈 · 라벨 · 마일스톤 — 할 일 관리
+
+**흐름:** 이슈로 할 일 등록 → 브랜치 → PR 설명에 `Closes #이슈번호` → PR이 합쳐지면 이슈가 **자동으로 닫힘**.
+닫는 말은 `close(s/d)`, `fix(es/ed)`, `resolve(s/d)` 중 아무거나. main으로 합쳐질 때만 동작한다.
+
+| 무엇 | 어떻게 |
+|---|---|
+| 이슈 만들기 | 저장소 → Issues → New issue → **작업 / 버그 / 밸런스 칸** 중 고르기(양식이 나옴). 빈 이슈도 됨 |
+| 라벨 | GitHub 기본 10개(bug, enhancement, documentation …)는 그대로 쓰고, 영역은 **`영역: <브랜치의 영역>`** (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 **자동으로** 붙는다(일부 영역만, 나머지는 직접) |
+| 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
+| PR 양식 | PR을 열면 제목 형식(`<타입>(<영역>): <제목>`), "무엇을, 왜", "연결된 이슈", 확인 목록이 미리 채워진다 |
+| 자동 병합 | PR 화면의 **Enable auto-merge → Rebase and merge**: 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
+| 뒤처진 PR | PR 화면에 **Update branch** 버튼이 항상 보인다 → 옆 ▼ → **Update with rebase** |
+
 ## 9. 관리자용 (빌드 서버 · 설정)
 
 - 빌드 서버: `C:\actions-runner`, 이름 `MARU3172-unreal`, 라벨 `unreal`. Windows 로그인 때 작업 스케줄러 작업 `GitHub Actions Runner (ProjectDSFD unreal)`이 자동으로 켠다. 상태 확인·켜기는 도구의 "빌드 서버 상태 / 빌드 서버 켜기".

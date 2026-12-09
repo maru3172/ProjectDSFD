@@ -1,0 +1,18 @@
+# Puts "영역: ..." labels on a PR from the files it changes (config .github/labeler.yml).
+# pull_request, not pull_request_target: no fork code or fork secrets risk (and pull_request_target is blocked by
+# default on public repositories since 2026-12-02). Fork PRs get a read-only token, so the job skips them.
+name: PR labels
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v7
+        with:
+          sync-labels: false
