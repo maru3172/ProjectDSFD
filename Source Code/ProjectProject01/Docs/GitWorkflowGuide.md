@@ -369,6 +369,8 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 
 ### 8-7. 이슈 · 라벨 · 마일스톤 — 할 일 관리
 
+> 설정을 어떻게 했는지, 새 저장소에 다시 설정하는 순서, 자동화 그림: 같은 폴더의 `GitHubCollabSetup.html`.
+
 **흐름:** 이슈로 할 일 등록 → 브랜치 → PR 설명에 `Closes #이슈번호` → PR이 합쳐지면 이슈가 **자동으로 닫힘**.
 닫는 말은 `close(s/d)`, `fix(es/ed)`, `resolve(s/d)` 중 아무거나. main으로 합쳐질 때만 동작한다.
 
