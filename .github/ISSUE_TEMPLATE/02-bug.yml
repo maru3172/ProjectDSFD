@@ -1,0 +1,40 @@
+name: 버그
+description: 잘못된 동작, 크래시, 빌드 실패를 올립니다.
+title: "[버그] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options: [Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog, 기타]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 무슨 일이
+      description: 기대한 동작과 실제 동작
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 다시 일으키는 순서
+      placeholder: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: 어디서
+      description: 브랜치나 커밋, 맵, 에디터/패키지 빌드
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그·스크린샷
+      description: 오류 메시지, Saved/Logs 일부, 캡처를 붙여 넣으세요. 비밀번호·토큰은 지우고 붙이세요.
+      render: text

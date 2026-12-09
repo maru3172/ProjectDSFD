@@ -97,6 +97,7 @@ html { scroll-behavior: smooth; }
     <a href="#cases">9. 상황별 대처</a>
     <a href="#rejected">9-1. main push 거절</a>
     <a href="#dont">10. 하지 않는 것</a>
+    <a href="#issues">10-1. 이슈 · 라벨</a>
     <a href="#admin">11. 관리자용</a>
   </nav>
 
@@ -516,6 +517,22 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
         <div>합친 브랜치로 다음 PR 올리기 (5장)</div>
         <div>"Update branch"(화살표 없이)·GitHub Desktop "Merge into current branch"·"Update from main" — 병합 커밋이 생긴다</div>
       </div>
+    </section>
+
+    <section id="issues">
+      <h2><span class="num">10-1</span>이슈 · 라벨 · 마일스톤 — 할 일 관리</h2>
+      <p><b>흐름:</b> 이슈로 할 일 등록 → 브랜치 → PR 설명에 <code>Closes #이슈번호</code> → PR이 합쳐지면 이슈가 <b>자동으로 닫힙니다</b>. 닫는 말은 close(s/d) · fix(es/ed) · resolve(s/d) 아무거나. main으로 합쳐질 때만 동작합니다.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>무엇</th><th>어떻게</th></tr></thead>
+        <tbody>
+          <tr><td>이슈 만들기</td><td>저장소 → Issues → New issue → <b>작업 / 버그 / 밸런스 칸</b> 중 고르기(양식이 나옴). 빈 이슈도 됩니다</td></tr>
+          <tr><td>라벨</td><td>GitHub 기본 10개(bug, enhancement, documentation …)는 그대로, 영역은 <b><code>영역: &lt;브랜치의 영역&gt;</code></b> (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 <b>자동으로</b> 붙습니다(일부 영역만)</td></tr>
+          <tr><td>마일스톤</td><td><b>주 단위</b> <code>Week 15</code>(12-07 ~ 12-13), <code>Week 16</code> … 이번 주에 끝낼 이슈와 PR에 붙이고, 마일스톤 화면에서 진행률(%)을 봅니다</td></tr>
+          <tr><td>PR 양식</td><td>PR을 열면 제목 형식(<code>&lt;타입&gt;(&lt;영역&gt;): &lt;제목&gt;</code>), 무엇을·왜, 연결된 이슈, 확인 목록이 미리 채워집니다</td></tr>
+          <tr><td>자동 병합</td><td>PR 화면 <b>Enable auto-merge → Rebase and merge</b>: 승인과 검사가 다 끝나는 순간 저절로 합쳐집니다</td></tr>
+          <tr><td>뒤처진 PR</td><td><b>Update branch</b> 버튼이 항상 보입니다 → 옆 ▼ → <b>Update with rebase</b></td></tr>
+        </tbody>
+      </table></div>
     </section>
 
     <section id="admin">
