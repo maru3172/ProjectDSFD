@@ -1,0 +1,15 @@
+# Keeps the GitHub Actions used in .github/workflows up to date (e.g. actions/checkout, actions/labeler): Dependabot opens
+# a PR when a newer version comes out, once a week. Those PRs go through the same checks and review as any other.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Seoul"
+    labels:
+      - "영역: Build"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
