@@ -1,4 +1,5 @@
-# Unreal build + unit tests on the team's self-hosted Windows runner (label: unreal).
+# Unreal build + unit tests on a team build PC (self-hosted Windows runner). Job "route" sends a PR to its author's own PC first
+# (label unreal-<login>) and to any online team build PC (label unreal) when that PC is offline.
 # Runs only when the change needs it (C++ source, plugins, config, .uproject, build scripts, this workflow), or when the PR
 # carries the label "unreal-build", or on a manual run. Otherwise the build job is skipped, which a required check counts
 # as passed, so asset-only or docs-only PRs are not blocked.
@@ -41,12 +42,40 @@ jobs:
             echo "unreal=false" >> "$GITHUB_OUTPUT"; echo "-> no build-relevant change, build skipped"
           fi
 
-  build:
+  # Picks the build PC: the PR author's own PC first (runner label unreal-<login>, see Tools/BuildGuard/RegisterBuildRunner.ps1),
+  # any online team build PC (label unreal) when the author's PC is offline or not registered. Listing runners needs a
+  # token with repository "Administration: read" (secret RUNNER_STATUS_TOKEN); without it every build goes to the pool.
+  route:
     needs: changes
+    if: needs.changes.outputs.unreal == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    outputs:
+      label: ${{ steps.pick.outputs.label }}
+    steps:
+      - id: pick
+        name: Pick the build PC (author's own first)
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          AUTHOR: ${{ github.event.pull_request.user.login || github.actor }}
+        run: |
+          own="unreal-$(echo "$AUTHOR" | tr '[:upper:]' '[:lower:]')"
+          label=unreal
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::RUNNER_STATUS_TOKEN is not set - building on any online team build PC"
+          else
+            found=$(gh api "repos/${{ github.repository }}/actions/runners?per_page=100" \
+              --jq "[.runners[] | select(.status == \"online\") | select([.labels[].name | ascii_downcase] | index(\"$own\"))] | length" || echo 0)
+            if [ "${found:-0}" -gt 0 ]; then label="$own"; fi
+          fi
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "author $AUTHOR -> runner label $label"
+
+  build:
+    needs: [changes, route]
     # Public repository: never run fork PRs on the self-hosted machine (their code would run on this PC). The main guard is
     # the repository setting that requires approval for every outside contributor's run.
     if: needs.changes.outputs.unreal == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Windows, unreal]
+    runs-on: [self-hosted, Windows, "${{ needs.route.outputs.label }}"]
     timeout-minutes: 300
     defaults:
       run:

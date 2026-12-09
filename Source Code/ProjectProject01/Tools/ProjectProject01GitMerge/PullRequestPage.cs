@@ -75,6 +75,7 @@ internal sealed partial class ManagerForm
         actions.Controls.Add(Button("병합 (Rebase and merge)", MergePullRequest));
         actions.Controls.Add(Button("빌드 서버 상태", ShowRunnerStatus));
         actions.Controls.Add(Button("빌드 서버 켜기", StartRunner));
+        actions.Controls.Add(Button("팀원 빌드 서버 등록 토큰", CreateRunnerToken));
         layout.Controls.Add(actions, 0, 0); layout.Controls.Add(pullRequestStatus, 0, 1);
         pullRequests.Columns.Add("Number", "#"); pullRequests.Columns[0].FillWeight = 6;
         pullRequests.Columns.Add("Title", "제목"); pullRequests.Columns[1].FillWeight = 26;
@@ -150,6 +151,20 @@ internal sealed partial class ManagerForm
         var text = online.Code == 0 && online.Output.Trim().Length > 0 ? online.Output.Trim().Replace("\n", " / ").Replace(" True", " 작업 중").Replace(" False", " 대기") : "등록된 빌드 서버 없음(또는 권한 없음)";
         return text + (local ? " · 이 PC에서 실행 중" : " · 이 PC에서 꺼져 있음");
     }
+
+    // Registration token for a teammate's build PC (Tools/BuildGuard/RegisterBuildRunner.ps1). Admin only, valid one hour.
+    // The token goes to the clipboard and is never written to the log.
+    private async Task CreateRunnerToken()
+    {
+        if (!Confirm("팀원 PC를 빌드 서버로 등록할 토큰을 만듭니다.\n\n· 저장소 관리자 계정만 만들 수 있습니다.\n· 1시간 동안만 쓸 수 있습니다.\n· 등록할 팀원에게만 전달하세요(메신저 단체방·커밋·문서에 올리지 않기).")) return;
+        var repo = (await Gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")).Output.Trim();
+        var result = await GitService.RunProcess(GhPath(), Service.Repository, ["api", "-X", "POST", $"repos/{repo}/actions/runners/registration-token", "--jq", ".token"], false, 60);
+        var token = result.Output.Trim();
+        if (result.Code != 0 || token.Length == 0) throw new InvalidOperationException("토큰을 만들지 못했습니다. 저장소 관리자 계정으로 gh에 로그인했는지 확인하세요.");
+        Clipboard.SetText(token); Append("팀원 빌드 서버 등록 토큰을 만들어 클립보드에 복사했습니다(1시간 유효, 로그에는 남기지 않음).");
+        ShowMessage("팀원 빌드 서버 등록 토큰", "토큰을 클립보드에 복사했습니다(1시간 유효).\n\n팀원은 언리얼 5.8이 깔린 PC의 저장소 폴더에서 PowerShell로 실행합니다:\n\npwsh -File \"Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1\" -Token <받은 토큰> -Login <자기 GitHub 아이디>\n\n등록 뒤 그 팀원의 PR은 그 팀원 PC가 켜져 있으면 그 PC에서, 꺼져 있으면 켜진 다른 팀 빌드 PC에서 빌드됩니다.", false, false);
+    }
+
     private async Task ShowRunnerStatus() { var text = await RunnerSummary(); pullRequestStatus.Text = "빌드 서버: " + text; Append("빌드 서버: " + text); }
     private async Task StartRunner()
     {
