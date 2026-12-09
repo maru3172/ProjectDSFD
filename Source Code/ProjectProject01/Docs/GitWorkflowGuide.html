@@ -527,6 +527,7 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
         <tbody>
           <tr><td>이슈 만들기</td><td>저장소 → Issues → New issue → <b>작업 / 버그 / 밸런스 칸</b> 중 고르기(양식이 나옴). 빈 이슈도 됩니다</td></tr>
           <tr><td>라벨</td><td>GitHub 기본 10개(bug, enhancement, documentation …)는 그대로, 영역은 <b><code>영역: &lt;브랜치의 영역&gt;</code></b> (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 <b>자동으로</b> 붙습니다(일부 영역만)</td></tr>
+          <tr><td>보드</td><td><b>ProjectDSFD 작업 보드</b> (이 저장소 전용). 칸: <b>Backlog</b>(언젠가) → <b>Ready</b>(이번 주) → <b>In progress</b>(브랜치 작업 중) → <b>In review</b>(PR 검사·승인 대기) → <b>Done</b>(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨집니다. Priority(P0·P1·P2) · Size(XS–XL)로 우선순위와 크기를 적습니다</td></tr>
           <tr><td>마일스톤</td><td><b>주 단위</b> <code>Week 15</code>(12-07 ~ 12-13), <code>Week 16</code> … 이번 주에 끝낼 이슈와 PR에 붙이고, 마일스톤 화면에서 진행률(%)을 봅니다</td></tr>
           <tr><td>PR 양식</td><td>PR을 열면 제목 형식(<code>&lt;타입&gt;(&lt;영역&gt;): &lt;제목&gt;</code>), 무엇을·왜, 연결된 이슈, 확인 목록이 미리 채워집니다</td></tr>
           <tr><td>자동 병합</td><td>PR 화면 <b>Enable auto-merge → Rebase and merge</b>: 승인과 검사가 다 끝나는 순간 저절로 합쳐집니다</td></tr>
