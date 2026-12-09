@@ -1,0 +1,33 @@
+# Area labels for PRs by changed paths (workflow .github/workflows/labeler.yml). Label names follow the branch <영역>.
+"영역: Bots":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source Code/ProjectProject01/Source/**/*Bot*"
+          - "Source Code/ProjectProject01/Source/**/*Mannequin*"
+          - "Source Code/ProjectProject01/Docs/WorkLogs/*봇*"
+"영역: Build":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - "Source Code/ProjectProject01/Tools/BuildGuard/**"
+          - "Source Code/ProjectProject01/Source/*.Target.cs"
+          - "Source Code/ProjectProject01/Source/**/*.Build.cs"
+"영역: GitTool":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/**"
+          - "Source Code/ProjectProject01/Docs/GitWorkflowGuide.*"
+"영역: Level":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source Code/ProjectProject01/Content/**/Level/**"
+          - "Source Code/ProjectProject01/Content/**/*Shutter*"
+"영역: WorkLog":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source Code/ProjectProject01/Docs/WorkLogs/**"
+          - "Docs/**"
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"

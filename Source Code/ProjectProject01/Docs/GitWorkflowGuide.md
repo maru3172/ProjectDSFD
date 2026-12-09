@@ -367,6 +367,69 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 
 ---
 
+### 8-7. 이슈 · 라벨 · 마일스톤 — 할 일 관리
+
+> 설정을 어떻게 했는지, 새 저장소에 다시 설정하는 순서, 자동화 그림: 같은 폴더의 `GitHubCollabSetup.html`.
+
+**흐름:** 이슈로 할 일 등록 → 브랜치 → PR 설명에 `Closes #이슈번호` → PR이 합쳐지면 이슈가 **자동으로 닫힘**.
+닫는 말은 `close(s/d)`, `fix(es/ed)`, `resolve(s/d)` 중 아무거나. main으로 합쳐질 때만 동작한다.
+
+| 무엇 | 어떻게 |
+|---|---|
+| 이슈 만들기 | 저장소 → Issues → New issue → **작업 / 버그 / 밸런스 칸** 중 고르기(양식이 나옴). 빈 이슈도 됨 |
+| 라벨 | GitHub 기본 10개(bug, enhancement, documentation …)는 그대로 쓰고, 영역은 **`영역: <브랜치의 영역>`** (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 **자동으로** 붙는다(일부 영역만, 나머지는 직접) |
+| 보드 | **ProjectDSFD 작업 보드** (https://github.com/users/maru3172/projects/2, 이 저장소 전용). 칸: **Backlog**(언젠가) → **Ready**(이번 주) → **In progress**(브랜치 작업 중) → **In review**(PR 검사·승인 대기) → **Done**(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨진다. Priority(P0·P1·P2)·Size(XS–XL) 칸으로 우선순위와 크기를 적는다 |
+| 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
+| PR 양식 | PR을 열면 제목 형식(`<타입>(<영역>): <제목>`), "무엇을, 왜", "연결된 이슈", 확인 목록이 미리 채워진다 |
+| 자동 병합 | PR 화면의 **Enable auto-merge → Rebase and merge**: 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
+| 뒤처진 PR | PR 화면에 **Update branch** 버튼이 항상 보인다 → 옆 ▼ → **Update with rebase** |
+
+
+#### 이슈 쓰는 법 — 처음부터 끝까지 (예: "M5 승률이 낮다")
+
+**① 이슈 만들기**
+1. 저장소 → **Issues** 탭 → 초록 **New issue**.
+2. 양식을 고른다. **작업**(만들기·고치기·정리) / **버그**(잘못된 동작·크래시·빌드 실패) / **밸런스 칸**(승률표 칸). 양식이 안 맞으면 아래쪽 **Blank issue**.
+3. 제목은 `[작업]`·`[버그]`·`[밸런스]` 뒤에 한 줄로. 예: `[밸런스] M5 생존자 승률 15.0%`.
+4. 양식 칸을 채운다(빨간 * 은 꼭). 밸런스 칸은 측정 이름·결과·목표·오차·바꿀 손잡이와 이유.
+5. 오른쪽 옆 칸을 고른다:
+   - **Assignees**: 맡을 사람(나면 *assign yourself*).
+   - **Labels**: 양식이 붙인 라벨에 **`영역: …`** 하나를 더한다(밸런스 양식은 `영역: Bots`가 이미 붙음).
+   - **Projects**: 양식으로 만들면 **ProjectDSFD 작업 보드**가 이미 들어가 있다.
+   - **Milestone**: 이번 주에 끝낼 거면 **Week 15**(다음 주면 Week 16), 언제 할지 모르면 비워 둔다.
+6. **Create**. 이슈 번호(예: `#21`)가 생긴다.
+
+**② 보드에서 순서 정하기**
+- 보드(https://github.com/users/maru3172/projects/2)에서 새 카드는 **Backlog**에 들어간다.
+- 이번 주에 할 거면 **Ready**로 끌어 놓고, 카드를 눌러 **Priority**(P0 급함 · P1 이번 주 · P2 여유)와 **Size**(XS 몇 분 ~ XL 며칠)를 고른다.
+
+**③ 작업 시작**
+- 카드를 **In progress**로 옮기고, 브랜치를 만든다(쉬운 작업 ② 또는 `git switch -c Develop/<영역><순번> origin/main`).
+- 이슈에 진행 상황을 댓글로 남겨도 된다. 다른 이슈·PR은 `#번호`로 쓰면 링크가 된다.
+
+**④ PR 열기**
+- PR 설명의 **연결된 이슈** 칸에 `Closes #21`을 적는다(이슈가 여러 개면 줄마다 하나: `Closes #21` ↵ `Closes #22`).
+- 이슈에 PR이 연결되면 보드 카드가 **In review**로 저절로 옮겨진다.
+
+**⑤ 합치면 끝**
+- PR이 main에 합쳐지면 이슈가 **자동으로 닫히고** 카드가 **Done**으로 간다. 손으로 닫을 필요 없다.
+- 이슈만 닫고 싶을 때(하지 않기로 함·중복): 이슈 아래 **Close issue ▾ → Close as not planned**(또는 duplicate 라벨).
+
+**자주 묻는 것**
+| 질문 | 답 |
+|---|---|
+| PR 없이 끝난 일은? | 이슈에 결과를 댓글로 남기고 **Close issue** |
+| 큰 일을 나누려면? | 큰 이슈 아래 **Create sub-issue**(하위 이슈)로 쪼갠다. 진행률이 부모 이슈에 보인다 |
+| 다시 열어야 하면? | 닫힌 이슈의 **Reopen issue** → 보드 카드가 In progress로 돌아온다 |
+| 이슈 번호를 커밋에도 쓰나? | 커밋 꼬리말에 `Refs: #21`(참고만) 또는 `Resolves: #21`(합쳐지면 닫힘)을 써도 된다. 보통은 PR 설명의 `Closes`로 충분 |
+| 마일스톤 진행률은? | Issues → **Milestones** → Week 15: 이 주에 붙인 이슈·PR 중 닫힌 비율 |
+
+#### 그 밖에 자동으로 되는 것
+| 상황 | 어떻게 되나 / 할 일 |
+|---|---|
+| push가 **"Push cannot contain secrets"**로 막힘 | 비밀값(토큰·비밀번호·API 키)이 든 커밋을 GitHub이 올리기 전에 막은 것. 화면에 나온 파일·줄에서 비밀값을 지우고 다시 커밋(`git commit --amend` 또는 새 커밋, 막힌 커밋은 아직 안 올라갔음). 진짜 비밀값이 아니면 관리자에게 |
+| **dependabot**이 올린 `ci(...)` PR | 워크플로에서 쓰는 Actions의 새 버전 알림(매주 월요일). 다른 PR처럼 검사 통과를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게 |
+
 ## 9. 관리자용 (빌드 서버 · 설정)
 
 - 빌드 서버: `C:\actions-runner`, 이름 `MARU3172-unreal`, 라벨 `unreal`. Windows 로그인 때 작업 스케줄러 작업 `GitHub Actions Runner (ProjectDSFD unreal)`이 자동으로 켠다. 상태 확인·켜기는 도구의 "빌드 서버 상태 / 빌드 서버 켜기".

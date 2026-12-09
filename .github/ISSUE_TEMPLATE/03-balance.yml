@@ -1,0 +1,32 @@
+name: 밸런스 칸
+description: 봇 밸런스 승률표(M·P·S × 1–5단계)에서 범위를 벗어난 칸을 올립니다.
+title: "[밸런스] "
+labels: ["영역: Bots"]
+projects: ["maru3172/2"]
+body:
+  - type: dropdown
+    id: cell
+    attributes:
+      label: 칸
+      options: [M1, M2, M3, M4, M5, P1, P2, P3, P4, P5, S1, S2, S3, S4, S5]
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: 측정 결과
+      description: "측정 이름과 60판 결과 (예: R1P3 21/60 = 35.0%)"
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: 목표 범위와 오차
+      description: "예: 50–55, E 6.3 → 경계까지 15.0"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: 바꿀 손잡이와 크기, 이유
+      description: 왜 이 손잡이인지, 왜 이 크기인지 (작업 기록 규칙과 같음)

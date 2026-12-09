@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>DSFD GitHub · CI · 협업 설정 기록 (관리자용)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a sticky table of contents on wide screens; diagrams sit in full-width figures. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1d2430; --muted: #5b6575; --line: #d9dee6;
+  --accent: #2554c7; --accent-soft: #e6edfb; --ok: #1f7a4d; --ok-soft: #e3f3ea; --warn: #a15c00; --warn-soft: #fbefdc; --bad: #b3261e; --bad-soft: #fbe6e4;
+  --code-bg: #eef1f5;
+  --font-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161c; --panel: #1a2029; --fg: #e4e8ee; --muted: #9aa5b5; --line: #2e3642;
+  --accent: #7ea2ff; --accent-soft: #1f2b45; --ok: #5cc68f; --ok-soft: #173326; --warn: #f0b45a; --warn-soft: #3a2b14; --bad: #ff8a80; --bad-soft: #3d1c1a;
+  --code-bg: #222a35; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12161c; --panel: #1a2029; --fg: #e4e8ee; --muted: #9aa5b5; --line: #2e3642;
+  --accent: #7ea2ff; --accent-soft: #1f2b45; --ok: #5cc68f; --ok-soft: #173326; --warn: #f0b45a; --warn-soft: #3a2b14; --bad: #ff8a80; --bad-soft: #3d1c1a;
+  --code-bg: #222a35; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.7; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } nav.toc { position: static; } }
+header.top { grid-column: 1 / -1; display: grid; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+header.top .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0; text-wrap: balance; font-weight: 700; }
+header.top p { margin: 0; color: var(--muted); max-width: 70ch; }
+nav.toc { position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); align-self: start; display: grid; gap: 2px; font-size: 14px; }
+nav.toc a { color: var(--muted); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-left-color: var(--accent); outline: none; }
+main { min-width: 0; display: grid; gap: 48px; }
+section { display: grid; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+h2 { font-size: 21px; margin: 0; display: flex; gap: 10px; align-items: baseline; text-wrap: balance; }
+h2 .num { font-family: var(--font-mono); font-size: 14px; color: var(--accent); font-weight: 500; }
+h3 { font-size: 16px; margin: 8px 0 0; }
+p { margin: 0; max-width: 72ch; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; }
+.rule b { font-size: 15px; }
+.rule span { color: var(--muted); font-size: 14px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; background: var(--code-bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+code { font-family: var(--font-mono); font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.cmd { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+.cmd pre { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre; padding-right: 64px; }
+.copy { position: absolute; top: 8px; right: 8px; font: 500 12px var(--font-body); color: var(--accent); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { border-radius: 8px; padding: 12px 14px; font-size: 14px; display: grid; gap: 4px; }
+.note.warn { background: var(--warn-soft); color: var(--fg); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.note.ok { background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); }
+.note b { color: var(--fg); }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 72ch; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+figure .svg-scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); }
+figure svg .s-acc { stroke: var(--accent); } figure svg .f-acc { fill: var(--accent); } figure svg .s-ok { stroke: var(--ok); } figure svg .f-ok { fill: var(--ok); } figure svg .f-panel { fill: var(--panel); }
+figcaption { font-size: 13px; color: var(--muted); max-width: 80ch; }
+.pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.bad { background: var(--bad-soft); color: var(--bad); } .pill.info { background: var(--accent-soft); color: var(--accent); }
+.dont { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.dont div { background: var(--bad-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">ProjectDSFD · 관리자용 · 2026-12-08 ~ 12-09</div>
+    <h1>GitHub · CI · 협업 설정 기록</h1>
+    <p>PR과 자동 검사(CI)부터 빌드 서버, Git 관리 도구, 이슈·보드 자동화까지 — <b>지금 쓰는 법</b>, <b>처음부터 세팅하는 순서</b>, <b>앞으로의 규칙</b>, <b>어떻게 해 왔는지</b>, <b>다음 협업 때 체크리스트</b>. 팀원용 사용법은 "DSFD Git 작업 가이드".</p>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#now">1. 지금 쓰는 법</a>
+    <a href="#arch">2. 전체 구성</a>
+    <a href="#setup">3. 처음부터 세팅 순서</a>
+    <a href="#rules">4. 앞으로의 규칙</a>
+    <a href="#history">5. 어떻게 해 왔나</a>
+    <a href="#next">6. 다음 협업 체크리스트</a>
+    <a href="#ref">7. 설정 위치 · 조심할 것</a>
+  </nav>
+
+  <main>
+    <section id="now">
+      <h2><span class="num">01</span>지금 쓰는 법</h2>
+      <figure>
+        <div class="svg-scroll">
+        <svg viewBox="0 0 960 260" role="img" aria-label="이슈를 만들면 보드의 Backlog 칸에 들어가고, 사람이 Ready와 In progress로 옮긴다. PR에 Closes를 적어 이슈와 연결하면 In review로, PR이 합쳐지면 이슈가 닫히고 Done으로 저절로 옮겨진다.">
+          <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <g font-family="Noto Sans KR, sans-serif" font-size="13" fill="currentColor">
+            <rect x="10" y="20" width="150" height="56" rx="8" fill="none" stroke="currentColor"/>
+            <text x="85" y="44" text-anchor="middle" font-weight="700">이슈 만들기</text><text x="85" y="63" text-anchor="middle" font-size="11">양식: 작업 · 버그 · 밸런스</text>
+            <line x1="85" y1="76" x2="85" y2="118" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#b1)"/><text x="95" y="102" font-size="11">자동</text>
+            <rect x="10" y="122" width="150" height="56" rx="8" fill="none" stroke="currentColor"/><text x="85" y="146" text-anchor="middle" font-weight="700">Backlog</text><text x="85" y="165" text-anchor="middle" font-size="11">언젠가 할 일</text>
+            <line x1="160" y1="150" x2="196" y2="150" class="s-acc" stroke-width="2" marker-end="url(#b1)"/><text x="178" y="140" text-anchor="middle" font-size="11" class="f-acc">사람</text>
+            <rect x="200" y="122" width="140" height="56" rx="8" fill="none" stroke="currentColor"/><text x="270" y="146" text-anchor="middle" font-weight="700">Ready</text><text x="270" y="165" text-anchor="middle" font-size="11">이번 주 (Week N)</text>
+            <line x1="340" y1="150" x2="376" y2="150" class="s-acc" stroke-width="2" marker-end="url(#b1)"/><text x="358" y="140" text-anchor="middle" font-size="11" class="f-acc">사람</text>
+            <rect x="380" y="122" width="160" height="56" rx="8" fill="none" stroke="currentColor"/><text x="460" y="146" text-anchor="middle" font-weight="700">In progress</text><text x="460" y="165" text-anchor="middle" font-size="11">브랜치에서 작업</text>
+            <line x1="540" y1="150" x2="576" y2="150" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#b1)"/><text x="558" y="140" text-anchor="middle" font-size="11">자동</text>
+            <rect x="580" y="122" width="160" height="56" rx="8" fill="none" stroke="currentColor"/><text x="660" y="146" text-anchor="middle" font-weight="700">In review</text><text x="660" y="165" text-anchor="middle" font-size="11">PR 검사 · 승인 대기</text>
+            <line x1="740" y1="150" x2="776" y2="150" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#b1)"/><text x="758" y="140" text-anchor="middle" font-size="11">자동</text>
+            <rect x="780" y="122" width="170" height="56" rx="8" fill="none" class="s-ok" stroke-width="2"/><text x="865" y="146" text-anchor="middle" font-weight="700" class="f-ok">Done</text><text x="865" y="165" text-anchor="middle" font-size="11">이슈 닫힘 · PR 합쳐짐</text>
+            <text x="660" y="214" text-anchor="middle" font-size="11">PR 설명에 Closes #번호 → 연결되면 여기로</text>
+            <text x="865" y="214" text-anchor="middle" font-size="11">합쳐지면 이슈가 저절로 닫힘</text>
+            <text x="270" y="214" text-anchor="middle" font-size="11">카드를 끌어 옮김 + Priority · Size</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>점선 화살표는 GitHub이 저절로, 파란 화살표는 사람이 카드를 끌어서 옮깁니다. 보드: github.com/users/maru3172/projects/2</figcaption>
+      </figure>
+      <div class="rules">
+        <div class="rule"><b>① 이슈</b><span>New issue → 양식 → <code>영역:</code> 라벨 · Week N · 담당자</span></div>
+        <div class="rule"><b>② 브랜치</b><span><code>Develop/&lt;영역&gt;&lt;순번&gt;</code>을 최신 main에서 (PR마다 새 이름)</span></div>
+        <div class="rule"><b>③ 커밋</b><span><code>type(Area): Subject</code> 영어, 바꾼 파일만</span></div>
+        <div class="rule"><b>④ PR</b><span>양식대로, <code>Closes #번호</code> → 검사 자동</span></div>
+        <div class="rule"><b>⑤ 합치기</b><span>승인 1명 + 검사 통과 + 최신 → Rebase and merge</span></div>
+      </div>
+      <h3>관리자만 하는 일</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>일</th><th>어떻게</th></tr></thead>
+        <tbody>
+          <tr><td>팀원 PR 승인</td><td>PR → Files changed → Review changes → Approve (또는 Git 관리 도구 "검토 승인")</td></tr>
+          <tr><td>내 PR 합치기</td><td>팀원 승인을 받거나, 관리자 예외: 병합 버튼 아래 "bypass rules" 체크 / <code>gh pr merge N --rebase --admin --match-head-commit &lt;40자&gt;</code>. 이유를 작업 기록에</td></tr>
+          <tr><td>빌드 서버 켜 두기</td><td>러너 창은 최소화(닫으면 꺼짐). 꺼졌으면 도구 "빌드 서버 켜기" 또는 <code>schtasks /Run /TN "GitHub Actions Runner (ProjectDSFD unreal)"</code></td></tr>
+          <tr><td>팀원 빌드 PC 등록</td><td>도구 "팀원 빌드 서버 등록 토큰"(1시간) → 팀원이 <code>RegisterBuildRunner.ps1 -Token … -Login …</code></td></tr>
+          <tr><td>외부인 PR</td><td>변경을 먼저 읽고 "외부 기여자 실행 승인"(그 코드가 빌드 PC에서 돈다)</td></tr>
+          <tr><td>매주 월요일</td><td>다음 주 마일스톤 <code>Week N+1</code> 만들기(기한 그 주 일요일), 보드 Ready 정리, dependabot PR 확인</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="arch">
+      <h2><span class="num">02</span>전체 구성 — PR 하나가 지나가는 길</h2>
+      <figure>
+        <div class="svg-scroll">
+        <svg viewBox="0 0 960 330" role="img" aria-label="PR을 열면 GitHub 서버에서 가벼운 검사와 라벨 붙이기가 돌고, changes가 언리얼 빌드가 필요한지 판단해 route가 빌드 PC를 고르면 팀 빌드 PC에서 빌드와 단위 테스트가 돈다. main 보호가 검사 두 개, 승인 1명, 최신, 대화 해결, 선형 이력을 확인한 뒤 Rebase and merge로 합쳐지고, 보드 카드는 Done이 된다.">
+          <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <g font-family="Noto Sans KR, sans-serif" font-size="12" fill="currentColor">
+            <rect x="5" y="130" width="110" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="155" text-anchor="middle" font-weight="700">PR · push</text><text x="60" y="174" text-anchor="middle" font-size="11">작업 브랜치 → main</text>
+            <text x="300" y="22" text-anchor="middle" font-weight="700">GitHub 서버 (무료)</text>
+            <rect x="160" y="34" width="280" height="44" rx="8" fill="none" stroke="currentColor"/><text x="300" y="54" text-anchor="middle" font-weight="700">checks — repo-checks.yml</text><text x="300" y="70" text-anchor="middle" font-size="11">LFS · 100MB · 빌드 폴더 · 비밀값 흔적</text>
+            <rect x="160" y="88" width="280" height="40" rx="8" fill="none" stroke="currentColor"/><text x="300" y="112" text-anchor="middle">label — 영역 라벨 자동 (labeler)</text>
+            <rect x="160" y="140" width="130" height="50" rx="8" fill="none" stroke="currentColor"/><text x="225" y="162" text-anchor="middle" font-weight="700">changes</text><text x="225" y="179" text-anchor="middle" font-size="11">빌드 필요한가</text>
+            <rect x="310" y="140" width="130" height="50" rx="8" fill="none" stroke="currentColor"/><text x="375" y="162" text-anchor="middle" font-weight="700">route</text><text x="375" y="179" text-anchor="middle" font-size="11">작성자 PC 먼저</text>
+            <line x1="290" y1="165" x2="306" y2="165" stroke="currentColor" marker-end="url(#c1)"/>
+            <path d="M115 150 C 135 150, 140 56, 156 56" fill="none" stroke="currentColor" marker-end="url(#c1)"/>
+            <path d="M115 158 C 135 158, 140 108, 156 108" fill="none" stroke="currentColor" marker-end="url(#c1)"/>
+            <line x1="115" y1="165" x2="156" y2="165" stroke="currentColor" marker-end="url(#c1)"/>
+            <rect x="160" y="226" width="280" height="60" rx="8" fill="none" class="s-acc" stroke-width="2"/><text x="300" y="250" text-anchor="middle" font-weight="700" class="f-acc">build — 팀 빌드 PC (러너)</text><text x="300" y="268" text-anchor="middle" font-size="11">에디터·측정 끝나길 기다림 → SafeBuild → 단위 테스트</text>
+            <line x1="375" y1="190" x2="375" y2="222" class="s-acc" marker-end="url(#c1)"/><text x="385" y="210" font-size="11" class="f-acc">unreal-&lt;작성자&gt; 또는 unreal</text>
+            <text x="300" y="306" text-anchor="middle" font-size="11">Source·Plugins·Config·.uproject·BuildGuard·이 워크플로가 바뀔 때만 (아니면 건너뜀 = 통과)</text>
+            <rect x="500" y="70" width="230" height="170" rx="10" fill="none" class="s-acc" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="615" y="92" text-anchor="middle" font-weight="700" class="f-acc">main 보호</text>
+            <text x="515" y="118">✓ checks · build 통과</text><text x="515" y="142">✓ 승인 1명 (새 커밋 오면 무효)</text><text x="515" y="166">✓ 최신 main 기준 · 대화 해결</text><text x="515" y="190">✓ 선형 이력 · 강제 푸시 금지</text><text x="515" y="214">관리자는 예외 가능</text>
+            <line x1="440" y1="56" x2="496" y2="110" stroke="currentColor" marker-end="url(#c1)"/><line x1="440" y1="256" x2="496" y2="200" stroke="currentColor" marker-end="url(#c1)"/>
+            <line x1="730" y1="155" x2="776" y2="155" stroke="currentColor" marker-end="url(#c1)"/><text x="753" y="145" text-anchor="middle" font-size="11">Rebase</text>
+            <rect x="780" y="125" width="170" height="60" rx="8" fill="none" class="s-ok" stroke-width="2"/><text x="865" y="150" text-anchor="middle" font-weight="700" class="f-ok">main</text><text x="865" y="168" text-anchor="middle" font-size="11">이슈 닫힘 · 보드 Done</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>가벼운 검사·라벨·판단은 GitHub 서버, 언리얼 빌드만 팀 PC. 빌드가 필요 없는 PR은 build가 "건너뜀"이 되고 필수 검사에서 통과로 칩니다.</figcaption>
+      </figure>
+      <h3>이슈 · 보드 자동화</h3>
+      <figure>
+        <div class="svg-scroll">
+        <svg viewBox="0 0 960 300" role="img" aria-label="왼쪽의 사건(이슈 생성, PR 연결, PR 합쳐짐, 이슈 닫힘, 다시 열림, 검토에서 수정 요청, push, 매주 월요일)이 오른쪽의 결과(보드 칸 이동, 라벨, 푸시 차단, 업데이트 PR)로 이어진다.">
+          <defs><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <g font-family="Noto Sans KR, sans-serif" font-size="13" fill="currentColor">
+            <text x="20" y="22" font-weight="700">이런 일이 생기면</text><text x="560" y="22" font-weight="700">GitHub이 저절로</text>
+            <g>
+              <text x="20" y="56">이슈를 양식으로 만듦 / 이 저장소 이슈·PR이 열림</text><line x1="420" y1="52" x2="550" y2="52" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="56">보드에 추가 → <tspan font-weight="700">Backlog</tspan></text>
+              <text x="20" y="88">PR에 Closes #번호 (이슈와 연결)</text><line x1="420" y1="84" x2="550" y2="84" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="88">카드 → <tspan font-weight="700">In review</tspan></text>
+              <text x="20" y="120">PR이 main에 합쳐짐 / 이슈·PR이 닫힘</text><line x1="420" y1="116" x2="550" y2="116" class="s-ok" marker-end="url(#b2)"/><text x="560" y="120" class="f-ok">이슈 닫힘 · 카드 → <tspan font-weight="700">Done</tspan></text>
+              <text x="20" y="152">카드를 Done으로 옮김</text><line x1="420" y1="148" x2="550" y2="148" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="152">연결된 이슈도 닫힘</text>
+              <text x="20" y="184">닫힌 이슈를 다시 엶 / 검토에서 "고쳐야 함"</text><line x1="420" y1="180" x2="550" y2="180" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="184">카드 → <tspan font-weight="700">In progress</tspan></text>
+              <text x="20" y="216">PR을 열거나 새 커밋을 push</text><line x1="420" y1="212" x2="550" y2="212" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="216">바뀐 파일 보고 <tspan font-weight="700">영역: …</tspan> 라벨</text>
+              <text x="20" y="248">토큰·비밀번호가 든 커밋을 push</text><line x1="420" y1="244" x2="550" y2="244" class="s-acc" marker-end="url(#b2)"/><text x="560" y="248" class="f-acc">push를 막음 (올라가기 전에)</text>
+              <text x="20" y="280">매주 월요일</text><line x1="420" y1="276" x2="550" y2="276" stroke="currentColor" marker-end="url(#b2)"/><text x="560" y="280">Actions 새 버전이 있으면 dependabot PR</text>
+            </g>
+          </g>
+        </svg>
+        </div>
+        <figcaption>보드 자동화(위 다섯 줄)는 보드의 ⋯ → Workflows에서, 라벨·업데이트 PR은 저장소 파일(.github)로, 푸시 막기는 저장소 보안 설정으로 켰습니다.</figcaption>
+      </figure>
+    </section>
+
+    <section id="setup">
+      <h2><span class="num">03</span>처음부터 세팅하는 순서 (새 저장소 기준)</h2>
+      <figure>
+        <div class="svg-scroll">
+        <svg viewBox="0 0 960 200" role="img" aria-label="세팅 순서 열 단계: 저장소 병합 설정, LFS, 가벼운 검사, 빌드 PC 러너, 언리얼 빌드 워크플로와 비밀값, 외부 기여자 승인, 첫 PR로 검사 이름 만들기, main 보호, 협업(라벨·마일스톤·양식·보드 칸 다음 자동화), 보안과 문서. 검사는 한 번 돌아야 보호에서 고를 수 있고, 보드 칸은 자동화보다 먼저 정한다.">
+          <defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <g font-family="Noto Sans KR, sans-serif" font-size="11" fill="currentColor">
+            <g text-anchor="middle">
+              <rect x="5" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="49" y="42" font-weight="700">① 병합 설정</text><text x="49" y="60">Rebase만</text>
+              <rect x="101" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="145" y="42" font-weight="700">② LFS</text><text x="145" y="60">.uasset .umap</text>
+              <rect x="197" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="241" y="42" font-weight="700">③ 가벼운 검사</text><text x="241" y="60">repo-checks</text>
+              <rect x="293" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="337" y="42" font-weight="700">④ 빌드 PC</text><text x="337" y="60">러너 · 스케줄러</text>
+              <rect x="389" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="433" y="42" font-weight="700">⑤ 언리얼 빌드</text><text x="433" y="60">워크플로 · 비밀값</text>
+              <rect x="485" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="529" y="42" font-weight="700">⑥ 외부인</text><text x="529" y="60">실행 승인</text>
+              <rect x="581" y="20" width="88" height="54" rx="7" fill="none" class="s-acc" stroke-width="2"/><text x="625" y="42" font-weight="700" class="f-acc">⑦ 첫 PR</text><text x="625" y="60" class="f-acc">검사 이름 생성</text>
+              <rect x="677" y="20" width="88" height="54" rx="7" fill="none" stroke="currentColor"/><text x="721" y="42" font-weight="700">⑧ main 보호</text><text x="721" y="60">검사 · 승인 1</text>
+              <rect x="773" y="20" width="88" height="54" rx="7" fill="none" class="s-acc" stroke-width="2"/><text x="817" y="42" font-weight="700" class="f-acc">⑨ 협업</text><text x="817" y="60" class="f-acc">칸 → 자동화</text>
+              <rect x="869" y="20" width="86" height="54" rx="7" fill="none" class="s-ok" stroke-width="2"/><text x="912" y="42" font-weight="700" class="f-ok">⑩ 보안 · 문서</text><text x="912" y="60" class="f-ok">푸시 막기</text>
+            </g>
+            <line x1="93" y1="47" x2="99" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="189" y1="47" x2="195" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="285" y1="47" x2="291" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="381" y1="47" x2="387" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="477" y1="47" x2="483" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="573" y1="47" x2="579" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="669" y1="47" x2="675" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="765" y1="47" x2="771" y2="47" stroke="currentColor" marker-end="url(#c2)"/><line x1="861" y1="47" x2="867" y2="47" stroke="currentColor" marker-end="url(#c2)"/>
+            <text x="625" y="110" text-anchor="middle" class="f-acc">⑦ 검사는 한 번 돌아야 ⑧ 보호에서 "필수 검사"로 고를 수 있다</text>
+            <text x="817" y="140" text-anchor="middle" class="f-acc">⑨ 보드 칸 이름을 먼저 정하고 자동화를 켠다 (반대면 자동화 깨짐)</text>
+            <text x="337" y="140" text-anchor="middle">④ 러너는 로그온 때 작업 스케줄러로 (세션 끝나도 살아 있게)</text>
+            <text x="241" y="170" text-anchor="middle">③ ⑤ ⑨ 파일은 이 저장소의 .github 폴더를 그대로 복사해 시작</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>빨간 표시 두 곳(⑦, ⑨)이 순서를 틀리기 쉬운 곳입니다.</figcaption>
+      </figure>
+      <div class="table-scroll"><table>
+        <thead><tr><th>단계</th><th>값 · 위치</th></tr></thead>
+        <tbody>
+          <tr><td>① 병합 설정</td><td>Settings → General → Pull Requests: Merge commit <b>끔</b>, Rebase · Squash 켬, Always suggest updating PR branches 켬, Allow auto-merge 켬, Automatically delete head branches <b>끔</b>(PR마다 새 브랜치 이름)</td></tr>
+          <tr><td>② LFS</td><td><code>.gitattributes</code>에 <code>*.uasset</code> <code>*.umap</code> filter=lfs. 이미 일반 파일로 들어간 에셋은 LFS로 옮기는 커밋 하나(팀원은 한 번 <code>git checkout origin/main -- &lt;파일&gt;</code> 후 pull)</td></tr>
+          <tr><td>③ 가벼운 검사</td><td><code>.github/workflows/repo-checks.yml</code> (GitHub 서버, PR·push 때, 같은 PR 옛 실행 자동 취소)</td></tr>
+          <tr><td>④ 빌드 PC</td><td><code>C:\actions-runner</code>, 라벨 <code>unreal</code> + <code>unreal-&lt;로그인&gt;</code>, 작업 스케줄러 "GitHub Actions Runner (ProjectDSFD unreal)" 로그온 시작. 팀원 PC는 <code>Tools/BuildGuard/RegisterBuildRunner.ps1</code></td></tr>
+          <tr><td>⑤ 언리얼 빌드</td><td><code>.github/workflows/unreal-build.yml</code>: changes(경로·라벨 <code>unreal-build</code>·수동) → route(작성자 PC 먼저) → build(<code>clean: false</code>, 에디터·측정 대기, SafeBuild, 단위 테스트, 포크 PR 제외). 비밀값 <code>RUNNER_STATUS_TOKEN</code>(Administration: Read-only, 저장소 하나) — <b>아직 안 넣음</b>, 없으면 켜진 아무 PC로</td></tr>
+          <tr><td>⑥ 외부인</td><td>Settings → Actions → General: Require approval for <b>all external contributors</b></td></tr>
+          <tr><td>⑦ 첫 PR</td><td>작은 PR 하나로 checks · build가 한 번 돌게 한다(build는 워크플로 파일이 바뀌니 실제로 돈다)</td></tr>
+          <tr><td>⑧ main 보호</td><td>Settings → Branches: 필수 검사 <code>checks</code> <code>build</code> + 최신 기준(strict), 승인 1명 + 새 커밋 시 무효, 대화 해결, 선형 이력, 강제 푸시·삭제 금지, 관리자 예외(Do not allow bypassing 끔)</td></tr>
+          <tr><td>⑨ 협업</td><td>라벨(기본 10 + <code>영역: …</code>), 마일스톤 <code>Week N</code>, <code>.github</code> 양식·labeler·dependabot PR, 보드 만들기·연결 → <b>칸 먼저</b>(Backlog·Ready·In progress·In review·Done) → Workflows → 공개 범위·팀원 Write</td></tr>
+          <tr><td>⑩ 보안 · 문서</td><td>Settings → Advanced Security: Secret Protection + Push protection. 가이드(<code>Docs/GitWorkflowGuide.*</code>), 인수인계(<code>Docs/BuildRunnerHandover.md</code>), Git 관리 도구(<code>Tools/ProjectProject01GitMerge</code>)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="rules">
+      <h2><span class="num">04</span>앞으로의 규칙 (짧게)</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>항목</th><th>규칙</th></tr></thead>
+        <tbody>
+          <tr><td>브랜치</td><td><code>&lt;분류&gt;/&lt;영역&gt;&lt;순번&gt;</code>, 최신 origin/main에서, <b>PR마다 새 이름</b>(합친 브랜치 재사용 금지)</td></tr>
+          <tr><td>커밋</td><td><code>type(Area): Subject</code> 영어 · 50자 · 명령문 / 본문 72자 · 무엇과 왜 / 꼬리말 <code>Refs:</code> <code>Resolves:</code>. 한 커밋 한 타입</td></tr>
+          <tr><td>합치기</td><td>Rebase and merge만. 병합 커밋 · <code>git revert</code> · 강제 푸시 금지. pull은 <code>--ff-only</code></td></tr>
+          <tr><td>검토</td><td>올린 사람 말고 1명 승인, 서로 검토, 합치기는 각자. 관리자 예외는 이유를 기록</td></tr>
+          <tr><td>빌드 · 측정</td><td>빌드 중 소스 저장 금지(BuildGuard). 측정 중에는 원래 폴더 브랜치 전환 금지 → worktree</td></tr>
+          <tr><td>할 일</td><td>이슈 하나에 일 하나, PR에 <code>Closes #번호</code>, 이번 주 일은 Week N, 영역 라벨</td></tr>
+          <tr><td>기록</td><td>작업마다 <code>Docs/WorkLogs/YYYY-MM-DD_작업명.md</code> (결정 · 실패 · 시험 · 커밋)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="history">
+      <h2><span class="num">05</span>어떻게 해 왔나</h2>
+      <figure>
+        <div class="svg-scroll">
+        <svg viewBox="0 0 960 220" role="img" aria-label="12월 8일: Git 규칙 정리, PR과 CI 도입과 main 보호, 가이드와 HTML, checkout v5. 12월 9일: 커밋 규칙, 빌드 서버 분담, Git 관리 도구 쉬운 화면과 정리, 이슈·보드·라벨·양식·보안.">
+          <g font-family="Noto Sans KR, sans-serif" font-size="11" fill="currentColor">
+            <line x1="20" y1="70" x2="940" y2="70" stroke="currentColor" stroke-width="2"/>
+            <text x="20" y="30" font-weight="700" font-size="13">12-08</text><text x="500" y="30" font-weight="700" font-size="13">12-09</text>
+            <g text-anchor="middle">
+              <circle cx="60" cy="70" r="7" class="f-acc"/><text x="60" y="100" font-weight="700">Git 규칙</text><text x="60" y="116">규칙 문서 3-7</text>
+              <circle cx="160" cy="70" r="7" class="f-acc"/><text x="160" y="100" font-weight="700">PR · CI</text><text x="160" y="116">PR #1 · 러너</text>
+              <circle cx="260" cy="70" r="7" class="f-acc"/><text x="260" y="100" font-weight="700">main 보호</text><text x="260" y="116">관리자 예외</text>
+              <circle cx="360" cy="70" r="7" class="f-acc"/><text x="360" y="100" font-weight="700">가이드</text><text x="360" y="116">md → HTML</text>
+              <circle cx="450" cy="70" r="7" class="f-acc"/><text x="450" y="100" font-weight="700">checkout v5</text><text x="450" y="116">PR #7</text>
+              <circle cx="550" cy="70" r="7" class="f-ok"/><text x="550" y="100" font-weight="700">커밋 규칙</text><text x="550" y="116">Conventional</text>
+              <circle cx="650" cy="70" r="7" class="f-ok"/><text x="650" y="100" font-weight="700">빌드 분담</text><text x="650" y="116">PR #11</text>
+              <circle cx="760" cy="70" r="7" class="f-ok"/><text x="760" y="100" font-weight="700">Git 도구</text><text x="760" y="116">PR #9 #12 #13</text>
+              <circle cx="880" cy="70" r="7" class="f-ok"/><text x="880" y="100" font-weight="700">협업 기능</text><text x="880" y="116">PR #14</text>
+            </g>
+            <text x="20" y="170">PR #1~#6: CI 도입 · 기록 · 가이드 · 가이드 HTML</text>
+            <text x="20" y="190">PR #10: 밸런스 점검 기록 / 팀원 PR: workLog 14 (첫 팀원 PR, main 직접 push 거절 → PR로)</text>
+          </g>
+        </svg>
+        </div>
+        <figcaption>이틀 동안 PR 14개. 모두 Rebase and merge로 일렬.</figcaption>
+      </figure>
+      <div class="table-scroll"><table>
+        <thead><tr><th>단계</th><th>한 일 · 결정</th><th>겪은 문제 → 고침</th></tr></thead>
+        <tbody>
+          <tr><td>규칙</td><td>개발작업규칙 3-7에 브랜치·커밋·병합·rebase·reset·revert 금지 등</td><td>—</td></tr>
+          <tr><td>PR · CI</td><td>가벼운 검사(GitHub 서버) + 언리얼 빌드(관리자 PC 러너), 필요할 때만 빌드, 같은 PR 옛 실행 자동 취소</td><td>깨끗한 체크아웃에 <code>Saved/Logs</code> 없음 → 워크플로에서 만듦 / 매번 전체 빌드 → <code>clean: false</code> / 세션 끝나면 러너도 꺼짐 → 작업 스케줄러</td></tr>
+          <tr><td>main 보호</td><td>검사 2개 · 승인 1 · 최신 · 대화 · 선형, 관리자 예외(사용자 결정), 병합 커밋 끔</td><td>합친 브랜치 재사용 시 강제 푸시 필요 → PR마다 새 이름 / 에셋 6개 LFS 전환 후 pull 막힘 → <code>checkout origin/main --</code></td></tr>
+          <tr><td>가이드</td><td>md → 그림 있는 HTML, 충돌·worktree·GitHub Desktop·push 거절 대처</td><td>팀원이 main에 직접 push → 거절(보호 정상) → PR로 옮기는 법 추가</td></tr>
+          <tr><td>Node 20 경고</td><td><code>actions/checkout@v5</code></td><td>앞으로는 dependabot이 미리 알림</td></tr>
+          <tr><td>커밋 규칙</td><td>Conventional Commits + 7가지 규칙(공식 3개 글 대조)</td><td>처음 반영 때 빠진 항목 → 원문 대조로 보완</td></tr>
+          <tr><td>빌드 분담</td><td>route 작업으로 작성자 PC 먼저, 등록 스크립트·토큰 버튼·인수인계</td><td>러너 창 닫아 꺼짐 → 다시 켬, 창은 최소화</td></tr>
+          <tr><td>Git 도구</td><td>쉬운 화면, 200% 배율, 크기 조절, 왼쪽 메뉴, 보기/바꾸기/조심, 설명 말풍선</td><td>탭 줄 찌그러짐·로그 칸 높이·깜빡임 → 고침 / 깜빡임 수정이 PR 합친 뒤 올라가 빠짐 → PR #13</td></tr>
+          <tr><td>협업 기능</td><td>공식 문서 대조 → 라벨 규칙 새로 정함, 주 단위 마일스톤, 양식, labeler, dependabot, 보드, 푸시 막기, 자동 병합</td><td>보드 칸을 자동화 뒤에 바꿔 자동화 깨짐 → 다시 고름 / labeler는 <code>pull_request_target</code> 차단 → <code>pull_request</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="next">
+      <h2><span class="num">06</span>다음 협업 체크리스트 (예: 새 프로젝트)</h2>
+      <div class="rules">
+        <div class="rule"><b>첫날 — 세팅 (관리자, 반나절)</b><span>3장 ①~⑩ 순서대로. .github 폴더는 이 저장소 것을 복사해 이름·경로·보드 번호만 고친다. 빌드 PC는 관리자 PC 하나로 시작</span></div>
+        <div class="rule"><b>팀원 첫날 (각자 10분)</b><span><code>git config --local pull.ff only</code>, gh 로그인, Git 관리 도구 실행, 가이드 읽기. 원하면 자기 PC 빌드 등록</span></div>
+        <div class="rule"><b>매일</b><span>이슈 → 브랜치 → 커밋 → PR(<code>Closes</code>) → 서로 검토 → Rebase and merge. 보드가 저절로 따라간다</span></div>
+        <div class="rule"><b>매주 월요일</b><span>Week N+1 마일스톤, 보드 Ready 정리, 지난주 Done 확인, dependabot PR 처리</span></div>
+      </div>
+      <h3>예시 — "적 AI 순찰 추가"가 끝까지 가는 모습</h3>
+      <ol class="steps">
+        <li>팀원 A: Issues → 작업 양식 → <code>[작업] 적 AI 순찰 경로</code>, <code>영역: Bots</code>, Week 15 → <code>#30</code>. 보드 Backlog에 생김.</li>
+        <li>A가 카드를 Ready → In progress로, <code>Develop/Bots3</code> 브랜치에서 작업, 커밋 <code>feat(Bots): Add patrol routes for enemies</code>.</li>
+        <li>PR 설명에 <code>Closes #30</code> → 카드 In review, PR에 <code>영역: Bots</code> 자동, 소스가 바뀌어 A의 PC(꺼져 있으면 다른 팀 PC)에서 언리얼 빌드.</li>
+        <li>팀원 B가 Files changed 보고 Approve → A가 Rebase and merge(또는 미리 auto-merge).</li>
+        <li>main에 들어가며 <code>#30</code> 자동 닫힘, 카드 Done, Week 15 진행률 오름.</li>
+      </ol>
+    </section>
+
+    <section id="ref">
+      <h2><span class="num">07</span>설정 위치 · 조심할 것</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>무엇</th><th>설정한 내용</th><th>어디서 (다시 볼 곳)</th></tr></thead>
+        <tbody>
+          <tr><td>라벨</td><td>GitHub 기본 10개는 그대로 + <code>영역: Bots · Multiplay · LoginAndDB · Level · VFX · Art · Build · GitTool · WorkLog</code> (브랜치 이름의 영역과 같게)</td><td>저장소 → Issues → Labels</td></tr>
+          <tr><td>마일스톤</td><td>주 단위 <code>Week 15</code>(12-07~12-13), <code>Week 16</code>(12-14~12-20)</td><td>Issues → Milestones</td></tr>
+          <tr><td>보드</td><td>"ProjectDSFD 작업 보드", 저장소 연결, 칸 Backlog → Ready → In progress → In review → Done, Priority · Size, 공개, 팀원 Write</td><td>github.com/users/maru3172/projects/2 → ⋯ → Settings</td></tr>
+          <tr><td>보드 자동화</td><td>위 그림의 다섯 줄 + 오래 끝난 카드 보관(Auto-archive)</td><td>보드 → ⋯ → Workflows</td></tr>
+          <tr><td>이슈 양식</td><td>작업 · 버그 · 밸런스 칸 (만들면 보드에 바로 들어감)</td><td><code>.github/ISSUE_TEMPLATE/</code></td></tr>
+          <tr><td>PR 양식</td><td>제목 형식, 무엇을·왜, Closes, 확인 목록</td><td><code>.github/pull_request_template.md</code></td></tr>
+          <tr><td>영역 라벨 자동</td><td>바뀐 파일로 PR에 <code>영역:</code> 라벨</td><td><code>.github/labeler.yml</code>, <code>.github/workflows/labeler.yml</code></td></tr>
+          <tr><td>Actions 버전 알림</td><td>매주 월요일 dependabot 업데이트 PR</td><td><code>.github/dependabot.yml</code></td></tr>
+          <tr><td>비밀값 푸시 막기</td><td>Secret scanning + Push protection</td><td>저장소 → Settings → Advanced Security</td></tr>
+          <tr><td>PR 편의</td><td>"Update branch" 버튼 항상 보이기, 자동 병합 허용</td><td>저장소 → Settings → General → Pull Requests</td></tr>
+        </tbody>
+      </table></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>상황</th><th>왜 · 어떻게</th></tr></thead>
+        <tbody>
+          <tr><td>보드 칸 이름을 바꿈</td><td>자동화는 칸 이름이 아니라 칸 자체를 기억한다. 바꾸면 그 칸을 쓰던 자동화가 빨간 ! → Workflows에서 하나씩 다시 고르기</td></tr>
+          <tr><td>무료 플랜</td><td>Auto-add to project는 1개까지. 이 저장소 하나만 쓰면 충분</td></tr>
+          <tr><td>Auto-add를 켜기 전 이슈</td><td>켠 뒤 새로 생기거나 바뀐 것만 들어간다. 예전 것은 보드에서 <b>+ Add item</b>으로 직접</td></tr>
+          <tr><td>보드를 Public으로</td><td>이슈·PR은 원래 공개라 괜찮다. 다만 보드에만 쓰는 메모 카드(Draft)도 보이므로 내부 내용은 이슈로 만들지 말고 팀 메신저에</td></tr>
+          <tr><td>Closes가 안 먹음</td><td>PR이 main으로 합쳐질 때만 동작. 다른 브랜치로 가는 PR이면 이슈를 손으로 닫기</td></tr>
+          <tr><td>push가 비밀값으로 막힘</td><td>그 줄에서 비밀값을 지우고 다시 커밋. 막힌 커밋은 올라가지 않았다</td></tr>
+          <tr><td>영역 라벨 자동 부착</td><td>포크(외부인) PR에는 안 붙는다(보안상 일부러). 경로 규칙에 없는 영역은 손으로</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <footer>기록: <code>Docs/WorkLogs/2026-12-08_PR병합_자동빌드확인.md</code> · <code>2026-12-09_팀_빌드서버_분담.md</code> · <code>2026-12-09_Git관리도구_화면정리.md</code> · <code>2026-12-09_GitHub_협업기능.md</code> · 규칙: 개발작업규칙 개정안 3-7</footer>
+  </main>
+</div>
+</body>
+</html>
