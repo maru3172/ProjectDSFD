@@ -76,6 +76,7 @@ internal sealed partial class ManagerForm
         foreach (var page in advancedPages) tabs.TabPages.Remove(page);
         // Pages removed before the form-wide theme pass miss it, so theme them when they come back.
         if (showAdvanced.Checked) foreach (var page in advancedPages) { tabs.TabPages.Add(page); ApplyTheme(page); }
+        ApplyButtonColors();
         tabs.ResumeLayout(); if (easyPage != null && !showAdvanced.Checked) tabs.SelectedTab = easyPage;
         ApplyChrome();
     }

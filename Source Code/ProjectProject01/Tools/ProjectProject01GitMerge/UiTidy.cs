@@ -54,6 +54,8 @@ internal sealed partial class ManagerForm
             FoldRareButtons(page);
         }
         MakePaneSplitters();
+        BuildAdvancedLayout();
+        Load += (_, _) => { ApplyButtonColors(); HighlightNav(); FitTabsIntoHost(); };
     }
 
     private static IEnumerable<Control> Descendants(Control parent)
@@ -63,6 +65,11 @@ internal sealed partial class ManagerForm
 
     // One "더 보기" per tab: it opens every folded button of the tab at once. A button row left with nothing visible is
     // hidden too, so no row shows only a lonely toggle.
+    // Buttons currently folded away. Control.Visible also reads false while the page itself is hidden, so row layout
+    // decisions use this set instead.
+    private readonly HashSet<Button> folded = [];
+    private readonly Dictionary<TabPage, List<Action>> rowRefreshers = [];
+
     private void FoldRareButtons(TabPage page)
     {
         var flows = Descendants(page).OfType<FlowLayoutPanel>().ToList();
@@ -74,9 +81,10 @@ internal sealed partial class ManagerForm
         var shown = false;
         void Apply()
         {
-            foreach (var button in rare) button.Visible = shown;
+            foreach (var button in rare) { button.Visible = shown; if (shown) folded.Remove(button); else folded.Add(button); }
             foreach (var flow in emptied) flow.Visible = shown;
             more.Text = shown ? "접기 ▴" : $"더 보기 ▾ ({rare.Count})";
+            if (rowRefreshers.TryGetValue(page, out var refresh)) foreach (var r in refresh) r();
         }
         more.Click += (_, _) => { shown = !shown; Apply(); };
         home.Controls.Add(more); Apply();
@@ -99,7 +107,10 @@ internal sealed partial class ManagerForm
         repository.Font = roomy; easyMessage.Font = roomy; advanced.Font = roomy;
         var position = root.GetCellPosition(tabs); if (position.Row < 0) position = new TableLayoutPanelCellPosition(0, 2);
         root.Controls.Remove(tabs);
-        centre.Controls.Add(tabs); centre.Controls.Add(easyHost);
+        // Advanced view: left menu + the tab control in a clipping host whose header strip is moved out of view.
+        tabs.Dock = DockStyle.None; tabHost.Controls.Add(tabs); tabHost.Resize += (_, _) => FitTabsIntoHost();
+        centre.Controls.Add(tabHost); centre.Controls.Add(nav); centre.Controls.Add(easyHost);
+        tabHost.BringToFront(); // fill-docked controls must be in front of the left-docked menu
         root.Controls.Add(centre, position.Column, position.Row);
         easyHost.AutoScrollMinSize = easyPage?.AutoScrollMinSize ?? Size.Empty;
     }
@@ -117,8 +128,8 @@ internal sealed partial class ManagerForm
             content.Parent?.Controls.Remove(content);
             (advanced ? (Control)easyPage : easyHost).Controls.Add(content);
         }
-        tabs.Visible = advanced; easyHost.Visible = !advanced;
-        if (!advanced) easyHost.BringToFront();
+        tabHost.Visible = nav.Visible = advanced; easyHost.Visible = !advanced;
+        if (!advanced) easyHost.BringToFront(); else { tabHost.BringToFront(); FitTabsIntoHost(); HighlightNav(); }
         SetLogVisible(advanced || logVisible);
     }
 

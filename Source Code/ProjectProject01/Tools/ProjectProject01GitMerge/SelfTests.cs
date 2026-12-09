@@ -80,6 +80,7 @@ internal static class SelfTests
             form.AdvancedVisible = true;
             Check(!form.EasyChromeHidden && form.TabHeaders == 10 && form.FoldedButtons >= 25, $"고급 화면: 탭 설명 {form.TabHeaders}개, 접힌 버튼 {form.FoldedButtons}개");
             Check(form.SplitterCount == 3, $"안쪽 칸 경계 끌기 {form.SplitterCount}곳 (변경 목록·커밋 이력·PR 목록)");
+            Check(form.NavItems == 11, $"왼쪽 메뉴 {form.NavItems}개");
             Application.DoEvents(); Check(form.LogHeight > ManagerForm.S(60), "고급 화면 로그 칸: " + form.LogState);
             Check(form.ActionNames.Count >= 65 && form.Pages.TabPages.Count == 11 && form.Pages.TabPages[0].Text == "쉬운 작업" && form.ActionNames.Contains("병합 (Rebase and merge)") && form.ActionNames.Contains("PR 만들기") && form.ActionNames.Contains("충돌 미리 진단") && form.ActionNames.Contains("bisect 시작") && form.ActionNames.Contains("rebase 전후 비교 (range-diff)"), "관리 기능과 10개 분류 탭 구성 (PR · 자동 검사, 깃 보조 기능 포함)");
             var prs = PullRequestInfo.Parse("""[{"number":7,"title":"t","author":{"login":"a"},"headRefName":"Develop/X","baseRefName":"main","url":"u","reviewDecision":"APPROVED","mergeStateStatus":"CLEAN","isDraft":false,"headRefOid":"abcdef1","statusCheckRollup":[{"status":"COMPLETED","conclusion":"SUCCESS"},{"status":"IN_PROGRESS","conclusion":""},{"status":"COMPLETED","conclusion":"CANCELLED"},{"state":"SUCCESS"}]}]""");
