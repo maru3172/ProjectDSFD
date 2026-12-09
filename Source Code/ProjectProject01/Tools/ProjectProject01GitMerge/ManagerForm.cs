@@ -200,7 +200,7 @@ internal sealed partial class ManagerForm : Form
         panel.ColumnStyles.Add(new(SizeType.Percent, 100)); return panel;
     }
     // A window smaller than the page content scrolls instead of cutting off the bottom buttons.
-    private TabPage Page(string name) { var page = new TabPage(name) { AutoScroll = true, AutoScrollMinSize = new Size(S(900), S(520)) }; tabs.TabPages.Add(page); return page; }
+    private TabPage Page(string name) { var page = new TabPage(name) { AutoScroll = true, AutoScrollMinSize = new Size(S(900), S(380)) }; tabs.TabPages.Add(page); return page; }
     private Button Button(string text, Func<Task> action)
     {
         var button = new Button { Text = text, AutoSize = true, MinimumSize = new Size(S(85), S(34)), Margin = new Padding(3), FlatStyle = FlatStyle.Flat };

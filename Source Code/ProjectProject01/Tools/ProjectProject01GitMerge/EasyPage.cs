@@ -12,6 +12,7 @@ internal sealed partial class ManagerForm
     private readonly Label easyNext = new() { AutoSize = true, Margin = new Padding(0, 0, 0, 10) };
     private readonly CheckedListBox easyFiles = new() { Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false, HorizontalScrollbar = true };
     private readonly TextBox easyMessage = new() { Dock = DockStyle.Fill, PlaceholderText = "무엇을 바꿨는지 한 줄 (이 프로젝트는 영어)" };
+    private readonly Label easyFilesLabel = new() { Text = "③에서 저장할 파일 (체크한 파일만 커밋 · Saved/Binaries/Intermediate는 처음부터 빠짐)", AutoSize = true };
     private readonly CheckBox showAdvanced = new() { Text = "고급 기능 보기 (탭 10개 · 모든 기능)", AutoSize = true };
     private readonly List<TabPage> advancedPages = [];
     private TabPage? easyPage;
@@ -41,8 +42,9 @@ internal sealed partial class ManagerForm
         small.Controls.Add(Button("상태 새로고침", () => RefreshRepository(Service.Repository)));
         small.Controls.Add(Button("팀원 PR 검토하기", EasyReview));
         small.Controls.Add(Button("사용 가이드 열기", EasyGuide));
+        small.Controls.Add(Button("로그 보기", ToggleLog));
         layout.Controls.Add(small);
-        layout.Controls.Add(new Label { Text = "③에서 저장할 파일 (체크한 파일만 커밋 · Saved/Binaries/Intermediate는 처음부터 빠짐)", AutoSize = true, Margin = new Padding(0, S(8), 0, S(4)) });
+        easyFilesLabel.Margin = new Padding(0, S(8), 0, S(4)); layout.Controls.Add(easyFilesLabel);
         layout.Controls.Add(easyFiles);
         var messageRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
         messageRow.ColumnStyles.Add(new(SizeType.AutoSize)); messageRow.ColumnStyles.Add(new(SizeType.Percent, 100));
@@ -50,6 +52,7 @@ internal sealed partial class ManagerForm
         layout.Controls.Add(messageRow); layout.Controls.Add(showAdvanced);
         easyPage.Controls.Add(layout);
         tabs.TabPages.Insert(0, easyPage); tabs.SelectedIndex = 0;
+        TidyAdvancedPages();
 
         try { showAdvanced.Checked = File.Exists(SettingsFile) && File.ReadAllText(SettingsFile).Trim() == "1"; } catch { showAdvanced.Checked = false; }
         ApplyAdvanced();
@@ -74,6 +77,7 @@ internal sealed partial class ManagerForm
         // Pages removed before the form-wide theme pass miss it, so theme them when they come back.
         if (showAdvanced.Checked) foreach (var page in advancedPages) { tabs.TabPages.Add(page); ApplyTheme(page); }
         tabs.ResumeLayout(); if (easyPage != null && !showAdvanced.Checked) tabs.SelectedTab = easyPage;
+        ApplyChrome();
     }
 
     private static bool IsMain(string branch) => branch is "main" or "master";
@@ -88,6 +92,7 @@ internal sealed partial class ManagerForm
         var unchecked_ = Enumerable.Range(0, easyFiles.Items.Count).Where(i => !easyFiles.GetItemChecked(i)).Select(i => (string)easyFiles.Items[i]).ToHashSet();
         easyFiles.Items.Clear();
         foreach (var item in changed) easyFiles.Items.Add(item.Path, !Excluded(item.Path) && !unchecked_.Contains(item.Path));
+        easyFiles.Visible = easyFilesLabel.Visible = changed.Count > 0;
         var upstream = await Service.Git(new[] { "rev-parse", "--abbrev-ref", "@{upstream}" }, false);
         var ahead = upstream.Code == 0 ? (await Service.Git("rev-list", "--count", "@{upstream}..HEAD")).Output.Trim() : "";
         var mainAhead = (await Service.Git(new[] { "rev-list", "--count", "HEAD..origin/main" }, false)).Output.Trim();

@@ -75,7 +75,12 @@ internal static class SelfTests
             Check(rejected && Await(git.CurrentBranch()) == "source", "미커밋 변경을 지닌 브랜치 전환 차단");
             File.Delete(Path.Combine(fixture, "dirty-check.txt"));
             form.AdvancedVisible = false; Check(form.Pages.TabPages.Count == 1 && form.Pages.TabPages[0].Text == "쉬운 작업" && form.ActionNames.Contains("③ 저장하기 (커밋)") && form.ActionNames.Contains("⑥ 검사 · 승인 · 합치기"), $"쉬운 작업 화면만 보이기 (탭 {form.Pages.TabPages.Count}: {string.Join(",", form.Pages.TabPages.Cast<TabPage>().Select(p => p.Text))} · 버튼 {string.Join(",", form.ActionNames.Where(n => n.Length > 1 && "①②③④⑤⑥".Contains(n[0])))})");
+            Check(form.EasyChromeHidden, "쉬운 화면에서 저장소 줄·경로 줄·로그 칸 숨김");
+            Application.DoEvents(); using (var easyShot = new Bitmap(form.Width, form.Height)) { form.DrawToBitmap(easyShot, new Rectangle(Point.Empty, form.Size)); easyShot.Save(Path.Combine(root, "easy.png")); }
             form.AdvancedVisible = true;
+            Check(!form.EasyChromeHidden && form.TabHeaders == 10 && form.FoldedButtons >= 25, $"고급 화면: 탭 설명 {form.TabHeaders}개, 접힌 버튼 {form.FoldedButtons}개");
+            Check(form.SplitterCount == 3, $"안쪽 칸 경계 끌기 {form.SplitterCount}곳 (변경 목록·커밋 이력·PR 목록)");
+            Application.DoEvents(); Check(form.LogHeight > ManagerForm.S(60), "고급 화면 로그 칸: " + form.LogState);
             Check(form.ActionNames.Count >= 65 && form.Pages.TabPages.Count == 11 && form.Pages.TabPages[0].Text == "쉬운 작업" && form.ActionNames.Contains("병합 (Rebase and merge)") && form.ActionNames.Contains("PR 만들기") && form.ActionNames.Contains("충돌 미리 진단") && form.ActionNames.Contains("bisect 시작") && form.ActionNames.Contains("rebase 전후 비교 (range-diff)"), "관리 기능과 10개 분류 탭 구성 (PR · 자동 검사, 깃 보조 기능 포함)");
             var prs = PullRequestInfo.Parse("""[{"number":7,"title":"t","author":{"login":"a"},"headRefName":"Develop/X","baseRefName":"main","url":"u","reviewDecision":"APPROVED","mergeStateStatus":"CLEAN","isDraft":false,"headRefOid":"abcdef1","statusCheckRollup":[{"status":"COMPLETED","conclusion":"SUCCESS"},{"status":"IN_PROGRESS","conclusion":""},{"status":"COMPLETED","conclusion":"CANCELLED"},{"state":"SUCCESS"}]}]""");
             Check(prs.Count == 1 && prs[0].Passed == 2 && prs[0].Pending == 1 && prs[0].Failed == 1 && !prs[0].AllPassed && prs[0].ReviewText == "승인됨", "PR 검사 결과 해석(통과·진행·실패·상태 검사)");
