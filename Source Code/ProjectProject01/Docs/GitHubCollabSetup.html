@@ -452,7 +452,7 @@ html { scroll-behavior: smooth; }
           <tr><td>큰 버전 업데이트</td><td>설정 방식이 바뀌어 빌드가 깨질 수 있다(12-09 Cloudflare 플러그인 2.x). 같은 큰 버전 안의 고친 판을 먼저 찾는다</td></tr>
           <tr><td>릴리스 Publish</td><td>누르는 순간 main 최신 커밋에 태그가 붙고 공개된다. 출시할 내용이 다 들어갔는지 먼저 확인. 공개한 릴리스 · 태그는 지우지 않는다(받은 사람이 어느 코드인지 모르게 됨). release-drafter 설정 문법은 큰 버전마다 바뀌었다(v7은 <code>categories</code>의 <code>when</code> · <code>semver-increment</code>) — 올릴 때 그 판의 README로 확인</td></tr>
           <tr><td>봇(기본 토큰)이 PR을 열거나 자동 병합을 켬</td><td>GitHub Actions의 기본 토큰(<code>GITHUB_TOKEN</code>)으로 만든 PR · 합친 결과에서는 다른 워크플로가 돌지 않는다(필수 검사 대기, 합친 뒤 릴리스 초안 갱신 안 됨). 또 PR 작성자가 봇이 되어 본인이 자기 일을 승인할 수 있게 된다 → 사람 PR은 올린 사람 PC의 도구(gh 로그인)로 연다. Dependabot PR은 봇이 열기 때문에 해당 없음(합친 뒤 초안은 다음 사람 PR 때 갱신)</td></tr>
-          <tr><td>빌드 PC의 <code>Saved</code> · 첨부 로그</td><td>빌드 PC 작업 폴더는 빌드 결과를 남겨 다음 빌드를 빠르게 한다(<code>clean: false</code>) — 그래서 <code>Saved/Logs</code>도 남는다. 로그를 첨부 · 요약하는 단계를 추가할 때는 지난 실행 로그를 먼저 지운다(<code>CI-Unit.log</code>는 매 실행 삭제). 첨부 로그는 14일 뒤 자동 삭제 — 오래 남길 일은 이슈에 붙인다</td></tr>
+          <tr><td>빌드 PC의 <code>Saved</code> · 첨부 로그</td><td>빌드 PC 작업 폴더는 빌드 결과를 남겨 다음 빌드를 빠르게 한다(<code>clean: false</code>) — 그래서 <code>Saved/Logs</code>도 남는다. 로그를 첨부 · 요약하는 단계를 추가할 때는 지난 실행 로그를 먼저 지운다(<code>CI-Unit.log</code>는 매 실행 삭제). 단계 조건도 이번 실행 것만 보게: 요약은 취소된 실행에서 쓰지 않고(<code>!cancelled()</code>) 테스트 단계가 건너뛰어졌으면 로그를 읽지 않으며, 첨부는 로그 폴더 정리 단계가 돈 실행에서만(12-10 정정: 처음 판은 PR #43의 취소된 실행에서 지난 실행의 테스트 표를 보여 줌). 첨부 로그는 14일 뒤 자동 삭제 — 오래 남길 일은 이슈에 붙인다</td></tr>
           <tr><td>릴리스 초안 첫 실행</td><td>공개된 기준 릴리스가 없으면 "변경 없음 · v0.0.1" 초안만 만든다. 새 저장소에선 기준 릴리스를 먼저 하나 공개</td></tr>
         </tbody>
       </table></div>

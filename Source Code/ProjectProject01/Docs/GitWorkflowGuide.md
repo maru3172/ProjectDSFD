@@ -288,7 +288,7 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | 리뷰 댓글이 남아 있다 | 대화를 해결(Resolve)해야 합칠 수 있다 |
 | 언리얼 빌드가 "대기"로 오래 있음 | 빌드 서버가 에디터·측정이 끝나기를 기다리는 중 → 기다리기 |
 | 언리얼 빌드가 24시간 대기 후 실패 | 빌드 서버 PC가 꺼져 있었음 → 켠 뒤 "검사 다시 실행" |
-| 언리얼 빌드 실패 — 왜 실패했는지 보기 | 검사 **Details** → **Summary**의 단위 테스트 표(어느 테스트가 Fail인지) → 아래 **Artifacts**에서 `unreal-build-logs-번호` 받기: `SafeBuild.log`(컴파일 오류는 `error`로 찾기) · `CI-Unit.log`(테스트). 표에 "테스트 로그가 없습니다"면 빌드 단계에서 멈춘 것 |
+| 언리얼 빌드 실패 — 왜 실패했는지 보기 | 검사 **Details** → **Summary**의 단위 테스트 표(어느 테스트가 Fail인지) → 아래 **Artifacts**에서 `unreal-build-logs-번호` 받기: `SafeBuild.log`(컴파일 오류는 `error`로 찾기) · `CI-Unit.log`(테스트). 표 대신 "단위 테스트를 돌리지 않았습니다"면 빌드 단계에서 멈춘 것(취소된 실행은 요약이 없음) |
 | 검사가 "timed out"·시간 초과로 끝남 | 작업이 멈춰 시간 제한에 걸림(가벼운 검사 5–15분, 도구 빌드 20분, Dependabot 40분, 언리얼 빌드 5시간 — 대기 시간 포함). 실행 화면 **Re-run jobs**로 다시. 되풀이되면 관리자에게 |
 | 언제부터 고장났는지 찾고 싶다 | "깃 보조 기능" 탭 → bisect 시작 (에디터·빌드 중에는 막힘, 길게 볼 땐 worktree에서) |
 | rebase 뒤 내용이 그대로인지 보고 싶다 | "깃 보조 기능" → rebase 전후 비교 (range-diff) |
