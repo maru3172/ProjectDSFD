@@ -34,7 +34,64 @@ inline Vec FlankDirection(Vec TargetToSelf,bool Left,float Degrees){return Rotat
 enum class Trait:uint8_t { Defensive,Sprinting,Watching,TurnBias,RestSpot,EscapeHeading,Count };
 
 // Reference* = balance runs only: the bots standing in for humans keep fixed values so each team table is tuned alone.
-enum class BotTeam:uint8_t { Survivor,SurvivorHelper,MannequinVsTwo,MannequinVsSolo,ReferenceSurvivor,ReferenceMannequin };
+// ReferenceSurvivor stands in for the two people of an M cell, ReferenceSurvivorSolo for the one person of a P cell
+// (split 2026-12-10 so the two lines no longer share a table).
+enum class BotTeam:uint8_t { Survivor,SurvivorHelper,MannequinVsTwo,MannequinVsSolo,ReferenceSurvivor,ReferenceMannequin,ReferenceSurvivorSolo };
+constexpr int TeamCount=7;
+// The [TeamCount][5] cell tables list their rows in this order: reordering or inserting a team silently shifts every row.
+// New teams go at the end, and this check must be updated together with every table.
+static_assert(static_cast<int>(BotTeam::Survivor)==0&&static_cast<int>(BotTeam::SurvivorHelper)==1&&static_cast<int>(BotTeam::MannequinVsTwo)==2&&
+    static_cast<int>(BotTeam::MannequinVsSolo)==3&&static_cast<int>(BotTeam::ReferenceSurvivor)==4&&static_cast<int>(BotTeam::ReferenceMannequin)==5&&
+    static_cast<int>(BotTeam::ReferenceSurvivorSolo)==6&&TeamCount==7,"Cell table rows follow BotTeam order");
+
+// Balance lines and knob tiers (user, 2026-12-10: "칸별로 분리하면 좋은 것들은 칸별로 ... 라인별로 ... 전체가 써도 지장
+// 없는 것은 전체"). M = mannequin bot against two people, P = against one person with a helper bot, S = survivor bots
+// against a mannequin. Each team belongs to exactly one line, so a knob kept per team moves only that line:
+//  - cell (team x level): the [TeamCount][5] tables read through TeamCell, plus the team-gated level tables
+//    (Survivor-only: BeginnerWeight, ExitNoticeChance, ShutterOpenDelay, SurvivorSpeedScale, SurvivorEndgameScale,
+//    the GazeHoldLimit cut, Slow/Turn; two people only: EndgameParkDelay and the plain ParkedBodies; one person only:
+//    the solo ParkedBodies, SoloAttackScale, SoloEndgameScale), SideSkill, AttackIntervalBase, and in
+//    ProjectMatchBots.cpp the level-1 survivor-bot split (Cohesion -1.2). Changing one entry moves one cell.
+//  - line (team, every level): TeamTuning - stare and look-away lengths, watch lapses, endgame urgency, stalemate,
+//    lurk patience and the skilled attack interval.
+//  - common, two kinds. (a) No balance effect: perception, steering, geometry, mood decay. (b) What a level means, the
+//    same in every line: how skill turns into reaction, memory and so on (Difficulty::For curves), habit reading
+//    (TraitBudget, AllowsDeception, evolution, InitialTrust), TacticSamples, plays (Director: Concurrency, Unlocked),
+//    combos (ComboBook), play learning (PlayTuning Range/Rate), the comeback cap (Relief::Cap), ChooseTarget's level
+//    rules, MatchScript::Commit, and the level gates in ProjectMatchBots.cpp (route check and back check from 2,
+//    team-play objectives and cover scan from 3, walking past a watched mannequin from 4, cutting off the exit from 5).
+//    (b) moves results but is not a balance knob: changing one moves all fifteen cells.
+// Shared behaviour code (TickSurvivor, TickMannequin in ProjectMatchBots.cpp) is not a table: a change there is gated to
+// the teams it is meant for (Level.Team or LineOf) and the work log names the lines and cells it touches. The Reference*
+// stand-ins are the measuring stick and stay as they are unless that is the point of the change.
+// Rules and history: Docs/WorkLogs/2026-12-10_밸런스_칸_라인_분리.md.
+enum class BalanceLine:uint8_t { M,P,S };
+inline BalanceLine LineOf(BotTeam Team)
+{
+    switch(Team)
+    {
+    case BotTeam::MannequinVsTwo:case BotTeam::ReferenceSurvivor:return BalanceLine::M;
+    case BotTeam::MannequinVsSolo:case BotTeam::SurvivorHelper:case BotTeam::ReferenceSurvivorSolo:return BalanceLine::P;
+    default:return BalanceLine::S;
+    }
+}
+
+// Line-tier values of one team (identical for every team when split on 2026-12-10, so nothing moved). Change one team's
+// entry in TuningOf to move one line only.
+struct TeamTuning
+{
+    double GazeBase=1.45,GazePerSkill=1.6,AllyGazeBase=2.,AllyGazePerSkill=.5;
+    float LookAwayFloor=.9f,LookAwayPerReaction=1.7f;
+    float LapseBase=2.f,LapsePerSkill=6.f,LapseLengthBase=.5f,LapseLengthPerSkill=.3f;
+    float UrgencyBase=.6f,UrgencyPerSkill=.4f,StallBase=25.f,StallPerSkill=10.f;
+    float LurkBase=8.f,LurkPerSkill=10.f,LurkPerPatience=6.f;
+    float AttackSkilled=.33f; // mannequin attack interval at full skill (see AttackIntervalBase)
+};
+inline const TeamTuning& TuningOf(BotTeam Team)
+{
+    static const TeamTuning Table[TeamCount]={{},{},{},{},{},{},{}}; // Survivor, SurvivorHelper, MannequinVsTwo, MannequinVsSolo, ReferenceSurvivor, ReferenceMannequin, ReferenceSurvivorSolo
+    const int I=static_cast<int>(Team);return Table[I>=0&&I<TeamCount?I:0];
+}
 
 struct Difficulty
 {
@@ -70,19 +127,33 @@ struct Difficulty
     {
         static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
-        static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f};
+        static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
-        switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
+        switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
+    }
+    // Condition band (user, 2026-12-10: tuning one level must not move another level). The band is a fifth of the gap to
+    // the neighbouring level as SideSkill stood on 2026-12-10 (a frozen copy), so a later SideSkill change moves that
+    // level only. After moving a level far, the unit test checks the ranges still rise with level; update this copy then.
+    static float BandSkill(int Level,BotTeam Team)
+    {
+        static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
+        static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
+        const int I=std::max(1,std::min(5,Level))-1;
+        switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
     }
     static float ConditionSkill(int Level,float Condition,BotTeam Team=BotTeam::Survivor)
     {
-        const int L=std::max(1,std::min(5,Level));const float C=Finite(Condition)?Clamp(Condition,-1,1):0.f,S=SideSkill(L,Team);
-        const float Up=L<5?SideSkill(L+1,Team)-S:0.f,Down=L>1?S-SideSkill(L-1,Team):0.f;
+        const int L=std::max(1,std::min(5,Level));const float C=Finite(Condition)?Clamp(Condition,-1,1):0.f,S=SideSkill(L,Team),B=BandSkill(L,Team);
+        const float Up=L<5?BandSkill(L+1,Team)-B:0.f,Down=L>1?B-BandSkill(L-1,Team):0.f;
         return Clamp(S+(C>=0?C*.2f*Up:C*.2f*Down),0,1);
     }
     static Difficulty For(int Level,float Condition,BotTeam Team=BotTeam::Survivor)
     {
         Difficulty D=For(Level);D.Team=Team;const float S=ConditionSkill(D.Level,Condition,Team);
+        // Handed-out openings per team (cell tier, split 2026-12-10 with the values of For(Level)).
+        {static constexpr float O[TeamCount][5]={{.4f,.35f,0,0,0},{.4f,.35f,0,0,0},{.4f,.35f,0,0,0},{.4f,.35f,0,0,0},{.4f,.35f,0,0,0},{.4f,.35f,0,0,0},{.4f,.35f,0,0,0}};
+            const int T=static_cast<int>(Team);D.Opening=O[T>=0&&T<TeamCount?T:0][D.Level-1];}
         D.Reaction=1.65f-1.25f*S;D.Memory=2.5f+8.5f*S;D.Sharing=.15f+.75f*S;D.Adaptation=.04f+.48f*S;
         D.Coordination=.12f+.78f*S;D.TurnRate=85.f+125.f*S;D.Skill=S;
         // Bot-only survivor team, levels 1-2 only (user, 2026-11-21; see BeginnerWeight): a beginner reacts a beat late and turns slowly.
@@ -132,6 +203,13 @@ struct Difficulty
 
 // Index into a level table. Balance runs only: -BotSimProbe 5..8 gives a master the expert entry of one table group.
 inline int ProbeIndex(const Difficulty& D,int ProbeId){const int I=std::max(1,std::min(5,D.Level))-1;return I==4&&Difficulty::Probe()==ProbeId?3:I;}
+// Cell knob (team x level). Rows in BotTeam order: Survivor, SurvivorHelper, MannequinVsTwo, MannequinVsSolo,
+// ReferenceSurvivor, ReferenceMannequin, ReferenceSurvivorSolo (lines S, P, M, P, M, S, P). ProbeId 0 = no probe.
+template<class T> inline T TeamCell(const T (&Table)[TeamCount][5],const Difficulty& D,int ProbeId=0)
+{
+    const int Row=static_cast<int>(D.Team);
+    return Table[Row>=0&&Row<TeamCount?Row:0][ProbeId?ProbeIndex(D,ProbeId):std::max(1,std::min(5,D.Level))-1];
+}
 // How long a survivor keeps one mannequin frozen with a stare before looking away (bot team: 1.45..3.05 s, kept
 // short at the top because a long stare lets the other bodies close in from behind;
 // beside a human the helper's cover stays short), and how long the look-away lasts: the mannequin's window.
@@ -163,27 +241,73 @@ inline bool RearGuardRule(const Difficulty& D){return D.Team==BotTeam::Survivor&
 // working shutter. The helper bot beside a human never operates shutters (user). Chance per shutter pass that a bot
 // lowers one: a survivor behind itself with a mannequin coming, a mannequin in front of a survivor running for it.
 inline bool CanOperateShutters(const Difficulty& D){return D.Team!=BotTeam::SurvivorHelper;}
-inline float SurvivorShutterCloseChance(const Difficulty& D){static constexpr float S[]={.15f,.3f,.5f,.7f,.85f};return CanOperateShutters(D)?S[std::max(1,std::min(5,D.Level))-1]:0.f;}
-inline float MannequinShutterCloseChance(const Difficulty& D){static constexpr float S[]={.1f,.2f,.35f,.5f,.65f};return S[std::max(1,std::min(5,D.Level))-1];}
+// Cell tier (team x level), split 2026-12-10 with the old shared values in every row.
+inline float SurvivorShutterCloseChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.15f,.3f,.5f,.7f,.85f},{.15f,.3f,.5f,.7f,.85f},{.15f,.3f,.5f,.7f,.85f},{.15f,.3f,.5f,.7f,.85f},
+        {.15f,.3f,.5f,.7f,.85f},{.15f,.3f,.5f,.7f,.85f},{.15f,.3f,.5f,.7f,.85f}};
+    return CanOperateShutters(D)?TeamCell(S,D):0.f;
+}
+inline float MannequinShutterCloseChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.1f,.2f,.35f,.5f,.65f},{.1f,.2f,.35f,.5f,.65f},{.1f,.2f,.35f,.5f,.65f},{.1f,.2f,.35f,.5f,.65f},
+        {.1f,.2f,.35f,.5f,.65f},{.1f,.2f,.35f,.5f,.65f},{.1f,.2f,.35f,.5f,.65f}};
+    return TeamCell(S,D);
+}
 // Affix reading (user, 2026-11-28): how readily a bot minds the cues its own body gives away (B05 dust, B02 trail,
 // B03 red light) and acts on the on-screen countdowns (C04, C05, C08, C06). Rolled once per episode or warning;
 // beginners (1) never do, so they keep standing in dust and running into a shift unprepared.
-inline float AffixCareChance(const Difficulty& D){static constexpr float S[]={0.f,.3f,.55f,.75f,.9f};return S[std::max(1,std::min(5,D.Level))-1];}
+inline float AffixCareChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f},
+        {0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f}};
+    return TeamCell(S,D);
+}
 // Rescue mode (user, 2026-11-28; only bots-only survivor teams free each other). Whether a survivor bot goes for its
 // detained partner (rolled once per detention; the rest head out alone), and how far its second press strays from the
 // middle of the timing window (0.72-1.46 s, middle 1.09 s; outside it the alarm sounds, as for players).
-inline float RescueChance(const Difficulty& D){static constexpr float S[]={.55f,.65f,.75f,.85f,.95f};return S[std::max(1,std::min(5,D.Level))-1];}
-inline float RescueTimingSpread(const Difficulty& D){static constexpr float S[]={.45f,.35f,.26f,.18f,.12f};return S[std::max(1,std::min(5,D.Level))-1];}
+inline float RescueChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.55f,.65f,.75f,.85f,.95f},{.55f,.65f,.75f,.85f,.95f},{.55f,.65f,.75f,.85f,.95f},{.55f,.65f,.75f,.85f,.95f},
+        {.55f,.65f,.75f,.85f,.95f},{.55f,.65f,.75f,.85f,.95f},{.55f,.65f,.75f,.85f,.95f}};
+    return TeamCell(S,D);
+}
+inline float RescueTimingSpread(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.45f,.35f,.26f,.18f,.12f},{.45f,.35f,.26f,.18f,.12f},{.45f,.35f,.26f,.18f,.12f},{.45f,.35f,.26f,.18f,.12f},
+        {.45f,.35f,.26f,.18f,.12f},{.45f,.35f,.26f,.18f,.12f},{.45f,.35f,.26f,.18f,.12f}};
+    return TeamCell(S,D);
+}
 // A mannequin bot that hears the rescue alarm sends its body to look (beginners are slower to react, still often go).
 // Basement side trip (user, 2026-11-28): taking the stairs down when it is the best option now (rolled once per
 // reason, every 20 s at most), and joining a partner already waiting on the stairs (re-rolled every 8 s).
-inline float DescendChance(const Difficulty& D){static constexpr float S[]={.2f,.4f,.6f,.75f,.9f};return S[std::max(1,std::min(5,D.Level))-1];}
-inline float TripFollowChance(const Difficulty& D){static constexpr float S[]={.6f,.7f,.8f,.9f,.95f};return S[std::max(1,std::min(5,D.Level))-1];}
-inline float RescueAlarmChance(const Difficulty& D){static constexpr float S[]={.35f,.5f,.65f,.8f,.9f};return S[std::max(1,std::min(5,D.Level))-1];}
+inline float DescendChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.2f,.4f,.6f,.75f,.9f},{.2f,.4f,.6f,.75f,.9f},{.2f,.4f,.6f,.75f,.9f},{.2f,.4f,.6f,.75f,.9f},
+        {.2f,.4f,.6f,.75f,.9f},{.2f,.4f,.6f,.75f,.9f},{.2f,.4f,.6f,.75f,.9f}};
+    return TeamCell(S,D);
+}
+inline float TripFollowChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.6f,.7f,.8f,.9f,.95f},{.6f,.7f,.8f,.9f,.95f},{.6f,.7f,.8f,.9f,.95f},{.6f,.7f,.8f,.9f,.95f},
+        {.6f,.7f,.8f,.9f,.95f},{.6f,.7f,.8f,.9f,.95f},{.6f,.7f,.8f,.9f,.95f}};
+    return TeamCell(S,D);
+}
+inline float RescueAlarmChance(const Difficulty& D)
+{
+    static constexpr float S[TeamCount][5]={{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},
+        {.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f}};
+    return TeamCell(S,D);
+}
 // Beginner cut of the hold (survivor bot team): level 1 .25, level 2 .125 (= .25 x BeginnerWeight). Level 1 .5 and 0 were tried
 // for S1 90-95 (2026-12-05): 73.3% and 71.7% vs 83.3% at .25 - no measurable effect either way.
-inline double GazeHoldLimit(const Difficulty& D,bool HumanAlly){static constexpr float Cut[]={.25f,.125f,0.f,0.f,0.f};return HumanAlly?2.+.5*D.Skill:(1.45+1.6*D.Skill)*(1.-(D.Team==BotTeam::Survivor?Cut[std::max(1,std::min(5,D.Level))-1]:0.f));}
-inline float LookAwaySeconds(const Difficulty& D){return std::max(.9f,D.Reaction*1.7f);}
+// Base and per-skill lengths: line tier (TeamTuning); the beginner cut: survivor-bot cell.
+inline double GazeHoldLimit(const Difficulty& D,bool HumanAlly)
+{
+    static constexpr float Cut[]={.25f,.125f,0.f,0.f,0.f};const TeamTuning& T=TuningOf(D.Team);
+    return HumanAlly?T.AllyGazeBase+T.AllyGazePerSkill*D.Skill:(T.GazeBase+T.GazePerSkill*D.Skill)*(1.-(D.Team==BotTeam::Survivor?Cut[std::max(1,std::min(5,D.Level))-1]:0.f));
+}
+inline float LookAwaySeconds(const Difficulty& D){const TeamTuning& T=TuningOf(D.Team);return std::max(T.LookAwayFloor,D.Reaction*T.LookAwayPerReaction);}
 
 // How human the mistakes are: frequent and large at easy, rare micro-imperfections at master (never zero).
 inline float MistakeScale(const Difficulty& D){return Clamp(1.f-.8f*D.Skill,.2f,1.f);}
@@ -780,10 +904,16 @@ inline float PlayAffinity(uint8_t PlayStyle,Play P)
 // and split the watching with a partner. These scale with level the same way the mannequin does.
 // ---------------------------------------------------------------------------------------------
 // Chance to keep discipline (watch while moving, retreat instead of blundering) per decision window.
-inline float WatchDiscipline(const Difficulty& D){static constexpr float L[]={.02f,.35f,.65f,.9f,.97f},H[]={.2f,.42f,.68f,.85f,.94f},R[]={.2f,.42f,.68f,.85f,.94f};return (D.Team==BotTeam::SurvivorHelper?H:D.Team==BotTeam::ReferenceSurvivor?R:L)[ProbeIndex(D,5)];}
-// Deliberate lapses even when disciplined: a look-away the mannequin can punish. Rare and short at master.
-inline float LapsePeriod(const Difficulty& D){return 2.f+6.f*D.Skill;}
-inline float LapseLength(const Difficulty& D){return .5f-.3f*D.Skill;}
+// Cell tier; rows in BotTeam order (the M and P stand-ins had one shared row until 2026-12-10).
+inline float WatchDiscipline(const Difficulty& D)
+{
+    static constexpr float W[TeamCount][5]={{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.02f,.35f,.65f,.9f,.97f},
+        {.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f}};
+    return TeamCell(W,D,5);
+}
+// Deliberate lapses even when disciplined: a look-away the mannequin can punish. Rare and short at master. Line tier.
+inline float LapsePeriod(const Difficulty& D){const TeamTuning& T=TuningOf(D.Team);return T.LapseBase+T.LapsePerSkill*D.Skill;}
+inline float LapseLength(const Difficulty& D){const TeamTuning& T=TuningOf(D.Team);return T.LapseLengthBase-T.LapseLengthPerSkill*D.Skill;}
 inline bool InWatchLapse(double Now,float Phase,const Difficulty& D)
 {
     if(!Finite(Now))return false;
@@ -951,7 +1081,13 @@ struct PlayTuning
 // seeing it, a teammate's word or a ping. Masters know the building; beginners explore.
 // Survivor bot team has its own table (user, 2026-12-07, S-cell targets): levels 3-4 start knowing far fewer exits (.45 -> .2,
 // .7 -> .3), so the exit-finding weaknesses that moved S1-S2 reach them too. Still rising by level. Every other team keeps F.
-inline float MapFamiliarity(const Difficulty& D){static constexpr float F[]={.1f,.25f,.45f,.7f,.9f},S[]={.1f,.25f,.2f,.3f,.9f};return (D.Team==BotTeam::Survivor?S:F)[ProbeIndex(D,8)]*(1.f-BeginnerWeight(D));}
+// Cell tier; rows in BotTeam order (only the survivor bot team row differs).
+inline float MapFamiliarity(const Difficulty& D)
+{
+    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.3f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+        {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
+    return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
+}
 inline bool KnowsExitAtStart(const Difficulty& D,uint32_t Hash){return static_cast<float>(Hash%1000u)/1000.f<MapFamiliarity(D);}
 
 // Emotions. Fear jumps on a near miss and fades in seconds; frustration builds on lost or frozen
@@ -960,7 +1096,11 @@ struct Mood
 {
     float Fear=0,Frustration=0;double At=-1;
     static float Composure(const Difficulty& D,const Persona& P)
-    {static constexpr float C[]={.1f,.25f,.45f,.65f,.8f};return Clamp(C[ProbeIndex(D,8)]+.2f*(Clamp(P.Steadiness,0,1)-.5f),0,.95f);}
+    {
+        static constexpr float C[TeamCount][5]={{.1f,.25f,.45f,.65f,.8f},{.1f,.25f,.45f,.65f,.8f},{.1f,.25f,.45f,.65f,.8f},{.1f,.25f,.45f,.65f,.8f},
+            {.1f,.25f,.45f,.65f,.8f},{.1f,.25f,.45f,.65f,.8f},{.1f,.25f,.45f,.65f,.8f}}; // cell tier (2026-12-10)
+        return Clamp(TeamCell(C,D,8)+.2f*(Clamp(P.Steadiness,0,1)-.5f),0,.95f);
+    }
     void Decay(double Now)
     {
         if(!Finite(Now))return;
@@ -976,7 +1116,11 @@ struct Mood
 // Talking with pings. How often a bot remembers to call out what it saw, and how late and how far
 // off the mark the ping lands. Higher levels and curious characters call out more and more precisely.
 inline float PingHabit(const Difficulty& D,const Persona& P)
-{static constexpr float H[]={.35f,.5f,.65f,.8f,.9f};return Clamp(H[ProbeIndex(D,8)]*(.8f+.4f*Clamp(P.Curiosity,0,1)),0,1);}
+{
+    static constexpr float H[TeamCount][5]={{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},
+        {.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f},{.35f,.5f,.65f,.8f,.9f}}; // cell tier (2026-12-10)
+    return Clamp(TeamCell(H,D,8)*(.8f+.4f*Clamp(P.Curiosity,0,1)),0,1);
+}
 inline float PingDelay(const Difficulty& D,float U){return D.Reaction*(1.f+Clamp(U,0,1))+.3f;}
 inline float PingError(const Difficulty& D){return 300.f*MistakeScale(D);}
 // Answering a teammate's ping: beginners often miss it.
@@ -998,7 +1142,7 @@ inline float MatchCondition(uint32_t Seed,double MatchSeconds)
 //  Mannequin tell: louder, straighter, fewer pauses. Counter: it walks into stares and baits more easily.
 //  Survivor tell: a constant run for the exits.       Counter: listen for it and guard the exits.
 inline float EndgameUrgency(const Difficulty& D,int Survivors,int ActiveSurvivors)
-{return Survivors>=2&&ActiveSurvivors==1?.6f+.4f*Clamp(D.Skill,0,1):0.f;}
+{const TeamTuning& T=TuningOf(D.Team);return Survivors>=2&&ActiveSurvivors==1?T.UrgencyBase+T.UrgencyPerSkill*Clamp(D.Skill,0,1):0.f;} // line tier
 // The last survivor's way out. Chosen when it is left alone and re-chosen when the situation changes; a state
 // for the rest of the floor like the endgame boldness, not a play. Each way has a tell and a weak spot:
 //  Dash   - straight for the nearest exit.                 Tell: constant running steps.   Weak: a guarded exit stops it.
@@ -1019,7 +1163,7 @@ inline LoneApproach ChooseLoneApproach(const Difficulty& D,const Persona& P,bool
     return LoneApproach::Dash;
 }
 // How long a lurking survivor is willing to wait before it goes anyway (patient characters and experts wait longer).
-inline float LurkPatience(const Difficulty& D,const Persona& P){return 8.f+10.f*Clamp(D.Skill,0,1)+6.f*Clamp(P.Patience,0,1);}
+inline float LurkPatience(const Difficulty& D,const Persona& P){const TeamTuning& T=TuningOf(D.Team);return T.LurkBase+T.LurkPerSkill*Clamp(D.Skill,0,1)+T.LurkPerPatience*Clamp(P.Patience,0,1);} // line tier
 
 // Bodies a mannequin player of this level leaves parked (the existing Hold command): a beginner does not manage
 // all ten bodies. The rest keep their usual AI. The endgame table frees a few more from level 2 up.
@@ -1040,6 +1184,14 @@ inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
 inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,8,8,8,3};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+// Seconds between a mannequin's attack tries at skill 0, eased toward TeamTuning::AttackSkilled as skill rises (cell tier;
+// moved here from ProjectMatchBots.cpp on 2026-12-10, where every mannequin team shared it).
+inline float AttackIntervalBase(const Difficulty& D)
+{
+    static constexpr float A[TeamCount][5]={{1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f},
+        {1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f}};
+    return TeamCell(A,D);
+}
 inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1,1,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
@@ -1048,7 +1200,7 @@ inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constex
 // Stalemate: no survivor has got closer to an exit and nobody was caught or got out for this long. Then both
 // sides break it: survivors drop deliberate holds and move, the mannequin settles on one body and sends the
 // rest in. Masters break it sooner. The side that moves first is the side that exposes itself.
-inline float StallSeconds(const Difficulty& D){return 25.f-10.f*Clamp(D.Skill,0,1);}
+inline float StallSeconds(const Difficulty& D){const TeamTuning& T=TuningOf(D.Team);return T.StallBase-T.StallPerSkill*Clamp(D.Skill,0,1);} // line tier
 
 // Floor depth (0 = first floor of the match): each floor down adds firmer judgement, full after four.
 // It trims long hesitations and handed-out openings and adds a little steady boldness. The weak spots stay:
