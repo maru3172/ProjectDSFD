@@ -125,8 +125,11 @@ struct Difficulty
     // MannequinVsSolo = against one human with a bot partner. Every curve stays strictly increasing.
     static float SideSkill(int Level,BotTeam Team)
     {
+        // M2[0] .07 -> .05 (2026-12-10, M1 73.3% vs 80-85: level 1 parks the most bodies already, so skill is the knob left).
         static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
-        static constexpr float M2[]={.07f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.4f,.57f};
+        // M1[3] .4 -> .34 (2026-12-10, P4 21.7% vs 35-40: 11-22 runs moved P4 about 10%p per .06; .34 is the lowest the
+        // frozen condition band allows above level 3).
+        static constexpr float M2[]={.05f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -263,7 +266,9 @@ inline float AffixCareChance(const Difficulty& D)
         {0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f},{0.f,.3f,.55f,.75f,.9f}};
     return TeamCell(S,D);
 }
-// Rescue mode (user, 2026-11-28; only bots-only survivor teams free each other). Whether a survivor bot goes for its
+// Rescue mode (user, 2026-11-28; only bots-only survivor teams free each other). The basement floor runs it. In a bot
+// match a bot has one life and never rescues; people still free people (user, 2026-12-10,
+// AProjectMultiplayerRescueGameMode::HasRescuerFor). So these tables act only outside bot matches. Whether a survivor bot goes for its
 // detained partner (rolled once per detention; the rest head out alone), and how far its second press strays from the
 // middle of the timing window (0.72-1.46 s, middle 1.09 s; outside it the alarm sounds, as for players).
 inline float RescueChance(const Difficulty& D)
@@ -1178,12 +1183,16 @@ inline bool& ReferenceStandIns(){static bool Value=false;return Value;}
 // of a helper, to measure how much of the solo gap the deliberately weaker helper accounts for.
 inline int& SoloDiagnostic(){static int Value=0;return Value;}
 // Seconds of endgame before the endgame parking count applies (against two humans only; user, 2026-11-21).
-inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,20,12,11,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,8,3},E[]={9,7,5,5,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// T[1] 20->30 (2026-12-10, M2 56.7% -> 66.7% confirmed). T[3] 11->14 moved M4 the wrong way (28.3% -> 20.0%), back to 11.
+inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,30,12,11,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
+// P[3] 8->9 (2026-12-10, M4 2nd try: about +5%p per body at level 4 in the 11-22 runs). M5: P[4] 3->4 gave 6.7% (from 15.0%, within
+// the error), so P[4] 4->6 and E[4] 3->4 (2nd try; 11-22: +2 normal and +1 endgame body moved M5 about +10%p).
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,9,6},E[]={9,7,5,5,4};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
-inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,8,8,8,3};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+// E[1..3] 8->9, E[4] 3->5 (2026-12-10, P2-P5 below band)
+inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,9,9,9,5};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
 // Seconds between a mannequin's attack tries at skill 0, eased toward TeamTuning::AttackSkilled as skill rises (cell tier;
 // moved here from ProjectMatchBots.cpp on 2026-12-10, where every mannequin team shared it).
 inline float AttackIntervalBase(const Difficulty& D)
@@ -1192,7 +1201,8 @@ inline float AttackIntervalBase(const Difficulty& D)
         {1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f},{1.75f,1.6f,2.1f,2.1f,2.1f}};
     return TeamCell(A,D);
 }
-inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1,1,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// S[3] 1 -> 1.2 (2026-12-10, P4 2nd try with M1[3]: the attack interval 20% longer against one person, P line only).
+inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1,1,1,1.2f,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
 inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
