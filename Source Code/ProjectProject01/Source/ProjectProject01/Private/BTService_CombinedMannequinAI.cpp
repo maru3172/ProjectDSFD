@@ -34,7 +34,7 @@ namespace
 	const FName InvestigateLocationKey(TEXT("InvestigateLocation"));
 	
 	// 이 마네킹이 마지막으로 처리한 조사 목적지다.
-	const FName HandledInvestigationLocationKey(TEXT("HandledInvestigateLocation"));
+	const FName HandledInvestigationLocationKey(TEXT("HandledInvestigationLocation"));
 }
 
 UBTService_CombinedMannequinAI::UBTService_CombinedMannequinAI()
@@ -169,6 +169,48 @@ void UBTService_CombinedMannequinAI::TickNode(
 	}
 
 	Blackboard->ClearValue(TargetActorKey);
+	
+	// 이번 틱에 사용할 수 있는 공유 조사 위치다.
+	FVector SharedLocation = FVector::ZeroVector;
+	
+	if (TryGetSharedInvestigationLocation(*Mannequin, SharedLocation))
+	{
+		// 두 조사 위치를 같은 지점으로 볼 거리의 제곱이다.
+		const double ToleranceSquared = FMath::Square(static_cast<double>(InvestigationLocationTolerance));
+		
+		// 현재 단서가 마지막으로 처리한 조사 위치와 같은지 나타낸다.
+		const bool bAlreadyHandled =
+		Blackboard->IsVectorValueSet(HandledInvestigationLocationKey) &&
+		FVector::DistSquared(
+			SharedLocation,
+			Blackboard->GetValueAsVector(HandledInvestigationLocationKey)) <= ToleranceSquared;
+		
+		if (!bAlreadyHandled)
+		{
+			// 기존 조사 목표를 바꿀 만큼 새 위치가 달라졌는지 나타낸다.
+			const bool bShouldUpdateGoal = 
+				!Blackboard->IsVectorValueSet(InvestigateLocationKey) ||
+				FVector::DistSquared(
+					SharedLocation,
+					Blackboard->GetValueAsVector(InvestigateLocationKey)) > ToleranceSquared;
+
+			if (bShouldUpdateGoal)
+			{
+				Blackboard->SetValueAsVector(InvestigateLocationKey, SharedLocation);
+			}
+			
+			Blackboard->ClearValue(RoamingLocationKey);
+			
+			return;
+		}
+	}
+	else
+	{
+		Blackboard->ClearValue(HandledInvestigationLocationKey);
+	}
+	
+	Blackboard->ClearValue(InvestigateLocationKey);
+	
 	if (!bInMiddleRange || FMath::Abs(Offset.Z) > MannequinSightMaximumHeightDifference)
 	{
 		Blackboard->ClearValue(RoamingLocationKey);
