@@ -1,0 +1,44 @@
+# Turns on auto-merge (Rebase and merge) for every team pull request, however it was opened (Git manager, GitHub Desktop,
+# web), so it merges by itself once approved and the required checks pass (issue #45, user 2026-12-10: "지금 만들기").
+# Uses a personal token (secret AUTO_MERGE_TOKEN): auto-merge turned on with the default GITHUB_TOKEN would merge as the
+# Actions bot, and a push to main by that token starts no other workflow (Release draft would not update). Without the
+# secret the job only leaves a notice. Token: fine-grained, this repository only, Contents + Pull requests read/write,
+# at most one year (steps: Docs/GitHubCollabSetup.html, 03 setting order).
+# Safety: pull_request_target runs this file as it is on main, never a version changed in the pull request, so a branch
+# cannot change it to read the token. It never checks out or runs the pull request's code - keep it that way.
+# Skipped: pull requests from forks (outside contributors), drafts (turned on when marked ready), Dependabot (handled by
+# dependabot-auto.yml, which leaves major versions to a person), and pull requests that already have auto-merge.
+# To keep one pull request from merging by itself: Disable auto-merge on that pull request, or open it as a draft.
+name: Auto-merge
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, ready_for_review]
+
+permissions: {}   # the default token is not used; the personal token does the work
+
+jobs:
+  enable:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.auto_merge == null
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Turn on auto-merge (Rebase and merge)
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::AUTO_MERGE_TOKEN is not set - auto-merge was not turned on. Use Enable auto-merge on the pull request."
+            exit 0
+          fi
+          if gh pr merge "$PR" --auto --rebase; then
+            echo "자동 병합을 켰습니다(Rebase and merge). 승인 + 필수 검사가 끝나면 저절로 합쳐집니다." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Could not turn on auto-merge (token expired or missing a permission?). Use Enable auto-merge on the pull request."
+          fi
