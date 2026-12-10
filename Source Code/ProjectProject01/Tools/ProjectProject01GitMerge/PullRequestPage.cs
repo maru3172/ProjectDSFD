@@ -248,9 +248,39 @@ internal sealed partial class ManagerForm
         var answer = Ask("PR 만들기", ("제목 (이 프로젝트는 영어)", last), ("설명: 무엇을 왜 바꿨는지, 확인한 빌드·테스트·측정", ""));
         if (answer == null) return;
         if (string.IsNullOrWhiteSpace(answer[0])) throw new InvalidOperationException("제목을 입력하세요.");
-        Append((await Gh("pr", "create", "--base", "main", "--head", branch, "--title", answer[0], "--body", answer[1])).Display);
-        await RefreshPullRequests();
+        await EnableAutoMerge(await OpenPullRequest(branch, answer[0], answer[1]));
     }
+
+    // Opens the PR in this PC's gh login (the pusher), titled with the last commit's subject and listing the branch's commits
+    // unless a title and body are given. Returns the PR number.
+    private async Task<int> OpenPullRequest(string branch, string? title = null, string? body = null)
+    {
+        await Service.Git(new[] { "fetch", "origin", "main" }, false);
+        title ??= (await Service.Git("log", "-1", "--format=%s")).Output.Trim();
+        if (body == null)
+        {
+            var commits = (await Service.Git(new[] { "log", "--reverse", "--format=- %s", "origin/main..HEAD" }, false)).Output.Trim();
+            body = "Commits:\n" + (commits.Length > 0 ? commits : "- " + title) +
+                "\n\nOpened by the Git manager with the push. Add what changed and why, and the builds and tests you ran.";
+        }
+        var created = await Gh("pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body);
+        Append(created.Display);
+        var number = System.Text.RegularExpressions.Regex.Match(created.Output, @"/pull/(\d+)");
+        if (!number.Success) throw new InvalidOperationException("PR은 열었지만 번호를 읽지 못했습니다.\n" + created.Display);
+        await RefreshPullRequests();
+        return int.Parse(number.Groups[1].Value);
+    }
+
+    // Auto-merge ("Rebase and merge" once approved and the required checks pass). Failing here leaves the PR as it is.
+    private async Task EnableAutoMerge(int number)
+    {
+        var result = await GitService.RunProcess(GhPath(), Service.Repository, ["pr", "merge", number.ToString(), "--auto", "--rebase"], false, 120);
+        Append(result.Code == 0 ? $"PR #{number}: 자동 병합을 켰습니다(승인 + 필수 검사가 끝나면 Rebase and merge)."
+            : $"PR #{number}: 자동 병합을 켜지 못했습니다(PR은 그대로 열려 있음, ⑥에서 직접 합칠 수 있음).\n{result.Display}");
+    }
+
+    private async Task<bool> BranchWasMerged(string branch) =>
+        (await Gh("pr", "list", "--head", branch, "--state", "merged", "--json", "number", "--jq", "length")).Output.Trim() is { Length: > 0 } count && count != "0";
 
     // Checks, without touching the working folder, whether the selected PR's branch (or the current branch) is behind main
     // and whether merging it into the latest main would conflict (git merge-tree, git 2.38+). Asset conflicts are flagged.
