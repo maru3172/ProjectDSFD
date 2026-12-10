@@ -280,7 +280,7 @@ Enemies stood still when no player was in sight.
 They now walk the waypoints placed in each level.
 
 Refs: #40</code></pre>
-      <p>Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남습니다. PR 제목도 같은 형식으로 씁니다. <b>PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정합니다</b>(10-3) — 형식이 틀리면 "그 밖"으로 들어갑니다.</p>
+      <p>Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남습니다. PR 제목도 같은 형식으로 씁니다. <b>PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정합니다</b>(10-3) — 형식이 틀리면 "그 밖"으로 들어갑니다. 형식이 틀리면 PR 검사 <b>PR title</b>에 노란 경고가 뜹니다(합치기는 막지 않음). PR 화면 제목 옆 <b>Edit</b>로 고치면 다시 검사합니다.</p>
     </section>
 
     <section id="checks">
@@ -349,6 +349,7 @@ Refs: #40</code></pre>
           <tr><td>커밋</td><td>나</td><td>Git 관리 도구 ③ 저장하기 (형식은 3-2)</td></tr>
           <tr><td>올리기 · PR · 자동 병합 켜기</td><td><b>자동</b>(Git 관리 도구 ④)</td><td>GitHub Desktop · 웹이면 PR 만들기와 Enable auto-merge를 직접</td></tr>
           <tr><td>자동 검사 (CI)</td><td><b>자동</b></td><td>Repo checks · Unreal build(빌드 PC) · Tools build</td></tr>
+          <tr><td>PR 제목 형식 검사</td><td><b>자동</b>(경고만)</td><td>형식이 틀리면 노란 경고. 제목을 고치면 다시 검사</td></tr>
           <tr><td>승인</td><td>팀원</td><td>자기 PR은 스스로 승인 못 함. Dependabot 작은 업데이트만 봇이 승인</td></tr>
           <tr><td>합치기</td><td><b>자동</b>(자동 병합)</td><td>승인 + 필수 검사가 끝나면 Rebase and merge</td></tr>
           <tr><td>다음 버전 · 릴리스 노트</td><td><b>자동</b>(초안)</td><td>10-3</td></tr>
@@ -518,6 +519,7 @@ git worktree remove ../ProjectDSFD-wt-hotfix                               # 지
         <thead><tr><th>상황</th><th>이렇게</th></tr></thead>
         <tbody>
           <tr><td>Git 관리 도구 로그에 <code>error connecting to api.github.com</code></td><td>그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 <a href="https://www.githubstatus.com">githubstatus.com</a>에서 GitHub 장애인지 본다</td></tr>
+          <tr><td>PR에 <b>PR title</b> 노란 경고</td><td>PR 제목이 <code>type(영역): 제목</code> 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고입니다. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 <b>Edit</b>로 고칩니다(고치면 다시 검사)</td></tr>
           <tr><td>승인도 받고 검사도 통과했는데 안 합쳐짐</td><td>PR이 main보다 뒤처졌을 가능성이 큽니다(자동 병합은 최신이 될 때까지 기다림). <b>Update branch ▼ → Update with rebase</b> → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐집니다</td></tr>
           <tr><td>워크플로 파일(<code>.github/workflows</code>)을 고친 PR을 검토할 때</td><td><b>꼭 파일을 직접 보고</b> 승인합니다. 봇이 Dependabot PR을 승인할 수 있게 해 두어서, 워크플로를 고치면 이론상 스스로 승인하게 만들 수도 있습니다</td></tr>
           <tr><td>내 PR이 "Merging is blocked (승인 필요)"</td><td>자기 PR은 스스로 승인 불가 → 팀원에게 요청 (관리자는 예외로 합칠 수 있음)</td></tr>
