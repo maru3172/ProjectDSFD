@@ -12,10 +12,10 @@
 flowchart LR
     A[작업 브랜치 만들기<br/>최신 main에서] --> B[작업 · 커밋]
     B --> C[푸시]
-    C --> D[PR 만들기]
+    C --> D[PR · 자동 병합<br/>Git 관리 도구가 자동]
     D --> E[자동 검사<br/>저절로 돎]
     E --> F[팀원 1명 검토 · 승인]
-    F --> G[병합<br/>Rebase and merge]
+    F --> G[저절로 병합<br/>Rebase and merge]
     G --> H[내 PC main 갱신<br/>pull --ff-only]
 ```
 
@@ -63,8 +63,8 @@ PR 관련 기능은 GitHub CLI 로그인이 필요하다(처음 한 번: `gh aut
 | ① 최신 받기 | 원격 정보를 받는다. main에 있으면 main을 최신으로 (병합 커밋 없이) |
 | ② 새 작업 시작 | 최신 main에서 새 브랜치. 다음 순번 이름을 제안하고 이미 쓴 이름은 막는다. 바뀐 파일은 같이 옮겨 간다 |
 | ③ 저장하기 (커밋) | 아래 목록에서 **체크한 파일만** 커밋. 메시지는 영어 한 줄. Saved·Binaries·Intermediate는 처음부터 체크 해제 |
-| ④ 올리기 (push) | 작업 브랜치를 원격에 올린다 (main 거부, 강제 푸시 없음) |
-| ⑤ PR 만들기 | 작업 브랜치 → main PR. 이미 있으면 알려 준다 |
+| ④ 올리기 (push) | 작업 브랜치를 원격에 올린다 (main 거부, 강제 푸시 없음). **PR이 없으면 내 이름으로 PR을 자동으로 열고 자동 병합을 켠다**(제목 = 마지막 커밋 제목, 설명 = 커밋 목록) → 팀원 승인 + 검사가 끝나면 저절로 합쳐진다. 이미 합친 브랜치면 PR을 열지 않고 ②로 새 브랜치를 만들라고 알려 준다 |
+| ⑤ PR 만들기 | PR 제목·설명을 직접 쓰고 싶을 때만. 만들면서 자동 병합도 켠다. 이미 있으면 알려 준다 |
 | ⑥ 검사 · 승인 · 합치기 | 막힌 이유(검사 진행·실패, 승인 대기, 뒤처짐, 충돌)와 할 일을 알려 주고, 조건이 되면 Rebase and merge |
 | 팀원 PR 검토하기 | 검토할 팀원 PR 목록 → PR 탭에서 변경 파일 보기 → 검토 승인 |
 
@@ -109,7 +109,8 @@ PR 관련 기능은 GitHub CLI 로그인이 필요하다(처음 한 번: `gh aut
 1. 오른쪽 위 **Fetch origin** → 위쪽 가운데 **Current branch**에서 작업 브랜치(예: `Document/GameDesign2`) 선택.
 2. 메뉴 **Branch → Create pull request** (`Ctrl+R`; 새 버전은 **Branch → Preview pull request** → **Create pull request**).
 3. 브라우저에서 **base: `main` ← compare: 작업 브랜치**인지 확인 → 제목(영어) → **Create pull request**.
-4. 검사가 끝나면 관리자에게 승인 요청.
+4. 만든 PR 화면 아래 **Enable auto-merge → Rebase and merge**를 눌러 둔다(승인 + 검사가 끝나면 저절로 합쳐짐). Git 관리 도구의 ④ 올리기는 이것까지 자동으로 한다.
+5. 팀원에게 승인 요청.
 
 **새 작업 시작:** **Fetch origin** → **Current branch → New branch** → 이름은 8-1 형식, **Create branch based on…**은 `main`.
 
@@ -253,6 +254,8 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | 상황 | 이렇게 |
 |---|---|
 | Git 관리 도구 로그에 `error connecting to api.github.com` | 그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 githubstatus.com에서 GitHub 장애인지 본다 |
+| 승인도 받고 검사도 통과했는데 안 합쳐짐 | PR이 main보다 뒤처졌을 가능성이 크다(자동 병합은 최신이 될 때까지 기다림). **Update branch ▼ → Update with rebase** → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐진다 |
+| 워크플로 파일(`.github/workflows`)을 고친 PR을 검토할 때 | **꼭 파일을 직접 보고** 승인한다. 봇이 Dependabot PR을 승인할 수 있게 해 두어서, 워크플로를 고치면 이론상 스스로 승인하게 만들 수도 있다 |
 | 내 PR이 "Merging is blocked (승인 필요)" | 자기 PR은 GitHub가 자기 승인을 막는다 → 팀원에게 검토·승인 요청 (관리자는 예외로 합칠 수 있음) |
 | 누가 승인할 수 있나 | 쓰기 권한이 있는 사람 중 **PR을 올린 사람 말고 1명**: `maru3172`(관리자) · `isidore0` · `GHDsw` · `BAEKGYEONGCHEOL`. 서로 검토해 주고, 합치기는 각자. 자기 PR은 스스로 승인할 수 없다 |
 | "Awaiting requested review from …" | 그 사람에게 검토를 요청해 둔 상태. 그 사람이 Approve하면 사라진다 |
@@ -425,7 +428,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 | 보드 | **ProjectDSFD 작업 보드** (https://github.com/users/maru3172/projects/2, 이 저장소 전용). 칸: **Backlog**(언젠가) → **Ready**(이번 주) → **In progress**(브랜치 작업 중) → **In review**(PR 검사·승인 대기) → **Done**(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨진다. Priority(P0·P1·P2)·Size(XS–XL) 칸으로 우선순위와 크기를 적는다 |
 | 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … (매주 월요일 자동 생성) 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
 | PR 양식 | PR을 열면 제목 형식(`<타입>(<영역>): <제목>`), "무엇을, 왜", "연결된 이슈", 확인 목록이 미리 채워진다 |
-| 자동 병합 | PR 화면의 **Enable auto-merge → Rebase and merge**: 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
+| 자동 병합 | Git 관리 도구로 올리면 자동으로 켜진다(GitHub Desktop · 웹은 PR 화면 **Enable auto-merge → Rebase and merge**). 끄려면 **Disable auto-merge**. 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
 | 뒤처진 PR | PR 화면에 **Update branch** 버튼이 항상 보인다 → 옆 ▼ → **Update with rebase** |
 
 
@@ -472,8 +475,8 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 | 상황 | 어떻게 되나 / 할 일 |
 |---|---|
 | push가 **"Push cannot contain secrets"**로 막힘 | 비밀값(토큰·비밀번호·API 키)이 든 커밋을 GitHub이 올리기 전에 막은 것. 화면에 나온 파일·줄에서 비밀값을 지우고 다시 커밋(`git commit --amend` 또는 새 커밋, 막힌 커밋은 아직 안 올라갔음). 진짜 비밀값이 아니면 관리자에게 |
-| **dependabot**이 올린 `ci(...)` PR | 워크플로에서 쓰는 Actions의 새 버전 알림(매주 월요일). 다른 PR처럼 검사 통과를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게 |
-| **dependabot**이 올린 `fix(...)` PR | 협업 도구 부품에 보안 구멍이 알려져 고친 버전으로 올리는 PR(경고가 뜨면 바로). 검사 통과를 보고 승인 → 합치기. 합친 뒤 관리자가 새 Daybook 배포본을 나눠 주면, Daybook을 완전히 닫고 `Daybook.exe` · `runtime` · `app`만 교체한다(자료 폴더는 그대로) |
+| **dependabot**이 올린 `ci(...)` PR | 워크플로에서 쓰는 Actions의 새 버전 알림(매주 월요일). **작은 버전(수정 · 부 버전)은 봇이 승인하고 검사가 통과하면 저절로 합쳐진다.** 큰 버전(예: v5 → v7)만 사람이 검사를 보고 승인 → 합치기. 깨지면 그대로 두고 관리자에게 |
+| **dependabot**이 올린 `fix(...)` PR | 협업 도구 부품에 보안 구멍이 알려져 고친 버전으로 올리는 PR(경고가 뜨면 바로). 작은 버전은 **Tools build가 통과하면 봇이 승인 · 합치기**까지 하고, 관리자에게 "Daybook 배포본 다시 만들기" 이슈가 열린다. 큰 버전은 사람이 승인. 관리자가 새 Daybook 배포본을 나눠 주면, Daybook을 완전히 닫고 `Daybook.exe` · `runtime` · `app`만 교체한다(자료 폴더는 그대로) |
 | dependabot PR이 "main보다 뒤처짐" | PR에 댓글 `@dependabot rebase`. dependabot PR에는 직접 커밋하지 않는다(하면 dependabot이 손을 뗌) |
 | PR에 **Tools build** 검사가 붙음 | 협업 도구·Git 관리 도구 폴더를 바꾼 PR이면 GitHub 서버가 두 도구를 빌드해 본다. 실패하면 로그를 보고 고쳐 다시 push(필수 검사는 아님) |
 | 마일스톤 `Week N`이 저절로 생김 | 매주 월요일 09:00에 이번 주·다음 주 마일스톤이 자동으로 만들어진다. 손으로 만들 필요 없음 |
@@ -494,7 +497,7 @@ PR이 main에 합쳐질 때마다 GitHub이 **다음 버전 번호**와 **릴리
 | 형식이 아닌 제목 | 그 밖 | 0.2.1 |
 | 호환이 깨지는 변경(`feat!`, 꼬리말 `BREAKING CHANGE`) | 타입대로 | 0.3.0 — 출시 전(1.0 이전)이라 부 버전까지만 |
 
-한 번 출시한 뒤 합쳐진 PR 가운데 가장 큰 것이 다음 번호를 정한다(`feat`가 하나라도 있으면 부 버전). 첫 출시는 0.1.0부터.
+한 번 출시한 뒤 합쳐진 PR 가운데 가장 큰 것이 다음 번호를 정한다(`feat`가 하나라도 있으면 부 버전). 기준 릴리스는 **v0.1.0**(12-10, 그때까지의 전부)이라 그 뒤 첫 출시는 0.1.1 또는 0.2.0.
 
 **출시하는 법 (관리자, 플레이 테스트 · 제출 · 시연 때만)**
 1. 출시할 내용이 모두 main에 들어갔는지 확인한다.
