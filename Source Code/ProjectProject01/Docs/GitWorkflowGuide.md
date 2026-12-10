@@ -109,7 +109,7 @@ PR 관련 기능은 GitHub CLI 로그인이 필요하다(처음 한 번: `gh aut
 1. 오른쪽 위 **Fetch origin** → 위쪽 가운데 **Current branch**에서 작업 브랜치(예: `Document/GameDesign2`) 선택.
 2. 메뉴 **Branch → Create pull request** (`Ctrl+R`; 새 버전은 **Branch → Preview pull request** → **Create pull request**).
 3. 브라우저에서 **base: `main` ← compare: 작업 브랜치**인지 확인 → 제목(영어) → **Create pull request**.
-4. 만든 PR 화면 아래 **Enable auto-merge → Rebase and merge**를 눌러 둔다(승인 + 검사가 끝나면 저절로 합쳐짐). Git 관리 도구의 ④ 올리기는 이것까지 자동으로 한다. 자동 병합 토큰이 등록돼 있으면 PR이 열릴 때 서버가 대신 켜 준다 — PR 화면에 **Disable auto-merge**가 보이면 이미 켜진 것이라 누를 필요 없다.
+4. 만든 PR 화면 아래 **Enable auto-merge → Rebase and merge**를 눌러 둔다(승인 + 검사가 끝나면 저절로 합쳐짐). Git 관리 도구의 ④ 올리기는 이것까지 자동으로 한다. 자동 병합 토큰이 등록돼 있으면 PR을 열고 10분쯤 안에 서버가 대신 켜 준다 — PR 화면에 **Disable auto-merge**가 보이면 이미 켜진 것이라 누를 필요 없다.
 5. 팀원에게 승인 요청.
 
 **새 작업 시작:** **Fetch origin** → **Current branch → New branch** → 이름은 8-1 형식, **Create branch based on…**은 `main`.
@@ -168,7 +168,7 @@ Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남는다
 | 단계 | 누가 | 설명 |
 |---|---|---|
 | 커밋 | 나 | Git 관리 도구 ③ 저장하기 (형식은 3-2) |
-| 올리기 · PR · 자동 병합 켜기 | **자동**(Git 관리 도구 ④ · 서버) | 도구 ④는 PR까지 열고 자동 병합을 켬. GitHub Desktop · 웹은 PR만 직접 만들면 서버가 자동 병합을 켬(관리자가 토큰을 등록한 뒤 — 그 전에는 Enable auto-merge를 직접) |
+| 올리기 · PR · 자동 병합 켜기 | **자동**(Git 관리 도구 ④ · 서버) | 도구 ④는 PR까지 열고 자동 병합을 켬. GitHub Desktop · 웹은 PR만 직접 만들면 10분쯤 안에 서버가 자동 병합을 켬(관리자가 토큰을 등록한 뒤 — 그 전에는 Enable auto-merge를 직접) |
 | 자동 검사 (CI) | **자동** | Repo checks · Unreal build(빌드 PC) · Tools build |
 | PR 제목 형식 검사 | **자동**(경고만) | 형식이 틀리면 노란 경고. 제목을 고치면 다시 검사 |
 | 승인 | 팀원 | 자기 PR은 스스로 승인 못 함. Dependabot 작은 업데이트만 봇이 승인 |
@@ -269,8 +269,8 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | 상황 | 이렇게 |
 |---|---|
 | Git 관리 도구 로그에 `error connecting to api.github.com` | 그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 githubstatus.com에서 GitHub 장애인지 본다 |
-| PR 검사 **Auto-merge**에 알림 · 경고, 자동 병합이 안 켜짐 | 서버가 자동 병합을 켜지 못한 것(관리자 토큰 미등록 · 만료). PR 화면 맨 아래 **Enable auto-merge → Rebase and merge → Confirm**을 직접 누르고 관리자에게 알린다 |
-| 아직 작업 중이라 저절로 합쳐지면 안 됨 | PR을 **초안**으로 연다(웹: Create pull request 옆 ▼ → **Create draft pull request**, Git 관리 도구로 올렸으면 PR 화면 오른쪽 Reviewers 아래 **Convert to draft**). 다 되면 **Ready for review** — 그때 자동 병합이 켜진다. 이미 켜졌으면 **Disable auto-merge** |
+| PR을 열고 20분이 지나도 자동 병합이 안 켜짐(**Disable auto-merge**가 안 보임) | 서버가 자동 병합을 켜지 못한 것(관리자 토큰 미등록 · 만료, 충돌, GitHub 예약 실행 지연). PR 화면 맨 아래 **Enable auto-merge → Rebase and merge → Confirm**을 직접 누르고 관리자에게 알린다 |
+| 아직 작업 중이라 저절로 합쳐지면 안 됨 | PR을 **초안**으로 연다(웹: Create pull request 옆 ▼ → **Create draft pull request**, Git 관리 도구로 올렸으면 PR 화면 오른쪽 Reviewers 아래 **Convert to draft**). 다 되면 **Ready for review** — 10분쯤 안에 자동 병합이 켜진다. 이미 켜졌으면 **Disable auto-merge**(끈 PR은 서버가 다시 켜지 않음) |
 | PR에 **PR title** 노란 경고 | PR 제목이 `type(영역): 제목` 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 **Edit**로 고친다(고치면 다시 검사) |
 | 승인도 받고 검사도 통과했는데 안 합쳐짐 | PR이 main보다 뒤처졌을 가능성이 크다(자동 병합은 최신이 될 때까지 기다림). **Update branch ▼ → Update with rebase** → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐진다 |
 | 워크플로 파일(`.github/workflows`)을 고친 PR을 검토할 때 | **꼭 파일을 직접 보고** 승인한다. 봇이 Dependabot PR을 승인할 수 있게 해 두어서, 워크플로를 고치면 이론상 스스로 승인하게 만들 수도 있다 |
@@ -448,7 +448,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 | 보드 | **ProjectDSFD 작업 보드** (https://github.com/users/maru3172/projects/2, 이 저장소 전용). 칸: **Backlog**(언젠가) → **Ready**(이번 주) → **In progress**(브랜치 작업 중) → **In review**(PR 검사·승인 대기) → **Done**(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨진다. Priority(P0·P1·P2)·Size(XS–XL) 칸으로 우선순위와 크기를 적는다 |
 | 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … (매주 월요일 자동 생성) 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
 | PR 양식 | PR을 열면 제목 형식(`<타입>(<영역>): <제목>`), "무엇을, 왜", "연결된 이슈", 확인 목록이 미리 채워진다 |
-| 자동 병합 | Git 관리 도구로 올리면 자동으로 켜진다(GitHub Desktop · 웹은 PR 화면 **Enable auto-merge → Rebase and merge**). 자동 병합 토큰이 등록되면 Desktop · 웹으로 올려도 PR이 열릴 때 서버가 켠다(초안 PR은 **Ready for review**를 누를 때). 한 PR만 저절로 합쳐지지 않게 하려면 초안으로 열거나 **Disable auto-merge**. 끄려면 **Disable auto-merge**. 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
+| 자동 병합 | Git 관리 도구로 올리면 자동으로 켜진다(GitHub Desktop · 웹은 PR 화면 **Enable auto-merge → Rebase and merge**). 자동 병합 토큰이 등록되면 Desktop · 웹으로 올려도 PR을 열고 10분쯤 안에 서버가 켠다(초안 PR은 **Ready for review**를 누른 뒤). 누가 **Disable auto-merge**로 끈 PR은 서버가 다시 켜지 않는다. 한 PR만 저절로 합쳐지지 않게 하려면 초안으로 열거나 **Disable auto-merge**. 끄려면 **Disable auto-merge**. 승인과 검사가 다 끝나는 순간 저절로 합쳐진다(기다렸다 누를 필요 없음) |
 | 뒤처진 PR | PR 화면에 **Update branch** 버튼이 항상 보인다 → 옆 ▼ → **Update with rebase** |
 
 
