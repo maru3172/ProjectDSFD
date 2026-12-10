@@ -3636,6 +3636,11 @@ void AMultiplayTestGameMode::CancelLevelTransitionTravel()
 	RecordTimeline(EProjectMatchEvent::LevelTravel, {}, TEXT("이동 실패: 현재 맵 복구"));
 }
 
+bool AMultiplayTestGameMode::IsBotMatch() const
+{
+	return MatchBots && MatchBots->HasRoster();
+}
+
 bool AMultiplayTestGameMode::AreAllHumanSurvivorsEliminatedInBotMatch() const
 {
 	// All-bot matches (observers only) and a human mannequin have no human survivor: normal rules apply.

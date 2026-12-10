@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 #include "ProjectMultiplayerRescue.h"
+#include "ProjectMatchBots.h"
 #include "MultiplayTestPlayerController.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
@@ -10,7 +11,8 @@
 
 // Rescue rules (user, 2026-11-28): who may be held for rescue and who may free them.
 // A person needs another person; a bot is freed by a person if one is in play, else by its bot partner; bots never
-// rescue while a person is a survivor in play.
+// rescue while a person is a survivor in play. In a bot match (a bot roster) a bot has one life and never rescues;
+// people still free people (user, 2026-12-10).
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectRescueRulesTest,"ProjectProject01.Review.RescueRules",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FProjectRescueRulesTest::RunTest(const FString&)
 {
@@ -59,6 +61,26 @@ bool FProjectRescueRulesTest::RunTest(const FString&)
         FTeam T;ON_SCOPE_EXIT{Drop(T);};if(!Make({false,false},T))return false;
         TestTrue(TEXT("Two people: a caught person is held for the other"),T.Mode->HasRescuerFor(T.PCs[0]));
         TestTrue(TEXT("Two people: either may rescue"),T.Mode->MayRescue(*T.Pawns[1]));
+    }
+    // Bot match (the server took a bot roster, user 2026-12-10): a bot has one life - caught means out, and a bot never
+    // rescues. People are left as they are: a person is held for another person and people free people.
+    auto BotMatch=[](FTeam& T){T.Mode->MatchBots=NewObject<UProjectMatchBots>(T.Mode);T.Mode->MatchBots->Specs.Add(FProjectMatchBotSpec{});};
+    {   // One person and the helper bot.
+        FTeam T;ON_SCOPE_EXIT{Drop(T);};if(!Make({false,true},T))return false;BotMatch(T);
+        TestTrue(TEXT("Bot match fixture"),T.Mode->IsBotMatch());
+        TestFalse(TEXT("Bot match, person + helper: the helper caught is out at once"),T.Mode->HasRescuerFor(T.PCs[1]));
+        TestFalse(TEXT("Bot match, person + helper: the person caught is out (no other person)"),T.Mode->HasRescuerFor(T.PCs[0]));
+        TestFalse(TEXT("Bot match, person + helper: the helper never rescues"),T.Mode->MayRescue(*T.Pawns[1]));
+    }
+    {   // Two survivor bots (a person plays the mannequin, or bots only).
+        FTeam T;ON_SCOPE_EXIT{Drop(T);};if(!Make({true,true},T))return false;BotMatch(T);
+        TestFalse(TEXT("Bot match, bots: a caught bot is out at once"),T.Mode->HasRescuerFor(T.PCs[0]));
+        TestFalse(TEXT("Bot match, bots: the partner bot never rescues"),T.Mode->MayRescue(*T.Pawns[1]));
+    }
+    {   // Two people against a mannequin bot: real players keep the basement rescue.
+        FTeam T;ON_SCOPE_EXIT{Drop(T);};if(!Make({false,false},T))return false;BotMatch(T);
+        TestTrue(TEXT("Bot match, two people: a caught person is held for the other"),T.Mode->HasRescuerFor(T.PCs[0]));
+        TestTrue(TEXT("Bot match, two people: either may rescue"),T.Mode->MayRescue(*T.Pawns[1]));
     }
     return true;
 }
