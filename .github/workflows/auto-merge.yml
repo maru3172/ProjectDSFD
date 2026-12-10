@@ -4,16 +4,23 @@
 # Actions bot, and a push to main by that token starts no other workflow (Release draft would not update). Without the
 # secret the job only leaves a notice. Token: fine-grained, this repository only, Contents + Pull requests read/write,
 # at most one year (steps: Docs/GitHubCollabSetup.html, 03 setting order).
-# Runs on a schedule (every 10 minutes, GitHub may start it later under load) and by hand, never on a pull request event:
-# a scheduled run always uses the file on main, so a branch cannot change it to read the token, and it never checks out
-# or runs pull request code - keep it that way. (First version used pull_request_target; that trigger is blocked on
-# public repositories since 2026-12-02 and the run ended in startup_failure, #47.)
+# Runs from the file on main, never on a pull request event: a branch cannot change it to read the token, and it never
+# checks out or runs pull request code - keep it that way. Triggers: a pull request's "PR title" check finishing
+# (workflow_run - so a new or reopened pull request is handled within a minute), every push to main (a merge), a schedule
+# and by hand. (First version used pull_request_target, blocked on public repositories since 2026-12-02 - startup_failure
+# on #47. The second relied on the 10-minute schedule alone, which GitHub never started in 19 hours, 12-10 12:2x to
+# 12-11 07:5x UTC; it stays as a fallback.)
 # Skipped: pull requests from forks (outside contributors), drafts, Dependabot (dependabot-auto.yml leaves major versions
 # to a person), pull requests that already have auto-merge, and pull requests where someone turned auto-merge off
 # (Disable auto-merge is never undone here).
 name: Auto-merge
 
 on:
+  workflow_run:
+    workflows: [PR title]
+    types: [completed]
+  push:
+    branches: [main]
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:

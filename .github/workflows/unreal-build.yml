@@ -68,8 +68,15 @@ jobs:
           if [ -z "$GH_TOKEN" ]; then
             echo "::notice::RUNNER_STATUS_TOKEN is not set - building on any online team build PC"
           else
-            found=$(gh api "repos/${{ github.repository }}/actions/runners?per_page=100" \
-              --jq "[.runners[] | select(.status == \"online\") | select([.labels[].name | ascii_downcase] | index(\"$own\"))] | length" || echo 0)
+            # Print what the token sees (issue #45 check, 2026-12-11: the first run with the token found no runner although
+            # MARU3172-unreal was online with label unreal-maru3172). A failed call shows its error instead of a silent 0.
+            if resp=$(gh api "repos/${{ github.repository }}/actions/runners?per_page=100" 2>&1); then
+              echo "$resp" | jq -r '"runners the token sees: \(.total_count // 0)", (.runners[] | "  \(.name) \(.status) [\([.labels[].name] | join(","))]")'
+              found=$(echo "$resp" | jq "[.runners[] | select(.status == \"online\") | select(any(.labels[]; (.name | ascii_downcase) == \"$own\"))] | length")
+            else
+              echo "::warning::RUNNER_STATUS_TOKEN could not list the build PCs: $resp"
+              found=0
+            fi
             if [ "${found:-0}" -gt 0 ]; then label="$own"; fi
           fi
           echo "label=$label" >> "$GITHUB_OUTPUT"
