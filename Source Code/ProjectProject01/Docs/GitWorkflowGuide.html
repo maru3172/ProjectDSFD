@@ -319,6 +319,7 @@ Refs: #40</code></pre>
         <li>빌드 서버에서 에디터·측정·다른 빌드가 돌고 있으면 끝날 때까지 기다렸다가 시작합니다.</li>
         <li>빌드를 강제하려면 PR 웹 페이지 오른쪽 Labels에서 <code>unreal-build</code>를 붙이거나 도구의 "언리얼 빌드 수동 실행".</li>
         <li>빌드 서버 PC가 24시간 넘게 꺼져 있으면 대기 중인 빌드는 실패로 끝납니다. 켠 뒤 "검사 다시 실행".</li>
+        <li>언리얼 빌드가 <b>실패</b>하면: PR 검사의 <b>Details</b> → 실행 화면 <b>Summary</b>에 단위 테스트 표, 그 아래 <b>Artifacts</b>의 <code>unreal-build-logs-번호</code>에 빌드 로그(<code>SafeBuild.log</code>) · 테스트 로그(<code>CI-Unit.log</code>)가 있습니다(14일 보관). 다른 팀원 PC에서 돈 빌드여도 누구나 받아 볼 수 있습니다.</li>
       </ul>
       <h3>빌드 서버 함께 쓰기 — 내 PR은 내 PC에서 먼저</h3>
       <p>GitHub은 언리얼 빌드를 직접 하지 않고 팀원 PC의 빌드 서버(러너)에 맡깁니다. 빌드 서버가 GitHub에 "할 일 있어?"를 계속 묻고, 할 일이 오면 PR 코드를 GitHub에서 받아 빌드·테스트한 뒤 결과를 GitHub에 올립니다. PC끼리 직접 연결되지 않고 포트를 열 필요도 없습니다.</p>
@@ -537,6 +538,8 @@ git worktree remove ../ProjectDSFD-wt-hotfix                               # 지
           <tr><td>리뷰 댓글이 남아 있다</td><td>대화를 해결(Resolve)해야 합칠 수 있다</td></tr>
           <tr><td>언리얼 빌드가 오래 "대기"</td><td>빌드 서버가 에디터·측정이 끝나길 기다리는 중</td></tr>
           <tr><td>언리얼 빌드가 24시간 대기 후 실패</td><td>빌드 서버 PC가 꺼져 있었음 → 켠 뒤 검사 다시 실행</td></tr>
+          <tr><td>언리얼 빌드 실패 — 왜 실패했는지 보기</td><td>검사 <b>Details</b> → <b>Summary</b>의 단위 테스트 표(어느 테스트가 Fail인지) → 아래 <b>Artifacts</b>에서 <code>unreal-build-logs-번호</code> 받기: <code>SafeBuild.log</code>(컴파일 오류는 <code>error</code>로 찾기) · <code>CI-Unit.log</code>(테스트). 표에 "테스트 로그가 없습니다"면 빌드 단계에서 멈춘 것</td></tr>
+          <tr><td>검사가 "timed out"·시간 초과로 끝남</td><td>작업이 멈춰 시간 제한에 걸림(가벼운 검사 5–15분, 도구 빌드 20분, Dependabot 40분, 언리얼 빌드 5시간 — 대기 시간 포함). 실행 화면 <b>Re-run jobs</b>로 다시. 되풀이되면 관리자에게</td></tr>
           <tr><td>검사가 "cancelled"·"The operation was canceled"로 끝남</td><td>같은 브랜치에 바로 다음 push가 와서 옛 실행이 자동 취소된 것(정상). 새 커밋으로 다시 돈 실행의 결과를 본다</td></tr>
           <tr><td>측정·빌드 중인데 다른 브랜치 작업</td><td>7장 worktree</td></tr>
           <tr><td>작업 기록(WorkLog)만 올린다</td><td><code>Document/WorkLogUpload&lt;순번&gt;</code> 새 브랜치로 PR</td></tr>
