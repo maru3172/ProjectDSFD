@@ -342,6 +342,20 @@ Refs: #40</code></pre>
         <li>바로 켜지고, 앞으로 로그인할 때마다 저절로 켜진다. 첫 빌드는 수십 분, 그다음부터는 몇 분. 빌드용 폴더(<code>C:\actions-runner\_work</code>)에 약 30GB 필요.</li>
       </ol>
       <div class="cmd"><button class="copy" type="button">복사</button><pre>pwsh -File "Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1" -Token &lt;받은 토큰&gt; -Login &lt;내 GitHub 아이디&gt;</pre></div>
+      <h3>자동화 한눈에 — 무엇이 자동이고 무엇을 내가 하나 (12-10)</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>단계</th><th>누가</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td>커밋</td><td>나</td><td>Git 관리 도구 ③ 저장하기 (형식은 3-2)</td></tr>
+          <tr><td>올리기 · PR · 자동 병합 켜기</td><td><b>자동</b>(Git 관리 도구 ④)</td><td>GitHub Desktop · 웹이면 PR 만들기와 Enable auto-merge를 직접</td></tr>
+          <tr><td>자동 검사 (CI)</td><td><b>자동</b></td><td>Repo checks · Unreal build(빌드 PC) · Tools build</td></tr>
+          <tr><td>승인</td><td>팀원</td><td>자기 PR은 스스로 승인 못 함. Dependabot 작은 업데이트만 봇이 승인</td></tr>
+          <tr><td>합치기</td><td><b>자동</b>(자동 병합)</td><td>승인 + 필수 검사가 끝나면 Rebase and merge</td></tr>
+          <tr><td>다음 버전 · 릴리스 노트</td><td><b>자동</b>(초안)</td><td>10-3</td></tr>
+          <tr><td>출시(태그 · 릴리스)</td><td>관리자</td><td>플레이 테스트 · 제출 · 시연 때 Publish</td></tr>
+          <tr><td>실행 파일 패키징 · 배포 (CD)</td><td><b>아직 없음</b></td><td>첫 플레이 테스트 빌드를 낼 때 넣을 예정(출시하면 빌드 PC가 패키징해 릴리스에 첨부)</td></tr>
+        </tbody>
+      </table></div>
     </section>
 
     <section id="branch">
@@ -627,6 +641,7 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
           <tr><td>PR에 <b>Tools build</b> 검사가 붙음</td><td>협업 도구·Git 관리 도구 폴더를 바꾼 PR이면 GitHub 서버가 두 도구를 빌드해 봅니다. 실패하면 로그를 보고 고쳐 다시 push(필수 검사는 아님)</td></tr>
           <tr><td>마일스톤 <code>Week N</code>이 저절로 생김</td><td>매주 월요일 09:00에 이번 주·다음 주 마일스톤이 자동으로 만들어집니다</td></tr>
           <tr><td>Releases에 <b>Draft</b>(초안)가 생기고 계속 바뀜</td><td>PR이 main에 합쳐질 때마다 다음 버전 번호와 릴리스 노트 초안이 자동으로 갱신됩니다(10-3). 출시(Publish)는 관리자가 플레이 테스트·제출·시연 때만 누릅니다</td></tr>
+          <tr><td>Git 관리 도구가 새로 바뀜(PR로 합쳐짐)</td><td>① 최신 받기 → 도구 창을 닫고 <code>Start-GitManager.cmd</code>로 다시 켜기. 켤 때 바뀐 소스를 보고 스스로 새로 빌드합니다(10–30초)</td></tr>
           <tr><td>Security 탭 경고가 <b>Closed</b></td><td>이유를 봅니다: Fixed(고쳐짐) · Dismissed(사람이 닫음) · Auto-dismissed(개발용이라 위험 낮다고 GitHub이 닫음, 고친 건 아님). Open이 남은 문제</td></tr>
         </tbody>
       </table></div>
