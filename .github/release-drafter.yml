@@ -1,0 +1,42 @@
+# Release notes and the next version, kept as a draft release on every merge to main (issue #34, 2026-12-10).
+# The version comes from the pull request titles (Conventional Commits): feat -> minor (0.2.0 -> 0.3.0), anything
+# else -> patch (0.2.0 -> 0.2.1). Breaking changes also count as minor while the game is before 1.0.
+# Publish the draft on the Releases page for a playtest, submission or demo build: that creates the v0.x.y tag.
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+version-template: '$MAJOR.$MINOR.$PATCH'
+categories:
+  - title: '새 기능'
+    semver-increment: 'minor'
+    when:
+      conventional:
+        type: 'feat'
+  - title: '버그 수정 · 밸런스'
+    when:
+      conventional:
+        type: 'fix'
+  - title: '성능 · 구조 정리'
+    when:
+      conventional:
+        types: ['perf', 'refactor', 'style']
+  - title: '빌드 · 자동 검사'
+    when:
+      conventional:
+        types: ['build', 'ci']
+  - title: '문서'
+    when:
+      conventional:
+        type: 'docs'
+  - title: '그 밖'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      conventional:
+        breaking: true
+# No @ before the author: a published release must not notify everyone.
+change-template: '- $TITLE (#$NUMBER, $AUTHOR)'
+change-title-escapes: '\<*_&'
+template: |
+  ## 바뀐 것
+
+  $CHANGES

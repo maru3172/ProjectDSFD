@@ -100,6 +100,7 @@ html { scroll-behavior: smooth; }
     <a href="#dont">10. 하지 않는 것</a>
     <a href="#issues">10-1. 이슈 · 라벨</a>
     <a href="#issue-howto">10-2. 이슈 쓰는 법</a>
+    <a href="#release">10-3. 버전 · 릴리스</a>
     <a href="#admin">11. 관리자용</a>
   </nav>
 
@@ -277,7 +278,7 @@ Enemies stood still when no player was in sight.
 They now walk the waypoints placed in each level.
 
 Refs: #40</code></pre>
-      <p>Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남습니다. PR 제목도 같은 형식으로 씁니다.</p>
+      <p>Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남습니다. PR 제목도 같은 형식으로 씁니다. <b>PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정합니다</b>(10-3) — 형식이 틀리면 "그 밖"으로 들어갑니다.</p>
     </section>
 
     <section id="checks">
@@ -621,7 +622,43 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
           <tr><td>dependabot PR이 "main보다 뒤처짐"</td><td>PR에 댓글 <code>@dependabot rebase</code>. dependabot PR에는 직접 커밋하지 않기(하면 dependabot이 손을 뗌)</td></tr>
           <tr><td>PR에 <b>Tools build</b> 검사가 붙음</td><td>협업 도구·Git 관리 도구 폴더를 바꾼 PR이면 GitHub 서버가 두 도구를 빌드해 봅니다. 실패하면 로그를 보고 고쳐 다시 push(필수 검사는 아님)</td></tr>
           <tr><td>마일스톤 <code>Week N</code>이 저절로 생김</td><td>매주 월요일 09:00에 이번 주·다음 주 마일스톤이 자동으로 만들어집니다</td></tr>
+          <tr><td>Releases에 <b>Draft</b>(초안)가 생기고 계속 바뀜</td><td>PR이 main에 합쳐질 때마다 다음 버전 번호와 릴리스 노트 초안이 자동으로 갱신됩니다(10-3). 출시(Publish)는 관리자가 플레이 테스트·제출·시연 때만 누릅니다</td></tr>
           <tr><td>Security 탭 경고가 <b>Closed</b></td><td>이유를 봅니다: Fixed(고쳐짐) · Dismissed(사람이 닫음) · Auto-dismissed(개발용이라 위험 낮다고 GitHub이 닫음, 고친 건 아님). Open이 남은 문제</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="release">
+      <h2><span class="num">10-3</span>버전 · 릴리스 — 초안은 자동, 출시는 버튼</h2>
+      <p>PR이 main에 합쳐질 때마다 GitHub이 <b>다음 버전 번호</b>와 <b>릴리스 노트 초안</b>을 자동으로 고쳐 둡니다(저장소 → Releases → <b>Draft</b>). 태그와 릴리스는 사람이 Publish를 눌러야 만들어집니다. 팀원이 할 일은 <b>PR 제목을 커밋 메시지 형식으로 쓰는 것</b>뿐입니다(3-2).</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>PR 제목 타입</th><th>릴리스 노트 칸</th><th>다음 버전 (예: 지금 0.2.0)</th></tr></thead>
+        <tbody>
+          <tr><td><code>feat</code></td><td>새 기능</td><td>0.3.0 (부 버전)</td></tr>
+          <tr><td><code>fix</code></td><td>버그 수정 · 밸런스</td><td>0.2.1 (수정 버전)</td></tr>
+          <tr><td><code>perf</code> · <code>refactor</code> · <code>style</code></td><td>성능 · 구조 정리</td><td>0.2.1</td></tr>
+          <tr><td><code>build</code> · <code>ci</code></td><td>빌드 · 자동 검사</td><td>0.2.1</td></tr>
+          <tr><td><code>docs</code></td><td>문서</td><td>0.2.1</td></tr>
+          <tr><td>형식이 아닌 제목</td><td>그 밖</td><td>0.2.1</td></tr>
+          <tr><td>호환이 깨지는 변경(<code>feat!</code>, 꼬리말 <code>BREAKING CHANGE</code>)</td><td>타입대로</td><td>0.3.0 — 출시 전(1.0 이전)이라 부 버전까지만</td></tr>
+        </tbody>
+      </table></div>
+      <p>한 번 출시한 뒤 합쳐진 PR 가운데 가장 큰 것이 다음 번호를 정합니다(<code>feat</code>가 하나라도 있으면 부 버전). 첫 출시는 0.1.0부터입니다.</p>
+      <h3>출시하는 법 (관리자, 플레이 테스트 · 제출 · 시연 때만)</h3>
+      <ol class="steps">
+        <li>출시할 내용이 모두 main에 들어갔는지 확인합니다.</li>
+        <li>저장소 → <b>Releases</b> → 맨 위 <b>Draft</b>의 연필(Edit)을 누릅니다.</li>
+        <li>버전(<code>v0.x.y</code>)과 노트를 훑어봅니다. 필요하면 노트에 한두 줄 설명을 덧붙입니다.</li>
+        <li>실행 파일을 나눠 줄 거면 패키징한 zip을 아래 칸에 끌어다 붙입니다(패키징 자동화는 아직 없음).</li>
+        <li><b>Publish release</b>를 누르면 main 최신 커밋에 <code>v0.x.y</code> 태그가 붙고 릴리스가 공개됩니다.</li>
+      </ol>
+      <h3>이럴 때는</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>상황</th><th>이렇게</th></tr></thead>
+        <tbody>
+          <tr><td>PR이 엉뚱한 칸("그 밖")에 들어감</td><td>합쳐진 PR의 제목을 형식에 맞게 고친 뒤, Actions → <b>Release draft</b> → Run workflow로 초안을 다시 만듭니다</td></tr>
+          <tr><td>출시할 일이 없다</td><td>아무것도 안 해도 됩니다. 초안은 계속 쌓이기만 하고 공개되지 않습니다</td></tr>
+          <tr><td>잘못 출시함</td><td>지우지 말고 관리자에게. 태그를 지우면 그 버전을 받은 사람이 어느 코드인지 알 수 없게 됩니다</td></tr>
         </tbody>
       </table></div>
     </section>
