@@ -1,0 +1,50 @@
+# Dependabot pull requests (issue #36, 2026-12-10). A patch or minor version bump is approved here and merged once the
+# checks pass; a major version is left for a person (settings or syntax may change). The team record tool (npm,
+# Tools/CollaborationTool) is merged only after its "Tools build" check passed, which is not a required check, and an
+# issue then reminds the admin to rebuild and hand out the Daybook package. Approving needs the repository setting
+# "Allow GitHub Actions to create and approve pull requests" (Settings -> Actions -> General).
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  auto:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - name: Leave a major version for a person
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo "Major version update - not approved or merged automatically."
+      - name: Approve and merge a patch or minor update
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          TITLE: ${{ github.event.pull_request.title }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          UPDATE: ${{ steps.meta.outputs.update-type }}
+        run: |
+          gh pr review "$PR" --approve --body "Auto-approved: Dependabot ${ECOSYSTEM} ${UPDATE#version-update:}. Merges once the checks pass (issue #36)."
+          if [ "$ECOSYSTEM" != "npm_and_yarn" ]; then
+            gh pr merge "$PR" --auto --rebase
+            exit 0
+          fi
+          # npm (Daybook): wait for the Tools build job of this PR, then merge only if it passed.
+          for i in $(seq 1 60); do
+            state=$(gh pr checks "$PR" --json name,bucket --jq '.[] | select(.name == "CollaborationTool (npm build)") | .bucket' | head -1)
+            [ "$state" = "pass" ] && break
+            if [ "$state" = "fail" ] || [ "$state" = "cancel" ]; then echo "Tools build failed - left for a person."; exit 0; fi
+            sleep 30
+          done
+          [ "$state" = "pass" ] || { echo "Tools build did not finish in 30 minutes - left for a person."; exit 0; }
+          gh pr merge "$PR" --auto --rebase
+          gh issue create --title "[작업] Daybook 배포본 다시 만들기 — $TITLE" --label "영역: CollaborationTool" --assignee maru3172 --body "Dependabot이 협업 도구 부품을 올렸습니다($PR, 검사 통과 후 자동 병합). 관리자 PC에서 최신 main → \`npm ci\` → \`node self-host/package.mjs\` → 서버 관리에서 전체 백업 → Daybook 종료 → 새 배포본의 \`Daybook.exe\` · \`runtime\` · \`app\`만 교체(자료 폴더는 그대로) → 다시 실행 · 공동 서버 시작. 팀원에게도 새 배포본을 나눠 같은 방법으로 교체."
