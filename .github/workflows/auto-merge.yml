@@ -4,41 +4,50 @@
 # Actions bot, and a push to main by that token starts no other workflow (Release draft would not update). Without the
 # secret the job only leaves a notice. Token: fine-grained, this repository only, Contents + Pull requests read/write,
 # at most one year (steps: Docs/GitHubCollabSetup.html, 03 setting order).
-# Safety: pull_request_target runs this file as it is on main, never a version changed in the pull request, so a branch
-# cannot change it to read the token. It never checks out or runs the pull request's code - keep it that way.
-# Skipped: pull requests from forks (outside contributors), drafts (turned on when marked ready), Dependabot (handled by
-# dependabot-auto.yml, which leaves major versions to a person), and pull requests that already have auto-merge.
-# To keep one pull request from merging by itself: Disable auto-merge on that pull request, or open it as a draft.
+# Runs on a schedule (every 10 minutes, GitHub may start it later under load) and by hand, never on a pull request event:
+# a scheduled run always uses the file on main, so a branch cannot change it to read the token, and it never checks out
+# or runs pull request code - keep it that way. (First version used pull_request_target; that trigger is blocked on
+# public repositories since 2026-12-02 and the run ended in startup_failure, #47.)
+# Skipped: pull requests from forks (outside contributors), drafts, Dependabot (dependabot-auto.yml leaves major versions
+# to a person), pull requests that already have auto-merge, and pull requests where someone turned auto-merge off
+# (Disable auto-merge is never undone here).
 name: Auto-merge
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, ready_for_review]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
 
 permissions: {}   # the default token is not used; the personal token does the work
 
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
 jobs:
   enable:
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !github.event.pull_request.draft &&
-      github.event.pull_request.user.login != 'dependabot[bot]' &&
-      github.event.pull_request.auto_merge == null
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Turn on auto-merge (Rebase and merge)
+      - name: Turn on auto-merge for open team pull requests (Rebase and merge)
         env:
           GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
-          PR: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::notice::AUTO_MERGE_TOKEN is not set - auto-merge was not turned on. Use Enable auto-merge on the pull request."
+            echo "::notice::AUTO_MERGE_TOKEN is not set - nothing done. Use Enable auto-merge on each pull request."
             exit 0
           fi
-          if gh pr merge "$PR" --auto --rebase; then
-            echo "자동 병합을 켰습니다(Rebase and merge). 승인 + 필수 검사가 끝나면 저절로 합쳐집니다." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning::Could not turn on auto-merge (token expired or missing a permission?). Use Enable auto-merge on the pull request."
-          fi
+          prs=$(gh pr list --repo "$REPO" --state open --base main --limit 100 \
+            --json number,isDraft,isCrossRepository,author,autoMergeRequest \
+            --jq '.[] | select((.isDraft | not) and (.isCrossRepository | not) and .autoMergeRequest == null)
+                       | select(.author.login != "app/dependabot" and .author.login != "dependabot[bot]") | .number')
+          for n in $prs; do
+            off=$(gh api "repos/$REPO/issues/$n/events?per_page=100" --jq '[.[] | select(.event == "auto_merge_disabled")] | length')
+            if [ "${off:-0}" -gt 0 ]; then echo "#$n: auto-merge was turned off by someone - left alone"; continue; fi
+            if gh pr merge "$n" --repo "$REPO" --auto --rebase; then
+              echo "- #$n 자동 병합 켬(Rebase and merge)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::#$n: could not turn on auto-merge (conflict, expired token or missing permission?)"
+            fi
+          done
