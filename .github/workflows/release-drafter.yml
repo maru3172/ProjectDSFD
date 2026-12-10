@@ -1,0 +1,23 @@
+# Keeps the next release as a draft: version number and release notes from the pull requests merged into main
+# (configuration: .github/release-drafter.yml). Nothing is published here; a person publishes the draft on the
+# Releases page, which creates the tag (issue #34).
+name: Release draft
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write      # create and update the draft release
+  pull-requests: read  # read the merged pull requests
+
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: release-drafter/release-drafter@v7
