@@ -165,7 +165,24 @@ internal sealed partial class ManagerForm
         var branch = await Service.CurrentBranch();
         if (IsMain(branch) || branch == "분리된 HEAD") throw new InvalidOperationException("main은 PR로만 바뀝니다. 작업 브랜치에서 올리세요.");
         await Execute($"'{branch}'의 커밋을 원격 '{branch}'로 올립니다(강제 푸시 아님).", ["push", "--set-upstream", "origin", "HEAD:refs/heads/" + branch]);
-        status.Text = "올렸습니다. 다음은 ⑤ PR 만들기 (이미 PR이 있으면 자동으로 반영됨).";
+        // The pull request and auto-merge come with the push (user, 2026-12-10, issue #36). The PR is opened in the pusher's
+        // name, so the checks run and the approval rule holds (a bot-opened PR would run no checks and let its author approve);
+        // auto-merge then merges it with "Rebase and merge" once a teammate approved and the required checks passed.
+        await RefreshPullRequests();
+        if (OpenPullRequestFor(branch) is { } open)
+        {
+            await EnableAutoMerge(open.Number);
+            status.Text = $"올렸습니다. PR #{open.Number}에 바로 반영됩니다(승인 + 검사가 끝나면 자동으로 합쳐짐).";
+            return;
+        }
+        if (await BranchWasMerged(branch))
+        {
+            ShowMessage("올리기", $"'{branch}'는 이미 PR로 합쳐진 브랜치라 새 PR을 열지 않았습니다(합친 브랜치는 다시 쓰지 않음).\n② 새 작업 시작으로 새 이름의 브랜치를 만들어 커밋을 옮기세요.", false, false);
+            return;
+        }
+        var number = await OpenPullRequest(branch);
+        await EnableAutoMerge(number);
+        status.Text = $"올리고 PR #{number}을 열었습니다. 팀원 승인 + 검사가 끝나면 자동으로 합쳐집니다(⑥에서 진행 확인).";
     }
 
     private async Task EasyPullRequest()
