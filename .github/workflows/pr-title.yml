@@ -1,0 +1,42 @@
+# Warns when a pull request title is not "type(Area): Subject" (user, 2026-12-10: "제목 검사, 경고만 시키자", issue #38).
+# The title decides the next version and the release-notes section (.github/release-drafter.yml), so a wrong one ends up
+# under "그 밖". Never fails: the job passes and leaves a warning on the pull request and in the run summary. Editing the
+# title runs it again. Types and limits: section 3-7 of the dev-rule draft (commit messages).
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title format (warning only)
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|docs|style|refactor|perf|test|build|ci|chore'
+          problems=()
+          if ! printf '%s' "$TITLE" | grep -Eq "^($types)(\([A-Za-z0-9 _./-]+\))?!?: .+"; then
+            problems+=("형식이 'type(영역): 제목'이 아닙니다. type: feat, fix, docs, style, refactor, perf, test, build, ci, chore")
+          fi
+          subject="${TITLE#*: }"
+          [ ${#TITLE} -le 72 ] || problems+=("제목이 72자를 넘습니다(${#TITLE}자). 커밋 제목은 50자 이내가 규칙")
+          case "$subject" in *.) problems+=("제목 끝에 마침표가 있습니다") ;; esac
+          case "$subject" in [a-z]*) problems+=("제목 첫 글자를 대문자로(Add, Fix, Update …)") ;; esac
+          if [ ${#problems[@]} -eq 0 ]; then
+            echo "PR 제목 형식 맞음: $TITLE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### PR 제목 확인 (경고만, 합치기는 막지 않음)"
+            echo "제목: \`$TITLE\`"
+            for p in "${problems[@]}"; do echo "- $p"; done
+            echo ""
+            echo "PR 제목이 다음 버전과 릴리스 노트 칸을 정합니다. 제목만 고치면 다시 검사합니다."
+          } >> "$GITHUB_STEP_SUMMARY"
+          for p in "${problems[@]}"; do echo "::warning title=PR 제목 형식::$p"; done
