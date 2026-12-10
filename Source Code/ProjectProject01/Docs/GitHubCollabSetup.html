@@ -144,6 +144,7 @@ html { scroll-behavior: smooth; }
           <tr><td>보안 경고</td><td>Security → Dependabot alerts. <b>Open</b> = 남은 문제, <b>Closed</b>는 이유를 본다: Fixed(고쳐짐) · Dismissed(사람이 닫음) · Auto-dismissed(개발용이라 위험 낮다고 GitHub이 닫음, 고친 건 아님). 보안 PR이 안 오는 경고는 이슈(버그 양식)로 열고 고친다</td></tr>
           <tr><td>협업 도구 서버</td><td>Daybook(<code>Tools/CollaborationTool</code>)은 팀원 각자 <code>Daybook.exe</code>로 쓰고, 관리자 PC에서 <b>공동 서버 시작</b>을 눌러 팀이 접속하는 도구. 부품이 바뀐 PR을 합친 뒤엔: 최신 main → 그 폴더에서 <code>npm ci</code> → <code>node self-host/package.mjs</code>(배포본 <code>outputs/Daybook-Windows</code>, .NET SDK 필요) → 서버 관리에서 전체 백업 → Daybook 완전히 종료 → 새 배포본의 <code>Daybook.exe</code> · <code>runtime</code> · <code>app</code>만 교체(<b>자료 폴더는 그대로</b>) → 다시 실행 · 공동 서버 시작. 팀원에게도 새 배포본을 나눠 같은 방법으로 교체(안 하면 옛 부품으로 돈다)</td></tr>
           <tr><td>출시 (릴리스)</td><td>기준 릴리스 v0.1.0(12-10)이 있어야 초안이 쌓인다. 플레이 테스트 · 제출 · 시연 때만: Releases → 맨 위 Draft → Edit → 버전(<code>v0.x.y</code>) · 노트 확인, 실행 파일 zip이 있으면 첨부 → <b>Publish release</b>(main 최신 커밋에 태그). 잘못 분류된 PR은 제목을 고치고 Actions → Release draft → Run workflow. 공개한 릴리스 · 태그는 지우지 않는다</td></tr>
+          <tr><td>도구가 바뀌면 알리기</td><td>Git 관리 도구를 고친 PR이 합쳐지면 팀원에게 "① 최신 받기 → 도구 닫고 다시 켜기"를 알린다(켤 때 바뀐 소스를 보고 스스로 새로 빌드, <code>Start-GitManager.ps1</code>)</td></tr>
           <tr><td>문제가 생기면</td><td>이슈로 연다(양식, 영역 라벨, Week N, 보드). 원인이 같은 여러 건은 부모 이슈 하나 + 하위 이슈(Create sub-issue, 부모에서 진행률이 보임). 고치는 PR에 <code>Closes #번호</code></td></tr>
         </tbody>
       </table></div>
@@ -214,6 +215,22 @@ html { scroll-behavior: smooth; }
           <tr><td>Dependabot 버전 업데이트</td><td>매주 월요일</td><td>워크플로의 Actions 새 버전 PR (<code>영역: Build</code>)</td><td><code>.github/dependabot.yml</code> (github-actions)</td></tr>
           <tr><td>Dependabot 보안 업데이트</td><td>경고가 뜨면 바로</td><td>협업 도구 부품에 고친 판이 있으면 PR (<code>영역: CollaborationTool</code>). 평소 버전 PR은 끔</td><td><code>.github/dependabot.yml</code> (npm, <code>open-pull-requests-limit: 0</code>) + Settings → Advanced Security → Dependabot security updates</td></tr>
           <tr><td>Dependabot 경고</td><td>늘</td><td>쓰는 부품에 보안 구멍이 알려지면 Security 탭에 경고</td><td>Settings → Advanced Security → Dependabot alerts</td></tr>
+        </tbody>
+      </table></div>
+      <h3>자동화 현황 한눈에 (12-10)</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>단계</th><th>지금</th><th>어디서</th><th>남은 것 · 다음</th></tr></thead>
+        <tbody>
+          <tr><td>커밋</td><td>사람</td><td>Git 관리 도구 · Desktop · Claude</td><td>자동화하지 않음(무엇을 바꿨는지는 작업자만 앎)</td></tr>
+          <tr><td>PR 열기 · 자동 병합 켜기</td><td>자동</td><td>Git 관리 도구 ④ 올리기(올린 사람 이름)</td><td>Desktop · 웹 사용자는 직접. 도구 화면에서의 실제 흐름은 미검증</td></tr>
+          <tr><td>CI (Repo checks · Unreal build · Tools build · 라벨)</td><td>자동</td><td>GitHub 서버 · 빌드 PC</td><td><b>빌드 PC가 켜져 있어야</b> Unreal build가 돈다(12-10 08:24부터 꺼짐). <code>RUNNER_STATUS_TOKEN</code> 미등록 → "작성자 PC 먼저" 대신 켜진 아무 PC</td></tr>
+          <tr><td>승인</td><td>팀원 PR은 사람, Dependabot 작은 업데이트는 봇</td><td>PR 화면 · <code>dependabot-auto.yml</code></td><td>Dependabot 자동은 다음 Dependabot PR 때 확인(미검증)</td></tr>
+          <tr><td>합치기</td><td>자동(자동 병합)</td><td>GitHub</td><td>뒤처지면 Update with rebase 후 재승인</td></tr>
+          <tr><td>버전 · 릴리스 노트</td><td>자동(초안)</td><td><code>release-drafter.yml</code></td><td>기준 v0.1.0 공개됨. 다음 PR 합칠 때 칸 · 버전 확인</td></tr>
+          <tr><td>출시(태그 · 릴리스)</td><td>관리자 버튼</td><td>Releases → Publish</td><td>—</td></tr>
+          <tr><td>마일스톤 · 의존성 · 보안 경고</td><td>자동</td><td><code>weekly-milestone.yml</code> · Dependabot</td><td>—</td></tr>
+          <tr><td><b>CD (패키징 · 배포)</b></td><td><b>없음</b></td><td>—</td><td>첫 플레이 테스트 빌드를 낼 때: 릴리스 Publish → 빌드 PC가 언리얼 패키징(BuildCookRun) → Windows zip을 릴리스에 자동 첨부, 실패하면 쿠킹 오류를 바로 앎. 한 번에 30분–1시간, 빌드 PC 필요, PR마다가 아니라 출시 때만</td></tr>
+          <tr><td>밸런스 측정</td><td>사람(노트북 작업 스케줄러)</td><td><code>Saved/LadderScripts</code></td><td>한 칸 40–60분이라 CI에 넣지 않음</td></tr>
         </tbody>
       </table></div>
     </section>
