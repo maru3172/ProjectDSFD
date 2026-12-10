@@ -127,6 +127,7 @@ class PROJECTPROJECT01_API UProjectMatchBots final : public UObject
     friend class FProjectMatchBotsRuntimeTest;
     friend class FProjectActualBotMatchEditorTest;
     friend class FProjectBotSimulationTest;
+    friend class FProjectRescueRulesTest; // Sets a roster to make a bot match.
 public:
     bool AcceptRoster(const FString& Room,const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,FString& Error);
     void Tick(float Delta);

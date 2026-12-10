@@ -26,6 +26,7 @@ struct FMultiplayTestServerPlayerRecord
 	EMultiplayTestSurvivorState SurvivorState = EMultiplayTestSurvivorState::NotApplicable;
 	int32 CaptureCount = 0;
 	int32 RescueCount = 0;
+	bool bWasDetained = false; // Held once in the basement this match: the next catch is final on any floor (user, 2026-12-10).
 	double FirstCaptureSeconds = 0.0;
 	double AllCapturedSeconds = 0.0;
 	double EscapeSeconds = 0.0;
@@ -152,6 +153,8 @@ public:
     float GetPlaygroundSightRange(bool bSurvivorLooking)const{return bSurvivorLooking?PlaygroundVisionRange():PlaygroundDarknessRange();}
     int32 GetPlaygroundEscapeMode()const{return CustomMatchRules.bEnabled?CustomMatchRules.EscapeMode:0;}
     class UProjectMatchBots* GetMatchBots()const{return MatchBots;}
+    /** A bot match: the server took a bot roster for this match. PvP stand-ins for leavers are not a roster. */
+    bool IsBotMatch()const;
     /** Custom game broken escalators (Docs/CustomGamePlayground.md 17). */
     bool HasPlaygroundEscalators()const{return CustomMatchRules.bEnabled&&CustomMatchRules.EscalatorWorking>0;}
     /** The escapee was caught (contact or direct attack): the mannequin side takes this floor's round. */

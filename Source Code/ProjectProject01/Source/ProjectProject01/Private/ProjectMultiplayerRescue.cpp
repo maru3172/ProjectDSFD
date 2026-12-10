@@ -153,9 +153,14 @@ bool AProjectMultiplayerRescueGameMode::TryDetain(APlayerCharacter& Survivor, AM
 		|| PreviouslyDetained.Contains(&Survivor)) return false;
 	auto* CaptiveController = Cast<AMultiplayTestPlayerController>(Survivor.GetController());
 	if (!CaptiveController || !HasRescuerFor(CaptiveController) || !FindLivingSurvivorSpectatorTarget(CaptiveController, 1)) return false;
+	// One rescue per survivor per match (user, 2026-12-10: "한번 구출했는데 죽으면 그거로 완전 끝"). PreviouslyDetained only
+	// lives on this floor's game mode, so the match record (carried between floors) keeps it past going up and back down.
+	auto* CaptiveRecord = FindSurvivorRecord(&Survivor);
+	if (CaptiveRecord && CaptiveRecord->bWasDetained) return false;
 	CaptureOrigin = Catcher.GetActorLocation();
 	LastCatcher = &Catcher;
 	PreviouslyDetained.Add(&Survivor);
+	if (CaptiveRecord) CaptiveRecord->bWasDetained = true;
 	PendingDetention = &Survivor;
 	Survivor.SetAwaitingMultiplayerRescue(true);
 	float Pitch = 0.f, Roll = 0.f;
@@ -212,6 +217,9 @@ bool AProjectMultiplayerRescueGameMode::HasRescuerFor(const AMultiplayTestPlayer
 {
 	if (!Captive) return false;
 	if (IsPerson(Captive)) return HasOtherPersonInPlay(Captive);
+	// Bot matches: a bot has one life, one round - caught means out, and nobody comes for it (user, 2026-12-10: "그냥 구출
+	// 안하게 하고 단일 단판 목숨전", "실제 플레이어는 제외인거 알지? 봇전이라도", "봇은 바로 탈락"). People still free people.
+	if (IsBotMatch()) return false;
 	// A bot captive: anyone else still free in play (a person first, else its bot partner).
 	for (const auto& Pair : MatchPlayerRecords)
 		if (Pair.Key.Get() != Captive && Pair.Value.Role == TEXT("Survivor") && !Pair.Value.bForfeited && !Pair.Value.bDisconnected
@@ -223,7 +231,7 @@ bool AProjectMultiplayerRescueGameMode::HasRescuerFor(const AMultiplayTestPlayer
 bool AProjectMultiplayerRescueGameMode::MayRescue(const APlayerCharacter& Rescuer) const
 {
 	const auto* PC = Cast<AMultiplayTestPlayerController>(Rescuer.GetController());
-	return PC && (IsPerson(PC) || !HasOtherPersonInPlay(nullptr));
+	return PC && (IsPerson(PC) || (!IsBotMatch() && !HasOtherPersonInPlay(nullptr))); // A bot never rescues in a bot match.
 }
 
 bool AProjectMultiplayerRescueGameMode::IsPerson(const AMultiplayTestPlayerController* PC) const
