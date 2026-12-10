@@ -101,6 +101,7 @@ jobs:
           }
 
       - name: Create Saved/Logs (not in git; SafeBuild and the unit tests write their logs there, old test log removed)
+        id: logs
         run: |
           New-Item -ItemType Directory -Force "Source Code/ProjectProject01/Saved/Logs" | Out-Null
           Remove-Item "Source Code/ProjectProject01/Saved/Logs/CI-Unit.log" -ErrorAction SilentlyContinue   # the runner keeps Saved between runs; never show the last run's tests
@@ -109,6 +110,7 @@ jobs:
         run: pwsh -NoProfile -File "Source Code/ProjectProject01/Tools/BuildGuard/SafeBuild.ps1"
 
       - name: Unit tests (all found tests must complete, none may fail)
+        id: unit
         run: |
           $proj = Resolve-Path "Source Code/ProjectProject01"
           $log = Join-Path $proj "Saved/Logs/CI-Unit.log"
@@ -124,8 +126,11 @@ jobs:
 
       # Everyone can see why a build failed, even when it ran on another team member's PC (issue #40, 2026-12-10).
       - name: Unit test results to the run summary
-        if: always()
+        if: ${{ !cancelled() }}   # a cancelled run (e.g. a newer push) writes nothing
+        env:
+          UNIT: ${{ steps.unit.outcome }}
         run: |
+          if ($env:UNIT -eq "skipped") { "### 단위 테스트`n단위 테스트를 돌리지 않았습니다(빌드 단계에서 멈춤)." | Add-Content $env:GITHUB_STEP_SUMMARY; exit 0 }   # never the last run's log
           $log = "Source Code/ProjectProject01/Saved/Logs/CI-Unit.log"
           if (-not (Test-Path $log)) { "### 단위 테스트`n테스트 로그가 없습니다(빌드 단계에서 멈춤)." | Add-Content $env:GITHUB_STEP_SUMMARY; exit 0 }
           $text = (Get-Content $log -Raw) -replace "`0",''
@@ -134,7 +139,7 @@ jobs:
           $lines -join "`n" | Add-Content $env:GITHUB_STEP_SUMMARY
 
       - name: Upload the build and test logs (failed runs only)
-        if: failure()
+        if: failure() && steps.logs.outcome == 'success'   # only this run's logs (old ones stay on the runner)
         uses: actions/upload-artifact@v7
         with:
           name: unreal-build-logs-${{ github.run_number }}
