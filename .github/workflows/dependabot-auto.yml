@@ -18,6 +18,7 @@ jobs:
   auto:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - id: meta
         uses: dependabot/fetch-metadata@v3

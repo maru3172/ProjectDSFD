@@ -13,6 +13,7 @@ permissions:
 jobs:
   milestone:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Create this week's and next week's milestones if missing
         env:
