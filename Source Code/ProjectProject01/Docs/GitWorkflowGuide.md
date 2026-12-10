@@ -147,7 +147,7 @@ They now walk the waypoints placed in each level.
 Refs: #40
 ```
 
-Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남는다. PR 제목도 같은 형식으로 쓴다. **PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정한다**(8-8) — 형식이 틀리면 "그 밖"으로 들어간다.
+Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남는다. PR 제목도 같은 형식으로 쓴다. **PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정한다**(8-8) — 형식이 틀리면 "그 밖"으로 들어간다. 형식이 틀리면 PR 검사 **PR title**에 노란 경고가 뜬다(합치기는 막지 않음). PR 화면 제목 옆 **Edit**로 고치면 다시 검사한다.
 
 ## 4. 자동 검사
 
@@ -170,6 +170,7 @@ Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남는다
 | 커밋 | 나 | Git 관리 도구 ③ 저장하기 (형식은 3-2) |
 | 올리기 · PR · 자동 병합 켜기 | **자동**(Git 관리 도구 ④) | GitHub Desktop · 웹이면 PR 만들기와 Enable auto-merge를 직접 |
 | 자동 검사 (CI) | **자동** | Repo checks · Unreal build(빌드 PC) · Tools build |
+| PR 제목 형식 검사 | **자동**(경고만) | 형식이 틀리면 노란 경고. 제목을 고치면 다시 검사 |
 | 승인 | 팀원 | 자기 PR은 스스로 승인 못 함. Dependabot 작은 업데이트만 봇이 승인 |
 | 합치기 | **자동**(자동 병합) | 승인 + 필수 검사가 끝나면 Rebase and merge |
 | 다음 버전 · 릴리스 노트 | **자동**(초안) | 8-8 |
@@ -267,6 +268,7 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | 상황 | 이렇게 |
 |---|---|
 | Git 관리 도구 로그에 `error connecting to api.github.com` | 그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 githubstatus.com에서 GitHub 장애인지 본다 |
+| PR에 **PR title** 노란 경고 | PR 제목이 `type(영역): 제목` 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 **Edit**로 고친다(고치면 다시 검사) |
 | 승인도 받고 검사도 통과했는데 안 합쳐짐 | PR이 main보다 뒤처졌을 가능성이 크다(자동 병합은 최신이 될 때까지 기다림). **Update branch ▼ → Update with rebase** → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐진다 |
 | 워크플로 파일(`.github/workflows`)을 고친 PR을 검토할 때 | **꼭 파일을 직접 보고** 승인한다. 봇이 Dependabot PR을 승인할 수 있게 해 두어서, 워크플로를 고치면 이론상 스스로 승인하게 만들 수도 있다 |
 | 내 PR이 "Merging is blocked (승인 필요)" | 자기 PR은 GitHub가 자기 승인을 막는다 → 팀원에게 검토·승인 요청 (관리자는 예외로 합칠 수 있음) |
