@@ -322,6 +322,17 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         Check(!CanOperateShutters(Difficulty::For(3,0.f,BotTeam::SurvivorHelper))&&SurvivorShutterCloseChance(Difficulty::For(5,0.f,BotTeam::SurvivorHelper))==0.f&&
             CanOperateShutters(Difficulty::For(3,0.f,BotTeam::ReferenceSurvivor))&&CanOperateShutters(Difficulty::For(3,0.f,BotTeam::ReferenceMannequin)),
             "The helper beside a human never operates shutters; every other bot can");
+        Check(CanOperateShutters(Difficulty::For(3,0.f,BotTeam::ReferenceSurvivorSolo)),"The P-cell stand-in operates shutters like the M-cell stand-ins");
+        // Balance lines and knob tiers (user, 2026-12-10): each team belongs to one line, and each team's condition ranges
+        // rise with level without overlap. The band reads a frozen copy of the skill tables, so this is the check to run
+        // after moving one level's skill a long way.
+        Check(LineOf(BotTeam::MannequinVsTwo)==BalanceLine::M&&LineOf(BotTeam::ReferenceSurvivor)==BalanceLine::M&&
+            LineOf(BotTeam::MannequinVsSolo)==BalanceLine::P&&LineOf(BotTeam::SurvivorHelper)==BalanceLine::P&&LineOf(BotTeam::ReferenceSurvivorSolo)==BalanceLine::P&&
+            LineOf(BotTeam::Survivor)==BalanceLine::S&&LineOf(BotTeam::ReferenceMannequin)==BalanceLine::S,"Each team belongs to exactly one balance line");
+        bool TeamBands=true;
+        for(int T=0;T<TeamCount;++T)for(int L=1;L<5;++L)
+            TeamBands&=Difficulty::ConditionSkill(L,1,static_cast<BotTeam>(T))<Difficulty::ConditionSkill(L+1,-1,static_cast<BotTeam>(T));
+        Check(TeamBands,"For every team a good day at one level stays below a bad day at the next");
         Check(AffixCareChance(Difficulty::For(1))==0.f&&AffixCareChance(Difficulty::For(2))<AffixCareChance(Difficulty::For(3))&&
             AffixCareChance(Difficulty::For(3))<AffixCareChance(Difficulty::For(5))&&AffixCareChance(Difficulty::For(5))<1.f,
             "Beginners never mind affix cues or countdowns; higher levels mind them more, never always");

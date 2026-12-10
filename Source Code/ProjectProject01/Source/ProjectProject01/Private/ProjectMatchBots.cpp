@@ -1025,7 +1025,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     // Own value table beside a human (helper) and in a bot-only team; same test as HumanTeam below.
     bool HelperTeam=HumanTeamOverride()&&SoloDiagnostic()!=1&&Spec.DisplayName==TEXT("SimHelper");
     for(const auto& Pair:GM->MatchPlayerRecords)HelperTeam|=Pair.Key.Get()!=PC&&Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bServerBot;
-    if(Now>=B.ConditionAt){B.ConditionAt=Now+5;B.Policy.Profile=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),HelperTeam?BotTeam::SurvivorHelper:ReferenceStandIns()&&ParkOverride()<0?BotTeam::ReferenceSurvivor:BotTeam::Survivor);}
+    if(Now>=B.ConditionAt){B.ConditionAt=Now+5;B.Policy.Profile=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),HelperTeam?BotTeam::SurvivorHelper:ReferenceStandIns()&&ParkOverride()<0?(HumanTeamOverride()?BotTeam::ReferenceSurvivorSolo:BotTeam::ReferenceSurvivor):BotTeam::Survivor);}
     const auto Level=B.Policy.Profile;const float ReliefNow=SurvivorRelief.Value(Now,Level);B.Policy.Relief=ReliefNow;
     Pawn->SetBotSpeedScale(SurvivorSpeedScale(Level)); // S-cell speed knob (no-op when unchanged; 1 for every other team).
     auto& Mine=Plays.FindOrAdd(Spec.BotId);LoadExperience(Mine,Spec,Level);auto& Dir=Mine.Director;Dir.Update(Level,Now,ReliefNow);
@@ -2625,7 +2625,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     auto* Target=Cast<APlayerCharacter>(B.Target.Get());
     if(Target&&B.Visible&&!Target->IsGameOver()&&Tactic!=Action::Lure&&!Decoy&&Now>=B.AttackAt)
     {
-        B.AttackAt=Now+FMath::Lerp(Level.Level==1?1.75f:Level.Level==2?1.6f:2.1f,.33f,B.Policy.Profile.Skill)*SoloAttackScale(Level,SoloHuman)*(GM->GetAffixRuntime()?GM->GetAffixRuntime()->BotAttackIntervalScale():1.f)*FMath::FRandRange(.85f,1.3f)*(1+.3f*ReliefNow)*(1-.25f*Urgency);const FVector Offset=Target->GetActorLocation()-Body->GetActorLocation();
+        B.AttackAt=Now+FMath::Lerp(AttackIntervalBase(Level),TuningOf(Level.Team).AttackSkilled,B.Policy.Profile.Skill)*SoloAttackScale(Level,SoloHuman)*(GM->GetAffixRuntime()?GM->GetAffixRuntime()->BotAttackIntervalScale():1.f)*FMath::FRandRange(.85f,1.3f)*(1+.3f*ReliefNow)*(1-.25f*Urgency);const FVector Offset=Target->GetActorLocation()-Body->GetActorLocation();
         bool Watched=false;for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Key.IsValid()&&Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active)Watched|=GM->CanSurvivorSeeMannequin(Pair.Key.Get(),Body);
         if(!Watched&&!Body->IsFrozenBySurvivorVision()&&Offset.SizeSquared()<=FMath::Square(GM->MultiplayerManualAttackRange)&&FVector::DotProduct(Body->GetActorForwardVector(),Offset.GetSafeNormal())>=.25f&&AI->LineOfSightTo(Target)&&Target->HandleMannequinCatch(Body))
         {
