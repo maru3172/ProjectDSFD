@@ -33,6 +33,23 @@ private:
 		const AMannequinAICharacter& CurrentMannequin,
 		const APlayerCharacter& Player,
 		const TArray<AActor*>& AllMannequins) const;
+	
+	// 유효한 공유 단서를 NavMesh 위의 조사 위치로 변환한다.
+	bool TryGetSharedInvestigationLocation(
+		const AMannequinAICharacter& Mannequin,
+		FVector& OutLocation) const;
+	
+	// 관측자와 수신 마네킹 사이에 허용하는 최대 수평 거리다.
+	UPROPERTY(EditAnywhere, Category = "Combined AI|Investigation", meta = (ClampMin = "0.0", Units = "cm"))
+	float SharedReportRadius = 2000.0f;
+
+	// 3번 마네킹이 조사에 사용할 수 있는 관측의 최대 경과 시간이다.
+	UPROPERTY(EditAnywhere, Category = "Combined AI|Investigation", meta = (ClampMin = "0.0", Units = "s"))
+	float SharedReportMaxAge = 4.0f;
+
+	// 새 목표와 기존 목표를 같은 조사 지점으로 볼 최대 거리다.
+	UPROPERTY(EditAnywhere, Category = "Combined AI|Investigation", meta = (ClampMin = "0.0", Units = "cm"))
+	float InvestigationLocationTolerance = 150.0f;
 
 	// 플레이어 직접 관측의 최대 수평 거리다.
 	UPROPERTY(EditAnywhere, Category = "Combined AI|Sight", meta = (ClampMin = "0.0", Units = "cm"))

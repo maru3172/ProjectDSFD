@@ -11,6 +11,7 @@
 #include "HelperRearGuardCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "MannequinAICharacter.h"
+#include "MannequinTrackingCoordinator.h"
 #include "NavigationSystem.h"
 #include "PlayerCharacter.h"
 #include "ProjectProject01TuningData.h"
@@ -28,6 +29,12 @@ namespace
 
 	// 배회 중 유지하는 목적지 키다.
 	const FName RoamingLocationKey(TEXT("RoamingLocation"));
+	
+	// 조사 브랜치의 현재 이동 목적지이다.
+	const FName InvestigateLocationKey(TEXT("InvestigateLocation"));
+	
+	// 이 마네킹이 마지막으로 처리한 조사 목적지다.
+	const FName HandledInvestigationLocationKey(TEXT("HandledInvestigateLocation"));
 }
 
 UBTService_CombinedMannequinAI::UBTService_CombinedMannequinAI()
@@ -77,6 +84,8 @@ void UBTService_CombinedMannequinAI::TickNode(
 		Blackboard->SetValueAsBool(DirectSightKey, false);
 		Blackboard->ClearValue(TargetActorKey);
 		Blackboard->ClearValue(RoamingLocationKey);
+		Blackboard->ClearValue(InvestigateLocationKey);
+		Blackboard->ClearValue(HandledInvestigationLocationKey);
 		return;
 	}
 
@@ -104,6 +113,7 @@ void UBTService_CombinedMannequinAI::TickNode(
 		Controller->StopMovement();
 		Blackboard->ClearValue(TargetActorKey);
 		Blackboard->ClearValue(RoamingLocationKey);
+		Blackboard->ClearValue(InvestigateLocationKey);
 		return;
 	}
 
@@ -154,6 +164,7 @@ void UBTService_CombinedMannequinAI::TickNode(
 	{
 		Blackboard->SetValueAsObject(TargetActorKey, Player);
 		Blackboard->ClearValue(RoamingLocationKey);
+		Blackboard->ClearValue(InvestigateLocationKey);
 		return;
 	}
 
@@ -181,6 +192,81 @@ void UBTService_CombinedMannequinAI::TickNode(
 	{
 		Blackboard->SetValueAsVector(RoamingLocationKey, Destination.Location);
 	}
+}
+
+bool UBTService_CombinedMannequinAI::TryGetSharedInvestigationLocation(const AMannequinAICharacter& Mannequin, FVector& OutLocation) const
+{
+	// 수신 마네킹이 속한 게임 월드다.
+    UWorld* World = Mannequin.GetWorld();
+    if (!IsValid(World))
+    {
+        return false;
+    }
+
+    // 기존 정보 공유형 마네킹의 관측을 저장하는 월드 서브시스템이다.
+    const UMannequinTrackingCoordinator* Coordinator =
+        World->GetSubsystem<UMannequinTrackingCoordinator>();
+
+    // 원본 관측 위치, 관측 시각과 출처를 담는다.
+    FMannequinSharedTrackingInformation SharedInformation;
+    if (!IsValid(Coordinator) ||
+        !Coordinator->TryGetLastKnownInformation(SharedInformation))
+    {
+        return false;
+    }
+
+    // 이 관측을 제공한 마네킹이다.
+    const AMannequinAICharacter* Source = SharedInformation.SourceMannequin.Get();
+    if (!IsValid(Source) || Source == &Mannequin)
+    {
+        return false;
+    }
+
+    // 플레이어가 실제로 관측된 시점부터 흐른 시간이다.
+    const double ObservationAge =
+        World->GetTimeSeconds() - SharedInformation.ObservationTime;
+
+    if (ObservationAge < 0.0 || ObservationAge >= SharedReportMaxAge)
+    {
+        return false;
+    }
+
+    // 단서를 받는 마네킹의 현재 위치다.
+    const FVector ReceiverLocation = Mannequin.GetActorLocation();
+
+    // 수신 마네킹에서 관측 마네킹까지의 위치 차이다.
+    const FVector SourceOffset = Source->GetActorLocation() - ReceiverLocation;
+
+    if (SourceOffset.SizeSquared2D() >
+            FMath::Square(static_cast<double>(SharedReportRadius)) ||
+        FMath::Abs(SourceOffset.Z) > MannequinSightMaximumHeightDifference ||
+        FMath::Abs(SharedInformation.PlayerLocation.Z - ReceiverLocation.Z) >
+            MannequinSightMaximumHeightDifference)
+    {
+        return false;
+    }
+
+    // 관측 위치를 NavMesh에 보정하는 내비게이션 시스템이다.
+    UNavigationSystemV1* Navigation =
+        FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+
+    // 관측 좌표 주변에서 NavMesh를 찾을 탐색 범위다.
+    const FVector ProjectionExtent(100.0, 100.0, 100.0);
+
+    // NavMesh 위로 보정된 조사 목적지다.
+    FNavLocation ProjectedLocation;
+
+    if (!IsValid(Navigation) ||
+        !Navigation->ProjectPointToNavigation(
+            SharedInformation.PlayerLocation, ProjectedLocation, ProjectionExtent) ||
+        FMath::Abs(ProjectedLocation.Location.Z - ReceiverLocation.Z) >
+            MannequinSightMaximumHeightDifference)
+    {
+        return false;
+    }
+
+    OutLocation = ProjectedLocation.Location;
+    return true;
 }
 
 bool UBTService_CombinedMannequinAI::IsObservedByPlayerOrHelper(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, bool& bOutObservedByPlayer) const
