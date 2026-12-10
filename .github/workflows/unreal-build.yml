@@ -19,9 +19,13 @@ concurrency:
   group: unreal-build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true   # a new push to the same PR/branch cancels the outdated run
 
+permissions:
+  contents: read   # checkout only; the runner list uses its own token (RUNNER_STATUS_TOKEN)
+
 jobs:
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       unreal: ${{ steps.detect.outputs.unreal }}
     steps:
@@ -49,6 +53,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.unreal == 'true' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       label: ${{ steps.pick.outputs.label }}
     steps:
@@ -95,8 +100,10 @@ jobs:
             else { $idle++; Start-Sleep 20 }
           }
 
-      - name: Create Saved/Logs (not in git; SafeBuild and the unit tests write their logs there)
-        run: New-Item -ItemType Directory -Force "Source Code/ProjectProject01/Saved/Logs" | Out-Null
+      - name: Create Saved/Logs (not in git; SafeBuild and the unit tests write their logs there, old test log removed)
+        run: |
+          New-Item -ItemType Directory -Force "Source Code/ProjectProject01/Saved/Logs" | Out-Null
+          Remove-Item "Source Code/ProjectProject01/Saved/Logs/CI-Unit.log" -ErrorAction SilentlyContinue   # the runner keeps Saved between runs; never show the last run's tests
 
       - name: Build ProjectDFSDEditor (SafeBuild)
         run: pwsh -NoProfile -File "Source Code/ProjectProject01/Tools/BuildGuard/SafeBuild.ps1"
@@ -114,3 +121,25 @@ jobs:
           $fail = ([regex]::Matches($text,'Result=\{Fail\}')).Count
           Write-Host "found=$found completed=$done failed=$fail"
           if ($found -eq 0 -or $done -lt $found -or $fail -gt 0) { exit 1 }
+
+      # Everyone can see why a build failed, even when it ran on another team member's PC (issue #40, 2026-12-10).
+      - name: Unit test results to the run summary
+        if: always()
+        run: |
+          $log = "Source Code/ProjectProject01/Saved/Logs/CI-Unit.log"
+          if (-not (Test-Path $log)) { "### 단위 테스트`n테스트 로그가 없습니다(빌드 단계에서 멈춤)." | Add-Content $env:GITHUB_STEP_SUMMARY; exit 0 }
+          $text = (Get-Content $log -Raw) -replace "`0",''
+          $rows = @([regex]::Matches($text,'Test Completed\. Result=\{(\w+)\} Name=\{([^}]+)\}') | ForEach-Object { "| $($_.Groups[2].Value) | $($_.Groups[1].Value) |" })
+          $lines = @("### 단위 테스트 ($($rows.Count)개)", "", "| 테스트 | 결과 |", "|---|---|") + $rows
+          $lines -join "`n" | Add-Content $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload the build and test logs (failed runs only)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unreal-build-logs-${{ github.run_number }}
+          path: |
+            Source Code/ProjectProject01/Saved/Logs/SafeBuild.log
+            Source Code/ProjectProject01/Saved/Logs/CI-Unit.log
+          retention-days: 14
+          if-no-files-found: ignore
