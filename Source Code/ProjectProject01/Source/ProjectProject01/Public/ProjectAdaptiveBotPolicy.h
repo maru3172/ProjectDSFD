@@ -225,7 +225,9 @@ inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.
 // Wait in front of a closed working shutter before opening it: a human beat (.6 x reaction, at least .25 s). Survivor bot
 // team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0). Level 3 1.5x and 3x were tried for S3
 // 60-65 (55.0%, 43.3% vs 55.0% at 1x) and reverted. It still opens them.
-inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,2.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+// Level 2 2x -> 3x (2026-12-11, S2 70.0% of 120 games vs 75-80: 1x -> 2x moved S2 about +7 points; the same step again,
+// level 1's value). Cell tier: survivor bot team, level 2 only.
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,3.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
 // Survivor bot team only (user, 2026-12-06): walk and sprint speed scale by level - the S-cell balance knob, as parked bodies
 // are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
 // ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
@@ -1086,10 +1088,12 @@ struct PlayTuning
 // seeing it, a teammate's word or a ping. Masters know the building; beginners explore.
 // Survivor bot team has its own table (user, 2026-12-07, S-cell targets): levels 3-4 start knowing far fewer exits (.45 -> .2,
 // .7 -> .3), so the exit-finding weaknesses that moved S1-S2 reach them too. Still rising by level. Every other team keeps F.
+// Level 4 .3 -> .85 (2026-12-11, S4 60.8% of 120 games vs 45-50: .7 -> .3 moved S4 about +8 points, so about 2 points per .1;
+// -11 to -16 needs +.5 to +.75; .85 is the highest value below level 5's .9 that keeps the table rising).
 // Cell tier; rows in BotTeam order (only the survivor bot team row differs).
 inline float MapFamiliarity(const Difficulty& D)
 {
-    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.3f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.85f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
         {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
     return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
 }
