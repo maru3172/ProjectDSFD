@@ -7,6 +7,16 @@
 class AMannequinAICharacter;
 class APlayerCharacter;
 
+// 마네킹의 범위를 바깥에서 안쪽 순서로 나타낸다.
+enum class ECombinedMannequinRangeRegion : uint8
+{
+	Unknown,
+	Outside,
+	MiddleRoaming,
+	MiddleChase,
+	Inner
+};
+
 UCLASS()
 class PROJECTPROJECT01_API UBTService_CombinedMannequinAI : public UBTService
 {
@@ -39,6 +49,10 @@ private:
 		const AMannequinAICharacter& Mannequin,
 		FVector& OutLocation) const;
 	
+	// 현재 범위가 직접 추격을 허용하는 구역인지 판정한다.
+	static bool IsDirectChaseRegion(
+		ECombinedMannequinRangeRegion Region);
+	
 	// 관측자와 수신 마네킹 사이에 허용하는 최대 수평 거리다.
 	UPROPERTY(EditAnywhere, Category = "Combined AI|Investigation", meta = (ClampMin = "0.0", Units = "cm"))
 	float SharedReportRadius = 2000.0f;
@@ -69,4 +83,10 @@ private:
 
 	// 다음 배회 목적지 탐색을 허용하는 월드 시각이다.
 	double NextRoamingQueryTime = 0.0;
+	
+	// 현재 마네킹에 적용 중인 범위다.
+	ECombinedMannequinRangeRegion ActiveRangeRegion = ECombinedMannequinRangeRegion::Unknown;
+	
+	// 직접 추격이 마지막으로 허용됐던 플레이어 좌표다.
+	FVector LastDirectChaseLocation = FVector::ZeroVector;
 };

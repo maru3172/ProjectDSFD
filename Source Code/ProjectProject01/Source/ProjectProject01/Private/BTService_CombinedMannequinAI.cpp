@@ -35,6 +35,9 @@ namespace
 	
 	// 이 마네킹이 마지막으로 처리한 조사 목적지다.
 	const FName HandledInvestigationLocationKey(TEXT("HandledInvestigationLocation"));
+	
+	// 바깥 범위로 전환할 때 한 번만 이동할 고정 목적지다.
+	const FName PendingMoveLocationKey(TEXT("PendingMoveLocation"));
 }
 
 UBTService_CombinedMannequinAI::UBTService_CombinedMannequinAI()
@@ -86,6 +89,10 @@ void UBTService_CombinedMannequinAI::TickNode(
 		Blackboard->ClearValue(RoamingLocationKey);
 		Blackboard->ClearValue(InvestigateLocationKey);
 		Blackboard->ClearValue(HandledInvestigationLocationKey);
+		Blackboard->ClearValue(PendingMoveLocationKey);
+		
+		ActiveRangeRegion = ECombinedMannequinRangeRegion::Unknown;
+		
 		return;
 	}
 
@@ -159,12 +166,59 @@ void UBTService_CombinedMannequinAI::TickNode(
 		bInMiddleRange &&
 		DistanceSquared <= FMath::Square(static_cast<double>(SectorRadius)) &&
 		FVector::DotProduct(Player->GetAIMovementDirection(), Offset.GetSafeNormal2D()) >= SectorMinimumDot;
+	
+	// 이번 틱에 실제로 감지한 범위다.
+	ECombinedMannequinRangeRegion DetectedRangeRegion = ECombinedMannequinRangeRegion::Outside;
+	
+	if (bInInnerRange)
+	{
+		DetectedRangeRegion = ECombinedMannequinRangeRegion::Inner;
+	}
+	else if (bInChaseSector)
+	{
+		DetectedRangeRegion = ECombinedMannequinRangeRegion::MiddleChase;
+	}
+	else if (bInMiddleRange)
+	{
+		DetectedRangeRegion = ECombinedMannequinRangeRegion::MiddleRoaming;
+	}
+	
+	// 이전에 적용한 범위보다 안쪽으로 들어왔는지 나타낸다.
+	const bool bMovedInward = 
+		ActiveRangeRegion != ECombinedMannequinRangeRegion::Unknown && 
+			DetectedRangeRegion > ActiveRangeRegion;
+	
+	if (bMovedInward)
+	{
+		Blackboard->ClearValue(RoamingLocationKey);
+		Blackboard->ClearValue(PendingMoveLocationKey);
+		ActiveRangeRegion = DetectedRangeRegion;
+	}
+	else if (ActiveRangeRegion == ECombinedMannequinRangeRegion::Unknown)
+	{
+		ActiveRangeRegion = DetectedRangeRegion;
+	}
+	
+	// 직접 추격 구역에서 비추격 구역으로 바깥쪽 전환이 발생했는지 나타낸다.
+	const bool bLeftDirectChaseRegion =
+		DetectedRangeRegion < ActiveRangeRegion &&
+		IsDirectChaseRegion(ActiveRangeRegion) &&
+		!IsDirectChaseRegion(DetectedRangeRegion);
+	
+	// 직전 틱까지 현재 플레이어를 액터 대상으로 추격 중이었는지 나타낸다.
+	const bool bWasChasingPlayer = 
+		Blackboard->GetValueAsObject(TargetActorKey) == Player;
 
 	if (bDirectSight && (bInInnerRange || bInChaseSector))
 	{
+		ActiveRangeRegion = DetectedRangeRegion;
+		LastDirectChaseLocation = Player->GetActorLocation();
+		
 		Blackboard->SetValueAsObject(TargetActorKey, Player);
 		Blackboard->ClearValue(RoamingLocationKey);
 		Blackboard->ClearValue(InvestigateLocationKey);
+		Blackboard->ClearValue(PendingMoveLocationKey);
+		
 		return;
 	}
 
@@ -565,4 +619,9 @@ bool UBTService_CombinedMannequinAI::CanMannequinSeePlayer(const AMannequinAICha
 		);
 
 	return bHit && HitResult.GetActor() == &Player;
+}
+
+bool UBTService_CombinedMannequinAI::IsDirectChaseRegion(ECombinedMannequinRangeRegion Region)
+{
+	return Region == ECombinedMannequinRangeRegion::Inner || Region == ECombinedMannequinRangeRegion::MiddleChase;
 }
