@@ -254,6 +254,8 @@ void UBTService_CombinedMannequinAI::TickNode(
 			}
 			
 			Blackboard->ClearValue(RoamingLocationKey);
+			Blackboard->ClearValue(PendingMoveLocationKey);
+			ActiveRangeRegion = DetectedRangeRegion;
 			
 			return;
 		}
@@ -264,6 +266,38 @@ void UBTService_CombinedMannequinAI::TickNode(
 	}
 	
 	Blackboard->ClearValue(InvestigateLocationKey);
+	
+	// 범위 전환 이동을 유지할 수 있는 높이 차인지 나타낸다.
+	const bool bWithinRangeMovementHeight = 
+		FMath::Abs(Offset.Z) <= MannequinSightMaximumHeightDifference;
+	
+	if (!bWithinRangeMovementHeight)
+	{
+		Blackboard->ClearValue(PendingMoveLocationKey);
+		Blackboard->ClearValue(RoamingLocationKey);
+		ActiveRangeRegion = DetectedRangeRegion;
+		
+		return;
+	}
+	
+	if (Blackboard->IsVectorValueSet(PendingMoveLocationKey))
+	{
+		return;
+	}
+	
+	if (bLeftDirectChaseRegion && bWasChasingPlayer)
+	{
+		Blackboard->ClearValue(RoamingLocationKey);
+		Blackboard->SetValueAsVector(PendingMoveLocationKey, LastDirectChaseLocation);
+		return;
+	}
+	
+	if (DetectedRangeRegion == ActiveRangeRegion && Blackboard->IsVectorValueSet(RoamingLocationKey))
+	{
+		return;
+	}
+	
+	ActiveRangeRegion = DetectedRangeRegion;
 	
 	if (!bInMiddleRange || FMath::Abs(Offset.Z) > MannequinSightMaximumHeightDifference)
 	{
