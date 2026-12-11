@@ -121,6 +121,9 @@ void UBTService_CombinedMannequinAI::TickNode(
 		Blackboard->ClearValue(TargetActorKey);
 		Blackboard->ClearValue(RoamingLocationKey);
 		Blackboard->ClearValue(InvestigateLocationKey);
+		Blackboard->ClearValue(PendingMoveLocationKey);
+		ActiveRangeRegion = ECombinedMannequinRangeRegion::Unknown;
+		
 		return;
 	}
 
@@ -187,6 +190,11 @@ void UBTService_CombinedMannequinAI::TickNode(
 	const bool bMovedInward = 
 		ActiveRangeRegion != ECombinedMannequinRangeRegion::Unknown && 
 			DetectedRangeRegion > ActiveRangeRegion;
+	
+	if (DetectedRangeRegion == ActiveRangeRegion && Blackboard->IsVectorValueSet(PendingMoveLocationKey))
+	{
+		Blackboard->ClearValue(PendingMoveLocationKey);
+	}
 	
 	if (bMovedInward)
 	{
@@ -292,7 +300,7 @@ void UBTService_CombinedMannequinAI::TickNode(
 		return;
 	}
 	
-	if (DetectedRangeRegion == ActiveRangeRegion && Blackboard->IsVectorValueSet(RoamingLocationKey))
+	if (DetectedRangeRegion < ActiveRangeRegion && Blackboard->IsVectorValueSet(RoamingLocationKey))
 	{
 		return;
 	}
