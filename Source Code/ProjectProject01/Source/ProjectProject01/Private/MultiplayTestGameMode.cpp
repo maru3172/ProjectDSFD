@@ -2757,7 +2757,7 @@ bool AMultiplayTestGameMode::TryOpenGhostWhisper(AMultiplayTestPlayerController*
     const double Now=GetWorld()->GetTimeSeconds();
     if(const double* Ready=GhostWhisperReadyAt.Find(Ghost);Ready&&Now<*Ready)
     {
-        if(!Ghost->IsGhostWhisperOpen())Ghost->ClientShowAffixNotice(FString::Printf(TEXT("속삭임은 %d초 뒤에 다시 할 수 있습니다."),FMath::CeilToInt(*Ready-Now)),2.f);
+        if(!Ghost->IsGhostWhisperOpen())Ghost->ClientShowAffixNotice(FString::Printf(TEXT("속삭임은 %d초 뒤에 다시 할 수 있습니다."),FMath::CeilToInt32(*Ready-Now)),2.f);
         return false;
     }
     GhostWhisperUntil.Add(Ghost,Now+GhostWhisperSeconds);GhostWhisperReadyAt.Add(Ghost,Now+GhostWhisperSeconds+GhostWhisperCooldown);
@@ -3097,7 +3097,7 @@ bool AMultiplayTestGameMode::TryBroadcastSurvivorPing(
 		const double Now = GetWorld()->GetTimeSeconds();
 		if (const double* Ready = GhostPingReadyAt.Find(RequestingController); Ready && Now < *Ready)
 		{
-			RequestingController->ClientShowAffixNotice(FString::Printf(TEXT("핑은 %d초 뒤에 다시 할 수 있습니다."), FMath::CeilToInt(*Ready - Now)), 2.f);
+			RequestingController->ClientShowAffixNotice(FString::Printf(TEXT("핑은 %d초 뒤에 다시 할 수 있습니다."), FMath::CeilToInt32(*Ready - Now)), 2.f);
 			return false;
 		}
 		bool bNearLiving = false;

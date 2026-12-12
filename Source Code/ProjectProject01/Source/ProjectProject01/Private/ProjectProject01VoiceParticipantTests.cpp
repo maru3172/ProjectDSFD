@@ -160,7 +160,7 @@ bool FProjectVoiceParticipantRenderTest::RunTest(const FString&)
 		Renderer.DrawWidget(Target,Slate,Size,0.016f);FlushRenderingCommands();
 		FBufferArchive Image;
 		TestTrue(TEXT("Voice settings render to PNG"),FImageUtils::ExportRenderTarget2DAsPNG(Target,Image));
-		const FString Name=FString::Printf(TEXT("VoiceSettings_%dx%d.png"),FMath::RoundToInt(Size.X),FMath::RoundToInt(Size.Y));
+		const FString Name=FString::Printf(TEXT("VoiceSettings_%dx%d.png"),FMath::RoundToInt32(Size.X),FMath::RoundToInt32(Size.Y));
 		TestTrue(TEXT("Visual inspection artifact is written"),FFileHelper::SaveArrayToFile(Image,*(Directory/Name)));
 		TArray<UWidget*> Children;Widget->WidgetTree->GetAllWidgets(Children);
 		bool bFoundPeerSlider=false;

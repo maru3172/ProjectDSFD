@@ -18,7 +18,7 @@ namespace ProjectRequestProtection
         auto& Circuit=Project->BackendRequestCircuit;const double Now=FPlatformTime::Seconds();const auto Before=Circuit.Snapshot(Now);
         const bool bAllowed=Circuit.TryAcquire(Origin,Now,Timeout,Ticket);const auto After=Circuit.Snapshot(Now);Transition(Instance,Before.State,After);
         if(!bAllowed)Error=After.State==EProjectRequestCircuitState::HalfOpen?TEXT("서버 연결 복구를 확인 중입니다. 잠시 후 다시 시도하세요."):
-            FString::Printf(TEXT("서버 연결이 반복해서 실패해 요청을 잠시 대기합니다. 약 %d초 후 다시 시도하세요."),FMath::Max(1,FMath::CeilToInt(After.RetryAfterSeconds)));
+            FString::Printf(TEXT("서버 연결이 반복해서 실패해 요청을 잠시 대기합니다. 약 %d초 후 다시 시도하세요."),FMath::Max(1,FMath::CeilToInt32(After.RetryAfterSeconds)));
         return bAllowed;
     }
     inline void Complete(UGameInstance* Instance,uint64 Ticket,const FHttpRequestPtr& Request,const FHttpResponsePtr& Response,bool bConnected)
