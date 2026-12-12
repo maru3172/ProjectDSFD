@@ -8,8 +8,8 @@ public class ProjectDFSDEditorTarget : TargetRules
 	public ProjectDFSDEditorTarget( TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
-		DefaultBuildSettings = BuildSettingsVersion.V8;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
+		DefaultBuildSettings = BuildSettingsVersion.Latest; // follows the engine in ProjectDFSD.uproject (2026-12-12); on an upgrade, build and test for the new defaults
+		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		ExtraModuleNames.AddRange(new string[] { "ProjectProject01", "ProjectProject01Editor" });
 
 		// Build guard (Docs/BuildGuard.md): fails a build once when source files were saved while it

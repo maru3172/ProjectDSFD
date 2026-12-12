@@ -8,8 +8,8 @@ public class ProjectDFSDTarget : TargetRules
 	public ProjectDFSDTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
-		DefaultBuildSettings = BuildSettingsVersion.V8;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
+		DefaultBuildSettings = BuildSettingsVersion.Latest; // follows the engine in ProjectDFSD.uproject (2026-12-12); on an upgrade, build and test for the new defaults
+		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		ExtraModuleNames.Add("ProjectProject01");
 
 		// Build guard (Docs/BuildGuard.md): fails a build once when source files were saved while it
