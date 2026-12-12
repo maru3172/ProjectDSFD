@@ -64,7 +64,7 @@ GitHub ◀─────────────── ③ 결과(통과/실패
 
 ## 6. 팀원 PC 등록 (팀원마다 한 번)
 
-준비: 언리얼 엔진 5.8(`C:\Program Files\Epic Games\UE_5.8`), `C:` 드라이브 여유 약 30GB, 저장소를 받아 둔 상태, PowerShell 7(`pwsh`) 권장.
+준비: `ProjectDFSD.uproject`의 `EngineAssociation`에 적힌 언리얼 엔진(2026-12-12부터 5.9, `C:\Program Files\Epic Games\UE_5.9` — 등록 스크립트가 이 버전을 읽어 찾음), `C:` 드라이브 여유 약 30GB, 저장소를 받아 둔 상태, PowerShell 7(`pwsh`) 권장.
 
 1. **관리자:** Git 관리 도구 → 고급 기능 보기 → PR · 자동 검사 → **팀원 빌드 서버 등록 토큰** → 클립보드의 토큰을 그 팀원에게만 1:1로 전달(1시간 유효, 단체방·커밋·문서에 올리지 않기).
    - 명령으로 만들 때: `gh api -X POST repos/maru3172/ProjectDSFD/actions/runners/registration-token --jq .token`

@@ -1,5 +1,5 @@
 // File: Source/ProjectProject01/Private/ProjectAffixRuntimeItems.cpp
-// Target: ProjectProject01 / ProjectProject01Editor Win64 Development, Unreal Engine 5.8.2
+// Target: ProjectProject01 / ProjectProject01Editor Win64 Development, Unreal Engine 5.9
 // Item roguelike items (ProjectItemRoguelike.h, Docs/ItemRoguelikeMode.md), run inside the affix runtime so every speed
 // change still goes through its one strongest-slow / strongest-boost rule. Every item shows a cue to the other side (a
 // glow on the body or survivor, a light at a place, a louder or quieter footstep) and has a weak spot. Server only.
