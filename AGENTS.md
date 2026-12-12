@@ -1,6 +1,6 @@
 # 에이전트 작업 규칙 (Codex, Claude 공통)
 
-Unreal 프로젝트: `Source Code/ProjectProject01` (UE 5.8, 대상 `ProjectDFSDEditor`).
+Unreal 프로젝트: `Source Code/ProjectProject01` (UE 5.9 — 엔진 버전은 `ProjectDFSD.uproject`의 `EngineAssociation` 한 곳, 대상 `ProjectDFSDEditor`).
 
 ## 빌드 중 소스 편집 금지
 

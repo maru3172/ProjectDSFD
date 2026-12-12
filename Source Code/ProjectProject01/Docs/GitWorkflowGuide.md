@@ -49,6 +49,12 @@ git pull --ff-only
 
 ---
 
+### 2-2. 언리얼 엔진 5.9 (2026-12-12부터)
+
+프로젝트는 **UE 5.9**를 쓴다(버전은 `ProjectDFSD.uproject`의 `EngineAssociation` 한 곳). **최신 main을 받기 전에** Epic Games Launcher → Unreal Engine → 라이브러리에서 **5.9**를 설치한다. 5.8인 채로 받으면 프로젝트가 열리지 않거나 "다른 엔진 버전으로 열기" 창이 뜬다 — 거기서 5.8을 고르면 `.uproject`가 바뀌니 고르지 말고 5.9를 설치한다. 처음 열 때는 전체 빌드 · 셰이더 컴파일로 수십 분 걸린다. 빌드 서버를 등록한 PC에도 5.9가 있어야 한다.
+
+---
+
 ## 3. 사용 방법 — Git 관리 도구 하나로
 
 `Source Code/ProjectProject01/Tools/ProjectProject01GitMerge/Start-GitManager.cmd`를 **Windows 탐색기에서** 더블클릭.
@@ -271,6 +277,7 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 | Git 관리 도구 로그에 `error connecting to api.github.com` | 그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 githubstatus.com에서 GitHub 장애인지 본다 |
 | PR을 열고 20분이 지나도 자동 병합이 안 켜짐(**Disable auto-merge**가 안 보임) | 서버가 자동 병합을 켜지 못한 것(관리자 토큰 미등록 · 만료, 충돌, GitHub 예약 실행 지연). PR 화면 맨 아래 **Enable auto-merge → Rebase and merge → Confirm**을 직접 누르고 관리자에게 알린다 |
 | 아직 작업 중이라 저절로 합쳐지면 안 됨 | PR을 **초안**으로 연다(웹: Create pull request 옆 ▼ → **Create draft pull request**, Git 관리 도구로 올렸으면 PR 화면 오른쪽 Reviewers 아래 **Convert to draft**). 다 되면 **Ready for review** — 몇 분 안에 자동 병합이 켜진다. 이미 켜졌으면 **Disable auto-merge**(끈 PR은 서버가 다시 켜지 않음) |
+| main을 받았더니 프로젝트가 안 열림 · "엔진 버전" 창 | 프로젝트가 UE 5.9로 바뀌었다(12-12). 런처에서 5.9 설치 후 다시 연다. "다른 엔진 버전으로 열기"에서 5.8을 고르지 말 것(`.uproject`가 바뀜 — 바뀌었으면 커밋하지 말고 되돌림). 5.8 기준으로 열어 둔 PR은 **Update with rebase** 후 다시 빌드 |
 | PR에 **PR title** 노란 경고 | PR 제목이 `type(영역): 제목` 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 **Edit**로 고친다(고치면 다시 검사) |
 | 승인도 받고 검사도 통과했는데 안 합쳐짐 | PR이 main보다 뒤처졌을 가능성이 크다(자동 병합은 최신이 될 때까지 기다림). **Update branch ▼ → Update with rebase** → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐진다 |
 | 워크플로 파일(`.github/workflows`)을 고친 PR을 검토할 때 | **꼭 파일을 직접 보고** 승인한다. 봇이 Dependabot PR을 승인할 수 있게 해 두어서, 워크플로를 고치면 이론상 스스로 승인하게 만들 수도 있다 |

@@ -9,7 +9,7 @@
 - VFX 폴더와 선택한 추가 심박 머티리얼의 기존 쿠킹 경로를 유지한다.
 - 한국어 UI 문구용 `Content/Localization`의 기존 스테이징을 유지한다.
 - `IncludePrerequisites=True`, 도우미 UAT 명령 `-prereqs -crashreporter`로 필수 런타임 설치 파일 및 크래시 리포터를 포함한다.
-- 도우미는 선택한 UE 5.8 엔진의 VC++ x64/arm64, GameInput 설치 파일이 없으면 패키징 전에 안내하고 중단한다.
+- 도우미는 선택한 UE 엔진(2026-12-12부터 5.9)의 VC++ x64/arm64, GameInput 설치 파일이 없으면 패키징 전에 안내하고 중단한다.
 
 런타임 설치 파일을 포함하는 것과 설치하는 것은 다르다. 새 Windows PC에서 VC++ 런타임이 없으면
 `Engine/Extras/Redist/en-us/vc_redist.x64.exe`를 한 번 설치해야 한다. 관리자 승인을 우회하거나 자동 설치하지 않는다.
