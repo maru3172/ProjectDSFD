@@ -7,13 +7,21 @@
 param(
     [string]$Target = 'ProjectDFSDEditor',
     [string]$Configuration = 'Development',
-    [string]$EngineDir = 'C:\Program Files\Epic Games\UE_5.8',
+    [string]$EngineDir = '',   # empty: the engine named in ProjectDFSD.uproject (EngineAssociation) in the launcher's default folder
     [string]$Log = ''
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $projectDir = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $uproject = Join-Path $projectDir 'ProjectDFSD.uproject'
+if (-not $EngineDir) {
+    # One place names the engine version (2026-12-12, UE 5.8 -> 5.9): the .uproject, not this script.
+    $engineVersion = (Get-Content -LiteralPath $uproject -Raw | ConvertFrom-Json).EngineAssociation
+    $EngineDir = "C:\Program Files\Epic Games\UE_$engineVersion"
+}
+if (-not (Test-Path -LiteralPath (Join-Path $EngineDir 'Engine\Build\BatchFiles\Build.bat'))) {
+    throw "Unreal Engine not found at $EngineDir (EngineAssociation in $uproject). Install that engine version or pass -EngineDir."
+}
 $sourceDir = Join-Path $projectDir 'Source'
 $intermediate = Join-Path $projectDir 'Intermediate\Build\Win64'
 if (-not $Log) { $Log = Join-Path $projectDir 'Saved\Logs\SafeBuild.log' }

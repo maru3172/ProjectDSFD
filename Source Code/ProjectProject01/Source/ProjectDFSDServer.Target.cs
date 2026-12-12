@@ -1,5 +1,5 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
-// Dedicated server build target for UE 5.8.
+// Dedicated server build target for UE 5.9.
 
 using UnrealBuildTool;
 using System.Collections.Generic;
@@ -9,8 +9,8 @@ public class ProjectDFSDServerTarget : TargetRules
 	public ProjectDFSDServerTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Server;
-		DefaultBuildSettings = BuildSettingsVersion.V7;
-		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
+		DefaultBuildSettings = BuildSettingsVersion.V8;
+		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
 		ExtraModuleNames.Add("ProjectProject01");
 
 		// Build guard (Docs/BuildGuard.md): fails a build once when source files were saved while it
