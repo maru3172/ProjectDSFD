@@ -106,7 +106,8 @@ bool FProjectCheckpointAsyncPreviewWriteTest::RunTest(const FString&)
     TestTrue(TEXT("Preview bytes and CRC stored as before"),Save->PreviewPng==Png&&Save->PreviewCrc==FCrc::MemCrc32(Png.GetData(),Png.Num()));
     TestTrue(TEXT("Integrity hash covers the final preview"),Save->IntegrityHash==Save->CalculateIntegrityHash()&&Store->PendingSaveHash==Save->IntegrityHash);
     TestNull(TEXT("Pending save object released once written"),Store->PendingWriteSave.Get());
-    // UE 5.8 delivers SaveGameAsync completion on a later core-ticker tick, so wait across frames.
+    // UE 5.8 and 5.9 deliver SaveGameAsync completion on a later core-ticker tick, so wait across frames
+    // (5.9: SaveGameSystem.cpp ISaveGameSystem::OnAsyncComplete uses FTSTicker).
     const uint32 ExpectedHash=Save->IntegrityHash;
     const double Deadline=FPlatformTime::Seconds()+10;
     ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this,Instance,StoreRef,ExpectedHash,Deadline]()

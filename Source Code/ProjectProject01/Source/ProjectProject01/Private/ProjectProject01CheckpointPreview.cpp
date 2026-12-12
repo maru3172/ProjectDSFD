@@ -258,7 +258,8 @@ bool ProjectCheckpointPreview::CapturePixelsAsync(UWorld* World, APlayerControll
 
 bool ProjectCheckpointPreview::PrepareEncoder()
 {
-    // UE 5.8 FImageUtils::CompressImage only uses an already-loaded ImageWrapper module off the game thread.
+    // UE 5.8 and 5.9 FImageUtils::CompressImage only use an already-loaded ImageWrapper module off the game thread
+    // (5.9: ImageUtils.cpp GetOrLoadImageWrapperModule).
     if (!IsInGameThread()) return FModuleManager::Get().IsModuleLoaded(TEXT("ImageWrapper"));
     return FModuleManager::Get().LoadModule(TEXT("ImageWrapper"))!=nullptr;
 }
