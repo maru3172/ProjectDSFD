@@ -22,7 +22,7 @@ AFireShutterActor::AFireShutterActor()
 	// 셔터가 움직이는 동안 Tick 을 사용할 수 있도록 설정
 	PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.bAllowTickOnDedicatedServer=true;
-    bReplicates=true;SetReplicateMovement(false);NetUpdateFrequency=5;
+    bReplicates=true;SetReplicateMovement(false);SetNetUpdateFrequency(5.f); // direct field access is deprecated since UE 5.5
     ItemMesh->SetMobility(EComponentMobility::Movable);
 	
 	// 실제 이동이 시작되기 전까지는 Tick 을 실행하지 않는다.
