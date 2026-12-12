@@ -448,8 +448,8 @@ private:
     float Scale=1,CreakWait=0;FVector2D Offset=FVector2D::ZeroVector;
     FString Hud()const override
     {
-        if(Sim.bEndless)return FString::Printf(TEXT("배터리 %d%% · 퓨즈 %d개 (들고 있음 %d) · 마네킹 최대 %d · %.1f초"),FMath::RoundToInt(Sim.Battery),Sim.Installed,Sim.Carried,Sim.MannequinLimit(),ActiveSeconds);
-        return FString::Printf(TEXT("배터리 %d%% · 퓨즈 %d/3 (들고 있음 %d) · %.1f초"),FMath::RoundToInt(Sim.Battery),Sim.Installed,Sim.Carried,ActiveSeconds);
+        if(Sim.bEndless)return FString::Printf(TEXT("배터리 %d%% · 퓨즈 %d개 (들고 있음 %d) · 마네킹 최대 %d · %.1f초"),FMath::RoundToInt32(Sim.Battery),Sim.Installed,Sim.Carried,Sim.MannequinLimit(),ActiveSeconds);
+        return FString::Printf(TEXT("배터리 %d%% · 퓨즈 %d/3 (들고 있음 %d) · %.1f초"),FMath::RoundToInt32(Sim.Battery),Sim.Installed,Sim.Carried,ActiveSeconds);
     }
     FHowTo HowTo()const override
     {
@@ -966,7 +966,7 @@ public:
     }
 private:
     FApproachSim Sim;FKey Forward=EKeys::W;bool bKey=false,bMouse=false;float StepWait=0,RedFade=0,LastPhaseTime=0;FApproachSim::EPhase LastPhase=FApproachSim::EPhase::Away;
-    FString Hud()const override{return FString::Printf(TEXT("거리 %d%% · 들킴 %d/%d · %.1f초"),FMath::RoundToInt(Sim.Distance),Sim.Strikes,FApproachSim::MaxStrikes,ActiveSeconds);}
+    FString Hud()const override{return FString::Printf(TEXT("거리 %d%% · 들킴 %d/%d · %.1f초"),FMath::RoundToInt32(Sim.Distance),Sim.Strikes,FApproachSim::MaxStrikes,ActiveSeconds);}
     FHowTo HowTo()const override
     {
         return {TEXT("당신은 마네킹입니다. 등을 돌린 생존자에게 들키지 않고 닿으세요."),
