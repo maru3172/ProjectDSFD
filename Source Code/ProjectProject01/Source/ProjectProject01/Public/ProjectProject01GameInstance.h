@@ -374,7 +374,7 @@ struct PROJECTPROJECT01_API FProjectProject01SurveyAnswer
 	TArray<FString> Values;
 };
 
-/** 인증 티켓과 UE 5.8 AES-GCM 네트워크 암호화 핸드셰이크를 연결합니다. */
+/** 인증 티켓과 UE AES-GCM 네트워크 암호화 핸드셰이크를 연결합니다(5.8 · 5.9 같은 연결점: FNetDelegates::OnReceivedNetworkEncryptionToken/Ack, UGameInstance::ReceivedNetworkEncryptionToken/Ack). */
 UCLASS(Config=Game)
 class PROJECTPROJECT01_API UProjectProject01GameInstance final : public UGameInstance
 {
