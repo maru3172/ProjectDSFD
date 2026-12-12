@@ -10,14 +10,15 @@
 #   2. pwsh -File "Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1" -Token <token> -Login <your GitHub login>
 #   The runner starts now and again at every logon (Task Scheduler). Its window must stay open (minimize it).
 #
-# Requirements: Unreal Engine 5.8 at -EngineDir, about 30 GB free on the runner drive for the build checkout.
+# Requirements: the Unreal Engine version named in ProjectDFSD.uproject (EngineAssociation) at -EngineDir (default: the
+# launcher's folder C:\Program Files\Epic Games\UE_<version>), about 30 GB free on the runner drive for the build checkout.
 # Code from team PRs runs on this PC. Pull requests from forks never run here (the workflow excludes them).
 param(
     [Parameter(Mandatory)][string]$Token,
     [string]$Login = '',
     [string]$Repository = 'maru3172/ProjectDSFD',
     [string]$RunnerDir = 'C:\actions-runner',
-    [string]$EngineDir = 'C:\Program Files\Epic Games\UE_5.8',
+    [string]$EngineDir = '',   # empty: UE_<EngineAssociation of ProjectDFSD.uproject> in the launcher's default folder
     [string]$TaskName = 'GitHub Actions Runner (ProjectDSFD unreal)'
 )
 $ErrorActionPreference = 'Stop'
@@ -29,8 +30,10 @@ if (-not $Login) {
 }
 $Login = $Login.Trim().ToLowerInvariant()
 if ($Login -notmatch '^[a-z0-9-]+$') { throw "Not a GitHub login: $Login" }
+$engineVersion = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\ProjectDFSD.uproject') -Raw | ConvertFrom-Json).EngineAssociation
+if (-not $EngineDir) { $EngineDir = "C:\Program Files\Epic Games\UE_$engineVersion" }
 if (-not (Test-Path -LiteralPath (Join-Path $EngineDir 'Engine\Build\BatchFiles\Build.bat'))) {
-    throw "Unreal Engine 5.8 not found at $EngineDir. Install it or pass -EngineDir."
+    throw "Unreal Engine $engineVersion not found at $EngineDir. Install it or pass -EngineDir."
 }
 if (Test-Path -LiteralPath (Join-Path $RunnerDir '.runner')) {
     throw "$RunnerDir is already a registered runner. Remove it first: cd $RunnerDir; .\config.cmd remove --token <removal token>"

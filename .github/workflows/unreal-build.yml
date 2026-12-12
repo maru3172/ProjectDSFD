@@ -121,7 +121,9 @@ jobs:
         run: |
           $proj = Resolve-Path "Source Code/ProjectProject01"
           $log = Join-Path $proj "Saved/Logs/CI-Unit.log"
-          & "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" (Join-Path $proj "ProjectDFSD.uproject") `
+          # The engine version comes from the .uproject (EngineAssociation), so an engine upgrade changes one file (2026-12-12).
+          $engine = (Get-Content (Join-Path $proj "ProjectDFSD.uproject") -Raw | ConvertFrom-Json).EngineAssociation
+          & "C:\Program Files\Epic Games\UE_$engine\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" (Join-Path $proj "ProjectDFSD.uproject") `
             -ExecCmds="Automation RunTests ProjectProject01.Bots.AdaptivePolicy+ProjectProject01.Operations; Quit" `
             -unattended -nopause -nosplash -RenderOffscreen -abslog="$log" | Out-Null
           $text = (Get-Content $log -Raw) -replace "`0",''
