@@ -71,7 +71,7 @@ bool FProjectPartyAdmissionWidgetTest::RunTest(const FString&)
     {
         R->PartyAdmission=Admission(Widget->AdmissionId,Mode==3?TEXT("Cancelled"):TEXT("Pending"),Mode==0,Mode==0||Mode==2);R->AdmissionDeadline=FPlatformTime::Seconds()+30;
         auto* Target=FWidgetRenderer::CreateTargetFor(FVector2D(Size),TF_Bilinear,false);float Dpi=GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(Size);
-        for(int I=0;I<6;++I){Renderer.DrawWidget(Target,Slate,Dpi,FVector2D(Size),.016);FlushRenderingCommands();}
+        for(int I=0;I<6;++I){Renderer.DrawWidget(Target,Slate,Dpi,FVector2D(Size),.016f);FlushRenderingCommands();}
         TArray<FColor> Pixels;FReadSurfaceDataFlags Flags(RCM_UNorm);Flags.SetLinearToGamma(true);if(TestTrue(TEXT("Party consent renders"),Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels,Flags)))
         {TArray64<uint8> PNG;FImageUtils::PNGCompressImageArray(Size.X,Size.Y,Pixels,PNG);FFileHelper::SaveArrayToFile(PNG,*(Directory/FString::Printf(TEXT("Consent%d_%dx%d.png"),Mode,Size.X,Size.Y)));}
         bool Accept=false,Cancel=false,Decline=false,Confirm=false;
