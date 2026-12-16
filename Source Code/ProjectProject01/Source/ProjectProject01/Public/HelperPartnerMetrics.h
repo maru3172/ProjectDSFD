@@ -57,7 +57,10 @@ struct PROJECTPROJECT01_API FHelperPartnerMetrics
 	void NoteDeathCount(int32 CurrentDeathCount);
 
 	static FString CsvHeader();
-	/** Result: Escaped(탈출) · Caught(게임 오버) · Quit(결과 없이 끝남) · Timeout(시뮬레이션 시간 제한). */
+	/**
+	 * Result: Escaped(탈출) · Caught(게임 오버) · LivesOut(목숨 0이 되어 파트너가 사라짐, 판은 계속) ·
+	 * Quit(결과 없이 끝남) · Timeout(시뮬레이션 시간 제한).
+	 */
 	FString ToCsvRow(const FString& Timestamp, const FString& MapName, EHelperPartnerMode EndMode,
 		const FString& Result) const;
 	/** 파일이 없으면 머리줄을 먼저 쓴다. */
