@@ -374,7 +374,11 @@ void AHelperRearGuardCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason
 	{
 		const APlayerCharacter* Player = Cast<APlayerCharacter>(GuardedPlayer.Get());
 		const bool bHasResult = IsValid(Player) && (Player->HasSinglePlayerResult() || Player->IsGameOver());
-		FinishPartnerMetrics(!bHasResult ? TEXT("Quit") : Player->HasEscapedSinglePlayer() ? TEXT("Escaped") : TEXT("Caught"));
+		// 목숨이 0이 되면 게임 규칙상 파트너가 사라진다(APlayerCharacter::RemoveGuardingHelpers). 판은 계속되지만 파트너 기록은 여기서 끝난다.
+		const bool bLivesOut = IsValid(Player) && !bHasResult && Player->GetRemainingDeathCount() == 0;
+		FinishPartnerMetrics(bLivesOut ? TEXT("LivesOut")
+			: !bHasResult ? TEXT("Quit")
+			: Player->HasEscapedSinglePlayer() ? TEXT("Escaped") : TEXT("Caught"));
 	}
 	Super::EndPlay(EndPlayReason);
 }

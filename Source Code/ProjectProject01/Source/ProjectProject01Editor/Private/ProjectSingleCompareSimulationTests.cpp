@@ -1,0 +1,532 @@
+// File: Source/ProjectProject01Editor/Private/ProjectSingleCompareSimulationTests.cpp
+// Target: ProjectProject01Editor Win64, Unreal Engine 5.9
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#include "ProjectProject01TutorialEditorLibrary.h"
+#include "HelperRearGuardCharacter.h"
+#include "MannequinAICharacter.h"
+#include "PlayerCharacter.h"
+#include "Components/BoxComponent.h"
+#include "Editor.h"
+#include "Engine/Level.h"
+#include "Engine/TriggerBox.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/WorldSettings.h"
+#include "HAL/FileManager.h"
+#include "Math/RandomStream.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "NavigationPath.h"
+#include "NavigationSystem.h"
+
+// 제안서 비교 실험의 봇 판(이슈 #69). 싱글 맵에서 봇이 플레이어를 몰고 탈출구까지 걷는다. 정규 테스트가 아니며 필요할 때만 실행한다.
+//   Automation RunTests ProjectProject01.Simulation.SingleCompare.Partner   파트너: 반응형 vs 단순 동행
+//   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase     마네킹 추격: 맵의 AI(연쇄형) vs 기본형
+// 실행 인자
+//   -SingleSimMap=ShutterGeneratorTestLevel   맵(기본 LevelTest01)
+//   -SingleSimExitFrom=LevelTest01            그 맵의 탈출구를 같은 좌표로 이번 PIE 복사본에만 넣는다(저장된 맵은 그대로)
+//   -SingleSimWaypoints=4                     탈출구 전에 경유지 N곳을 거친다. 판 번호로 경로를 정해 두 조건이 같은 길을 걷는다
+//   -SingleSimLookBack                        봇이 "발소리"(안 보이는 곳에서 움직이는 15m 안 마네킹)를 들으면 1초 돌아본다
+//   -SingleSimDilation=4  -SingleSimLimit=600 시간 배속, 판당 게임 시간 상한(초)
+// 기록: 파트너 판은 Saved/PartnerMetrics/PartnerMetricsBot.csv(파트너가 씀), 추격 판은 ChaseMetricsBot.csv. 로그에 "[SingleSim]".
+IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectProject01.Simulation.SingleCompare",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+namespace SingleSim
+{
+	/** "Partner.Reactive.Run05" → 5. 경로 씨앗이라 같은 번호의 두 조건은 같은 길을 걷는다. */
+	int32 RunNumber(const FString& Parameter)
+	{
+		const int32 At = Parameter.Find(TEXT("Run"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+		return At == INDEX_NONE ? 1 : FMath::Max(1, FCString::Atoi(*Parameter.Mid(At + 3)));
+	}
+
+	/** 출발점에서 20–50m씩 떨어진 경유지를 NavMesh 위에 정한다. 끊기거나 크게 돌아가는 길은 고르지 않는다. */
+	bool MakeRoute(UWorld* World, AActor* Context, const FVector& Start, const int32 Count, const int32 Seed,
+		TArray<FVector>& OutPoints, double& OutLength)
+	{
+		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+		if (!Nav) return false;
+		FRandomStream Stream(Seed * 7919 + 17);
+		FVector From = Start;
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			bool bFound = false;
+			for (int32 Try = 0; Try < 40 && !bFound; ++Try)
+			{
+				const double Angle = Stream.FRandRange(0.0, 360.0);
+				const double Distance = Stream.FRandRange(2000.0, 5000.0);
+				FNavLocation OnNav;
+				const FVector Candidate = From + FVector(Distance, 0.0, 0.0).RotateAngleAxis(Angle, FVector::UpVector);
+				if (!Nav->ProjectPointToNavigation(Candidate, OnNav, FVector(300.0, 300.0, 500.0))) continue;
+				const UNavigationPath* Path = UNavigationSystemV1::FindPathToLocationSynchronously(World, From, OnNav.Location, Context);
+				if (!Path || !Path->IsValid() || Path->IsPartial() || Path->GetPathLength() > 3.0 * Distance) continue;
+				OutPoints.Add(OnNav.Location);
+				OutLength += Path->GetPathLength();
+				From = OnNav.Location;
+				bFound = true;
+			}
+			if (!bFound) return false;
+		}
+		return true;
+	}
+
+	void AppendCsv(const FString& Path, const FString& Header, const FString& Row)
+	{
+		IFileManager& Files = IFileManager::Get();
+		const bool bNewFile = !Files.FileExists(*Path);
+		if (bNewFile) Files.MakeDirectory(*FPaths::GetPath(Path), true);
+		FFileHelper::SaveStringToFile((bNewFile ? Header + LINE_TERMINATOR : FString()) + Row + LINE_TERMINATOR, *Path,
+			bNewFile ? FFileHelper::EEncodingOptions::ForceUTF8 : FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+			&Files, bNewFile ? FILEWRITE_None : FILEWRITE_Append);
+	}
+}
+
+void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const
+{
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic")})
+	{
+		for (int32 Run = 1; Run <= 30; ++Run)
+		{
+			const FString Name = FString::Printf(TEXT("%s.Run%02d"), Group, Run);
+			Names.Add(Name);
+			Commands.Add(Name);
+		}
+	}
+}
+
+bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
+{
+	if (!GEditor || GEditor->IsPlaySessionInProgress())
+	{
+		AddError(TEXT("Stop PIE before the single-play comparison simulation"));
+		return false;
+	}
+	const bool bChase = Parameter.StartsWith(TEXT("Chase."));
+	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic"));
+	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
+		? EHelperPartnerMode::SimpleFollow
+		: EHelperPartnerMode::Reactive; // 추격 비교에서는 파트너를 기본(반응형)으로 고정한다.
+	const int32 Seed = SingleSim::RunNumber(Parameter);
+	float Dilation = 4.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimDilation="), Dilation);
+	Dilation = FMath::Clamp(Dilation, 1.0f, 8.0f);
+	float LimitSeconds = 600.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimLimit="), LimitSeconds);
+	int32 WaypointCount = 0;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimWaypoints="), WaypointCount);
+	WaypointCount = FMath::Clamp(WaypointCount, 0, 12);
+	const bool bLookBack = FParse::Param(FCommandLine::Get(), TEXT("SingleSimLookBack"));
+	FString MapName = TEXT("LevelTest01");
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimMap="), MapName);
+	FString ExitFrom;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimExitFrom="), ExitFrom);
+
+	TArray<FTransform> ExitTransforms;
+	TArray<FVector> ExitExtents;
+	if (!ExitFrom.IsEmpty())
+	{
+		const FString SourcePath = FString::Printf(TEXT("/Game/MyProject/Level/%s.%s"), *ExitFrom, *ExitFrom);
+		if (const UWorld* Source = LoadObject<UWorld>(nullptr, *SourcePath); Source && Source->PersistentLevel)
+		{
+			for (const AActor* Actor : Source->PersistentLevel->Actors)
+			{
+				const ATriggerBox* Box = Cast<ATriggerBox>(Actor);
+				const USceneComponent* Root = Box ? Box->GetRootComponent() : nullptr;
+				if (!Root || !Box->ActorHasTag(TEXT("ProjectProject01Escape"))) continue;
+				// 열기만 한(초기화하지 않은) 맵이라 월드 변환 대신 루트의 저장된 값(= 월드 값)을 쓴다.
+				ExitTransforms.Add(FTransform(Root->GetRelativeRotation(), Root->GetRelativeLocation(), Root->GetRelativeScale3D()));
+				const UBoxComponent* Shape = Cast<UBoxComponent>(Box->GetCollisionComponent());
+				ExitExtents.Add(Shape ? Shape->GetUnscaledBoxExtent() : FVector(100.0));
+			}
+		}
+		if (ExitTransforms.IsEmpty())
+		{
+			AddError(FString::Printf(TEXT("No escape trigger to copy from %s"), *SourcePath));
+			return false;
+		}
+	}
+
+	auto Request = UProjectProject01TutorialEditorLibrary::MakePracticeRequest();
+	Request.GlobalMapOverride = FString(TEXT("/Game/MyProject/Level/")) + MapName;
+	Request.GameModeOverride = nullptr; // 맵에 정해진 싱글(연습) 게임 모드 그대로.
+	const FDelegateHandle ExitFixture = FWorldDelegates::OnPostWorldInitialization.AddLambda(
+		[ExitTransforms, ExitExtents, MapName](UWorld* World, const UWorld::InitializationValues&)
+		{
+			if (!World || World->WorldType != EWorldType::PIE || !World->GetMapName().Contains(MapName)) return;
+			for (int32 Index = 0; Index < ExitTransforms.Num(); ++Index)
+			{
+				if (ATriggerBox* Exit = World->SpawnActor<ATriggerBox>())
+				{
+					Exit->Tags.Add(TEXT("ProjectProject01Escape"));
+					Exit->SetActorTransform(ExitTransforms[Index]);
+					CastChecked<UBoxComponent>(Exit->GetCollisionComponent())->SetBoxExtent(ExitExtents[Index]);
+				}
+			}
+		});
+	GEditor->RequestPlaySession(Request);
+	GEditor->StartQueuedPlaySessionRequest();
+	FWorldDelegates::OnPostWorldInitialization.Remove(ExitFixture);
+
+	struct FState
+	{
+		bool bInitialized = false;
+		double WallStart = 0.0;
+		double StartTime = 0.0;
+		FString ChaseAI;
+		TWeakObjectPtr<APlayerCharacter> Player;
+		TWeakObjectPtr<AHelperRearGuardCharacter> Helper;
+		// 경로
+		TArray<FVector> Route; // 경유지들, 마지막은 탈출구
+		int32 RouteIndex = 0;
+		double RouteLength = 0.0;
+		TArray<FVector> Path;
+		int32 NextPoint = 0;
+		double NextPathAt = 0.0;
+		FVector ProgressSpot = FVector::ZeroVector;
+		double ProgressAt = 0.0;
+		double SidestepUntil = -1.0;
+		FVector Sidestep = FVector::ZeroVector;
+		// 뒤돌아보기
+		double LookUntil = -1.0;
+		double LookCooldownUntil = -1.0;
+		double LookYaw = 0.0;
+		int32 LookDecisions = 0;
+		// 파트너 지표 사본: 목숨이 0이 되면 파트너가 사라지므로 마지막 값을 들고 있다.
+		FHelperPartnerMetrics LastMetrics;
+		double PartnerGoneSec = -1.0;
+		// 추격 지표
+		int32 LastLives = 0;
+		int32 Catches = 0;
+		double FirstCatchSec = -1.0;
+		double LastSampleAt = 0.0;
+		double PressureSec = 0.0;
+		double ClumpSec = 0.0;
+		double SurroundSum = 0.0;
+		int32 SurroundSamples = 0;
+	};
+	const auto State = MakeShared<FState>();
+	State->WallStart = FPlatformTime::Seconds();
+	const double Deadline = State->WallStart + 120.0 + LimitSeconds / Dilation;
+
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, Mode, Dilation, LimitSeconds, Parameter,
+		MapName, bChase, bBasicChase, Seed, WaypointCount, bLookBack]()
+	{
+		auto End = [this]()
+		{
+			GEditor->RequestEndPlayMap();
+			const double Stop = FPlatformTime::Seconds() + 20.0;
+			AddCommand(new FFunctionLatentCommand([this, Stop]()
+			{
+				if (!GEditor->IsPlaySessionInProgress()) return true;
+				if (FPlatformTime::Seconds() < Stop) return false;
+				AddError(TEXT("Single-play simulation PIE failed to stop"));
+				return true;
+			}));
+		};
+		auto ResultName = [State]()
+		{
+			const APlayerCharacter* Player = State->Player.Get();
+			if (!Player) return TEXT("Quit");
+			if (Player->HasEscapedSinglePlayer()) return TEXT("Escaped");
+			return (Player->HasSinglePlayerResult() || Player->IsGameOver()) ? TEXT("Caught") : TEXT("Timeout");
+		};
+		// 판 하나를 로그와 CSV로 남긴다. 파트너 판의 지표 CSV는 파트너가 쓰고, 여기서는 경로 · 돌아보기 · 추격 지표를 남긴다.
+		auto Finish = [State, Parameter, MapName, bChase, Mode, WaypointCount](const TCHAR* Result, const double Now)
+		{
+			const double Duration = Now - State->StartTime;
+			const double Surround = State->SurroundSamples > 0 ? State->SurroundSum / State->SurroundSamples : 0.0;
+			const FHelperPartnerMetrics& Metrics = State->LastMetrics;
+			const double CoverPct = Metrics.GetBlindThreatSeconds() > 0.0
+				? 100.0 * Metrics.GetCoveredSeconds() / Metrics.GetBlindThreatSeconds() : 0.0;
+			UE_LOG(LogTemp, Display,
+				TEXT("[SingleSim] Run=%s Kind=%s Variant=%s AI=%s Result=%s Duration=%.0f Route=%.0f Catches=%d FirstCatch=%.1f ")
+				TEXT("Pressure=%.1f Clump=%.1f Surround=%.2f LookDecisions=%d LookBacks=%d CoverPct=%.1f Separations=%d PartnerGone=%.1f"),
+				*Parameter, bChase ? TEXT("Chase") : TEXT("Partner"),
+				bChase ? (Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain")) : FHelperPartnerMetrics::ModeName(Mode),
+				*State->ChaseAI, Result, Duration, State->RouteLength, State->Catches, State->FirstCatchSec, State->PressureSec,
+				State->ClumpSec, Surround, State->LookDecisions, Metrics.GetLookBackCount(), CoverPct, Metrics.GetSeparationCount(),
+				State->PartnerGoneSec);
+			if (bChase)
+			{
+				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBot.csv"),
+					TEXT("Timestamp,Map,Variant,ControllerClass,Run,Waypoints,RouteLength,DurationSec,Result,Catches,FirstCatchSec,")
+					TEXT("PressureSec,ClumpSec,SurroundSectorsMean,LookDecisions"),
+					FString::Printf(TEXT("%s,%s,%s,%s,%s,%d,%.0f,%.1f,%s,%d,%.1f,%.1f,%.1f,%.2f,%d"),
+						*FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M:%S")), *MapName,
+						Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain"), *State->ChaseAI.Replace(TEXT(","), TEXT(" ")),
+						*Parameter, WaypointCount, State->RouteLength, Duration, Result, State->Catches, State->FirstCatchSec,
+						State->PressureSec, State->ClumpSec, Surround, State->LookDecisions));
+			}
+		};
+
+		UWorld* World = GEditor->PlayWorld;
+		if (FPlatformTime::Seconds() > Deadline)
+		{
+			if (AHelperRearGuardCharacter* Helper = State->Helper.Get(); Helper && !Helper->HasWrittenPartnerMetrics() && !bChase)
+			{
+				State->LastMetrics = Helper->GetPartnerMetrics();
+				Helper->EndPartnerMetricsRun(TEXT("Timeout"));
+			}
+			Finish(TEXT("Timeout"), World ? World->GetTimeSeconds() : State->StartTime);
+			End();
+			return true;
+		}
+		if (!World || !World->HasBegunPlay() || UNavigationSystemV1::IsNavigationBeingBuiltOrLocked(World) ||
+			!World->GetMapName().Contains(MapName))
+		{
+			return false;
+		}
+
+		APlayerController* Controller = World->GetFirstPlayerController();
+		if (!State->bInitialized)
+		{
+			if (World->GetTimeSeconds() < 1.0) return false;
+			APlayerCharacter* Player = Controller ? Cast<APlayerCharacter>(Controller->GetPawn()) : nullptr;
+			AHelperRearGuardCharacter* Helper = nullptr;
+			for (TActorIterator<AHelperRearGuardCharacter> It(World); It; ++It) { Helper = *It; break; }
+			ATriggerBox* Exit = nullptr;
+			for (TActorIterator<ATriggerBox> It(World); It; ++It)
+			{
+				if (It->ActorHasTag(TEXT("ProjectProject01Escape"))) { Exit = *It; break; }
+			}
+			if (!Player || !Helper || !Exit)
+			{
+				if (World->GetTimeSeconds() < 15.0) return false;
+				AddError(FString::Printf(TEXT("Simulation needs player=%d helper=%d exit=%d"), Player != nullptr, Helper != nullptr,
+					Exit != nullptr));
+				End();
+				return true;
+			}
+
+			// 경로: 판 번호로 정한 경유지들 → 탈출구.
+			const FVector Start = Player->GetActorLocation();
+			if (!SingleSim::MakeRoute(World, Player, Start, WaypointCount, Seed, State->Route, State->RouteLength))
+			{
+				AddError(TEXT("Could not place the route waypoints on the NavMesh"));
+				End();
+				return true;
+			}
+			FNavLocation OnNav;
+			UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+			const FVector Goal = Nav && Nav->ProjectPointToNavigation(Exit->GetActorLocation(), OnNav, FVector(500.0, 500.0, 500.0))
+				? OnNav.Location : Exit->GetActorLocation();
+			const UNavigationPath* LastLeg = UNavigationSystemV1::FindPathToLocationSynchronously(
+				World, State->Route.Num() > 0 ? State->Route.Last() : Start, Goal, Player);
+			State->RouteLength += LastLeg && LastLeg->IsValid() ? LastLeg->GetPathLength() : 0.0;
+			State->Route.Add(Goal);
+
+			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형으로 바꿔 끼운다(Basic).
+			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
+			TMap<FString, int32> ControllerCounts;
+			UClass* BasicController = bBasicChase
+				? LoadClass<AController>(nullptr, TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C"))
+				: nullptr;
+			if (bBasicChase && !BasicController)
+			{
+				AddError(TEXT("Basic mannequin AI controller class is missing"));
+				End();
+				return true;
+			}
+			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+			{
+				AMannequinAICharacter* Mannequin = *It;
+				AController* Old = Mannequin->GetController();
+				ControllerCounts.FindOrAdd(Old ? Old->GetClass()->GetName() : FString(TEXT("None")))++;
+				if (!BasicController || (Old && Old->IsA(BasicController))) continue;
+				if (Old)
+				{
+					Old->UnPossess();
+					Old->Destroy();
+				}
+				FActorSpawnParameters SpawnParameters;
+				SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+				if (AController* New = World->SpawnActor<AController>(BasicController, Mannequin->GetActorTransform(), SpawnParameters))
+				{
+					New->Possess(Mannequin);
+				}
+			}
+			TArray<FString> Parts;
+			for (const TPair<FString, int32>& Pair : ControllerCounts) Parts.Add(FString::Printf(TEXT("%s x%d"), *Pair.Key, Pair.Value));
+			State->ChaseAI = BasicController ? FString(TEXT("BP_MannequinAIController (from ")) + FString::Join(Parts, TEXT(" ")) + TEXT(")")
+				: FString::Join(Parts, TEXT(" "));
+
+			// 모드를 먼저 정한 뒤 기록을 켠다(기록 시작 뒤 바꾸면 "판 중 전환"으로 남는다). 추격 판은 파트너 CSV를 쓰지 않는다.
+			Helper->SetPartnerMode(Mode);
+			if (!bChase) Helper->EnablePartnerMetricsForBotRun();
+			if (AWorldSettings* Settings = World->GetWorldSettings()) Settings->SetTimeDilation(Dilation);
+			State->Player = Player;
+			State->Helper = Helper;
+			State->StartTime = World->GetTimeSeconds();
+			State->LastSampleAt = State->StartTime;
+			State->LastLives = Player->GetRemainingDeathCount();
+			State->ProgressSpot = Start;
+			State->ProgressAt = State->StartTime;
+			State->bInitialized = true;
+			UE_LOG(LogTemp, Display, TEXT("[SingleSim] Start Run=%s Map=%s Waypoints=%d Route=%.0f AI=%s"), *Parameter, *MapName,
+				WaypointCount, State->RouteLength, *State->ChaseAI);
+			return false;
+		}
+
+		APlayerCharacter* Player = State->Player.Get();
+		AHelperRearGuardCharacter* Helper = State->Helper.Get();
+		if (!Player)
+		{
+			AddError(TEXT("Simulation lost the player"));
+			End();
+			return true;
+		}
+		const double Now = World->GetTimeSeconds();
+		// 목숨이 0이 되면 게임 규칙상 파트너가 사라진다. 오류가 아니므로 시각만 남기고 판을 계속한다.
+		if (Helper)
+		{
+			State->LastMetrics = Helper->GetPartnerMetrics();
+		}
+		else if (State->PartnerGoneSec < 0.0)
+		{
+			State->PartnerGoneSec = Now - State->StartTime;
+		}
+
+		// 포획: 남은 목숨이 줄어든 만큼 센다(체크포인트에서 다시 채워지는 것은 빼지 않는다).
+		if (const int32 Lives = Player->GetRemainingDeathCount(); Lives < State->LastLives)
+		{
+			State->Catches += State->LastLives - Lives;
+			if (State->FirstCatchSec < 0.0) State->FirstCatchSec = Now - State->StartTime;
+			State->LastLives = Lives;
+		}
+		else
+		{
+			State->LastLives = Lives;
+		}
+
+		// 판은 플레이어 결과(탈출 · 게임 오버)로 끝난다. 파트너 판은 파트너가 결과 줄을 쓸 때까지(다음 틱) 기다린다.
+		if (Player->HasSinglePlayerResult() || Player->IsGameOver())
+		{
+			if (!bChase && Helper && !Helper->HasWrittenPartnerMetrics()) return false;
+			Finish(ResultName(), Now);
+			End();
+			return true;
+		}
+		if (Now - State->StartTime > LimitSeconds)
+		{
+			if (!bChase && Helper && !Helper->HasWrittenPartnerMetrics()) Helper->EndPartnerMetricsRun(TEXT("Timeout"));
+			Finish(TEXT("Timeout"), Now);
+			End();
+			return true;
+		}
+
+		const FVector Here = Player->GetActorLocation();
+
+		// 추격 지표(약 0.1초마다): 압박(움직이는 마네킹이 10m 안), 뭉침(움직이는 마네킹 둘이 2.5m 안), 포위(15m 안 마네킹이 차지한 90° 방향 수).
+		if (const double Dt = Now - State->LastSampleAt; Dt >= 0.1)
+		{
+			State->LastSampleAt = Now;
+			bool bPressure = false;
+			uint8 Sectors = 0;
+			TArray<FVector> Moving;
+			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+			{
+				const FVector Offset = It->GetActorLocation() - Here;
+				if (FMath::Abs(Offset.Z) > 300.0) continue;
+				const double Distance = Offset.Size2D();
+				const bool bMoving = It->GetVelocity().SizeSquared2D() > FMath::Square(50.0);
+				if (bMoving && Distance < 1000.0) bPressure = true;
+				if (Distance < 1500.0)
+				{
+					const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)) + 180.0;
+					Sectors |= static_cast<uint8>(1u << FMath::Clamp(static_cast<int32>(Yaw / 90.0), 0, 3));
+				}
+				if (bMoving && Distance < 2500.0) Moving.Add(It->GetActorLocation());
+			}
+			bool bClump = false;
+			for (int32 A = 0; A < Moving.Num() && !bClump; ++A)
+			{
+				for (int32 B = A + 1; B < Moving.Num() && !bClump; ++B)
+				{
+					bClump = FVector::Dist2D(Moving[A], Moving[B]) < 250.0;
+				}
+			}
+			if (bPressure) State->PressureSec += Dt;
+			if (bClump) State->ClumpSec += Dt;
+			if (Sectors != 0)
+			{
+				State->SurroundSum += FMath::CountBits(Sectors);
+				++State->SurroundSamples;
+			}
+		}
+
+		// 봇 플레이어 이동: 경유지 → 탈출구 순서로 NavMesh 길을 따라 걷는다.
+		if (State->RouteIndex < State->Route.Num() - 1 && FVector::Dist2D(Here, State->Route[State->RouteIndex]) < 150.0)
+		{
+			++State->RouteIndex;
+			State->Path.Reset();
+		}
+		const FVector Target = State->Route[State->RouteIndex];
+		if (State->Path.Num() == 0 || Now >= State->NextPathAt)
+		{
+			const UNavigationPath* NavPath = UNavigationSystemV1::FindPathToLocationSynchronously(World, Here, Target, Player);
+			State->Path = NavPath && NavPath->IsValid() ? NavPath->PathPoints : TArray<FVector>();
+			State->NextPoint = 1;
+			State->NextPathAt = Now + 1.0;
+		}
+		while (State->NextPoint < State->Path.Num() && FVector::Dist2D(State->Path[State->NextPoint], Here) < 80.0)
+		{
+			++State->NextPoint;
+		}
+		// 3초 동안 1m도 못 가면 옆으로 1초 비켜 걷고 길을 다시 찾는다.
+		if (FVector::Dist2D(Here, State->ProgressSpot) > 100.0)
+		{
+			State->ProgressSpot = Here;
+			State->ProgressAt = Now;
+		}
+		else if (Now - State->ProgressAt > 3.0 && Now > State->SidestepUntil)
+		{
+			const FVector Forward = State->NextPoint < State->Path.Num()
+				? (State->Path[State->NextPoint] - Here).GetSafeNormal2D() : Player->GetActorForwardVector();
+			State->Sidestep = Forward.RotateAngleAxis(FMath::RandBool() ? 90.0 : -90.0, FVector::UpVector);
+			State->SidestepUntil = Now + 1.0;
+			State->NextPathAt = Now + 1.0;
+			State->ProgressAt = Now;
+		}
+		const FVector Direction = Now < State->SidestepUntil
+			? State->Sidestep
+			: ((State->NextPoint < State->Path.Num() ? State->Path[State->NextPoint] : Target) - Here).GetSafeNormal2D();
+
+		// 뒤돌아보기(-SingleSimLookBack): 안 보이는 곳에서 움직이는(= 발소리가 나는) 마네킹이 15m 안에 있으면 그쪽을 1초 본다.
+		// 파트너 시야가 그 마네킹을 멈춰 두면 발소리가 없으므로 돌아볼 일이 줄어든다. 걷는 방향은 그대로다.
+		if (bLookBack && Now >= State->LookUntil && Now >= State->LookCooldownUntil)
+		{
+			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+			{
+				const FVector Offset = It->GetActorLocation() - Here;
+				if (It->IsObservedByPlayer() || FMath::Abs(Offset.Z) > 300.0 || Offset.SizeSquared2D() > FMath::Square(1500.0) ||
+					It->GetVelocity().SizeSquared2D() <= FMath::Square(50.0))
+				{
+					continue;
+				}
+				State->LookYaw = Offset.Rotation().Yaw;
+				State->LookUntil = Now + 1.0;
+				State->LookCooldownUntil = Now + 3.0;
+				++State->LookDecisions;
+				break;
+			}
+		}
+		if (!Direction.IsNearlyZero())
+		{
+			Player->AddMovementInput(Direction, 1.0f);
+		}
+		if (Controller)
+		{
+			const double Yaw = Now < State->LookUntil ? State->LookYaw : Direction.Rotation().Yaw;
+			if (Now < State->LookUntil || !Direction.IsNearlyZero()) Controller->SetControlRotation(FRotator(0.0, Yaw, 0.0));
+		}
+		return false;
+	}));
+	return true;
+}
+#endif
