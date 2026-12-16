@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "HelperPartnerMetrics.h"
 #include "HelperRearGuardCharacter.generated.h"
 
 class APawn;
@@ -31,7 +32,22 @@ public:
 	void ApplyHelperTuning(const FHelperTuningRow& Tuning);
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaTime) override;
+
+	/**
+	 * 반응형(기본)과 비교용 단순 동행 사이를 바꾼다. 서버(싱글은 자기 자신)만 바꾼다.
+	 * bRememberForSession이면 이번 실행의 다음 판(레벨을 다시 열어도)에도 같은 모드로 시작한다.
+	 */
+	void SetPartnerMode(EHelperPartnerMode NewMode, bool bRememberForSession = false);
+	EHelperPartnerMode GetPartnerMode() const { return PartnerMode; }
+
+	/** 자동 비교 시뮬레이션(봇이 플레이어를 몬다): 자동 테스트 중에도 지표를 모으고 PartnerMetricsBot.csv에 따로 쓴다. */
+	void EnablePartnerMetricsForBotRun() { bPartnerMetricsBotRun = true; }
+	/** 시뮬레이션이 시간 제한으로 끝낼 때 결과 이름(예: Timeout)을 붙여 기록한다. */
+	void EndPartnerMetricsRun(const TCHAR* Result) { FinishPartnerMetrics(Result); }
+	bool HasWrittenPartnerMetrics() const { return bPartnerMetricsWritten; }
+	const FHelperPartnerMetrics& GetPartnerMetrics() const { return PartnerMetrics; }
 
 	/** 조력자의 이동 반대 방향 커버 범위 안 실제 시야와 장애물 가림을 모두 통과했는지 확인합니다. */
 	UFUNCTION(BlueprintPure, Category = "Helper Rear Guard")
@@ -117,6 +133,14 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard")
 	bool bDrawGuardDebug = true;
 
+	/** 시작 모드. 실행 인자 -PartnerMode=Simple|Reactive 또는 이번 실행에서 F7로 고른 모드가 우선한다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Partner Mode")
+	EHelperPartnerMode PartnerMode = EHelperPartnerMode::Reactive;
+
+	/** 이 거리(cm) 안, 같은 층에서 플레이어가 보고 있지 않은 마네킹을 사각지대 위협으로 센다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Partner Metrics", meta = (ClampMin = "0.0", Units = "cm"))
+	float BlindThreatRadius = 2000.0f;
+
 private:
 	/** 플레이어 운동화 계열 음색을 공유하되 음량은 정확히 50%로 재생합니다. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Footstep|SFX", meta=(AllowPrivateAccess = "true"))
@@ -138,6 +162,17 @@ private:
 	FVector KeepTargetInPlayerSight(const FVector& Target) const;
 	void UpdateLastPlayerMovementDirection();
 	void DrawGuardDebug() const;
+	/** 단순 동행: 플레이어 이동 방향과 상관없이 지금 있는 쪽에서 정해진 거리만 유지한다. */
+	bool GetSimpleFollowTargetLocation(FVector& OutFollowTarget) const;
+	/** 비교 지표를 약 0.1초마다 모으고, 판 결과가 나오면 CSV에 한 줄 쓴다(서버만). */
+	void UpdatePartnerMetrics(float DeltaTime);
+	void FinishPartnerMetrics(const TCHAR* Result);
+
+	FHelperPartnerMetrics PartnerMetrics;
+	float PartnerMetricsPendingSeconds = 0.0f;
+	bool bPartnerMetricsWritten = false;
+	bool bPartnerMetricsBotRun = false;
+	friend class FProjectProject01HelperPartnerModeTest;
 
 	UPROPERTY(Transient)
 	TWeakObjectPtr<APawn> GuardedPlayer;
