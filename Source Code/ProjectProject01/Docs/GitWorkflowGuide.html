@@ -599,7 +599,7 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
       <div class="table-scroll"><table>
         <thead><tr><th>무엇</th><th>어떻게</th></tr></thead>
         <tbody>
-          <tr><td>이슈 만들기</td><td>저장소 → Issues → New issue → <b>작업 / 버그 / 밸런스 칸</b> 중 고르기(양식이 나옴). 빈 이슈도 됩니다</td></tr>
+          <tr><td>이슈 만들기</td><td>저장소 → Issues → New issue → <b>작업 이슈 / 버그 제보 / 밸런스 칸</b> 중 고르기(양식이 나옴). 빈 이슈도 됩니다</td></tr>
           <tr><td>라벨</td><td>GitHub 기본 10개(bug, enhancement, documentation …)는 그대로, 영역은 <b><code>영역: &lt;브랜치의 영역&gt;</code></b> (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 <b>자동으로</b> 붙습니다(일부 영역만)</td></tr>
           <tr><td>보드</td><td><b>ProjectDSFD 작업 보드</b> (이 저장소 전용). 칸: <b>Backlog</b>(언젠가) → <b>Ready</b>(이번 주) → <b>In progress</b>(브랜치 작업 중) → <b>In review</b>(PR 검사·승인 대기) → <b>Done</b>(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨집니다. Priority(P0·P1·P2) · Size(XS–XL)로 우선순위와 크기를 적습니다</td></tr>
           <tr><td>마일스톤</td><td><b>주 단위</b> <code>Week 15</code>(12-07 ~ 12-13), <code>Week 16</code> …(매주 월요일 자동 생성) 이번 주에 끝낼 이슈와 PR에 붙이고, 마일스톤 화면에서 진행률(%)을 봅니다</td></tr>
@@ -616,7 +616,7 @@ git branch -f main origin/main           # 로컬 main을 원격 main으로 (커
       <h3>① 이슈 만들기</h3>
       <ol class="steps">
         <li>저장소 → <b>Issues</b> 탭 → 초록 <b>New issue</b>.</li>
-        <li>양식을 고른다: <b>작업</b>(만들기·고치기·정리) / <b>버그</b>(잘못된 동작·크래시·빌드 실패) / <b>밸런스 칸</b>(승률표 칸). 안 맞으면 아래쪽 <b>Blank issue</b>.</li>
+        <li>양식을 고른다: <b>작업 이슈</b>(만들기·고치기·정리) / <b>버그 제보</b>(잘못된 동작·크래시·빌드 실패) / <b>밸런스 칸</b>(승률표 칸). 안 맞으면 아래쪽 <b>Blank issue</b>.</li>
         <li>제목은 <code>[작업]</code>·<code>[버그]</code>·<code>[밸런스]</code> 뒤에 한 줄로. 예: <code>[밸런스] M5 생존자 승률 15.0%</code></li>
         <li>양식 칸을 채운다(빨간 * 는 꼭). 밸런스 칸은 측정 이름·결과·목표·오차·바꿀 손잡이와 이유.</li>
         <li>오른쪽 칸: <b>Assignees</b> 맡을 사람(나면 <i>assign yourself</i>) · <b>Labels</b> 양식 라벨에 <code>영역: …</code> 하나 더 · <b>Projects</b> 작업 보드는 이미 들어가 있음 · <b>Milestone</b> 이번 주면 <b>Week 15</b>, 모르면 비움.</li>
