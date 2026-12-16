@@ -450,7 +450,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 
 | 무엇 | 어떻게 |
 |---|---|
-| 이슈 만들기 | 저장소 → Issues → New issue → **작업 / 버그 / 밸런스 칸** 중 고르기(양식이 나옴). 빈 이슈도 됨 |
+| 이슈 만들기 | 저장소 → Issues → New issue → **작업 이슈 / 버그 제보 / 밸런스 칸** 중 고르기(양식이 나옴). 빈 이슈도 됨 |
 | 라벨 | GitHub 기본 10개(bug, enhancement, documentation …)는 그대로 쓰고, 영역은 **`영역: <브랜치의 영역>`** (Bots, Multiplay, LoginAndDB, Level, VFX, Art, Build, GitTool, WorkLog). PR에는 바뀐 파일을 보고 영역 라벨이 **자동으로** 붙는다(일부 영역만, 나머지는 직접) |
 | 보드 | **ProjectDSFD 작업 보드** (https://github.com/users/maru3172/projects/2, 이 저장소 전용). 칸: **Backlog**(언젠가) → **Ready**(이번 주) → **In progress**(브랜치 작업 중) → **In review**(PR 검사·승인 대기) → **Done**(합쳐짐·닫힘). 양식으로 만든 이슈는 보드에 바로 들어가고, 닫히거나 PR이 합쳐지면 Done으로 저절로 옮겨진다. Priority(P0·P1·P2)·Size(XS–XL) 칸으로 우선순위와 크기를 적는다 |
 | 마일스톤 | **주 단위** `Week 15`(12-07 ~ 12-13), `Week 16` … (매주 월요일 자동 생성) 이번 주에 끝낼 이슈와 PR에 붙인다. 마일스톤 화면에서 진행률(%)을 본다 |
@@ -463,7 +463,7 @@ git lfs unlock "Source Code/ProjectProject01/Content/MyProject/Level/PracticeLev
 
 **① 이슈 만들기**
 1. 저장소 → **Issues** 탭 → 초록 **New issue**.
-2. 양식을 고른다. **작업**(만들기·고치기·정리) / **버그**(잘못된 동작·크래시·빌드 실패) / **밸런스 칸**(승률표 칸). 양식이 안 맞으면 아래쪽 **Blank issue**.
+2. 양식을 고른다. **작업 이슈**(만들기·고치기·정리) / **버그 제보**(잘못된 동작·크래시·빌드 실패) / **밸런스 칸**(승률표 칸). 양식이 안 맞으면 아래쪽 **Blank issue**.
 3. 제목은 `[작업]`·`[버그]`·`[밸런스]` 뒤에 한 줄로. 예: `[밸런스] M5 생존자 승률 15.0%`.
 4. 양식 칸을 채운다(빨간 * 은 꼭). 밸런스 칸은 측정 이름·결과·목표·오차·바꿀 손잡이와 이유.
 5. 오른쪽 옆 칸을 고른다:
