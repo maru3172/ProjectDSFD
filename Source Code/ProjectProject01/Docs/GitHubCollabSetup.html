@@ -433,8 +433,8 @@ html { scroll-behavior: smooth; }
           <tr><td>마일스톤</td><td>주 단위 <code>Week 15</code>(12-07~12-13), <code>Week 16</code>(12-14~12-20) … 매주 월요일 자동 생성</td><td>Issues → Milestones · <code>.github/workflows/weekly-milestone.yml</code></td></tr>
           <tr><td>보드</td><td>"ProjectDSFD 작업 보드", 저장소 연결, 칸 Backlog → Ready → In progress → In review → Done, Priority · Size, 공개, 팀원 Write</td><td>github.com/users/maru3172/projects/2 → ⋯ → Settings</td></tr>
           <tr><td>보드 자동화</td><td>위 그림의 다섯 줄 + 오래 끝난 카드 보관(Auto-archive)</td><td>보드 → ⋯ → Workflows</td></tr>
-          <tr><td>이슈 양식</td><td>작업 · 버그 · 밸런스 칸 (만들면 보드에 바로 들어감)</td><td><code>.github/ISSUE_TEMPLATE/</code></td></tr>
-          <tr><td>PR 양식</td><td>제목 형식, 무엇을·왜, Closes, 확인 목록</td><td><code>.github/pull_request_template.md</code></td></tr>
+          <tr><td>이슈 양식</td><td>작업 · 버그 · 밸런스 칸 (만들면 보드에 바로 들어감). 버그 양식은 재현 순서와 <b>발생 환경</b>(에디터 플레이 · 패키지 빌드 · 데디케이티드 서버 · 모름, 여러 개 선택)이 필수(12-16, #67)</td><td><code>.github/ISSUE_TEMPLATE/</code></td></tr>
+          <tr><td>PR 양식</td><td>제목 형식, 무엇을·왜, Closes, 확인 목록(바꾼 맵 · 블루프린트 · 에셋 적기, 에디터 플레이 확인 — 12-16, #67)</td><td><code>.github/pull_request_template.md</code></td></tr>
           <tr><td>영역 라벨 자동</td><td>바뀐 파일로 PR에 <code>영역:</code> 라벨</td><td><code>.github/labeler.yml</code>, <code>.github/workflows/labeler.yml</code></td></tr>
           <tr><td>Dependabot</td><td>Actions 버전 PR(매주 월요일) + 협업 도구 보안 PR(경고 뜨면) + 경고</td><td><code>.github/dependabot.yml</code> · Settings → Advanced Security</td></tr>
           <tr><td>보안</td><td>Secret scanning + Push protection, Dependabot alerts · security updates, Security advisories</td><td>저장소 → Settings → Advanced Security · Security 탭</td></tr>

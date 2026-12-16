@@ -28,11 +28,20 @@ body:
         3. 
     validations:
       required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 발생 환경
+      description: 에디터에서만 나는지, 패키지 빌드에서만 나는지에 따라 원인이 크게 달라집니다. 여러 곳이면 모두 고르세요.
+      multiple: true
+      options: [에디터 플레이(PIE), 패키지 빌드, 데디케이티드 서버, 모름]
+    validations:
+      required: true
   - type: input
     id: where
     attributes:
       label: 어디서
-      description: 브랜치나 커밋, 맵, 에디터/패키지 빌드
+      description: 브랜치나 커밋, 맵 (예 main 3784d96, MultiplayTest)
   - type: textarea
     id: logs
     attributes:
