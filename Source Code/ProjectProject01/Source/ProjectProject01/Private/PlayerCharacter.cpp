@@ -705,6 +705,8 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		if (UsesSinglePlayerRules(GetWorld()))
 		{
 			PlayerInputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &APlayerCharacter::ToggleSessionMenu);
+			// 제안서 비교 시연용: 파트너 반응형 ↔ 단순 동행. F1(와이어프레임) · F2(음성) · F8(에디터 빙의 해제)과 겹치지 않는다.
+			PlayerInputComponent->BindKey(EKeys::F7, IE_Pressed, this, &APlayerCharacter::TogglePartnerMode);
 		}
 
 		if (IsValid(GetWorld()) && GetWorld()->WorldType == EWorldType::PIE)
@@ -952,6 +954,41 @@ void APlayerCharacter::HandleCheckpointSaveCompleted(
 	{
 		return;
 	}
+	ShowSinglePlayerNotice(Message);
+}
+
+void APlayerCharacter::TogglePartnerMode()
+{
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || !UsesSinglePlayerRules(World) || !IsLocallyControlled())
+	{
+		return;
+	}
+	for (TActorIterator<AHelperRearGuardCharacter> It(World); It; ++It)
+	{
+		AHelperRearGuardCharacter* Helper = *It;
+		if (!IsValid(Helper) || !Helper->IsGuardingPlayer(this))
+		{
+			continue;
+		}
+		if (!Helper->HasAuthority())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Partner mode can only be switched where the helper runs (standalone single play)."));
+			return;
+		}
+		const EHelperPartnerMode NextMode = Helper->GetPartnerMode() == EHelperPartnerMode::Reactive
+			? EHelperPartnerMode::SimpleFollow
+			: EHelperPartnerMode::Reactive;
+		Helper->SetPartnerMode(NextMode, true);
+		ShowSinglePlayerNotice(NextMode == EHelperPartnerMode::Reactive
+			? TEXT("파트너: 반응형")
+			: TEXT("파트너: 단순 동행 (비교용)"));
+		return;
+	}
+}
+
+void APlayerCharacter::ShowSinglePlayerNotice(const FString& Message)
+{
 	APlayerController* PlayerController = Cast<APlayerController>(GetController());
 	if (!IsValid(PlayerController) || !PlayerController->IsLocalController())
 	{
@@ -1837,6 +1874,7 @@ void APlayerCharacter::PresentSinglePlayerResult(const bool bEscaped)
 	{
 		return;
 	}
+	bSinglePlayerEscaped = bEscaped;
 	if (HasAuthority() && !IsLocallyControlled())
 	{
 		bSinglePlayerResultPresented = true;

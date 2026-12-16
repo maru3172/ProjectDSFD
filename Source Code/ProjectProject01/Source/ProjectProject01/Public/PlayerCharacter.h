@@ -72,6 +72,9 @@ public:
 	/** 데스카운트가 0인 상태에서 다시 포획돼 게임 오버가 되었는지 반환합니다. */
 	UFUNCTION(BlueprintPure, Category = "Player|Death")
 	bool IsGameOver() const { return bGameOver; }
+	/** 싱글 결과(탈출 또는 포획)가 확정되었는지와 탈출이었는지. 파트너 비교 기록이 판 결과로 쓴다. */
+	bool HasSinglePlayerResult() const { return bSinglePlayerResultPresented; }
+	bool HasEscapedSinglePlayer() const { return bSinglePlayerEscaped; }
 	bool IsAwaitingMultiplayerRescue() const { return bAwaitingMultiplayerRescue; }
 	/** Only the active local survivor hears their own ambient breathing, never title/results/spectating. */
 	bool CanPlayTensionBreathing() const;
@@ -273,6 +276,9 @@ private:
 
 	UFUNCTION()
 	void HandleCheckpointSaveCompleted(bool bSucceeded, const FString& Message);
+	/** 싱글 F7: 파트너를 반응형 ↔ 단순 동행(제안서 비교용 기존 방식)으로 바꾸고 화면에 알린다. */
+	void TogglePartnerMode();
+	void ShowSinglePlayerNotice(const FString& Message);
 
 	UPROPERTY(Transient)
 	TObjectPtr<UProjectProject01SessionMenuWidget> SessionMenuWidget;
@@ -284,6 +290,7 @@ private:
 	TObjectPtr<class UProjectProject01MatchResultWidget> SinglePlayerResultWidget;
 
 	bool bSinglePlayerResultPresented = false;
+	bool bSinglePlayerEscaped = false;
 	bool bInitialStandaloneSpawnFadePlayed = false;
 	float InitialStandaloneReadyStableSeconds = 0.0f;
 	float InitialStandaloneRevealFadeSeconds = 1.5f;
