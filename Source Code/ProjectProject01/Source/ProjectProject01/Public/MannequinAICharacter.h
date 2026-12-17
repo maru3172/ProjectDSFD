@@ -203,6 +203,36 @@ public:
 		return CurrentTrackingTier;
 	}
 	
+	// Blueprint 에서 설정한 0 차 분산 배회 설정을 반환한다.
+	const FMannequinRoamingDistributionSettings& GetRoamingDistributionSettings() const
+	{
+		return RoamingDistributionSettings;
+	}
+	
+	// 중앙 시스템이 결정한 분산 배회 목적지를 저장한다.
+	void SetRoamingDistributionAssignment(const FMannequinRoamingDistributionAssignment& NewAssignment);
+	
+	// 현재 저장된 분산 배회 목적지를 제거한다.
+	void ClearRoamingDistributionAssignment(double ReleaseTime);
+	
+	// 현재 사용할 수 있는 분산 배회 목적지가 있는지 반환한다.
+	bool HasActiveRoamingDistributionAssignment(double CurrentTime) const
+	{
+		return RoamingDistributionAssignment.IsActive(CurrentTime);
+	}
+	
+	// 현재 분산 배회 목적지를 반환한다.
+	const FMannequinRoamingDistributionAssignment& GetRoamingDistributionAssignment() const
+	{
+		return RoamingDistributionAssignment;
+	}
+	
+	// 현재 시각에 새로운 분산 배정을 요청할 수 있는지 반환한다.
+	bool CanRequestRoamingDistribution(double CurrentTime) const;
+	
+	// 마지막 분산 후보 검사 시각을 기록한다.
+	void MarkRoamingDistributionEvaluation(double EvaluationTime);
+	
 	// 중앙 관리자가 결정한 3 차 탐색 배정을 저장한다.
 	void SetTertiaryAssignment(
 		const FMannequinTertiaryAssignment& NewAssignment
@@ -431,6 +461,20 @@ private:
 	// 현재 중앙 추적 시스템에서 사용하는 0·1·2·3 차 역할
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "AI|Tracking")
 	ETwoStageMannequinTier CurrentTrackingTier = ETwoStageMannequinTier::Roaming;
+	
+	// Blueprint 에서 조절하는 0 차 분산 배회 설정
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (AllowPrivateAccess = "true"))
+	FMannequinRoamingDistributionSettings RoamingDistributionSettings;
+	
+	// 현재 중앙 시스템으로부터 받은 분산 배회 목적지
+	UPROPERTY(Transient, VisibleInstanceOnly, Category = "AI|Roaming Distribution")
+	FMannequinRoamingDistributionAssignment RoamingDistributionAssignment;
+	
+	// 분산 목적지가 마지막으로 완료되거나 해제된 월드 시각
+	double LastRoamingDistributionReleaseTime = -1.0;
+	
+	// 분산 후보 생성을 마지막으로 시도한 월드 시각
+	double LastRoamingDistributionEvaluationTime = -1.0;
 	
 	// 중앙 관리자로부터 받은 현재 3 차 탐색 위치와 근거 정보
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "AI|Tracking")

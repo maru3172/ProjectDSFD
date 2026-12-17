@@ -716,6 +716,44 @@ void AMannequinAICharacter::SetTrackingTier(ETwoStageMannequinTier NewTrackingTi
 	CurrentTrackingTier = NewTrackingTier;
 }
 
+void AMannequinAICharacter::SetRoamingDistributionAssignment(const FMannequinRoamingDistributionAssignment& NewAssignment)
+{
+	RoamingDistributionAssignment = NewAssignment;
+	RoamingDistributionAssignment.bHasAssignment = true;
+}
+
+void AMannequinAICharacter::ClearRoamingDistributionAssignment(double ReleaseTime)
+{
+	if (RoamingDistributionAssignment.bHasAssignment)
+	{
+		LastRoamingDistributionReleaseTime = ReleaseTime;
+	}
+	
+	RoamingDistributionAssignment = FMannequinRoamingDistributionAssignment();
+}
+
+bool AMannequinAICharacter::CanRequestRoamingDistribution(double CurrentTime) const
+{
+	const float SafeCooldown = FMath::Max(0.0f, RoamingDistributionSettings.Cooldown);
+	const float SafeEvaluationInterval = FMath::Max(0.0f, RoamingDistributionSettings.EvaluationInterval);
+	const bool bCooldownFisnished = 
+		LastRoamingDistributionReleaseTime < 0.0 ||
+		CurrentTime - LastRoamingDistributionReleaseTime >=
+			static_cast<double>(SafeCooldown);
+			
+	const bool bEvaluationIntervalFinished = 
+		LastRoamingDistributionEvaluationTime < 0.0 ||
+		CurrentTime - LastRoamingDistributionEvaluationTime >=
+			static_cast<double>(SafeEvaluationInterval);
+	
+	return bCooldownFisnished && bEvaluationIntervalFinished;
+}
+
+void AMannequinAICharacter::MarkRoamingDistributionEvaluation(double EvaluationTime)
+{
+	LastRoamingDistributionEvaluationTime = EvaluationTime;
+}
+
 void AMannequinAICharacter::SetTertiaryAssignment(const FMannequinTertiaryAssignment& NewAssignment)
 {
 	if (TertiaryAssignment.AssignmentId != NewAssignment.AssignmentId)
