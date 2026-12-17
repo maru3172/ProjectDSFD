@@ -198,13 +198,18 @@ GitHub은 언리얼 빌드를 직접 하지 않고, 팀원 PC에 깔린 빌드 �
 - 다른 팀원 PR의 코드가 내 PC에서 돌 수 있다(내 PC가 꺼져 있는 팀원의 PR). 외부인(포크) PR은 어느 PC에서도 돌지 않는다.
 - 언리얼 빌드가 **실패**하면: PR 검사의 **Details** → 실행 화면 **Summary**에 단위 테스트 표, 그 아래 **Artifacts**의 `unreal-build-logs-번호`에 빌드 로그(`SafeBuild.log`) · 테스트 로그(`CI-Unit.log`)가 있다(14일 보관). 다른 팀원 PC에서 돈 빌드여도 누구나 받아 볼 수 있다.
 
-**내 PC 등록 (한 번만, 언리얼 5.8이 깔린 PC)**
-1. 관리자에게 등록 토큰을 받는다. 관리자는 Git 관리 도구 → 고급 기능 → PR · 자동 검사 → **팀원 빌드 서버 등록 토큰**(1시간 유효, 클립보드로 복사됨).
+**내 PC 등록 (한 번만, 프로젝트 엔진 버전이 깔린 PC — 지금 UE 5.9)**
+
+등록해 두면 내 PR은 내 PC에서 빌드되고, 다른 팀원 PC가 꺼져 있을 때는 그 팀원 PR도 맡는다. **팀 빌드 PC가 하나라도 켜져 있으면 관리자 PC는 꺼 둬도 된다.**
+1. 관리자에게 등록 토큰을 받는다. 관리자는 Git 관리 도구 → 고급 기능 → PR · 자동 검사 → **팀원 빌드 서버 등록 토큰**(1시간 유효, 클립보드로 복사됨). **토큰은 직접 전달하고 채팅방 · 파일 · 커밋에 남기지 않는다.**
 2. 저장소 폴더에서 PowerShell로:
    ```powershell
    pwsh -File "Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1" -Token <받은 토큰> -Login <내 GitHub 아이디>
    ```
-3. 빌드 서버가 바로 켜지고, 앞으로 로그인할 때마다 저절로 켜진다. 처음 빌드는 엔진 빌드 파일을 만드느라 오래 걸리고(수십 분), 그다음부터는 몇 분이다. 빌드용 폴더(`C:\actions-runner\_work`)에 약 30GB가 필요하다.
+3. 스크립트가 알아서 처리한다: GitHub Actions 러너를 `C:\actions-runner`에 내려받아 등록하고(라벨 `unreal`, `unreal-내아이디`), 바로 켠 뒤 로그인할 때마다 저절로 켜지게 예약한다.
+4. 러너 창은 **닫지 말고 최소화**한다. 처음 빌드는 엔진 빌드 파일을 만드느라 오래 걸리고(수십 분), 그다음부터는 몇 분이다. 빌드용 폴더(`C:\actions-runner\_work`)에 약 30GB가 필요하다.
+
+필요한 것: 프로젝트 엔진 버전(`.uproject`의 `EngineAssociation`, 지금 5.9), C++ 빌드용 Visual Studio, PowerShell 7(`pwsh` — 없으면 `winget install Microsoft.PowerShell`). 등록이 됐는지는 Git 관리 도구의 **빌드 서버 상태**에서 내 PC가 온라인으로 보이면 된다(12-17).
 
 ---
 

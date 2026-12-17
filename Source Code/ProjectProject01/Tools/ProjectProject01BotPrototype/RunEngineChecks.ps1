@@ -1,11 +1,14 @@
 param(
-    [string]$EngineRoot = 'C:\Program Files\Epic Games\UE_5.8\Engine',
+    [string]$EngineRoot = '',   # empty: UE_<EngineAssociation of ProjectDFSD.uproject> in the launcher's default folder
     [switch]$NullRhi
 )
 $ErrorActionPreference = 'Stop'
 # No build, packaging, database, server administration or persistent PIE-setting changes.
 $botProjectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $botProjectFile = Join-Path $botProjectRoot 'ProjectDFSD.uproject'
+if (-not $EngineRoot -and (Test-Path -LiteralPath $botProjectFile)) {
+    $EngineRoot = "C:\Program Files\Epic Games\UE_$((Get-Content -LiteralPath $botProjectFile -Raw | ConvertFrom-Json).EngineAssociation)\Engine"
+}
 $botEditor = Join-Path $EngineRoot 'Binaries\Win64\UnrealEditor-Cmd.exe'
 if (!(Test-Path -LiteralPath $botProjectFile) -or !(Test-Path -LiteralPath $botEditor)) {
     throw 'ProjectDFSD.uproject or UnrealEditor-Cmd.exe is missing. Supply -EngineRoot if necessary.'

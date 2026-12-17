@@ -162,7 +162,7 @@ internal sealed partial class ManagerForm
         var token = result.Output.Trim();
         if (result.Code != 0 || token.Length == 0) throw new InvalidOperationException("토큰을 만들지 못했습니다. 저장소 관리자 계정으로 gh에 로그인했는지 확인하세요.");
         Clipboard.SetText(token); Append("팀원 빌드 서버 등록 토큰을 만들어 클립보드에 복사했습니다(1시간 유효, 로그에는 남기지 않음).");
-        ShowMessage("팀원 빌드 서버 등록 토큰", "토큰을 클립보드에 복사했습니다(1시간 유효).\n\n팀원은 언리얼 5.8이 깔린 PC의 저장소 폴더에서 PowerShell로 실행합니다:\n\npwsh -File \"Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1\" -Token <받은 토큰> -Login <자기 GitHub 아이디>\n\n등록 뒤 그 팀원의 PR은 그 팀원 PC가 켜져 있으면 그 PC에서, 꺼져 있으면 켜진 다른 팀 빌드 PC에서 빌드됩니다.", false, false);
+        ShowMessage("팀원 빌드 서버 등록 토큰", "토큰을 클립보드에 복사했습니다(1시간 유효).\n\n토큰은 팀원에게 직접 전달하고 채팅방 · 파일에 남기지 마세요.\n\n팀원은 프로젝트 엔진 버전(.uproject의 EngineAssociation)이 깔린 PC의 저장소 폴더에서 PowerShell로 실행합니다:\n\npwsh -File \"Source Code/ProjectProject01/Tools/BuildGuard/RegisterBuildRunner.ps1\" -Token <받은 토큰> -Login <자기 GitHub 아이디>\n\n등록 뒤 그 팀원의 PR은 그 팀원 PC가 켜져 있으면 그 PC에서, 꺼져 있으면 켜진 다른 팀 빌드 PC에서 빌드됩니다. 팀 빌드 PC가 하나라도 켜져 있으면 관리자 PC는 꺼 둬도 됩니다.", false, false);
     }
 
     private async Task ShowRunnerStatus() { var text = await RunnerSummary(); pullRequestStatus.Text = "빌드 서버: " + text; Append("빌드 서버: " + text); }

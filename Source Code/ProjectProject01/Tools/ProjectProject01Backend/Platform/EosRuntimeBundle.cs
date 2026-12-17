@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 
 #if PROJECT_SERVER_HELPER
 namespace ProjectProject01BuildServerHelper;
@@ -10,6 +11,30 @@ internal static class EosRuntimeBundle
     internal const string SdkName = "EOSSDK-Win64-Shipping.dll";
     internal const string AudioName = "xaudio2_9redist.dll";
     internal static string DirectoryFor(string root) => Path.Combine(root, "Native", "EOS", "win-x64");
+
+    /// <summary>
+    /// The launcher-installed engine named by the project (ProjectDFSD.uproject → EngineAssociation), found by walking up
+    /// from this program's folder. Null when the program runs outside the repository (a deployed server sets explicit paths).
+    /// The engine version lives in that one place only; never write a version number here (12-17: leftover UE_5.8 paths).
+    /// </summary>
+    internal static string? InstalledEngineRoot()
+    {
+        for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            string project = Path.Combine(directory.FullName, "ProjectDFSD.uproject");
+            if (!File.Exists(project)) continue;
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(project));
+                if (document.RootElement.TryGetProperty("EngineAssociation", out JsonElement value) &&
+                    value.GetString() is { Length: > 0 } version)
+                    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games", "UE_" + version, "Engine");
+            }
+            catch (JsonException) { }
+            return null;
+        }
+        return null;
+    }
 
     internal static (string Sdk, string Audio) Prepare(string root, string? engineRoot = null,
         string? configuredSdk = null, string? configuredAudio = null, bool allowInstalledEngineFallback = true)
@@ -23,9 +48,7 @@ internal static class EosRuntimeBundle
             ValidateX64Dll(sdkTarget); ValidateX64Dll(audioTarget);
             return (sdkTarget, audioTarget);
         }
-        string? fallbackEngine = allowInstalledEngineFallback
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games", "UE_5.8", "Engine")
-            : null;
+        string? fallbackEngine = allowInstalledEngineFallback ? InstalledEngineRoot() : null;
         string sdk = Find([sdkTarget, configuredSdk,
             EngineFile(engineRoot, "Binaries", "Win64", SdkName),
             EngineFile(fallbackEngine, "Binaries", "Win64", SdkName)], SdkName);

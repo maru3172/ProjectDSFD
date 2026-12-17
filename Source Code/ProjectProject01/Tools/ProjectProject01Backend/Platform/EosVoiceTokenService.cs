@@ -287,8 +287,9 @@ internal sealed partial class EosVoiceTokenService : IHostedService, IDisposable
             engineBinariesDirectory is null
                 ? null
                 : Path.Combine(engineBinariesDirectory, "ThirdParty", "Windows", "XAudio2_9", "x64", "xaudio2_9redist.dll"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                "Epic Games", "UE_5.8", "Engine", "Binaries", "ThirdParty", "Windows", "XAudio2_9", "x64", "xaudio2_9redist.dll")
+            EosRuntimeBundle.InstalledEngineRoot() is { } installedEngine
+                ? Path.Combine(installedEngine, "Binaries", "ThirdParty", "Windows", "XAudio2_9", "x64", "xaudio2_9redist.dll")
+                : null
         };
         var found = candidates.FirstOrDefault(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path));
         return found ?? throw new FileNotFoundException(
