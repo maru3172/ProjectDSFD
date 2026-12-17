@@ -103,6 +103,83 @@ struct FMannequinPlayerObservation
 	bool bDirectlyVisible = false;
 };
 
+USTRUCT(BlueprintType)
+struct FMannequinRoamingDistributionSettings
+{
+	GENERATED_BODY()
+	
+	// 0 차 마네킹 분산 배회 기능을 사용할지 결정한다.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution")
+	bool bEnabled = true;
+	
+	// 이 반경 안에 있는 0 차 마네킹 수를 검사한다.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "cm"))
+	float CrowdDetectionRadius = 1000.0f;
+	
+	// 자신을 포함하여 이 수 이상의 0 차 마네킹이 모이면 분산을 시작한다.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = 2))
+	int32 CrowdThreshold = 3;
+	
+	// 혼잡 상태에서 새로운 목적지를 검색할 최대 범위
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "cm"))
+	float DistributionSearchRadius = 3000.0f;
+	
+	// 후보 위치와 다른 마네킹 또는 예약 목적지 사이에 유지할 거리
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "cm"))
+	float MinimumSeparationDistance = 700.0f;
+	
+	// 다른 층의 마네킹과 후보를 분산 계산에서 제외할 높이 차이
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "cm"))
+	float MaximumHeightDifference = 300.0f;
+	
+	// 한 번의 분산 검사에서 생성할 NavMesh 후보 개수
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "1"))
+	int32 CandidateCount = 15;
+	
+	// 분산 목적지가 유효하게 유지되는 시간
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "s"))
+	float AssignmentLifetime = 15.0f;
+	
+	// 분산 목적지에 도착한 것으로 판단할 거리
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "cm"))
+	float ArrivalRadius = 100.0f;
+	
+	// 분산 완료 후 다시 분산 목적지를 받을 수 있을 때까지의 시간
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "s"))
+	float Cooldown = 3.0f;
+	
+	// 혼잡하지만 후보를 찾지 못했을 때 다시 검사할 간격
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "0.0", Units = "s"))
+	float EvaluationInterval = 0.5f;
+};
+
+USTRUCT()
+struct FMannequinRoamingDistributionAssignment
+{
+	GENERATED_BODY()
+	
+	// 중앙 시스템이 배정한 분산 배회 목적지
+	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
+	FVector TargetLocation = FVector::ZeroVector;
+	
+	// 분산 목적지가 배정된 월드 시각
+	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
+	double AssignmentTime = -1.0;
+	
+	// 분산 목적지를 더 이상 사용할 수 없는 월드 시각
+	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
+	double ExpirationTime = -1.0;
+	
+	// 현재 유효한 분산 배정을 보유하고 있는지
+	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
+	bool bHasAssignment = false;
+	
+	bool IsActive(double CurrentTime) const
+	{
+		return bHasAssignment && ExpirationTime >= CurrentTime;
+	}
+};
+
 USTRUCT()
 struct FMannequinSharedTrackingInformation
 {
