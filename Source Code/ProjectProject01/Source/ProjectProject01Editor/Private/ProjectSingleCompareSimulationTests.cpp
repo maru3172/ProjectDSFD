@@ -89,7 +89,7 @@ namespace SingleSim
 
 void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const
 {
-	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic")})
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic")})
 	{
 		for (int32 Run = 1; Run <= 30; ++Run)
 		{
@@ -109,6 +109,8 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	}
 	const bool bChase = Parameter.StartsWith(TEXT("Chase."));
 	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic"));
+	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
+	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
 	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
 		? EHelperPartnerMode::SimpleFollow
 		: EHelperPartnerMode::Reactive; // 추격 비교에서는 파트너를 기본(반응형)으로 고정한다.
@@ -215,7 +217,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	const double Deadline = State->WallStart + 120.0 + LimitSeconds / Dilation;
 
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, Mode, Dilation, LimitSeconds, Parameter,
-		MapName, bChase, bBasicChase, Seed, WaypointCount, bLookBack]()
+		MapName, bChase, bBasicChase, Seed, WaypointCount, bLookBack, bRearOnly]()
 	{
 		auto End = [this]()
 		{
@@ -237,7 +239,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			return (Player->HasSinglePlayerResult() || Player->IsGameOver()) ? TEXT("Caught") : TEXT("Timeout");
 		};
 		// 판 하나를 로그와 CSV로 남긴다. 파트너 판의 지표 CSV는 파트너가 쓰고, 여기서는 경로 · 돌아보기 · 추격 지표를 남긴다.
-		auto Finish = [State, Parameter, MapName, bChase, Mode, WaypointCount](const TCHAR* Result, const double Now)
+		auto Finish = [State, Parameter, MapName, bChase, Mode, WaypointCount, bRearOnly](const TCHAR* Result, const double Now)
 		{
 			const double Duration = Now - State->StartTime;
 			const double Surround = State->SurroundSamples > 0 ? State->SurroundSum / State->SurroundSamples : 0.0;
@@ -248,7 +250,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				TEXT("[SingleSim] Run=%s Kind=%s Variant=%s AI=%s Result=%s Duration=%.0f Route=%.0f Catches=%d FirstCatch=%.1f ")
 				TEXT("Pressure=%.1f Clump=%.1f Surround=%.2f LookDecisions=%d LookBacks=%d CoverPct=%.1f Separations=%d PartnerGone=%.1f"),
 				*Parameter, bChase ? TEXT("Chase") : TEXT("Partner"),
-				bChase ? (Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain")) : FHelperPartnerMetrics::ModeName(Mode),
+				bChase ? (Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain")) : bRearOnly ? TEXT("RearOnly") : FHelperPartnerMetrics::ModeName(Mode),
 				*State->ChaseAI, Result, Duration, State->RouteLength, State->Catches, State->FirstCatchSec, State->PressureSec,
 				State->ClumpSec, Surround, State->LookDecisions, Metrics.GetLookBackCount(), CoverPct, Metrics.GetSeparationCount(),
 				State->PartnerGoneSec);
@@ -358,6 +360,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 
 			// 모드를 먼저 정한 뒤 기록을 켠다(기록 시작 뒤 바꾸면 "판 중 전환"으로 남는다). 추격 판은 파트너 CSV를 쓰지 않는다.
 			Helper->SetPartnerMode(Mode);
+			Helper->SetPrioritizePlayerBlindSpots(!bRearOnly);
 			if (!bChase) Helper->EnablePartnerMetricsForBotRun();
 			if (AWorldSettings* Settings = World->GetWorldSettings()) Settings->SetTimeDilation(Dilation);
 			State->Player = Player;
