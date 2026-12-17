@@ -535,11 +535,18 @@ bool AHelperRearGuardCharacter::CanObserveActor(const AActor* TargetActor) const
 		return false;
 	}
 
+	return HasClearLineTo(TargetActor);
+}
+
+bool AHelperRearGuardCharacter::HasClearLineTo(const AActor* TargetActor) const
+{
+	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
 	UWorld* World = GetWorld();
-	if (!IsValid(World))
+	if (!IsValid(World) || !IsValid(TargetActor))
 	{
 		return false;
 	}
+	const FVector ViewOrigin = GetGuardViewOrigin();
 
 	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(HelperRearGuardSight), false, this);
 	QueryParams.AddIgnoredActor(this);
@@ -600,6 +607,14 @@ bool AHelperRearGuardCharacter::CalculateGuardViewDirection(FVector& OutViewDire
 		}
 		OutViewDirection = GetActorForwardVector().GetSafeNormal2D();
 		return !OutViewDirection.IsNearlyZero();
+	}
+
+	// 플레이어 사각지대 우선(제안서: 플레이어 이동 방향과 주변 마네킹 위치로 사각지대를 보완). 2026-12-17 봇 비교에서
+	// 뒤쪽 180°만 보던 반응형이 트인 맵에서 플레이어 옆 · 바로 뒤의 위협을 놓쳐 단순 동행보다 덜 덮었다(12.9% vs 37.0%).
+	if (bPrioritizePlayerBlindSpots && HasUsableGuardSight(GetEffectiveGuardSightHalfAngleDegrees()) &&
+		FindPlayerBlindThreatDirection(OutViewDirection))
+	{
+		return true;
 	}
 
 	FVector PlayerMovementDirection;
@@ -688,6 +703,56 @@ bool AHelperRearGuardCharacter::CalculateGuardViewDirection(FVector& OutViewDire
 	OutViewDirection = ClampViewDirectionToCoverage(
 		CoverageCenterDirection, DesiredViewDirection, CoverageHalfAngleDegrees, SightHalfAngleDegrees);
 	return !OutViewDirection.IsNearlyZero();
+}
+
+bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirection) const
+{
+	UWorld* World = GetWorld();
+	if (!IsValid(World) || !GuardedPlayer.IsValid() || GuardSightRadius <= 0.0f)
+	{
+		return false;
+	}
+	const FVector PlayerLocation = GuardedPlayer->GetActorLocation();
+	const FVector ViewOrigin = GetGuardViewOrigin();
+	struct FCandidate
+	{
+		const AMannequinAICharacter* Mannequin = nullptr;
+		double PlayerDistanceSquared = 0.0;
+	};
+	TArray<FCandidate, TInlineAllocator<8>> Candidates;
+	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+	{
+		const AMannequinAICharacter* Mannequin = *It;
+		// 플레이어가 보고 있는 마네킹은 이미 멈춰 있으니 사각지대가 아니다.
+		if (!IsValid(Mannequin) || Mannequin->IsObservedByPlayer())
+		{
+			continue;
+		}
+		const FVector FromPlayer = Mannequin->GetActorLocation() - PlayerLocation;
+		const FVector FromHelper = Mannequin->GetActorLocation() - ViewOrigin;
+		// 같은 층(높이 차 3m 이하), 플레이어 가까이, 파트너 시야 거리 안만 본다.
+		if (FMath::Abs(FromPlayer.Z) > 300.0 || FromPlayer.SizeSquared2D() > FMath::Square(BlindThreatRadius) ||
+			FromHelper.SizeSquared2D() > FMath::Square(GuardSightRadius) || FromHelper.SizeSquared2D() <= KINDA_SMALL_NUMBER)
+		{
+			continue;
+		}
+		Candidates.Add({Mannequin, FromPlayer.SizeSquared2D()});
+	}
+	if (Candidates.IsEmpty())
+	{
+		return false;
+	}
+	Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.PlayerDistanceSquared < B.PlayerDistanceSquared; });
+	// 플레이어에게 가까운 순서로 최대 3개만 벽 검사를 해서 매 틱 비용을 묶어 둔다.
+	for (int32 Index = 0; Index < FMath::Min(3, Candidates.Num()); ++Index)
+	{
+		if (HasClearLineTo(Candidates[Index].Mannequin))
+		{
+			OutDirection = (Candidates[Index].Mannequin->GetActorLocation() - ViewOrigin).GetSafeNormal2D();
+			return !OutDirection.IsNearlyZero();
+		}
+	}
+	return false;
 }
 
 void AHelperRearGuardCharacter::UpdateGuardViewDirection()

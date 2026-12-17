@@ -48,6 +48,8 @@ public:
 	void EndPartnerMetricsRun(const TCHAR* Result) { FinishPartnerMetrics(Result); }
 	bool HasWrittenPartnerMetrics() const { return bPartnerMetricsWritten; }
 	const FHelperPartnerMetrics& GetPartnerMetrics() const { return PartnerMetrics; }
+	/** 비교 시뮬레이션용: 끄면 12-17 이전 반응형(자기 뒤쪽 180°만 봄)으로 돈다. */
+	void SetPrioritizePlayerBlindSpots(bool bEnabled) { bPrioritizePlayerBlindSpots = bEnabled; }
 
 	/** 조력자의 이동 반대 방향 커버 범위 안 실제 시야와 장애물 가림을 모두 통과했는지 확인합니다. */
 	UFUNCTION(BlueprintPure, Category = "Helper Rear Guard")
@@ -137,9 +139,16 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Partner Mode")
 	EHelperPartnerMode PartnerMode = EHelperPartnerMode::Reactive;
 
-	/** 이 거리(cm) 안, 같은 층에서 플레이어가 보고 있지 않은 마네킹을 사각지대 위협으로 센다. */
+	/** 이 거리(cm) 안, 같은 층에서 플레이어가 보고 있지 않은 마네킹을 사각지대 위협으로 본다(반응형 시선 선택과 지표가 같은 기준). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Partner Metrics", meta = (ClampMin = "0.0", Units = "cm"))
 	float BlindThreatRadius = 2000.0f;
+
+	/**
+	 * 반응형: 플레이어가 보고 있지 않은 가까운 마네킹이 파트너 시야 거리 안에 있으면, 뒤쪽 경계보다 먼저 그쪽을 본다
+	 * (플레이어에게 가장 가까운 것부터, 벽에 가리지 않은 것). 없으면 이동 반대쪽 경계로 돌아간다.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Helper Rear Guard|Partner Mode")
+	bool bPrioritizePlayerBlindSpots = true;
 
 private:
 	/** 플레이어 운동화 계열 음색을 공유하되 음량은 정확히 50%로 재생합니다. */
@@ -164,6 +173,10 @@ private:
 	void DrawGuardDebug() const;
 	/** 단순 동행: 플레이어 이동 방향과 상관없이 지금 있는 쪽에서 정해진 거리만 유지한다. */
 	bool GetSimpleFollowTargetLocation(FVector& OutFollowTarget) const;
+	/** 플레이어 사각지대의 가장 급한 마네킹 쪽 방향(파트너 눈 기준). 없으면 false. */
+	bool FindPlayerBlindThreatDirection(FVector& OutDirection) const;
+	/** 파트너 눈에서 대상까지 벽에 막히지 않는지(다른 마네킹 · 플레이어 · 파트너는 무시). 시야각은 보지 않는다. */
+	bool HasClearLineTo(const AActor* TargetActor) const;
 	/** 비교 지표를 약 0.1초마다 모으고, 판 결과가 나오면 CSV에 한 줄 쓴다(서버만). */
 	void UpdatePartnerMetrics(float DeltaTime);
 	void FinishPartnerMetrics(const TCHAR* Result);
