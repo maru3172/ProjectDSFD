@@ -202,14 +202,22 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	Tier = DetermineChaseTier(*CurrentMannequin);
 	CurrentMannequin->SetTrackingTier(Tier);
 	
-	// 여기에는 HasActiveRoamingDistributionAssignment() 대신 bHasAssignment 를 봐야 한다. 
-	// 이미 만료됐어도 저장된 예약과 Blackboard 목표는 정리해야 하기 때문이다.
-	if ((Tier != ETwoStageMannequinTier::Roaming || bObservedByPlayerOrHelper) &&
-		CurrentMannequin->GetRoamingDistributionAssignment().bHasAssignment)
+	const bool bUsesTrackingMovement = 
+		Tier == ETwoStageMannequinTier::Primary ||
+		Tier == ETwoStageMannequinTier::Tertiary;
+	
+	if (bUsesTrackingMovement)
 	{
-		CurrentMannequin->ClearRoamingDistributionAssignment();
-		Blackboard->ClearValue(TEXT("RoamingLocation"));
-		Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
+		if (CurrentMannequin->GetRoamingDistributionAssignment().bHasAssignment)
+		{
+			CurrentMannequin->ClearRoamingDistributionAssignment();
+			Blackboard->ClearValue(TEXT("RoamingLocation"));
+			Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
+		}
+	}
+	else
+	{
+		CurrentMannequin->SetRoamingDistributionPaused(bObservedByPlayerOrHelper, CurrentTime);
 	}
 
 	switch (Tier)
@@ -390,7 +398,8 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 				Blackboard->SetValueAsVector(TEXT("RoamingLocation"), DistributionLocation);
 				Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
 			}
-			else if (bHadDistributionAssignment)
+			// 조력자 시야로 멈춘 0 차 마네킹도 예약을 유지
+			else if (bHadDistributionAssignment && !bObservedByPlayerOrHelper)
 			{
 				CurrentMannequin->ClearRoamingDistributionAssignment();
 				Blackboard->ClearValue(TEXT("RoamingLocation"));

@@ -162,13 +162,20 @@ struct FMannequinRoamingDistributionAssignment
 	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
 	double ExpirationTime = -1.0;
 	
+	// 시야 때문에 분산 이동을 일시정지한 월드 시각
+	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
+	double PauseStartTime = -1.0;
+	
 	// 현재 유효한 분산 배정을 보유하고 있는지
 	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
 	bool bHasAssignment = false;
 	
 	bool IsActive(double CurrentTime) const
 	{
-		return bHasAssignment && ExpirationTime >= CurrentTime;
+		const double EvaluationTime = 
+			PauseStartTime >= 0.0 ? PauseStartTime : CurrentTime;
+		
+		return bHasAssignment && ExpirationTime >= EvaluationTime;
 	}
 };
 
