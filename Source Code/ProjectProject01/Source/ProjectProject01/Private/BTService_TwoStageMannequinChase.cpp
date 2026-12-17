@@ -61,6 +61,7 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		CurrentMannequin->SetObservedByPlayer(false);
 		CurrentMannequin->SetPlayerDirectlyVisible(false);
 		CurrentMannequin->ClearPlayerObservation();
+		CurrentMannequin->ClearRoamingDistributionAssignment();
 		CurrentMannequin->SetTrackingTier(ETwoStageMannequinTier::Roaming);
 		
 		ResetTrackingLocationStabilization();
@@ -141,7 +142,7 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		Blackboard->ClearValue(TEXT("LastSeenPlayerVelocity"));
 	}
 
-	const ETwoStageMannequinTier Tier = DetermineChaseTier(*CurrentMannequin);
+	ETwoStageMannequinTier Tier = DetermineChaseTier(*CurrentMannequin);
 	CurrentMannequin->SetTrackingTier(Tier);
 	
 	UMannequinTrackingCoordinator* TrackingCoordinator =
@@ -196,6 +197,19 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 			TertiaryAssignmentLifetime,
 			TertiaryAssignmentTargetChangeTolerance
 			);
+	}
+	
+	Tier = DetermineChaseTier(*CurrentMannequin);
+	CurrentMannequin->SetTrackingTier(Tier);
+	
+	// 여기에는 HasActiveRoamingDistributionAssignment() 대신 bHasAssignment 를 봐야 한다. 
+	// 이미 만료됐어도 저장된 예약과 Blackboard 목표는 정리해야 하기 때문이다.
+	if ((Tier != ETwoStageMannequinTier::Roaming || bObservedByPlayerOrHelper) &&
+		CurrentMannequin->GetRoamingDistributionAssignment().bHasAssignment)
+	{
+		CurrentMannequin->ClearRoamingDistributionAssignment();
+		Blackboard->ClearValue(TEXT("RoamingLocation"));
+		Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
 	}
 
 	switch (Tier)
@@ -360,6 +374,37 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		}
 	
 	case ETwoStageMannequinTier::Roaming:
+		{
+			// 배정 함수가 만료된 예약을 지울 수 있으므로 호출 전에 저장한다.
+			const bool bHadDistributionAssignment = CurrentMannequin->GetRoamingDistributionAssignment().bHasAssignment;
+			const bool bDistributionCompleted = bHadDistributionAssignment && Blackboard->GetValueAsBool(TEXT("RoamingSequenceCompleted"));
+			
+			FVector DistributionLocation;
+			
+			if (!bObservedByPlayerOrHelper &&
+				!bDistributionCompleted &&
+				IsValid(TrackingCoordinator) &&
+				TrackingCoordinator->TryGetOrAssignRoamingDistributionLocation(
+					*CurrentMannequin, Player->GetActorLocation(), DistributionLocation))
+			{
+				Blackboard->SetValueAsVector(TEXT("RoamingLocation"), DistributionLocation);
+				Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
+			}
+			else if (bHadDistributionAssignment)
+			{
+				CurrentMannequin->ClearRoamingDistributionAssignment();
+				Blackboard->ClearValue(TEXT("RoamingLocation"));
+				Blackboard->SetValueAsBool(TEXT("RoamingSequenceCompleted"), false);
+			}
+			
+			// 여기서 ApplyRoamingState()를 그대로 호출하는 이유
+			// 해당 함수는 추적 키를 정리한 뒤 유효한 RoamingLocation 이 있으면 그 위치를 그대로 유지한다.
+			// 따라서 분산 배정에 성공하면 새 위치를 사용하고, 배정에 실패하면 기존 일반 배회를 이어간다.
+			// 분산 배정이 끝났다면 옛 RoamingLocation 을 먼저 지웠기 때문에, 새 일반 배회 위치를 뽑게 된다.
+			// Complete Roaming Task 가 완료를 알린 경우에도 별도로 처리하기 때문에 BT 의 도착 판정이 먼저 끝나도 예약을 정리할 수 있게 된다.
+			ApplyRoamingState(*Blackboard, *CurrentMannequin);
+			break;
+		}
 	default:
 		ApplyRoamingState(*Blackboard, *CurrentMannequin);
 		break;

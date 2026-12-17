@@ -133,7 +133,7 @@ struct FMannequinRoamingDistributionSettings
 	float MaximumHeightDifference = 300.0f;
 	
 	// 첫 번째 유효한 목적지를 찾기까지 시도할 최대 후보 수
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "2"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI|Roaming Distribution", meta = (ClampMin = "1"))
 	int32 CandidateCount = 15;
 	
 	// 분산 목적지가 유효하게 유지되는 시간
