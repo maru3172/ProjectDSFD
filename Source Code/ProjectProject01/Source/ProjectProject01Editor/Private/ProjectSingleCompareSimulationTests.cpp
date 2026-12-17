@@ -506,7 +506,8 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 
 		// 뒤돌아보기(-SingleSimLookBack): 안 보이는 곳에서 움직이는(= 발소리가 나는) 마네킹이 15m 안에 있으면 그쪽을 1초 본다.
 		// 파트너 시야가 그 마네킹을 멈춰 두면 발소리가 없으므로 돌아볼 일이 줄어든다. 걷는 방향은 그대로다.
-		if (bLookBack && Now >= State->LookUntil && Now >= State->LookCooldownUntil)
+		// 발소리가 난 순간(LookDecisions)은 뒤를 보지 않는 봇도 같은 규칙(3초에 한 번)으로 센다. 실제로 돌아보는 것만 -SingleSimLookBack일 때다.
+		if (Now >= State->LookUntil && Now >= State->LookCooldownUntil)
 		{
 			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 			{
@@ -516,8 +517,11 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				{
 					continue;
 				}
-				State->LookYaw = Offset.Rotation().Yaw;
-				State->LookUntil = Now + 1.0;
+				if (bLookBack)
+				{
+					State->LookYaw = Offset.Rotation().Yaw;
+					State->LookUntil = Now + 1.0;
+				}
 				State->LookCooldownUntil = Now + 3.0;
 				++State->LookDecisions;
 				break;
