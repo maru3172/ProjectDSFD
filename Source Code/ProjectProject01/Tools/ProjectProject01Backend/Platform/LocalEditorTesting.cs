@@ -7,7 +7,9 @@ using System.Net;
 internal static class LocalEditorTesting
 {
     internal const string ClientHeader="X-ProjectProject01-Client";
-    private const string DefaultEditor=@"C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe";
+    // The engine named by ProjectDFSD.uproject (EngineAssociation), not a fixed version (12-17: was UE_5.8 after the 5.9 upgrade).
+    private static string DefaultEditor=>EosRuntimeBundle.InstalledEngineRoot() is { } engine
+        ?Path.Combine(engine,"Binaries","Win64","UnrealEditor-Cmd.exe"):"";
 
     internal static bool IsLocalEditorClient(HttpRequest request)=>
         request.HttpContext.Connection.RemoteIpAddress is { } ip&&IPAddress.IsLoopback(ip)&&

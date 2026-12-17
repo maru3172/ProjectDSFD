@@ -68,9 +68,15 @@ Set-UserAndProcessEnvironment 'PROJECTPROJECT01_EOS_VOICE_SERVER_CLIENT_ID' 'xyz
 Set-UserAndProcessEnvironment 'PROJECTPROJECT01_EOS_GAME_CLIENT_SECRET' $gameClientSecret
 Set-UserAndProcessEnvironment 'PROJECTPROJECT01_EOS_VOICE_SERVER_CLIENT_SECRET' $voiceServerSecret
 
+# The engine version lives only in ProjectDFSD.uproject (EngineAssociation); never write a version here (12-17: was UE_5.8).
+$engineVersion = $null
+$projectFile = Join-Path $PSScriptRoot '..\..\ProjectDFSD.uproject'
+if (Test-Path -LiteralPath $projectFile -PathType Leaf) {
+    $engineVersion = (Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json).EngineAssociation
+}
 $sdkCandidates = @(
     $env:PROJECTPROJECT01_EOS_SDK_PATH,
-    'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\EOSSDK-Win64-Shipping.dll'
+    $(if ($engineVersion) { "C:\Program Files\Epic Games\UE_$engineVersion\Engine\Binaries\Win64\EOSSDK-Win64-Shipping.dll" })
 )
 $sdkPath = $sdkCandidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
 if ($sdkPath) {
