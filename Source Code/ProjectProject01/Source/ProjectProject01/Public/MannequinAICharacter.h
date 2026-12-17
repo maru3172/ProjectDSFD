@@ -213,7 +213,7 @@ public:
 	void SetRoamingDistributionAssignment(const FMannequinRoamingDistributionAssignment& NewAssignment);
 	
 	// 시야 정지 중에는 분산 배정의 만료 시간을 멈춘다.
-	// ex) 15 초 배정에서 4 초 이동 후, 6 초가 정지하면, 시선을 뗀 뒤에도 11 초가 남게되는 것.
+	// ex) 15 초 배정에서 4 초 이동 후, 6 초 동안 정지하면, 시선을 뗀 뒤에도 11 초가 남게되는 것.
 	void SetRoamingDistributionPaused(bool bPaused, double CurrentTime);
 	
 	// 현재 저장된 분산 배회 목적지를 제거한다.
