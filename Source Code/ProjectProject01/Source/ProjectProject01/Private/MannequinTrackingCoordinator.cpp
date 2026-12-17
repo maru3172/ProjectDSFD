@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
+#include "NavigationData.h"
 
 #include "MannequinAICharacter.h"
 
@@ -207,6 +208,133 @@ bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AM
 	}
 
 	return true;
+}
+
+bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AMannequinAICharacter& CurrentMannequin, const FVector& DistributionCenter, FVector& OutLocation)
+{
+	UWorld* World = GetWorld();
+	if (!IsValid(World))
+	{
+		return false;
+	}
+	
+	const double CurrentTime = World->GetTimeSeconds();
+	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
+	
+	// 분산 기능을 사용할 수 없는 상태라면 기존 배정을 정리한다.
+	if (!Settings.bEnabled || !IsEligibleRoamingMannequin(CurrentMannequin, CurrentTime))
+	{
+		CurrentMannequin.ClearRoamingDistributionAssignment();
+		return false;
+	}
+	
+	const FVector StartLocation = CurrentMannequin.GetNavAgentLocation();
+	const FMannequinRoamingDistributionAssignment& ExistingAssignment = CurrentMannequin.GetRoamingDistributionAssignment();
+	
+	if (ExistingAssignment.bHasAssignment)
+	{
+		const double ArrivalRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.ArrivalRadius)));
+		
+		const bool bArrived = FVector::DistSquared(StartLocation, ExistingAssignment.TargetLocation) <= ArrivalRadiusSquared;
+		
+		if (!ExistingAssignment.IsActive(CurrentTime) || bArrived)
+		{
+			CurrentMannequin.ClearRoamingDistributionAssignment();
+			return false;
+		}
+		
+		OutLocation = ExistingAssignment.TargetLocation;
+		return true;
+	}
+	
+	if (!CurrentMannequin.CanRequestRoamingDistribution(CurrentTime))
+	{
+		return false;
+	}
+	
+	// 검사에 실패하더라도 다음 서비스 틱에서 바로 반복하지 않도록 기록한다.
+	CurrentMannequin.MarkRoamingDistributionEvaluation(CurrentTime);
+	
+	if (!IsRoamingCrowded(CurrentMannequin, CurrentTime))
+	{
+		return false;
+	}
+	
+	const double HalfExtentX = FMath::Max(0.0, Settings.DistributionAreaHalfExtent.X);
+	const double HalfExtentY = FMath::Max(0.0, Settings.DistributionAreaHalfExtent.Y);
+	
+	if (HalfExtentX <= 0.0 || HalfExtentY <= 0.0 || Settings.AssignmentLifetime <= 0.0f)
+	{
+		return false;
+	}
+	
+	UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(World);
+	
+	if (!IsValid(NavigationSystem))
+	{
+		return false;
+	}
+	
+	const ANavigationData* NavigationData = NavigationSystem->GetNavDataForProps(CurrentMannequin.GetNavAgentPropertiesRef(), StartLocation);
+	
+	if (!IsValid(NavigationData))
+	{
+		return false;
+	}
+	
+	const int32 SafeCandidateCount = FMath::Max(1, Settings.CandidateCount);
+	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
+	
+	for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
+	{
+		// X, Y 는 플레이어 주변에서 뽑고, Z 는 마네킹이 걷고 있는 높이를 기준으로 한다.
+		const FVector RandomLocation(
+			DistributionCenter.X + FMath::FRandRange(-HalfExtentX, HalfExtentX),
+			DistributionCenter.Y + FMath::FRandRange(-HalfExtentY, HalfExtentY),
+			StartLocation.Z
+			);
+		
+		FNavLocation NavigationLocation;
+		
+		if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
+		{
+			continue;
+		}
+		
+		const FVector& CandidateLocation = NavigationLocation.Location;
+		
+		// NavMesh 에 보정하면서 사각형 밖으로 밀려난 후보는 제외한다.
+		if (FMath::Abs(CandidateLocation.X - DistributionCenter.X) > HalfExtentX ||
+			FMath::Abs(CandidateLocation.Y - DistributionCenter.Y) > HalfExtentY)
+		{
+			continue;
+		}
+		
+		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
+		{
+			continue;
+		}
+		
+		FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, CandidateLocation);
+		
+		PathQuery.SetAllowPartialPaths(false);
+		
+		if (!NavigationSystem->TestPathSync(PathQuery))
+		{
+			continue;
+		}
+		
+		FMannequinRoamingDistributionAssignment NewAssignment;
+		NewAssignment.TargetLocation = CandidateLocation;
+		NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
+		
+		CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+		
+		OutLocation = CandidateLocation;
+		return true;
+	}
+	
+	return false;
 }
 
 void UMannequinTrackingCoordinator::RefreshTrackingInformation(float InformationLifetime)
