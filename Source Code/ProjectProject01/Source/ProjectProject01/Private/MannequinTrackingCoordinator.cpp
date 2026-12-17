@@ -56,6 +56,16 @@ void UMannequinTrackingCoordinator::GetMannequinsByTier(ETwoStageMannequinTier T
 	}
 }
 
+bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinAICharacter& Mannequin,double CurrentTime) const
+{
+	return 
+	Mannequin.GetTrackingTier() ==
+		ETwoStageMannequinTier::Roaming &&
+	!Mannequin.GetPlayerObservation().bDirectlyVisible &&
+	!Mannequin.IsObservedByPlayer() &&
+	!Mannequin.HasActiveTertiaryAssignment(CurrentTime);
+}
+
 void UMannequinTrackingCoordinator::RefreshTrackingInformation(float InformationLifetime)
 {
 	UWorld* World = GetWorld();
