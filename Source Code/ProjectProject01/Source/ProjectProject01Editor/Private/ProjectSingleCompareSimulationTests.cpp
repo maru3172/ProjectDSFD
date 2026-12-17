@@ -33,6 +33,7 @@
 //   -SingleSimWaypoints=4                     탈출구 전에 경유지 N곳을 거친다. 판 번호로 경로를 정해 두 조건이 같은 길을 걷는다
 //   -SingleSimLookBack                        봇이 "발소리"(안 보이는 곳에서 움직이는 15m 안 마네킹)를 들으면 1초 돌아본다
 //   -SingleSimDilation=4  -SingleSimLimit=600 시간 배속, 판당 게임 시간 상한(초)
+//   -SingleSimRuns=120                        조건마다 판 수(기본 30). 판 번호가 경로 시드라 1~30판은 이전 기록과 같은 경로다
 // 기록: 파트너 판은 Saved/PartnerMetrics/PartnerMetricsBot.csv(파트너가 씀), 추격 판은 ChaseMetricsBot.csv. 로그에 "[SingleSim]".
 IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectProject01.Simulation.SingleCompare",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -89,9 +90,12 @@ namespace SingleSim
 
 void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const
 {
+	int32 Runs = 30;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimRuns="), Runs);
+	Runs = FMath::Clamp(Runs, 1, 999);
 	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic")})
 	{
-		for (int32 Run = 1; Run <= 30; ++Run)
+		for (int32 Run = 1; Run <= Runs; ++Run)
 		{
 			const FString Name = FString::Printf(TEXT("%s.Run%02d"), Group, Run);
 			Names.Add(Name);
