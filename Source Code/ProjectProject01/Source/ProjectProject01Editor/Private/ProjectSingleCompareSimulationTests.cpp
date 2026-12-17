@@ -12,6 +12,7 @@
 #include "Engine/TriggerBox.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/WorldSettings.h"
@@ -23,10 +24,13 @@
 #include "Misc/Paths.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "UObject/UObjectIterator.h"
 
 // 제안서 비교 실험의 봇 판(이슈 #69). 싱글 맵에서 봇이 플레이어를 몰고 탈출구까지 걷는다. 정규 테스트가 아니며 필요할 때만 실행한다.
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Partner   파트너: 반응형 vs 단순 동행
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase     마네킹 추격: 맵의 AI(연쇄형) vs 기본형
+//   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase.Basic+ProjectProject01.Simulation.SingleCompare.Chase.TwoStage
+//                                                                           마네킹 추격: 기존 A*(BP_MannequinAIController) vs TwoStage(12-18)
 // 실행 인자
 //   -SingleSimMap=ShutterGeneratorTestLevel   맵(기본 LevelTest01)
 //   -SingleSimExitFrom=LevelTest01            그 맵의 탈출구를 같은 좌표로 이번 PIE 복사본에만 넣는다(저장된 맵은 그대로)
@@ -93,7 +97,7 @@ void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArra
 	int32 Runs = 30;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimRuns="), Runs);
 	Runs = FMath::Clamp(Runs, 1, 999);
-	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic")})
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage")})
 	{
 		for (int32 Run = 1; Run <= Runs; ++Run)
 		{
@@ -113,6 +117,9 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	}
 	const bool bChase = Parameter.StartsWith(TEXT("Chase."));
 	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic"));
+	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 A*(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
+	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage"));
+	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : TEXT("Chain");
 	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
 	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
 	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
@@ -215,13 +222,24 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		double ClumpSec = 0.0;
 		double SurroundSum = 0.0;
 		int32 SurroundSamples = 0;
+		// 추격 참여: 판 동안 플레이어 15m 안(같은 층)에 들어온 서로 다른 마네킹. 군집: 움직이는 마네킹 3마리 이상이 10m 안에 모인 시간(맵 전체).
+		TSet<uint32> Engaged;
+		double CrowdSec = 0.0;
+		// 진단(12-18, 본 측정 뒤 추가): TwoStage 단계별 군집. 분산 배회가 다루는 "배회(0차) · 시선 밖" 마네킹끼리의 군집과
+		// 수색(3차) 마네킹끼리의 군집을 나눈다. 단계별 평균 마리 수와 분산 배정이 새로 생긴 횟수도 센다. A*는 단계를 쓰지 않아 모두 0차로 읽힌다.
+		double RoamCrowdSec = 0.0;
+		double SearchCrowdSec = 0.0;
+		double TierSum[4] = {0.0, 0.0, 0.0, 0.0};
+		int32 TierSamples = 0;
+		int32 DistributionAssignments = 0;
+		TMap<uint32, bool> LastDistributionAssigned;
 	};
 	const auto State = MakeShared<FState>();
 	State->WallStart = FPlatformTime::Seconds();
 	const double Deadline = State->WallStart + 120.0 + LimitSeconds / Dilation;
 
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, Mode, Dilation, LimitSeconds, Parameter,
-		MapName, bChase, bBasicChase, Seed, WaypointCount, bLookBack, bRearOnly]()
+		MapName, bChase, bBasicChase, bTwoStage, ChaseVariant, Seed, WaypointCount, bLookBack, bRearOnly]()
 	{
 		auto End = [this]()
 		{
@@ -243,31 +261,35 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			return (Player->HasSinglePlayerResult() || Player->IsGameOver()) ? TEXT("Caught") : TEXT("Timeout");
 		};
 		// 판 하나를 로그와 CSV로 남긴다. 파트너 판의 지표 CSV는 파트너가 쓰고, 여기서는 경로 · 돌아보기 · 추격 지표를 남긴다.
-		auto Finish = [State, Parameter, MapName, bChase, Mode, WaypointCount, bRearOnly](const TCHAR* Result, const double Now)
+		auto Finish = [State, Parameter, MapName, bChase, ChaseVariant, Mode, WaypointCount, bRearOnly](const TCHAR* Result, const double Now)
 		{
 			const double Duration = Now - State->StartTime;
 			const double Surround = State->SurroundSamples > 0 ? State->SurroundSum / State->SurroundSamples : 0.0;
+			auto TierMean = [&State](const int32 Index) { return State->TierSamples > 0 ? State->TierSum[Index] / State->TierSamples : 0.0; };
 			const FHelperPartnerMetrics& Metrics = State->LastMetrics;
 			const double CoverPct = Metrics.GetBlindThreatSeconds() > 0.0
 				? 100.0 * Metrics.GetCoveredSeconds() / Metrics.GetBlindThreatSeconds() : 0.0;
 			UE_LOG(LogTemp, Display,
 				TEXT("[SingleSim] Run=%s Kind=%s Variant=%s AI=%s Result=%s Duration=%.0f Route=%.0f Catches=%d FirstCatch=%.1f ")
-				TEXT("Pressure=%.1f Clump=%.1f Surround=%.2f LookDecisions=%d LookBacks=%d CoverPct=%.1f Separations=%d PartnerGone=%.1f"),
+				TEXT("Pressure=%.1f Clump=%.1f Surround=%.2f LookDecisions=%d LookBacks=%d CoverPct=%.1f Separations=%d PartnerGone=%.1f ")
+				TEXT("Engaged=%d Crowd=%.1f RoamCrowd=%.1f SearchCrowd=%.1f Tiers=%.1f/%.1f/%.1f/%.1f DistAssign=%d"),
 				*Parameter, bChase ? TEXT("Chase") : TEXT("Partner"),
-				bChase ? (Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain")) : bRearOnly ? TEXT("RearOnly") : FHelperPartnerMetrics::ModeName(Mode),
+				bChase ? *ChaseVariant : bRearOnly ? TEXT("RearOnly") : FHelperPartnerMetrics::ModeName(Mode),
 				*State->ChaseAI, Result, Duration, State->RouteLength, State->Catches, State->FirstCatchSec, State->PressureSec,
 				State->ClumpSec, Surround, State->LookDecisions, Metrics.GetLookBackCount(), CoverPct, Metrics.GetSeparationCount(),
-				State->PartnerGoneSec);
+				State->PartnerGoneSec, State->Engaged.Num(), State->CrowdSec, State->RoamCrowdSec, State->SearchCrowdSec,
+				TierMean(0), TierMean(1), TierMean(2), TierMean(3), State->DistributionAssignments);
 			if (bChase)
 			{
-				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBot.csv"),
+				// 12-18 열 두 개(추격 참여 · 군집)를 더해 파일 이름을 바꿨다. 옛 파일(ChaseMetricsBot.csv)과 열이 섞이지 않게 한다.
+				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBotV2.csv"),
 					TEXT("Timestamp,Map,Variant,ControllerClass,Run,Waypoints,RouteLength,DurationSec,Result,Catches,FirstCatchSec,")
-					TEXT("PressureSec,ClumpSec,SurroundSectorsMean,LookDecisions"),
-					FString::Printf(TEXT("%s,%s,%s,%s,%s,%d,%.0f,%.1f,%s,%d,%.1f,%.1f,%.1f,%.2f,%d"),
+					TEXT("PressureSec,ClumpSec,SurroundSectorsMean,LookDecisions,EngagedMannequins,CrowdSec"),
+					FString::Printf(TEXT("%s,%s,%s,%s,%s,%d,%.0f,%.1f,%s,%d,%.1f,%.1f,%.1f,%.2f,%d,%d,%.1f"),
 						*FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M:%S")), *MapName,
-						Parameter.StartsWith(TEXT("Chase.Basic")) ? TEXT("Basic") : TEXT("Chain"), *State->ChaseAI.Replace(TEXT(","), TEXT(" ")),
+						*ChaseVariant, *State->ChaseAI.Replace(TEXT(","), TEXT(" ")),
 						*Parameter, WaypointCount, State->RouteLength, Duration, Result, State->Catches, State->FirstCatchSec,
-						State->PressureSec, State->ClumpSec, Surround, State->LookDecisions));
+						State->PressureSec, State->ClumpSec, Surround, State->LookDecisions, State->Engaged.Num(), State->CrowdSec));
 			}
 		};
 
@@ -327,21 +349,105 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			State->RouteLength += LastLeg && LastLeg->IsValid() ? LastLeg->GetPathLength() : 0.0;
 			State->Route.Add(Goal);
 
-			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형으로 바꿔 끼운다(Basic).
+			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형 A*(Basic) · TwoStage로 바꿔 끼운다.
 			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
 			TMap<FString, int32> ControllerCounts;
-			UClass* BasicController = bBasicChase
-				? LoadClass<AController>(nullptr, TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C"))
+			const TCHAR* SwapPath = bBasicChase ? TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C")
+				: bTwoStage ? TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAIController_TwoStage.BP_MannequinAIController_TwoStage_C")
 				: nullptr;
-			if (bBasicChase && !BasicController)
+			UClass* BasicController = SwapPath ? LoadClass<AController>(nullptr, SwapPath) : nullptr;
+			if (SwapPath && !BasicController)
 			{
-				AddError(TEXT("Basic mannequin AI controller class is missing"));
+				AddError(FString::Printf(TEXT("Mannequin AI controller class is missing: %s"), SwapPath));
 				End();
 				return true;
+			}
+			// 몸 설정 차이(12-18): 셔터 맵 마네킹 몸과 팀원이 확정한 TwoStage 몸(BP_MannequinAICharacter_TwoStage)에서 값이 다른 설정을 판마다 로그로 남긴다.
+			// TwoStage 조건에는 TwoStage 몸의 분산 배회 설정(RoamingDistributionSettings, PR #86)을 그대로 넣는다. 속성이 없으면 건너뛴다.
+			UClass* TwoStageBody = bChase
+				? LoadClass<AMannequinAICharacter>(nullptr, TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAICharacter_TwoStage.BP_MannequinAICharacter_TwoStage_C"))
+				: nullptr;
+			const AMannequinAICharacter* TwoStageDefaults = TwoStageBody ? GetDefault<AMannequinAICharacter>(TwoStageBody) : nullptr;
+			FProperty* RoamingSettings = AMannequinAICharacter::StaticClass()->FindPropertyByName(TEXT("RoamingDistributionSettings"));
+			bool bBodyDiffLogged = false;
+			// Service.* 수치 시험: TwoStage 행동 트리를 먼저 불러온 뒤, 메모리에 올라온 서비스 노드의 값만 이번 실행 동안 바꾼다(저장하지 않음).
+			FString ServiceOverrides;
+			if (bTwoStage && FParse::Value(FCommandLine::Get(), TEXT("TwoStageSet="), ServiceOverrides, false))
+			{
+				LoadObject<UObject>(nullptr, TEXT("/Game/MyProject/AI/BT_MannequinAIBehavior_TwoStage.BT_MannequinAIBehavior_TwoStage"));
+				UClass* ServiceClass = LoadClass<UObject>(nullptr, TEXT("/Script/ProjectProject01.BTService_TwoStageMannequinChase"));
+				TArray<FString> Pairs, Applied;
+				ServiceOverrides.ParseIntoArray(Pairs, TEXT(";"));
+				for (TObjectIterator<UObject> Node; Node && ServiceClass; ++Node)
+				{
+					if (!Node->IsA(ServiceClass)) continue;
+					for (const FString& Pair : Pairs)
+					{
+						FString Key, Value;
+						if (!Pair.Split(TEXT("="), &Key, &Value) || !Key.StartsWith(TEXT("Service."))) continue;
+						if (FProperty* Field = ServiceClass->FindPropertyByName(FName(*Key.RightChop(8))))
+						{
+							Field->ImportText_InContainer(*Value, *Node, *Node, PPF_None);
+							Applied.AddUnique(Key + TEXT("=") + Value);
+						}
+					}
+				}
+				UE_LOG(LogTemp, Display, TEXT("[SingleSim] TwoStageSet requested=%s appliedService=%s"), *ServiceOverrides, *FString::Join(Applied, TEXT(";")));
 			}
 			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 			{
 				AMannequinAICharacter* Mannequin = *It;
+				if (TwoStageDefaults && !bBodyDiffLogged)
+				{
+					bBodyDiffLogged = true;
+					TArray<FString> Diffs;
+					auto Compare = [&Diffs](const FString& Name, const FString& Map, const FString& Two)
+					{
+						if (Map != Two) Diffs.Add(FString::Printf(TEXT("%s: map=%s twostage=%s"), *Name, *Map, *Two));
+					};
+					for (TFieldIterator<FProperty> Property(AMannequinAICharacter::StaticClass()); Property; ++Property)
+					{
+						if (!Property->HasAnyPropertyFlags(CPF_Edit) || !Property->GetOwnerClass()->IsChildOf(AMannequinAICharacter::StaticClass())) continue;
+						FString MapValue, TwoValue;
+						Property->ExportText_InContainer(0, MapValue, Mannequin, nullptr, nullptr, PPF_None);
+						Property->ExportText_InContainer(0, TwoValue, TwoStageDefaults, nullptr, nullptr, PPF_None);
+						Compare(Property->GetName(), MapValue, TwoValue);
+					}
+					Compare(TEXT("AIControllerClass"), GetNameSafe(Mannequin->AIControllerClass.Get()), GetNameSafe(TwoStageDefaults->AIControllerClass.Get()));
+					if (const UCharacterMovementComponent* MapMove = Mannequin->GetCharacterMovement())
+					{
+						if (const UCharacterMovementComponent* TwoMove = TwoStageDefaults->GetCharacterMovement())
+						{
+							Compare(TEXT("MaxWalkSpeed"), FString::SanitizeFloat(MapMove->MaxWalkSpeed), FString::SanitizeFloat(TwoMove->MaxWalkSpeed));
+							Compare(TEXT("MaxAcceleration"), FString::SanitizeFloat(MapMove->MaxAcceleration), FString::SanitizeFloat(TwoMove->MaxAcceleration));
+						}
+					}
+					UE_LOG(LogTemp, Display, TEXT("[SingleSim] BodyDiff map=%s twostage=%s roamingSettings=%s differences=%d %s"),
+						*Mannequin->GetClass()->GetName(), *TwoStageBody->GetName(), RoamingSettings ? TEXT("found") : TEXT("missing"),
+						Diffs.Num(), *FString::Join(Diffs, TEXT(" | ")));
+				}
+				if (bTwoStage && TwoStageDefaults && RoamingSettings)
+				{
+					RoamingSettings->CopyCompleteValue_InContainer(Mannequin, TwoStageDefaults);
+					// 수치 시험(12-18): -TwoStageSet="Roam.CrowdThreshold=4;Service.MaximumTertiaryMannequinCount=2" 처럼 이번 PIE 월드에서만 덮어쓴다.
+					// Roam.* 는 마네킹의 RoamingDistributionSettings 항목, Service.* 는 TwoStage 행동 트리 서비스의 편집 가능한 수치다. 에셋 · 코드는 그대로다.
+					FString Overrides;
+					if (FParse::Value(FCommandLine::Get(), TEXT("TwoStageSet="), Overrides, false))
+					{
+						const FStructProperty* RoamStruct = CastField<FStructProperty>(RoamingSettings);
+						TArray<FString> Pairs;
+						Overrides.ParseIntoArray(Pairs, TEXT(";"));
+						for (const FString& Pair : Pairs)
+						{
+							FString Key, Value;
+							if (!Pair.Split(TEXT("="), &Key, &Value) || !Key.StartsWith(TEXT("Roam.")) || !RoamStruct) continue;
+							if (FProperty* Field = RoamStruct->Struct->FindPropertyByName(FName(*Key.RightChop(5))))
+							{
+								Field->ImportText_InContainer(*Value, RoamStruct->ContainerPtrToValuePtr<void>(Mannequin), nullptr, PPF_None);
+							}
+						}
+					}
+				}
 				AController* Old = Mannequin->GetController();
 				ControllerCounts.FindOrAdd(Old ? Old->GetClass()->GetName() : FString(TEXT("None")))++;
 				if (!BasicController || (Old && Old->IsA(BasicController))) continue;
@@ -359,7 +465,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			}
 			TArray<FString> Parts;
 			for (const TPair<FString, int32>& Pair : ControllerCounts) Parts.Add(FString::Printf(TEXT("%s x%d"), *Pair.Key, Pair.Value));
-			State->ChaseAI = BasicController ? FString(TEXT("BP_MannequinAIController (from ")) + FString::Join(Parts, TEXT(" ")) + TEXT(")")
+			State->ChaseAI = BasicController ? BasicController->GetName() + TEXT(" (from ") + FString::Join(Parts, TEXT(" ")) + TEXT(")")
 				: FString::Join(Parts, TEXT(" "));
 
 			// 모드를 먼저 정한 뒤 기록을 켠다(기록 시작 뒤 바꾸면 "판 중 전환"으로 남는다). 추격 판은 파트너 CSV를 쓰지 않는다.
@@ -436,15 +542,29 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			bool bPressure = false;
 			uint8 Sectors = 0;
 			TArray<FVector> Moving;
+			TArray<FVector> MovingAnywhere;
+			TArray<FVector> RoamingUnseen;
+			TArray<FVector> Searching;
+			int32 TierCount[4] = {0, 0, 0, 0};
 			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 			{
+				const bool bMoving = It->GetVelocity().SizeSquared2D() > FMath::Square(50.0);
+				if (bMoving) MovingAnywhere.Add(It->GetActorLocation());
+				const ETwoStageMannequinTier Tier = It->GetTrackingTier();
+				++TierCount[FMath::Clamp(static_cast<int32>(Tier), 0, 3)];
+				if (Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer()) RoamingUnseen.Add(It->GetActorLocation());
+				if (Tier == ETwoStageMannequinTier::Tertiary) Searching.Add(It->GetActorLocation());
+				const bool bAssigned = It->HasActiveRoamingDistributionAssignment(World->GetTimeSeconds());
+				bool& bWasAssigned = State->LastDistributionAssigned.FindOrAdd(It->GetUniqueID());
+				if (bAssigned && !bWasAssigned) ++State->DistributionAssignments;
+				bWasAssigned = bAssigned;
 				const FVector Offset = It->GetActorLocation() - Here;
 				if (FMath::Abs(Offset.Z) > 300.0) continue;
 				const double Distance = Offset.Size2D();
-				const bool bMoving = It->GetVelocity().SizeSquared2D() > FMath::Square(50.0);
 				if (bMoving && Distance < 1000.0) bPressure = true;
 				if (Distance < 1500.0)
 				{
+					State->Engaged.Add(It->GetUniqueID());
 					const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)) + 180.0;
 					Sectors |= static_cast<uint8>(1u << FMath::Clamp(static_cast<int32>(Yaw / 90.0), 0, 3));
 				}
@@ -458,8 +578,37 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					bClump = FVector::Dist2D(Moving[A], Moving[B]) < 250.0;
 				}
 			}
+			// 군집: TwoStage가 분산을 시작하는 기준(10m 안에 자신 포함 3마리, 같은 층)과 같은 기준으로 맵 전체의 움직이는 마네킹을 본다.
+			bool bCrowd = false;
+			for (int32 A = 0; A < MovingAnywhere.Num() && !bCrowd; ++A)
+			{
+				int32 Near = 0;
+				for (const FVector& Other : MovingAnywhere)
+				{
+					if (FVector::Dist2D(MovingAnywhere[A], Other) < 1000.0 && FMath::Abs(MovingAnywhere[A].Z - Other.Z) <= 300.0) ++Near;
+				}
+				bCrowd = Near >= 3;
+			}
 			if (bPressure) State->PressureSec += Dt;
 			if (bClump) State->ClumpSec += Dt;
+			if (bCrowd) State->CrowdSec += Dt;
+			auto HasGroupOfThree = [](const TArray<FVector>& Points)
+			{
+				for (const FVector& A : Points)
+				{
+					int32 Near = 0;
+					for (const FVector& B : Points)
+					{
+						if (FVector::Dist2D(A, B) < 1000.0 && FMath::Abs(A.Z - B.Z) <= 300.0) ++Near;
+					}
+					if (Near >= 3) return true;
+				}
+				return false;
+			};
+			if (HasGroupOfThree(RoamingUnseen)) State->RoamCrowdSec += Dt;
+			if (HasGroupOfThree(Searching)) State->SearchCrowdSec += Dt;
+			for (int32 Index = 0; Index < 4; ++Index) State->TierSum[Index] += TierCount[Index];
+			++State->TierSamples;
 			if (Sectors != 0)
 			{
 				State->SurroundSum += FMath::CountBits(Sectors);
