@@ -33,9 +33,9 @@
 - 싱글 모드(연습 게임 모드를 쓰는 맵)에서 한다. 파트너가 자동으로 나온다.
 - 기록 파일 위치:
   - 에디터: `Source Code/ProjectProject01/Saved/PartnerMetrics/PartnerMetrics.csv`
-  - 패키지 빌드: 게임 폴더가 아니라 **사용자 폴더** `%LOCALAPPDATA%\ProjectDFSD\Saved\PartnerMetrics\PartnerMetrics.csv` (탐색기 주소창에 `%LOCALAPPDATA%\ProjectDFSD\Saved`를 붙여 넣으면 열림). 2026-12-17 Shipping 패키지로 확인: 설정 · 세이브 · 크래시 기록이 이 폴더에 생긴다.
+  - 패키지 빌드: 게임 폴더가 아니라 **사용자 폴더** `%LOCALAPPDATA%\ProjectDFSD\Saved\PartnerMetrics\PartnerMetrics.csv` (탐색기 주소창에 `%LOCALAPPDATA%\ProjectDFSD\Saved`를 붙여 넣으면 열림). 2026-12-17 패키지로 확인: Shipping은 설정 · 세이브 · 크래시 기록을 이 폴더에 쓰고, 같은 규칙으로 실행한 패키지에서 CSV 한 줄이 실제로 여기 써졌다.
   - 에디터 · 개발 빌드는 로그에서 `Partner metrics saved to`를 검색해도 된다. Shipping 패키지는 로그를 남기지 않는다.
-  - 패키지 게임은 실행 인자로 맵을 지정해도 타이틀에서 시작한다. 플레이테스트는 타이틀 → 싱글로 들어간다(`-PartnerMode`는 그대로 적용).
+  - Shipping 패키지는 실행 인자로 맵을 지정해도 타이틀에서 시작한다(엔진 규칙: Shipping은 명령줄 맵을 무시). 플레이테스트는 타이틀 → 싱글로 들어간다(`-PartnerMode`는 그대로 적용).
 - 한 판에 한 줄이 쌓인다. 파일을 지우지 말고 테스트가 끝난 뒤 통째로 복사해 둔다.
 
 **조건 정하기 (참가자에게 숨김)**
