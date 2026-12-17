@@ -56,14 +56,157 @@ void UMannequinTrackingCoordinator::GetMannequinsByTier(ETwoStageMannequinTier T
 	}
 }
 
-bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinAICharacter& Mannequin,double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinAICharacter& Mannequin, double CurrentTime) const
 {
-	return 
-	Mannequin.GetTrackingTier() ==
-		ETwoStageMannequinTier::Roaming &&
-	!Mannequin.GetPlayerObservation().bDirectlyVisible &&
-	!Mannequin.IsObservedByPlayer() &&
-	!Mannequin.HasActiveTertiaryAssignment(CurrentTime);
+	return
+		Mannequin.GetTrackingTier() == ETwoStageMannequinTier::Roaming &&
+		!Mannequin.GetPlayerObservation().bDirectlyVisible &&
+		!Mannequin.IsObservedByPlayer() &&
+		!Mannequin.HasActiveTertiaryAssignment(CurrentTime);
+}
+
+bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin, double CurrentTime) const
+{
+	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
+
+	if (!Settings.bEnabled)
+	{
+		return false;
+	}
+
+	if (!IsEligibleRoamingMannequin(CurrentMannequin, CurrentTime) ||
+		CurrentMannequin.HasActiveRoamingDistributionAssignment(CurrentTime))
+	{
+		return false;
+	}
+
+	const int32 SafeCrowdThreshold = FMath::Max(2, Settings.CrowdThreshold);
+
+	const double SafeCrowdDetectionRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.CrowdDetectionRadius)));
+
+	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
+
+	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
+
+	// 현재 마네킹을 포함하여 군집 수를 계산한다.
+	int32 NearbyRoamingMannequinCount = 1;
+
+	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+	{
+		const AMannequinAICharacter* Mannequin = MannequinPointer.Get();
+
+		if (!IsValid(Mannequin) || Mannequin == &CurrentMannequin)
+		{
+			continue;
+		}
+
+		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime) ||
+			Mannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+		{
+			continue;
+		}
+
+		const FVector OtherLocation = Mannequin->GetActorLocation();
+
+		const double HeightDifference = FMath::Abs(CurrentLocation.Z - OtherLocation.Z);
+
+		if (HeightDifference > SafeMaximumHeightDifference)
+		{
+			continue;
+		}
+
+		const double DistanceSquared = FVector::DistSquared2D(CurrentLocation, OtherLocation);
+
+		if (DistanceSquared > SafeCrowdDetectionRadiusSquared)
+		{
+			continue;
+		}
+
+		++NearbyRoamingMannequinCount;
+
+		if (NearbyRoamingMannequinCount >= SafeCrowdThreshold)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
+{
+	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
+
+	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
+
+	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
+
+	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
+
+	const double CandidateHeightDifference = FMath::Abs(CandidateLocation.Z - CurrentLocation.Z);
+
+	// 다른 층의 후보는 사용하지 않는다.
+	if (CandidateHeightDifference > SafeMaximumHeightDifference)
+	{
+		return false;
+	}
+
+	// 현재 위치와 지나치게 가까운 후보는 분산 효과가 없으므로 제외한다.
+	const double DistanceFromCurrentSquared = FVector::DistSquared2D(CandidateLocation, CurrentLocation);
+
+	if (DistanceFromCurrentSquared < SafeMinimumSeparationDistanceSquared)
+	{
+		return false;
+	}
+
+	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+	{
+		const AMannequinAICharacter* OtherMannequin = MannequinPointer.Get();
+
+		if (!IsValid(OtherMannequin) || OtherMannequin == &CurrentMannequin)
+		{
+			continue;
+		}
+
+		const FVector OtherLocation = OtherMannequin->GetActorLocation();
+
+		const double OtherHeightDifference = FMath::Abs(CandidateLocation.Z - OtherLocation.Z);
+
+		if (OtherHeightDifference <= SafeMaximumHeightDifference)
+		{
+			const double DistanceFromOtherSquared = FVector::DistSquared2D(CandidateLocation, OtherLocation);
+
+			// 다른 마네킹의 현재 위치와 가까우면 제외한다.
+			if (DistanceFromOtherSquared < SafeMinimumSeparationDistanceSquared)
+			{
+				return false;
+			}
+		}
+
+		if (!OtherMannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+		{
+			continue;
+		}
+
+		const FVector& OtherAssignedLocation = OtherMannequin->GetRoamingDistributionAssignment().TargetLocation;
+
+		const double AssignmentHeightDifference = FMath::Abs(CandidateLocation.Z - OtherAssignedLocation.Z);
+
+		if (AssignmentHeightDifference > SafeMaximumHeightDifference)
+		{
+			continue;
+		}
+
+		const double DistanceFromAssignmentSquared = FVector::DistSquared2D(CandidateLocation, OtherAssignedLocation);
+
+		// 다른 마네킹이 이동 중인 예약 목적지와 가까우면 제외한다.
+		if (DistanceFromAssignmentSquared < SafeMinimumSeparationDistanceSquared)
+		{
+			return false;
+		}
+	}
+
+	return true;
 }
 
 void UMannequinTrackingCoordinator::RefreshTrackingInformation(float InformationLifetime)
