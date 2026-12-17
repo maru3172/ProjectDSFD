@@ -388,6 +388,9 @@ bool FProjectReactiveLightRenderTest::RunTest(const FString&)
 #endif
 
 #if WITH_DEV_AUTOMATION_TESTS
+// This block also builds in non-editor Development games, where the includes above (inside WITH_EDITOR) are skipped.
+#include "Misc/AutomationTest.h"
+#include "ProjectLightVariation.h"
 // Each placed light gets its own brightness (72-100 %), the same for every player; menus keep theirs.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectLightVariationTest, "ProjectProject01.ReactiveLight.BrightnessVariation", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FProjectLightVariationTest::RunTest(const FString&)
