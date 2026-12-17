@@ -722,31 +722,19 @@ void AMannequinAICharacter::SetRoamingDistributionAssignment(const FMannequinRoa
 	RoamingDistributionAssignment.bHasAssignment = true;
 }
 
-void AMannequinAICharacter::ClearRoamingDistributionAssignment(double ReleaseTime)
+void AMannequinAICharacter::ClearRoamingDistributionAssignment()
 {
-	if (RoamingDistributionAssignment.bHasAssignment)
-	{
-		LastRoamingDistributionReleaseTime = ReleaseTime;
-	}
-	
 	RoamingDistributionAssignment = FMannequinRoamingDistributionAssignment();
 }
 
 bool AMannequinAICharacter::CanRequestRoamingDistribution(double CurrentTime) const
 {
-	const float SafeCooldown = FMath::Max(0.0f, RoamingDistributionSettings.Cooldown);
 	const float SafeEvaluationInterval = FMath::Max(0.0f, RoamingDistributionSettings.EvaluationInterval);
-	const bool bCooldownFisnished = 
-		LastRoamingDistributionReleaseTime < 0.0 ||
-		CurrentTime - LastRoamingDistributionReleaseTime >=
-			static_cast<double>(SafeCooldown);
-			
-	const bool bEvaluationIntervalFinished = 
+
+	return
 		LastRoamingDistributionEvaluationTime < 0.0 ||
 		CurrentTime - LastRoamingDistributionEvaluationTime >=
 			static_cast<double>(SafeEvaluationInterval);
-	
-	return bCooldownFisnished && bEvaluationIntervalFinished;
 }
 
 void AMannequinAICharacter::MarkRoamingDistributionEvaluation(double EvaluationTime)

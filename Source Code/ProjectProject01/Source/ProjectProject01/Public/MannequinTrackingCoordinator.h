@@ -31,15 +31,11 @@ public:
 	
 	// 혼잡한 0 차 마네킹에게 분산 배회 목적지를 반환하거나 새로 배정한다.
 	bool TryGetOrAssignRoamingDistributionLocation(
-		AMannequinAICharacter& CurrnetMannequin,
+		AMannequinAICharacter& CurrentMannequin,
+		const FVector& DistributionCenter,
 		FVector& OutLocation
 		);
 	
-	// 지정한 마네킹의 분산 배회 예약을 해제한다.
-	void ReleaseRoamingDistributionAssignment(
-		AMannequinAICharacter& CurrentMannequin
-		);
-
 	// 등록된 마네킹들의 현재 관측 정보를 중앙 상태에 반영한다.
 	void RefreshTrackingInformation(
 		float InformationLifetime
@@ -152,13 +148,6 @@ private:
 		double CurrentTime
 		) const;
 	
-	// 후보와 가장 가까운 마네킹 또는 예약 목적지까지의 거리를 계산한다.
-	double CalculateRoamingDistributionCandidateScore(
-		const AMannequinAICharacter& CurrentMannequin,
-		const FVector& CandidateLocation,
-		double CurrentTime
-		) const;
-
 	// 후보 위치에서 지정한 2 차 단서 그룹을 설명할 수 있는지 검사한다.
 	bool DoesCandidateExplainSecondaryGroup(
 		const FVector& CandidateLocation,

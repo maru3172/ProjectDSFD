@@ -213,7 +213,7 @@ public:
 	void SetRoamingDistributionAssignment(const FMannequinRoamingDistributionAssignment& NewAssignment);
 	
 	// 현재 저장된 분산 배회 목적지를 제거한다.
-	void ClearRoamingDistributionAssignment(double ReleaseTime);
+	void ClearRoamingDistributionAssignment();
 	
 	// 현재 사용할 수 있는 분산 배회 목적지가 있는지 반환한다.
 	bool HasActiveRoamingDistributionAssignment(double CurrentTime) const
@@ -469,9 +469,6 @@ private:
 	// 현재 중앙 시스템으로부터 받은 분산 배회 목적지
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "AI|Roaming Distribution")
 	FMannequinRoamingDistributionAssignment RoamingDistributionAssignment;
-	
-	// 분산 목적지가 마지막으로 완료되거나 해제된 월드 시각
-	double LastRoamingDistributionReleaseTime = -1.0;
 	
 	// 분산 후보 생성을 마지막으로 시도한 월드 시각
 	double LastRoamingDistributionEvaluationTime = -1.0;
