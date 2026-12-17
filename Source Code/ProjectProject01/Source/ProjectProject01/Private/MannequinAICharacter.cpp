@@ -722,6 +722,32 @@ void AMannequinAICharacter::SetRoamingDistributionAssignment(const FMannequinRoa
 	RoamingDistributionAssignment.bHasAssignment = true;
 }
 
+void AMannequinAICharacter::SetRoamingDistributionPaused(bool bPaused, double CurrentTime)
+{
+	if (!RoamingDistributionAssignment.bHasAssignment)
+	{
+		return;
+	}
+	
+	if (bPaused)
+	{
+		if (RoamingDistributionAssignment.PauseStartTime < 0.0 && RoamingDistributionAssignment.IsActive(CurrentTime))
+		{
+			RoamingDistributionAssignment.PauseStartTime = CurrentTime;
+		}
+		
+		return;
+	}
+	
+	if (RoamingDistributionAssignment.PauseStartTime >= 0.0)
+	{
+		const double PauseDuration = FMath::Max(0.0, CurrentTime - RoamingDistributionAssignment.PauseStartTime);
+		
+		RoamingDistributionAssignment.ExpirationTime += PauseDuration;
+		RoamingDistributionAssignment.PauseStartTime = -1.0;
+	}
+}
+
 void AMannequinAICharacter::ClearRoamingDistributionAssignment()
 {
 	RoamingDistributionAssignment = FMannequinRoamingDistributionAssignment();
