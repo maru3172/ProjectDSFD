@@ -992,29 +992,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
 {
     using namespace ProjectBots;
     auto* Pawn=Cast<AProjectMatchBotCharacter>(PC->GetPawn());if(!Pawn)return;
-    // Balance diagnostics (grep "[BotCaught]"), 2026-12-05: "[BotCatch]" only sees catches by the body the mannequin bot
-    // drives; AI-driven bodies catch through MannequinAICharacter and were missed (122 of 252 S5 catches logged). This
-    // fires once for every caught survivor, whoever caught it, from the survivor's last known state. Diagnostics only.
-    if(const auto State=PC->GetSurvivorState();State==EMultiplayTestSurvivorState::Eliminated||(Pawn->IsGameOver()&&State==EMultiplayTestSurvivorState::Active))
-        if(auto* Dead=Brains.Find(Pawn);Dead&&!Dead->CaughtLogged)
-        {
-            Dead->CaughtLogged=true;
-            auto* CaughtWorld=Mode()->GetWorld();const FVector At=Pawn->GetActorLocation();
-            const AMannequinAICharacter* Catcher=nullptr;float CatcherDist=MAX_flt;int32 Near5=0;
-            for(TActorIterator<AMannequinAICharacter> It(CaughtWorld);It;++It)
-            {const float D=FVector::Dist2D(It->GetActorLocation(),At);if(D<500.f)++Near5;if(D<CatcherDist){CatcherDist=D;Catcher=*It;}}
-            const auto* Known=Catcher?Dead->Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==Catcher;}):nullptr;
-            const auto* Tracked=Cast<AMannequinAICharacter>(Dead->Target.Get());
-            const double CaughtNow=CaughtWorld->GetTimeSeconds();
-            float PartnerDist=-1.f;int32 PartnerOut=-1;
-            for(const auto& Pair:Brains)if(const AActor* Other=Pair.Key.Get();Other&&Other!=Pawn&&Other->GetClass()==Pawn->GetClass())
-            {PartnerDist=FVector::Dist2D(Other->GetActorLocation(),At)/100.f;if(const auto* Partner=Cast<APlayerCharacter>(Other))PartnerOut=Partner->IsGameOver()?1:0;break;}
-            UE_LOG(LogTemp,Display,TEXT("[BotCaught] Survivor=%s Seconds=%.0f CatcherDist=%.1f CatcherPlayer=%d CatcherKnown=%d CatcherSeenAgo=%.1f CatcherInFront=%.2f BodiesWithin5m=%d Threats=%d Disciplined=%d LookingAway=%d WatchFor=%.1f TrackedIsCatcher=%d TrackedFrozen=%d TrackedDist=%.1f TacticFor=%d PartnerDist=%.1f PartnerOut=%d"),
-                *Spec.BotId.Left(8),Mode()->GetElapsedMatchSeconds(),Catcher?CatcherDist/100.f:-1.f,Catcher&&Catcher->IsManualControlEnabled(),Known!=nullptr,Known?CaughtNow-Known->At:-1.,
-                Catcher?FVector::DotProduct(Pawn->GetActorForwardVector().GetSafeNormal2D(),(Catcher->GetActorLocation()-At).GetSafeNormal2D()):0.f,Near5,Dead->Threats.Num(),Dead->Disciplined,CaughtNow<Dead->LookAwayUntil,
-                Dead->WatchSince>=0?CaughtNow-Dead->WatchSince:-1.,Tracked&&Tracked==Catcher,Tracked&&Tracked!=Catcher&&Tracked->IsFrozenBySurvivorVision(),
-                Tracked?FVector::Dist2D(Tracked->GetActorLocation(),At)/100.f:-1.f,static_cast<int32>(Dead->TacticFor),PartnerDist,PartnerOut);
-        }
+    LogSurvivorCaught(PC,Spec,Pawn);
     if(Pawn->IsGameOver()||PC->GetSurvivorState()!=EMultiplayTestSurvivorState::Active)return;
     if(Pawn->IsAwaitingMultiplayerRescue()){Pawn->SetBotSprint(false);return;} // Held in the rescue cell: wait for the partner.
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();auto& B=Brains.FindOrAdd(Pawn);
@@ -1058,22 +1036,8 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     // Level-scaled team tactics and psychological plays only when no human is on this team.
     // Beside a human, bots stay helpers (see Policy: no deception, short cover).
     const bool TeamPlay=!HumanTeam&&GM->GetPlaygroundEscapeMode()!=int32(ProjectPlaygroundRules::EEscapeMode::FirstOutWins); // A race: no team plays.
-    // Survivor plan: together suits careful/supportive characters, split suits bold runners. Beside a human the
-    // bot stays a helper, so the plan shows only lightly.
-    {
-        const bool Together=Script.Survivors==SurvivorPlan::Together;
-        PlanStrength=MatchScript::Commit(Level)*MatchScript::Fit(B.Policy.Character,!Together)*(TeamPlay?1.f:.4f);
-        B.Policy.Cohesion=(Together?1.f:-1.f)*PlanStrength;
-        // Survivor bot team, level 1 (user, 2026-12-05, S1 target 90-95): beginners always drift apart, at the strongest split
-        // the policy takes (-1.2), whatever plan the match drew; alone they are caught more.
-        if(Level.Team==BotTeam::Survivor&&Level.Level<=1)B.Policy.Cohesion=-1.2f;
-    }
-    // Endgame: the other survivor is caught, escaped or through the exit -> hurry out.
-    {
-        int32 Survivors=0,ActiveSurvivors=0;
-        for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bReplacedByBot){++Survivors;ActiveSurvivors+=Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active;}
-        Urgency=EndgameUrgency(Level,Survivors,ActiveSurvivors)*SurvivorEndgameScale(Level);B.Policy.Urgency=Urgency;
-    }
+    UpdateSurvivorPlan(Script,Level,B,TeamPlay,PlanStrength);
+    UpdateSurvivorEndgameUrgency(GM,Level,B,Urgency);
     // Countdowns (user, 2026-11-28): heeded from the warning on. Shift (no running for 10 s): keep 3 m more from bodies;
     // rush (bodies 12% faster): 1.5 m more, and running is cheap, so it does not stop early to save stamina; quake
     // (everyone slowed 1.5 s): 2 m more; closing stages (bodies faster each stage): hurry to an exit.
@@ -1092,110 +1056,19 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     float ExitPull=0;
     if(const AActor* Exit=Mine.Objective.Get();Exit&&KnowsExit(Mine,Spec,Exit,Level))
         ExitPull=FMath::Min(1.f,ExitProximityBoldness(Level,FVector::Dist2D(Exit->GetActorLocation(),Pawn->GetActorLocation()))*BoldnessScale(B.Policy.Character));
-    // Last survivor: choose a way out (ChooseLoneApproach) and rethink it when its exit becomes guarded or clears.
-    LoneApproach Way=LoneApproach::Dash;
-    if(Rush)
-    {
-        if(Now>=Mine.LoneCheckAt)
-        {
-            Mine.LoneCheckAt=Now+1.;
-            AActor* Target=Mine.Objective.Get();if(!Target||!KnowsExit(Mine,Spec,Target,Level))Target=NearestKnownExit(Mine,Spec,Pawn->GetActorLocation(),Level);
-            // Guarded: a mannequin it still remembers stands within 15 m of that exit.
-            bool Guarded=false;if(Target)for(const auto& Threat:B.Threats)Guarded|=FVector::Dist2D(Threat.Position,Target->GetActorLocation())<1500.f;
-            int32 KnownExits=0;for(const auto& Entry:Objectives)KnownExits+=Entry.IsValid()&&KnowsExit(Mine,Spec,Entry.Get(),Level);
-            const bool Rethink=Mine.Lone==255||(Guarded&&!Mine.LoneGuarded);
-            if(Rethink)
-            {
-                Mine.Lone=static_cast<uint8>(ChooseLoneApproach(Level,B.Policy.Character,Guarded,KnownExits>=2,B.Policy.Random()));
-                Mine.LoneSince=Now;Mine.LoneAvoid=Guarded?Target:nullptr;
-                const FVector Here0=Pawn->GetActorLocation(),ExitAt=Target?Target->GetActorLocation():Here0;FVector Point;
-                if(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk))
-                {
-                    // A covered spot short of the exit, out of the guard's sight.
-                    const FVector Short=Here0+(ExitAt-Here0)*.55f;
-                    Mine.LonePoint=ChooseTacticPoint(Pawn,B,Action::Cover,false,700.f,Point,&Short,nullptr,false,223)?Point:Short;
-                }
-                else if(Mine.Lone==static_cast<uint8>(LoneApproach::Decoy))
-                {
-                    // Somewhere loud and away from the exit to pull the guard after it.
-                    const FVector Away=(Here0-ExitAt).GetSafeNormal2D();
-                    Mine.LonePoint=ChooseTacticPoint(Pawn,B,Action::Hold,false,900.f,Point,nullptr,&Away,false,224)?Point:Here0+Away*900.f;
-                }
-            }
-            else if(!Guarded&&Mine.LoneGuarded&&(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk)||Mine.Lone==static_cast<uint8>(LoneApproach::Decoy)))
-                Mine.Lone=static_cast<uint8>(LoneApproach::Dash); // The guard left (or is forgotten): go now.
-            Mine.LoneGuarded=Guarded;
-            // A lurker only waits so long; a decoy run ends at its point or after 8 s.
-            if(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk)&&Now-Mine.LoneSince>LurkPatience(Level,B.Policy.Character))Mine.Lone=static_cast<uint8>(LoneApproach::Dash);
-            if(Mine.Lone==static_cast<uint8>(LoneApproach::Decoy)&&(Now-Mine.LoneSince>8.||FVector::DistSquared2D(Pawn->GetActorLocation(),Mine.LonePoint)<FMath::Square(250.f)))
-                Mine.Lone=static_cast<uint8>(LoneApproach::Dash);
-        }
-        Way=Mine.Lone<4?static_cast<LoneApproach>(Mine.Lone):LoneApproach::Dash;
-    }
-    else Mine.Lone=255;
+    LoneApproach Way=ChooseSurvivorLoneWay(Pawn,B,Mine,Spec,Level,Now,Rush);
     // Careful characters (sneaks) still hurry at the end, but at a walk unless something is after them.
     // A decoy run is loud on purpose; lurking and detouring are done quietly.
     const bool RushRun=Rush&&(Way==LoneApproach::Decoy||(Way==LoneApproach::Dash&&(BoldnessScale(B.Policy.Character)>=.85f||B.Visible)));
     const bool Lurking=Rush&&Way==LoneApproach::Lurk&&FVector::DistSquared2D(Pawn->GetActorLocation(),Mine.LonePoint)<FMath::Square(150.f);
     B.Policy.Urgency=FMath::Max3(Urgency,.3f*Resolve,.6f*ExitPull);
     // The emergency elevator only comes up when called, so a bot uses it only if it has found it like any exit.
-    if(Now>=B.SenseAt)
-    {
-        B.SenseAt=Now+.2;AMannequinAICharacter* Target=nullptr;float Best=MAX_flt;
-        for(TActorIterator<AMannequinAICharacter> It(World);It;++It)if(Sees(Pawn,*It)||NoticesGlow(Pawn,*It,It->GetAffixCue())||PulseGivesAway(GM,Pawn,*It)) // Lights under a body (M05 dust, M13 frost) give it away too.
-        {
-            // Diagnostics (grep "[BotTell]"): a body noticed only by its glow, at most every 5 s per bot.
-            if(Now>=B.TellLogAt&&!Sees(Pawn,*It)){B.TellLogAt=Now+5;UE_LOG(LogTemp,Display,TEXT("[BotTell] Survivor=%s %s body=%s"),*Spec.BotId.Left(8),NoticesGlow(Pawn,*It,It->GetAffixCue())?TEXT("glow"):TEXT("pulse"),*GetNameSafe(*It));}
-            float D=FVector::DistSquared(Pawn->GetActorLocation(),It->GetActorLocation());if(D<Best){Best=D;Target=*It;}
-            // Remember every mannequin in sight, not only the nearest.
-            auto* Slot=B.Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==*It;});
-            if(!Slot&&B.Threats.Num()<6)Slot=&B.Threats.AddDefaulted_GetRef();
-            if(Slot){Slot->Actor=*It;Slot->Position=It->GetActorLocation();Slot->At=Now;}
-        }
-        // Forget threats past this level's memory; note which ones a teammate is freezing right now.
-        B.Threats.RemoveAll([&](const FProjectMatchBotBrain::FSeenThreat& T){return !T.Actor.IsValid()||Now-T.At>B.Policy.Profile.Memory;});
-        for(auto& Threat:B.Threats)
-        {
-            const auto* Body=Cast<AMannequinAICharacter>(Threat.Actor.Get());
-            Threat.Covered=Body&&BuddyPC&&GM->CanSurvivorSeeMannequin(BuddyPC,Body);
-        }
-        Sense(Pawn,Target,2,B,Target!=nullptr,HumanTeam);
-        if(!B.Visible&&B.Policy.Random()<B.Policy.Profile.Sharing)
-            for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==2&&Entry.Seen.Target&&Entry.Seen.At>=0&&Now-Entry.Seen.At<=B.Policy.Profile.Memory)
-                for(TActorIterator<AMannequinAICharacter> It(World);It;++It)if(It->GetUniqueID()==Entry.Seen.Target)
-                {if(B.Target.Get()!=*It||Now-B.SeenAt>B.Policy.Profile.Memory)B.ReactAt=Now+B.Policy.Profile.Reaction*(HumanTeam?1.1:1.);B.Target=*It;B.Known=U(Entry.Seen.Position);B.SeenAt=Entry.Seen.At;break;}
-    }
-    // Combo feedback: a play worked for the survivor if it ended with no unfrozen mannequin in reach.
-    {
-        bool Safe=true;
-        for(const auto& Threat:B.Threats)if(!Threat.Covered&&FVector::Dist2D(Threat.Position,Pawn->GetActorLocation())<GM->MultiplayerDetectionRadius+250.f){Safe=false;break;}
-        TrackLearning(Mine,Level,Now,Safe);
-    }
-    // Map knowledge: exits it sees; a bot partner's finds pass on by level. A human partner hears about it by ping.
-    {
-        const bool Scan=Now>=Mine.ExitScanAt;APawn* Eye=Pawn;
-        if(AActor* Found=DiscoverExits(Mine,Spec,TArrayView<APawn* const>(&Eye,1),Level,Now);Found&&HumanAlly)
-            QueuePing(Mine,Level,B.Policy.Character,static_cast<uint8>(EProjectProject01PingType::Location),Found->GetActorLocation(),Now,FMath::FRand());
-        if(Scan&&BotBuddy)if(const auto* Partner=Plays.Find(BuddyBotId))
-            for(const auto& Exit:Partner->KnownExits)if(Exit.IsValid()&&!KnowsExit(Mine,Spec,Exit.Get(),Level)&&B.Policy.Random()<.2f*Level.Sharing)Mine.KnownExits.Add(Exit);
-    }
+    SenseSurvivorThreats(Pawn,B,Spec,GM,World,BuddyPC,HumanTeam,Now);
+    TrackSurvivorComboFeedback(Pawn,B,Mine,GM,Level,Now);
+    UpdateSurvivorExitKnowledge(Pawn,B,Mine,Spec,Level,Now,HumanAlly,BotBuddy,BuddyBotId);
     FlushPing(PC,Mine,Now);
     const float Mistake=MistakeScale(Level);
-    // Hearing: a moving mannequin's footsteps make a survivor stop and look that way.
-    if(!B.Visible&&Now>=B.HearAt)
-    {
-        B.HearAt=Now+.25;
-        for(TActorIterator<AMannequinAICharacter> It(World);It;++It)
-        {
-            FVector Heard;
-            if(Hear(Pawn,*It,Mistake,Heard))
-            {
-                // Hide still (2+, mostly sneaks): freeze and go silent instead of turning to look.
-                if((Want(Play::HideStill)&&Dir.Start(Play::HideStill,Level,Now,ReliefNow,0))||(Want(Play::Listen)&&Dir.Start(Play::Listen,Level,Now,ReliefNow,0)))Mine.Point=Heard;
-                break;
-            }
-        }
-    }
+    HearSurvivorFootsteps(Pawn,B,Mine,Dir,World,Level,Now,ReliefNow,Mistake,Want);
     auto C=Context(B,false);C.HasAlly=Buddy!=nullptr;C.HumanAlly=HumanTeam;C.Stamina=Pawn->GetCurrentStamina()/FMath::Max(1.f,Pawn->GetMaxStamina());
     // Multiplayer has zero EXTRA death counts: zero means alive until caught, not critically hurt.
     C.Health=Pawn->IsGameOver()?0.f:1.f;
@@ -1211,21 +1084,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     UE_CVLOG_LOCATION(C.Visible||C.Remembered, Pawn, LogProjectBotDecision, Log, B.Known, 20.f, FColor::Yellow, TEXT("Observed or remembered opponent"));
     const bool Knows=C.Visible||C.Remembered;
     const auto& Quirks=B.Policy.Character;const float Skill=Level.Skill;
-    // Fear: a near miss or a sudden close sighting startles; composure decides how much of it shows.
-    Mine.Mood.Decay(Now);
-    {
-        float Nearest=MAX_flt;FVector NearestAt=FVector::ZeroVector;
-        for(const auto& Threat:B.Threats)if(!Threat.Covered){const float D=FVector::Dist2D(Threat.Position,Pawn->GetActorLocation());if(D<Nearest){Nearest=D;NearestAt=Threat.Position;}}
-        const bool Near=Nearest<GM->MultiplayerManualAttackRange+250.f;
-        if(Near&&!B.WasNear)Mine.Mood.Startle(Now,.7f);
-        else if(C.Visible&&!B.HadKnowledge&&Nearest<1200.f)Mine.Mood.Startle(Now,.35f);
-        // Calling it out to a human partner: a fresh sighting, or a call for help when cornered.
-        if(HumanAlly&&C.Visible&&!B.HadKnowledge&&Nearest<MAX_flt)
-            QueuePing(Mine,Level,Quirks,static_cast<uint8>(EProjectProject01PingType::Danger),NearestAt,Now,FMath::FRand());
-        if(HumanAlly&&Near&&Mine.Mood.Panic(Level,Quirks)>.5f)
-            QueuePing(Mine,Level,Quirks,static_cast<uint8>(EProjectProject01PingType::Help),Pawn->GetActorLocation(),Now,FMath::FRand());
-        B.WasNear=Near;
-    }
+    UpdateSurvivorFear(Pawn,B,Mine,GM,Level,Quirks,C,HumanAlly,Now);
     const float Panic=Mine.Mood.Panic(Level,Quirks);
     if(Panic>.35f)B.Shaken=true;
     // "Phew": once the scare fades with nothing in sight, a short stop to catch breath and a look back.
@@ -1249,36 +1108,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
         B.GlanceDirection=Pawn->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis(Turn,FVector::UpVector);
         B.GlanceUntil=Now+.35f+.4f*B.Policy.Random();ScheduleGlance();
     }
-    // Start team plays (each with its own tell and cooldown). Checked twice a second; experts commit more readily.
-    if(TeamPlay&&Now>=B.PlayCheckAt)
-    {
-        B.PlayCheckAt=Now+.5;
-        const int32 Team=TeamPlays(Spec.Role,Spec.BotId);
-        if(B.Policy.Random()<.3f+.4f*Skill)
-        {
-            if(!Knows&&BotBuddy&&FVector::Dist2D(Pawn->GetActorLocation(),Buddy->GetActorLocation())<700.f)Want(Play::BackToBack)&&Dir.Start(Play::BackToBack,Level,Now,ReliefNow,Team);
-            else if(Knows&&BotBuddy&&Now>=BaitUntil&&FVector::Dist2D(Pawn->GetActorLocation(),B.Known)<=FVector::Dist2D(Buddy->GetActorLocation(),B.Known))
-            {
-                // The partner nearer the mannequin draws it off.
-                if(Want(Play::BaitRunner)&&Dir.Start(Play::BaitRunner,Level,Now,ReliefNow,Team)){BaitBotId=Spec.BotId;BaitUntil=Dir.Find(Play::BaitRunner)->Ends;}
-            }
-            else if(!Runner&&B.Target.IsValid()&&Now-B.SeenAt<10.)
-            {
-                FVector GoalA,LookA,GoalB,LookB;
-                if(AActor* First=ChooseObjective(Pawn,B,Spec,false,nullptr,GoalA,LookA))
-                    if(AActor* Second=ChooseObjective(Pawn,B,Spec,true,First,GoalB,LookB);Second&&Second!=First&&Want(Play::ExitFeint)&&Dir.Start(Play::ExitFeint,Level,Now,ReliefNow,Team))
-                    {Mine.Point=GoalA;Mine.Point2=GoalB;Mine.Objective=Second;}
-            }
-        }
-    }
-    // Peek -> dash: the corner peek is the tell; the sprint across follows it.
-    const bool Peeking=Now<B.PauseUntil;
-    if(B.WasPeeking&&!Peeking&&!Knows)Want(Play::PeekDash)&&Dir.Start(Play::PeekDash,Level,Now,ReliefNow,TeamPlays(Spec.Role,Spec.BotId));
-    B.WasPeeking=Peeking;
-    if(Knows&&Dir.Active(Play::BackToBack))Dir.Finish(Play::BackToBack,Level,Now,ReliefNow);
-    if(Knows&&Dir.Active(Play::HideStill))Dir.Finish(Play::HideStill,Level,Now,ReliefNow); // Spotted: hiding is over.
-    if(Dir.Active(Play::BaitRunner)&&(!Knows||!Buddy)){Dir.Finish(Play::BaitRunner,Level,Now,ReliefNow);if(BaitBotId==Spec.BotId)BaitUntil=0;}
-    if(Dir.Executing(Play::Listen,Now)&&(Knows||Now>=Dir.Find(Play::Listen)->SignalEnds+1.5))Dir.Finish(Play::Listen,Level,Now,ReliefNow);
+    RunSurvivorTeamPlays(Pawn,B,Mine,Dir,Spec,Level,Now,ReliefNow,Skill,Knows,TeamPlay,BotBuddy,Buddy,Runner,Want);
 
     // Survivor craft (see WatchDiscipline): keep a mannequin in view while moving, back away from danger,
     // leave threats a teammate is already freezing to them. Discipline is re-rolled per short window by
@@ -1331,56 +1161,10 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(int32 I=0;I<DangerViews.Num()&&I<B.Threats.Num();++I)
         if(const auto* Body=Cast<AMannequinAICharacter>(B.Threats[I].Actor.Get());Body&&Now-B.Threats[I].At<1.)
             DangerViews[I].Distance=FMath::Max(0.f,DangerViews[I].Distance-600.f*(Body->GetAffixSpeedScale()-1.f));
-    // Flickering lights (Docs/MannequinReactiveLight.md: three or more bodies within 15 m of a fixture): a player who
-    // sees one flicker knows a crowd is near it. Lights in sight and lit range count as danger at the floor below them
-    // (route and retreat only; there is nothing there to watch). Re-read twice a second.
-    if(Now>=B.LightScanAt)
-    {
-        B.LightScanAt=Now+.5;B.FlickerSpots.Reset();
-        FVector Eye;FRotator Facing;Pawn->GetActorEyesViewPoint(Eye,Facing);
-        for(TActorIterator<AMannequinReactiveLight> It(World);It&&B.FlickerSpots.Num()<4;++It)
-        {
-            if(It->GetThreatTier()<=0||FVector::DistSquared(It->GetActorLocation(),Eye)>FMath::Square(BotSightRange))continue;
-            FHitResult Hit;FCollisionQueryParams Query(SCENE_QUERY_STAT(BotFlickerSight),false,Pawn);Query.AddIgnoredActor(*It);
-            if(!World->LineTraceSingleByChannel(Hit,Eye,It->GetActorLocation(),ECC_Visibility,Query))
-                B.FlickerSpots.Add(FVector(It->GetActorLocation().X,It->GetActorLocation().Y,Pawn->GetActorLocation().Z));
-        }
-        if(!B.FlickerSpots.IsEmpty()&&Now>=B.TellLogAt){B.TellLogAt=Now+5;UE_LOG(LogTemp,Display,TEXT("[BotTell] Survivor=%s flicker spots=%d"),*Spec.BotId.Left(8),B.FlickerSpots.Num());}
-    }
+    ScanFlickeringLights(Pawn,B,Spec,World,Now);
     for(const FVector& Spot:B.FlickerSpots)DangerViews.Add({V(Spot),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Spot)),false});
-    // Custom game broken escalators: the red STOP light over a broken escalator is seen from about 15 m; a bot that sees
-    // it gives that escalator up without walking in, and tells its partner (LearnBrokenWay), as a player would.
-    if(GM->HasPlaygroundEscalators()&&Now>=B.BrokenScanAt)
-    {
-        B.BrokenScanAt=Now+.5;
-        // Simulation only (-BotSimKnowWorking, cause check): the working escalators are known from the start.
-        static const bool KnowWorkingForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimKnowWorking"));
-        if(KnowWorkingForTest){ScanObjectives();for(const auto& Entry:Objectives)if(const auto* T=Cast<AProjectProject01LevelTransitionTrigger>(Entry.Get());T&&T->IsEscortObjective()&&!T->IsSideTrip()&&!T->IsPlaygroundBroken()){KnowsExit(Mine,Spec,T,Level);Mine.KnownExits.Add(Entry);}}
-        // The soft green light over a working escalator (everyone sees it): within sight it becomes a known way out.
-        for(TActorIterator<AProjectPlaygroundExitMark> It(World);It;++It)
-            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundExitMark::SeenFromCm)&&PC->LineOfSightTo(*It))
-            {
-                ScanObjectives();
-                for(const auto& Entry:Objectives)if(Entry.IsValid()&&FVector::DistSquared2D(Entry->GetActorLocation(),It->GetActorLocation())<FMath::Square(300.f)&&!Mine.KnownExits.Contains(Entry))
-                {KnowsExit(Mine,Spec,Entry.Get(),Level);Mine.KnownExits.Add(Entry);UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s sees working way"),*Spec.BotId.Left(8));}
-            }
-        for(TActorIterator<AProjectPlaygroundBrokenMark> It(World);It;++It)
-            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundBrokenMark::SeenFromCm)&&PC->LineOfSightTo(*It))
-                for(const auto& Marked:It->Ways)if(Marked.IsValid())LearnBrokenWay(PC,Marked.Get());
-    }
-    // Custom game spreading fire (Docs/CustomGamePlayground.md 12.1): stamina drains inside and then a death count goes,
-    // so nearby cells are danger spots; standing in one, step out at once. Tell: it skirts the flames; weak spot: the
-    // long way round, which a body can cut off.
-    if(GM->HasPlaygroundFire())for(TActorIterator<AProjectPlaygroundFire> It(World);It;++It)
-    {
-        const float D=FVector::Dist2D(Pawn->GetActorLocation(),It->GetActorLocation());
-        if(D<2000.f)DangerViews.Add({V(It->GetActorLocation()),FMath::Max(0.f,D-AProjectPlaygroundFire::Radius),false});
-        if(It->Contains(Pawn->GetActorLocation())&&Now>=B.DustStepUntil)
-        {
-            B.DustStepTo=Pawn->GetActorLocation()+(Pawn->GetActorLocation()-It->GetActorLocation()).GetSafeNormal2D()*(AProjectPlaygroundFire::Radius+250.f);B.DustStepUntil=Now+2.;
-            UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s steps out of fire"),*Spec.BotId.Left(8));
-        }
-    }
+    ScanPlaygroundEscalators(PC,Pawn,B,Mine,Spec,GM,World,Level,Now);
+    AvoidPlaygroundFire(Pawn,B,Spec,GM,World,Now,DangerViews);
     const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt)):Vec{};
     const bool Danger=Retreat.Length()>.5f;
     // Partner relay: every nearby threat is being frozen by the teammate, so this one makes ground.
@@ -2053,11 +1837,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     // One human with a bot partner, for the whole match (the records keep caught and escaped players; one who left
     // alive is out of the records or marked replaced, and its stand-in bot counts instead).
     bool SoloHuman=HumanTeamOverride();int32 SurvivorTotal=0,ActiveCount=0;
-    {
-        int32 Humans=0;
-        for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bReplacedByBot){++SurvivorTotal;ActiveCount+=Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active;Humans+=!Pair.Value.bServerBot;}
-        SoloHuman|=Humans==1&&SurvivorTotal==2;
-    }
+    CountMannequinOpponents(GM,SoloHuman,SurvivorTotal,ActiveCount);
     // Own value table against two humans and against one human with a bot partner.
     const Difficulty Level=Difficulty::For(Spec.Difficulty,ConditionOf(Spec),ReferenceStandIns()&&ParkOverride()>=0?BotTeam::ReferenceMannequin:SoloHuman?BotTeam::MannequinVsSolo:BotTeam::MannequinVsTwo);
     const float ReliefNow=MannequinRelief.Value(Now,Level);
@@ -2068,12 +1848,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     const float Urgency=EndgameUrgency(Level,SurvivorTotal,ActiveCount)*SoloEndgameScale(Level,SoloHuman);
     // Deeper floors: firmer judgement; part of it shows as steady pressure even before the endgame.
     const float Resolve=FloorResolve(Level,FloorDepth);
-    // A survivor last seen close to an exit this mannequin knows: hurry to stop it. It charges in straighter
-    // as a result, which is easier to stare down or bait.
-    float ExitThreat=0;
-    for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>=0&&Now-Entry.Seen.At<=Level.Memory)
-        if(const AActor* Exit=NearestKnownExit(Mine,Spec,U(Entry.Seen.Position),Level))
-            ExitThreat=FMath::Max(ExitThreat,ExitProximityBoldness(Level,FVector::Dist2D(Exit->GetActorLocation(),U(Entry.Seen.Position))));
+    float ExitThreat=MannequinExitThreat(Mine,Spec,Level,Now);
     // This match's plan: Blitz (converge, go straight in) or Shadow (posts, statues, creeping), committed by level
     // and by how well it suits this character.
     const MatchScript Script=ScriptOf();const bool Blitz=Script.Mannequin==MannequinPlan::Blitz;
@@ -2088,21 +1863,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     ReadForecasts(GM->GetAffixRuntime(),Mine.ForecastWas,Mine.ForecastHeed,AffixCareChance(Level),[]{return FMath::FRand();},TEXT("Mannequin"),Spec.BotId,Forecast);
     const float ForecastDrive=FMath::Max3(Forecast[0]&&Mine.ForecastHeed[0]?.4f:0.f,Forecast[1]&&Mine.ForecastHeed[1]?.2f:0.f,
         Forecast[3]&&Mine.ForecastHeed[3]&&GM->GetAffixRuntime()?.1f*GM->GetAffixRuntime()->GetClosingStage():0.f);
-    // Broken escalators: the mannequin player sees which ways still work (green EXIT on its screen only), so now and
-    // then (AffixCareChance, every 30 s) the viewed body goes to stand by the nearest working way. Tell: a body
-    // lingers at a working way; weak spot: it hunts nowhere else meanwhile.
-    static const bool NoGuardForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimNoGuard")); // Simulation only: cause check.
-    if(GM->HasPlaygroundEscalators()&&!NoGuardForTest&&Now>=Mine.GuardRollAt)
-    {
-        Mine.GuardRollAt=Now+30.;
-        if(auto* Guard=PC->GetViewedMannequin();Guard&&FMath::FRand()<AffixCareChance(Level))if(auto* GB=Brains.Find(Guard);GB&&GB->Initialized)
-        {
-            const AActor* Best=nullptr;float BestD=MAX_flt;
-            for(TActorIterator<AProjectProject01LevelTransitionTrigger> It(World);It;++It)if(It->IsEscortObjective()&&!It->IsPlaygroundBroken())
-                if(const float D=FVector::Dist2D(It->GetActorLocation(),Guard->GetActorLocation());D<BestD){BestD=D;Best=*It;}
-            if(Best){GB->LostCheck=InsideGoal(Best);GB->LostCheckUntil=Now+12.;UE_LOG(LogTemp,Display,TEXT("[BotPlay] Mannequin=%s guards working way"),*Spec.BotId.Left(8));}
-        }
-    }
+    GuardWorkingEscalator(PC,Mine,Spec,GM,World,Level,Now);
     const float Drive=FMath::Max3(FMath::Max3(Urgency,.3f*Resolve,.6f*ExitThreat),FMath::Max(Blitz?.1f*PlanStrength:0.f,Stalled?.6f:0.f),ForecastDrive);
     // Self-made combos add eagerness for the learned follow-up right after its opener.
     // In the endgame the direct plays come first; waiting plays less.
@@ -2244,35 +2005,8 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     // Held frozen for a while: a person switches to a body that can move (sooner at higher level).
     const auto* Held=Body?Brains.Find(Body):nullptr;
     const bool StuckFrozen=Body&&Body->IsFrozenBySurvivorVision()&&Held&&Held->FrozenSince>=0&&Now-Held->FrozenSince>4.0-3.0*Level.Skill;
-    // While one body is held, send a free one in on the watcher (more often with coordination, i.e. level).
-    if(StuckFrozen&&Now-Mine.HelperSentAt>4.&&FMath::FRand()<Level.Coordination+(Blitz?.1f*PlanStrength:0.f))
-    {
-        AMannequinAICharacter* Free=nullptr;float Best=MAX_flt;
-        for(auto* X:Bodies)if(X!=Body&&!X->IsFrozenBySurvivorVision()&&!IsParked(X)){const float D=FVector::DistSquared2D(X->GetActorLocation(),Held->Known);if(D<Best){Best=D;Free=X;}}
-        if(Free){GM->AssignMannequinCommand(Free,EMultiplayMannequinCommand::ChaseInDetectionRange);Mine.HelperSentAt=Now;}
-    }
-    // Stalemate: settle on the free body closest to where a survivor was last seen and send the rest in
-    // (near ones chase, far ones follow), instead of flicking between bodies.
-    AMannequinAICharacter* Settle=nullptr;
-    if(Stalled)
-    {
-        FVector LastSeen=FVector::ZeroVector;double SeenAt=-1;
-        for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>SeenAt){SeenAt=Entry.Seen.At;LastSeen=U(Entry.Seen.Position);}
-        if(SeenAt>=0)
-        {
-            float Best=MAX_flt;
-            for(auto* X:Bodies)if(!X->IsFrozenBySurvivorVision()){const float D=FVector::DistSquared2D(X->GetActorLocation(),LastSeen);if(D<Best){Best=D;Settle=X;}}
-            if(Now-Mine.HelperSentAt>4.)
-            {
-                // Only the two nearest free bodies: sending them all bunches them up where one stare freezes the lot.
-                Mine.HelperSentAt=Now;TArray<AMannequinAICharacter*,TInlineAllocator<10>> Free;
-                for(auto* X:Bodies)if(X!=Settle&&X!=Body&&!X->IsFrozenBySurvivorVision()&&!IsParked(X))Free.Add(X);
-                Free.Sort([&](const AMannequinAICharacter& A,const AMannequinAICharacter& C){return FVector::DistSquared2D(A.GetActorLocation(),LastSeen)<FVector::DistSquared2D(C.GetActorLocation(),LastSeen);});
-                for(int32 I=0;I<FMath::Min(2,Free.Num());++I)
-                    GM->AssignMannequinCommand(Free[I],FVector::DistSquared2D(Free[I]->GetActorLocation(),LastSeen)<FMath::Square(2000.f)?EMultiplayMannequinCommand::ChaseInDetectionRange:EMultiplayMannequinCommand::FollowMannequinPlayer);
-            }
-        }
-    }
+    SendFreeMannequinIn(Body,Bodies,Held,Mine,GM,Level,Now,StuckFrozen,Blitz,PlanStrength,IsParked);
+    AMannequinAICharacter* Settle=ChooseStalemateSettleBody(Body,Bodies,Mine,GM,Now,Stalled,IsParked);
     // A02: a body glowing hot is handed off before it overheats (higher levels read their own heat earlier).
     if(Body&&GM->HasAffixRule(TEXT("A02"))&&Body->GetAffixHeat()>.85f-.25f*Level.Skill&&!Dir.BodyBusy())SwitchBodyAt=FMath::Min(SwitchBodyAt,Now);
     // Move off the current body only when it is held or its turn is up, so settling does not flicker either.
@@ -2294,45 +2028,9 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
         SwitchBodyAt=Now+Level.Reaction*FMath::FRandRange(2.f,4.f)*(Hunting?1.f+Focus->Policy.Character.Patience:1.f);
     }
     if(!Body)return;
-    // Lower levels leave some bodies parked (the existing Hold command): the ones farthest from where survivors
-    // were last seen, as a beginner does not manage them all. Reviewed every 1.5 s (a body just left behind is parked
-    // again promptly instead of hunting on its own); the rest keep their AI.
-    if(Now>=Mine.ParkCheckAt)
-    {
-        Mine.ParkCheckAt=Now+1.5;
-        // A beginner notices the last survivor late: parked bodies wake only after the endgame has lasted a while.
-        if(Urgency>0){if(Mine.EndgameSince<0)Mine.EndgameSince=Now;}else Mine.EndgameSince=-1;
-        const int32 ParkCount=ParkedBodies(Level,Urgency>0&&Now-Mine.EndgameSince>=EndgameParkDelay(Level,SoloHuman),SoloHuman);
-        FVector Ref=Body->GetActorLocation();double RefAt=-1;
-        for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>RefAt){RefAt=Entry.Seen.At;Ref=U(Entry.Seen.Position);}
-        TArray<AMannequinAICharacter*,TInlineAllocator<10>> Order;for(auto* X:Bodies)if(X!=Body)Order.Add(X);
-        Order.Sort([&](const AMannequinAICharacter& A,const AMannequinAICharacter& C){return FVector::DistSquared2D(A.GetActorLocation(),Ref)>FVector::DistSquared2D(C.GetActorLocation(),Ref);});
-        TArray<TWeakObjectPtr<AMannequinAICharacter>> Next;
-        for(int32 I=0;I<FMath::Min(ParkCount,Order.Num());++I)
-        {
-            Next.Add(Order[I]);
-            // Re-hold a parked body whose order something else changed since the last review.
-            if(!Mine.Parked.ContainsByPredicate([&](const TWeakObjectPtr<AMannequinAICharacter>& W){return W.Get()==Order[I];})||
-               Order[I]->GetMultiplayCommand()!=EMultiplayMannequinCommand::HoldPosition)
-                GM->AssignMannequinCommand(Order[I],EMultiplayMannequinCommand::HoldPosition);
-        }
-        for(const auto& Old:Mine.Parked)if(AMannequinAICharacter* X=Old.Get();X&&X!=Body&&!Next.Contains(Old))
-            GM->AssignMannequinCommand(X,EMultiplayMannequinCommand::Patrol);
-        Mine.Parked=MoveTemp(Next);
-    }
-    if(Stalled&&Now>=Mine.StallLogAt)
-    {
-        Mine.StallLogAt=Now+10.;int32 Frozen=0;for(auto* X:Bodies)Frozen+=X->IsFrozenBySurvivorVision();
-        const auto* Focus=Brains.Find(Body);
-        UE_LOG(LogTemp,Display,TEXT("[BotStall] Mannequin=%s L%d Plan=%s Bodies=%d Frozen=%d ViewedFrozen=%d Knows=%d Manual=%d Plays=%d Settle=%d"),
-            *Spec.BotId.Left(8),Level.Level,ANSI_TO_TCHAR(MatchScript::Name(Script.Mannequin)),Bodies.Num(),Frozen,Body->IsFrozenBySurvivorVision(),
-            Focus&&Focus->Target.IsValid()&&Now-Focus->SeenAt<=Level.Memory,Body->IsManualControlEnabled(),Dir.ActiveCount(),Settle!=nullptr);
-    }
-    // Every body is this player's eyes for finding exits.
-    {TArray<APawn*,TInlineAllocator<10>> Eyes;for(auto* X:Bodies)Eyes.Add(X);DiscoverExits(Mine,Spec,Eyes,Level,Now);}
-    // Combo feedback: a play worked for the mannequin if it ended close on a known survivor.
-    if(const auto* Focus=Brains.Find(Body))
-        TrackLearning(Mine,Level,Now,Focus->Target.IsValid()&&Now-Focus->SeenAt<=Focus->Policy.Profile.Memory&&FVector::Dist2D(Body->GetActorLocation(),Focus->Known)<900.f);
+    ReviewParkedBodies(Body,Bodies,Mine,GM,Level,Now,Urgency,SoloHuman);
+    LogMannequinStall(Body,Bodies,Mine,Dir,Spec,Level,Script,Now,Stalled,Settle);
+    TrackMannequinExitsAndCombos(Body,Bodies,Mine,Spec,Level,Now);
     // The viewed body can be outside Bodies (hidden or past the 10-body cap): never assert on it.
     auto& B=Brains.FindOrAdd(Body);InitializeBrain(B,Spec,Body->GetUniqueID());B.Policy.Relief=ReliefNow;
     auto C=Context(B,true);C.Frozen=Body->IsFrozenBySurvivorVision();C.HasAlly=Bodies.Num()>1;
@@ -2655,4 +2353,481 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
             }
         }
     }
+}
+
+// ===== TickSurvivor 행동 함수 (2026-12-18 분리, 동작 불변: Docs/WorkLogs/2026-12-18_봇_행동함수_분리.md) =====
+
+// [진단 전용, 결과에 영향 없음] 잡힌 생존자마다 한 번 "[BotCaught]" 로그. 걸리는 라인: M · P · S의 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 995~1017행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::LogSurvivorCaught(AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,AProjectMatchBotCharacter* Pawn)
+{
+    using namespace ProjectBots;
+    // Balance diagnostics (grep "[BotCaught]"), 2026-12-05: "[BotCatch]" only sees catches by the body the mannequin bot
+    // drives; AI-driven bodies catch through MannequinAICharacter and were missed (122 of 252 S5 catches logged). This
+    // fires once for every caught survivor, whoever caught it, from the survivor's last known state. Diagnostics only.
+    if(const auto State=PC->GetSurvivorState();State==EMultiplayTestSurvivorState::Eliminated||(Pawn->IsGameOver()&&State==EMultiplayTestSurvivorState::Active))
+        if(auto* Dead=Brains.Find(Pawn);Dead&&!Dead->CaughtLogged)
+        {
+            Dead->CaughtLogged=true;
+            auto* CaughtWorld=Mode()->GetWorld();const FVector At=Pawn->GetActorLocation();
+            const AMannequinAICharacter* Catcher=nullptr;float CatcherDist=MAX_flt;int32 Near5=0;
+            for(TActorIterator<AMannequinAICharacter> It(CaughtWorld);It;++It)
+            {const float D=FVector::Dist2D(It->GetActorLocation(),At);if(D<500.f)++Near5;if(D<CatcherDist){CatcherDist=D;Catcher=*It;}}
+            const auto* Known=Catcher?Dead->Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==Catcher;}):nullptr;
+            const auto* Tracked=Cast<AMannequinAICharacter>(Dead->Target.Get());
+            const double CaughtNow=CaughtWorld->GetTimeSeconds();
+            float PartnerDist=-1.f;int32 PartnerOut=-1;
+            for(const auto& Pair:Brains)if(const AActor* Other=Pair.Key.Get();Other&&Other!=Pawn&&Other->GetClass()==Pawn->GetClass())
+            {PartnerDist=FVector::Dist2D(Other->GetActorLocation(),At)/100.f;if(const auto* Partner=Cast<APlayerCharacter>(Other))PartnerOut=Partner->IsGameOver()?1:0;break;}
+            UE_LOG(LogTemp,Display,TEXT("[BotCaught] Survivor=%s Seconds=%.0f CatcherDist=%.1f CatcherPlayer=%d CatcherKnown=%d CatcherSeenAgo=%.1f CatcherInFront=%.2f BodiesWithin5m=%d Threats=%d Disciplined=%d LookingAway=%d WatchFor=%.1f TrackedIsCatcher=%d TrackedFrozen=%d TrackedDist=%.1f TacticFor=%d PartnerDist=%.1f PartnerOut=%d"),
+                *Spec.BotId.Left(8),Mode()->GetElapsedMatchSeconds(),Catcher?CatcherDist/100.f:-1.f,Catcher&&Catcher->IsManualControlEnabled(),Known!=nullptr,Known?CaughtNow-Known->At:-1.,
+                Catcher?FVector::DotProduct(Pawn->GetActorForwardVector().GetSafeNormal2D(),(Catcher->GetActorLocation()-At).GetSafeNormal2D()):0.f,Near5,Dead->Threats.Num(),Dead->Disciplined,CaughtNow<Dead->LookAwayUntil,
+                Dead->WatchSince>=0?CaughtNow-Dead->WatchSince:-1.,Tracked&&Tracked==Catcher,Tracked&&Tracked!=Catcher&&Tracked->IsFrozenBySurvivorVision(),
+                Tracked?FVector::Dist2D(Tracked->GetActorLocation(),At)/100.f:-1.f,static_cast<int32>(Dead->TacticFor),PartnerDist,PartnerOut);
+        }
+}
+
+// 생존자 팀 계획(함께/흩어짐) 강도와 결속. 모든 생존자 봇. 팀 조건: 봇 팀(Survivor) 1단계만 결속 -1.2 고정(S1 칸).
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1061~1070행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::UpdateSurvivorPlan(const ProjectBots::MatchScript& Script,const ProjectBots::Difficulty& Level,FProjectMatchBotBrain& B,bool TeamPlay,float& PlanStrength)
+{
+    using namespace ProjectBots;
+    // Survivor plan: together suits careful/supportive characters, split suits bold runners. Beside a human the
+    // bot stays a helper, so the plan shows only lightly.
+    {
+        const bool Together=Script.Survivors==SurvivorPlan::Together;
+        PlanStrength=MatchScript::Commit(Level)*MatchScript::Fit(B.Policy.Character,!Together)*(TeamPlay?1.f:.4f);
+        B.Policy.Cohesion=(Together?1.f:-1.f)*PlanStrength;
+        // Survivor bot team, level 1 (user, 2026-12-05, S1 target 90-95): beginners always drift apart, at the strongest split
+        // the policy takes (-1.2), whatever plan the match drew; alone they are caught more.
+        if(Level.Team==BotTeam::Survivor&&Level.Level<=1)B.Policy.Cohesion=-1.2f;
+    }
+}
+
+// 막판 긴급도(다른 생존자가 잡힘 · 탈출). 모든 생존자 봇. SurvivorEndgameScale은 봇 팀(S 라인) 표.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1071~1076행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::UpdateSurvivorEndgameUrgency(AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,FProjectMatchBotBrain& B,float& Urgency)
+{
+    using namespace ProjectBots;
+    // Endgame: the other survivor is caught, escaped or through the exit -> hurry out.
+    {
+        int32 Survivors=0,ActiveSurvivors=0;
+        for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bReplacedByBot){++Survivors;ActiveSurvivors+=Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active;}
+        Urgency=EndgameUrgency(Level,Survivors,ActiveSurvivors)*SurvivorEndgameScale(Level);B.Policy.Urgency=Urgency;
+    }
+}
+
+// 마지막 생존자의 출구 접근 방식(돌진 · 잠복 · 우회 · 미끼). 막판(Rush)에만, 모든 생존자 봇. 결과 Way를 돌려준다.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1095~1135행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+ProjectBots::LoneApproach UProjectMatchBots::ChooseSurvivorLoneWay(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,bool Rush)
+{
+    using namespace ProjectBots;
+    // Last survivor: choose a way out (ChooseLoneApproach) and rethink it when its exit becomes guarded or clears.
+    LoneApproach Way=LoneApproach::Dash;
+    if(Rush)
+    {
+        if(Now>=Mine.LoneCheckAt)
+        {
+            Mine.LoneCheckAt=Now+1.;
+            AActor* Target=Mine.Objective.Get();if(!Target||!KnowsExit(Mine,Spec,Target,Level))Target=NearestKnownExit(Mine,Spec,Pawn->GetActorLocation(),Level);
+            // Guarded: a mannequin it still remembers stands within 15 m of that exit.
+            bool Guarded=false;if(Target)for(const auto& Threat:B.Threats)Guarded|=FVector::Dist2D(Threat.Position,Target->GetActorLocation())<1500.f;
+            int32 KnownExits=0;for(const auto& Entry:Objectives)KnownExits+=Entry.IsValid()&&KnowsExit(Mine,Spec,Entry.Get(),Level);
+            const bool Rethink=Mine.Lone==255||(Guarded&&!Mine.LoneGuarded);
+            if(Rethink)
+            {
+                Mine.Lone=static_cast<uint8>(ChooseLoneApproach(Level,B.Policy.Character,Guarded,KnownExits>=2,B.Policy.Random()));
+                Mine.LoneSince=Now;Mine.LoneAvoid=Guarded?Target:nullptr;
+                const FVector Here0=Pawn->GetActorLocation(),ExitAt=Target?Target->GetActorLocation():Here0;FVector Point;
+                if(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk))
+                {
+                    // A covered spot short of the exit, out of the guard's sight.
+                    const FVector Short=Here0+(ExitAt-Here0)*.55f;
+                    Mine.LonePoint=ChooseTacticPoint(Pawn,B,Action::Cover,false,700.f,Point,&Short,nullptr,false,223)?Point:Short;
+                }
+                else if(Mine.Lone==static_cast<uint8>(LoneApproach::Decoy))
+                {
+                    // Somewhere loud and away from the exit to pull the guard after it.
+                    const FVector Away=(Here0-ExitAt).GetSafeNormal2D();
+                    Mine.LonePoint=ChooseTacticPoint(Pawn,B,Action::Hold,false,900.f,Point,nullptr,&Away,false,224)?Point:Here0+Away*900.f;
+                }
+            }
+            else if(!Guarded&&Mine.LoneGuarded&&(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk)||Mine.Lone==static_cast<uint8>(LoneApproach::Decoy)))
+                Mine.Lone=static_cast<uint8>(LoneApproach::Dash); // The guard left (or is forgotten): go now.
+            Mine.LoneGuarded=Guarded;
+            // A lurker only waits so long; a decoy run ends at its point or after 8 s.
+            if(Mine.Lone==static_cast<uint8>(LoneApproach::Lurk)&&Now-Mine.LoneSince>LurkPatience(Level,B.Policy.Character))Mine.Lone=static_cast<uint8>(LoneApproach::Dash);
+            if(Mine.Lone==static_cast<uint8>(LoneApproach::Decoy)&&(Now-Mine.LoneSince>8.||FVector::DistSquared2D(Pawn->GetActorLocation(),Mine.LonePoint)<FMath::Square(250.f)))
+                Mine.Lone=static_cast<uint8>(LoneApproach::Dash);
+        }
+        Way=Mine.Lone<4?static_cast<LoneApproach>(Mine.Lone):LoneApproach::Dash;
+    }
+    else Mine.Lone=255;
+    return Way;
+}
+
+// 마네킹 감지 · 위협 기억 · 동료가 얼리는 위협 표시 · 아군 공유 정보 받기. 모든 생존자 봇(감각 공유 알고리즘).
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1142~1167행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::SenseSurvivorThreats(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,AMultiplayTestGameMode* GM,UWorld* World,AMultiplayTestPlayerController* BuddyPC,bool HumanTeam,double Now)
+{
+    using namespace ProjectBots;
+    if(Now>=B.SenseAt)
+    {
+        B.SenseAt=Now+.2;AMannequinAICharacter* Target=nullptr;float Best=MAX_flt;
+        for(TActorIterator<AMannequinAICharacter> It(World);It;++It)if(Sees(Pawn,*It)||NoticesGlow(Pawn,*It,It->GetAffixCue())||PulseGivesAway(GM,Pawn,*It)) // Lights under a body (M05 dust, M13 frost) give it away too.
+        {
+            // Diagnostics (grep "[BotTell]"): a body noticed only by its glow, at most every 5 s per bot.
+            if(Now>=B.TellLogAt&&!Sees(Pawn,*It)){B.TellLogAt=Now+5;UE_LOG(LogTemp,Display,TEXT("[BotTell] Survivor=%s %s body=%s"),*Spec.BotId.Left(8),NoticesGlow(Pawn,*It,It->GetAffixCue())?TEXT("glow"):TEXT("pulse"),*GetNameSafe(*It));}
+            float D=FVector::DistSquared(Pawn->GetActorLocation(),It->GetActorLocation());if(D<Best){Best=D;Target=*It;}
+            // Remember every mannequin in sight, not only the nearest.
+            auto* Slot=B.Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==*It;});
+            if(!Slot&&B.Threats.Num()<6)Slot=&B.Threats.AddDefaulted_GetRef();
+            if(Slot){Slot->Actor=*It;Slot->Position=It->GetActorLocation();Slot->At=Now;}
+        }
+        // Forget threats past this level's memory; note which ones a teammate is freezing right now.
+        B.Threats.RemoveAll([&](const FProjectMatchBotBrain::FSeenThreat& T){return !T.Actor.IsValid()||Now-T.At>B.Policy.Profile.Memory;});
+        for(auto& Threat:B.Threats)
+        {
+            const auto* Body=Cast<AMannequinAICharacter>(Threat.Actor.Get());
+            Threat.Covered=Body&&BuddyPC&&GM->CanSurvivorSeeMannequin(BuddyPC,Body);
+        }
+        Sense(Pawn,Target,2,B,Target!=nullptr,HumanTeam);
+        if(!B.Visible&&B.Policy.Random()<B.Policy.Profile.Sharing)
+            for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==2&&Entry.Seen.Target&&Entry.Seen.At>=0&&Now-Entry.Seen.At<=B.Policy.Profile.Memory)
+                for(TActorIterator<AMannequinAICharacter> It(World);It;++It)if(It->GetUniqueID()==Entry.Seen.Target)
+                {if(B.Target.Get()!=*It||Now-B.SeenAt>B.Policy.Profile.Memory)B.ReactAt=Now+B.Policy.Profile.Reaction*(HumanTeam?1.1:1.);B.Target=*It;B.Known=U(Entry.Seen.Position);B.SeenAt=Entry.Seen.At;break;}
+    }
+}
+
+// 콤보 학습 결과 기록(플레이 끝에 닿을 거리에 안 얼린 마네킹이 없으면 성공). 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1168~1173행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::TrackSurvivorComboFeedback(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now)
+{
+    using namespace ProjectBots;
+    // Combo feedback: a play worked for the survivor if it ended with no unfrozen mannequin in reach.
+    {
+        bool Safe=true;
+        for(const auto& Threat:B.Threats)if(!Threat.Covered&&FVector::Dist2D(Threat.Position,Pawn->GetActorLocation())<GM->MultiplayerDetectionRadius+250.f){Safe=false;break;}
+        TrackLearning(Mine,Level,Now,Safe);
+    }
+}
+
+// 출구 지식: 본 출구 기억, 사람 동료에게 핑(도우미 = P 라인), 봇 동료끼리 레벨만큼 공유(봇 팀 = S 라인).
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1174~1181행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::UpdateSurvivorExitKnowledge(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,bool HumanAlly,bool BotBuddy,const FString& BuddyBotId)
+{
+    using namespace ProjectBots;
+    // Map knowledge: exits it sees; a bot partner's finds pass on by level. A human partner hears about it by ping.
+    {
+        const bool Scan=Now>=Mine.ExitScanAt;APawn* Eye=Pawn;
+        if(AActor* Found=DiscoverExits(Mine,Spec,TArrayView<APawn* const>(&Eye,1),Level,Now);Found&&HumanAlly)
+            QueuePing(Mine,Level,B.Policy.Character,static_cast<uint8>(EProjectProject01PingType::Location),Found->GetActorLocation(),Now,FMath::FRand());
+        if(Scan&&BotBuddy)if(const auto* Partner=Plays.Find(BuddyBotId))
+            for(const auto& Exit:Partner->KnownExits)if(Exit.IsValid()&&!KnowsExit(Mine,Spec,Exit.Get(),Level)&&B.Policy.Random()<.2f*Level.Sharing)Mine.KnownExits.Add(Exit);
+    }
+}
+
+// 발소리 듣기 → 숨기 · 귀 기울이기 플레이 시작. 모든 생존자 봇(플레이 허용은 Director가 레벨로 판단).
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1184~1198행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::HearSurvivorFootsteps(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,ProjectBots::Director& Dir,UWorld* World,const ProjectBots::Difficulty& Level,double Now,float ReliefNow,float Mistake,TFunctionRef<bool(ProjectBots::Play)> Want)
+{
+    using namespace ProjectBots;
+    // Hearing: a moving mannequin's footsteps make a survivor stop and look that way.
+    if(!B.Visible&&Now>=B.HearAt)
+    {
+        B.HearAt=Now+.25;
+        for(TActorIterator<AMannequinAICharacter> It(World);It;++It)
+        {
+            FVector Heard;
+            if(Hear(Pawn,*It,Mistake,Heard))
+            {
+                // Hide still (2+, mostly sneaks): freeze and go silent instead of turning to look.
+                if((Want(Play::HideStill)&&Dir.Start(Play::HideStill,Level,Now,ReliefNow,0))||(Want(Play::Listen)&&Dir.Start(Play::Listen,Level,Now,ReliefNow,0)))Mine.Point=Heard;
+                break;
+            }
+        }
+    }
+}
+
+// 두려움 · 놀람 갱신, 사람 동료에게 위험 · 도움 핑(도우미 = P 라인). 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1214~1228행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::UpdateSurvivorFear(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,const ProjectBots::Persona& Quirks,const ProjectBots::Context& C,bool HumanAlly,double Now)
+{
+    using namespace ProjectBots;
+    // Fear: a near miss or a sudden close sighting startles; composure decides how much of it shows.
+    Mine.Mood.Decay(Now);
+    {
+        float Nearest=MAX_flt;FVector NearestAt=FVector::ZeroVector;
+        for(const auto& Threat:B.Threats)if(!Threat.Covered){const float D=FVector::Dist2D(Threat.Position,Pawn->GetActorLocation());if(D<Nearest){Nearest=D;NearestAt=Threat.Position;}}
+        const bool Near=Nearest<GM->MultiplayerManualAttackRange+250.f;
+        if(Near&&!B.WasNear)Mine.Mood.Startle(Now,.7f);
+        else if(C.Visible&&!B.HadKnowledge&&Nearest<1200.f)Mine.Mood.Startle(Now,.35f);
+        // Calling it out to a human partner: a fresh sighting, or a call for help when cornered.
+        if(HumanAlly&&C.Visible&&!B.HadKnowledge&&Nearest<MAX_flt)
+            QueuePing(Mine,Level,Quirks,static_cast<uint8>(EProjectProject01PingType::Danger),NearestAt,Now,FMath::FRand());
+        if(HumanAlly&&Near&&Mine.Mood.Panic(Level,Quirks)>.5f)
+            QueuePing(Mine,Level,Quirks,static_cast<uint8>(EProjectProject01PingType::Help),Pawn->GetActorLocation(),Now,FMath::FRand());
+        B.WasNear=Near;
+    }
+}
+
+// 팀 플레이 시작(등 맞대기 · 미끼 달리기 · 출구 속이기, 사람 없는 봇 팀 = S 라인만)과 엿보기 → 달리기, 플레이 끝내기(모든 생존자 봇).
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1252~1281행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::RunSurvivorTeamPlays(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,ProjectBots::Director& Dir,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,float ReliefNow,float Skill,bool Knows,bool TeamPlay,bool BotBuddy,APlayerCharacter* Buddy,bool Runner,TFunctionRef<bool(ProjectBots::Play)> Want)
+{
+    using namespace ProjectBots;
+    // Start team plays (each with its own tell and cooldown). Checked twice a second; experts commit more readily.
+    if(TeamPlay&&Now>=B.PlayCheckAt)
+    {
+        B.PlayCheckAt=Now+.5;
+        const int32 Team=TeamPlays(Spec.Role,Spec.BotId);
+        if(B.Policy.Random()<.3f+.4f*Skill)
+        {
+            if(!Knows&&BotBuddy&&FVector::Dist2D(Pawn->GetActorLocation(),Buddy->GetActorLocation())<700.f)Want(Play::BackToBack)&&Dir.Start(Play::BackToBack,Level,Now,ReliefNow,Team);
+            else if(Knows&&BotBuddy&&Now>=BaitUntil&&FVector::Dist2D(Pawn->GetActorLocation(),B.Known)<=FVector::Dist2D(Buddy->GetActorLocation(),B.Known))
+            {
+                // The partner nearer the mannequin draws it off.
+                if(Want(Play::BaitRunner)&&Dir.Start(Play::BaitRunner,Level,Now,ReliefNow,Team)){BaitBotId=Spec.BotId;BaitUntil=Dir.Find(Play::BaitRunner)->Ends;}
+            }
+            else if(!Runner&&B.Target.IsValid()&&Now-B.SeenAt<10.)
+            {
+                FVector GoalA,LookA,GoalB,LookB;
+                if(AActor* First=ChooseObjective(Pawn,B,Spec,false,nullptr,GoalA,LookA))
+                    if(AActor* Second=ChooseObjective(Pawn,B,Spec,true,First,GoalB,LookB);Second&&Second!=First&&Want(Play::ExitFeint)&&Dir.Start(Play::ExitFeint,Level,Now,ReliefNow,Team))
+                    {Mine.Point=GoalA;Mine.Point2=GoalB;Mine.Objective=Second;}
+            }
+        }
+    }
+    // Peek -> dash: the corner peek is the tell; the sprint across follows it.
+    const bool Peeking=Now<B.PauseUntil;
+    if(B.WasPeeking&&!Peeking&&!Knows)Want(Play::PeekDash)&&Dir.Start(Play::PeekDash,Level,Now,ReliefNow,TeamPlays(Spec.Role,Spec.BotId));
+    B.WasPeeking=Peeking;
+    if(Knows&&Dir.Active(Play::BackToBack))Dir.Finish(Play::BackToBack,Level,Now,ReliefNow);
+    if(Knows&&Dir.Active(Play::HideStill))Dir.Finish(Play::HideStill,Level,Now,ReliefNow); // Spotted: hiding is over.
+    if(Dir.Active(Play::BaitRunner)&&(!Knows||!Buddy)){Dir.Finish(Play::BaitRunner,Level,Now,ReliefNow);if(BaitBotId==Spec.BotId)BaitUntil=0;}
+    if(Dir.Executing(Play::Listen,Now)&&(Knows||Now>=Dir.Find(Play::Listen)->SignalEnds+1.5))Dir.Finish(Play::Listen,Level,Now,ReliefNow);
+}
+
+// 깜빡이는 조명(마네킹 무리 신호)을 위험 지점으로 기억. 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1334~1349행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::ScanFlickeringLights(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,UWorld* World,double Now)
+{
+    using namespace ProjectBots;
+    // Flickering lights (Docs/MannequinReactiveLight.md: three or more bodies within 15 m of a fixture): a player who
+    // sees one flicker knows a crowd is near it. Lights in sight and lit range count as danger at the floor below them
+    // (route and retreat only; there is nothing there to watch). Re-read twice a second.
+    if(Now>=B.LightScanAt)
+    {
+        B.LightScanAt=Now+.5;B.FlickerSpots.Reset();
+        FVector Eye;FRotator Facing;Pawn->GetActorEyesViewPoint(Eye,Facing);
+        for(TActorIterator<AMannequinReactiveLight> It(World);It&&B.FlickerSpots.Num()<4;++It)
+        {
+            if(It->GetThreatTier()<=0||FVector::DistSquared(It->GetActorLocation(),Eye)>FMath::Square(BotSightRange))continue;
+            FHitResult Hit;FCollisionQueryParams Query(SCENE_QUERY_STAT(BotFlickerSight),false,Pawn);Query.AddIgnoredActor(*It);
+            if(!World->LineTraceSingleByChannel(Hit,Eye,It->GetActorLocation(),ECC_Visibility,Query))
+                B.FlickerSpots.Add(FVector(It->GetActorLocation().X,It->GetActorLocation().Y,Pawn->GetActorLocation().Z));
+        }
+        if(!B.FlickerSpots.IsEmpty()&&Now>=B.TellLogAt){B.TellLogAt=Now+5;UE_LOG(LogTemp,Display,TEXT("[BotTell] Survivor=%s flicker spots=%d"),*Spec.BotId.Left(8),B.FlickerSpots.Num());}
+    }
+}
+
+// 커스텀 게임 고장 · 정상 에스컬레이터 표시 읽기(커스텀 게임에서만). 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1351~1370행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::ScanPlaygroundEscalators(AMultiplayTestPlayerController* PC,AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,AMultiplayTestGameMode* GM,UWorld* World,const ProjectBots::Difficulty& Level,double Now)
+{
+    using namespace ProjectBots;
+    // Custom game broken escalators: the red STOP light over a broken escalator is seen from about 15 m; a bot that sees
+    // it gives that escalator up without walking in, and tells its partner (LearnBrokenWay), as a player would.
+    if(GM->HasPlaygroundEscalators()&&Now>=B.BrokenScanAt)
+    {
+        B.BrokenScanAt=Now+.5;
+        // Simulation only (-BotSimKnowWorking, cause check): the working escalators are known from the start.
+        static const bool KnowWorkingForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimKnowWorking"));
+        if(KnowWorkingForTest){ScanObjectives();for(const auto& Entry:Objectives)if(const auto* T=Cast<AProjectProject01LevelTransitionTrigger>(Entry.Get());T&&T->IsEscortObjective()&&!T->IsSideTrip()&&!T->IsPlaygroundBroken()){KnowsExit(Mine,Spec,T,Level);Mine.KnownExits.Add(Entry);}}
+        // The soft green light over a working escalator (everyone sees it): within sight it becomes a known way out.
+        for(TActorIterator<AProjectPlaygroundExitMark> It(World);It;++It)
+            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundExitMark::SeenFromCm)&&PC->LineOfSightTo(*It))
+            {
+                ScanObjectives();
+                for(const auto& Entry:Objectives)if(Entry.IsValid()&&FVector::DistSquared2D(Entry->GetActorLocation(),It->GetActorLocation())<FMath::Square(300.f)&&!Mine.KnownExits.Contains(Entry))
+                {KnowsExit(Mine,Spec,Entry.Get(),Level);Mine.KnownExits.Add(Entry);UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s sees working way"),*Spec.BotId.Left(8));}
+            }
+        for(TActorIterator<AProjectPlaygroundBrokenMark> It(World);It;++It)
+            if(FVector::DistSquared(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(AProjectPlaygroundBrokenMark::SeenFromCm)&&PC->LineOfSightTo(*It))
+                for(const auto& Marked:It->Ways)if(Marked.IsValid())LearnBrokenWay(PC,Marked.Get());
+    }
+}
+
+// 커스텀 게임 번지는 불을 위험 지점으로 보고, 불 안이면 바로 나감(커스텀 게임에서만). 모든 생존자 봇.
+// 12-18 TickSurvivor에서 줄 그대로 옮김(원래 1371~1383행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::AvoidPlaygroundFire(AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,AMultiplayTestGameMode* GM,UWorld* World,double Now,TArray<ProjectBots::ThreatView,TInlineAllocator<6>>& DangerViews)
+{
+    using namespace ProjectBots;
+    // Custom game spreading fire (Docs/CustomGamePlayground.md 12.1): stamina drains inside and then a death count goes,
+    // so nearby cells are danger spots; standing in one, step out at once. Tell: it skirts the flames; weak spot: the
+    // long way round, which a body can cut off.
+    if(GM->HasPlaygroundFire())for(TActorIterator<AProjectPlaygroundFire> It(World);It;++It)
+    {
+        const float D=FVector::Dist2D(Pawn->GetActorLocation(),It->GetActorLocation());
+        if(D<2000.f)DangerViews.Add({V(It->GetActorLocation()),FMath::Max(0.f,D-AProjectPlaygroundFire::Radius),false});
+        if(It->Contains(Pawn->GetActorLocation())&&Now>=B.DustStepUntil)
+        {
+            B.DustStepTo=Pawn->GetActorLocation()+(Pawn->GetActorLocation()-It->GetActorLocation()).GetSafeNormal2D()*(AProjectPlaygroundFire::Radius+250.f);B.DustStepUntil=Now+2.;
+            UE_LOG(LogTemp,Display,TEXT("[BotPlay] Survivor=%s steps out of fire"),*Spec.BotId.Left(8));
+        }
+    }
+}
+
+// ===== TickMannequin 행동 함수 (2026-12-18 분리, 동작 불변: Docs/WorkLogs/2026-12-18_봇_행동함수_분리.md) =====
+
+// 상대 수 세기: 생존자 · 남은 생존자 수, 사람 한 명 + 봇 동료 판(SoloHuman → P 라인 표)인지. 모든 마네킹 봇.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 1840~1844행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::CountMannequinOpponents(AMultiplayTestGameMode* GM,bool& SoloHuman,int32& SurvivorTotal,int32& ActiveCount)
+{
+    using namespace ProjectBots;
+    {
+        int32 Humans=0;
+        for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Value.Role==TEXT("Survivor")&&!Pair.Value.bReplacedByBot){++SurvivorTotal;ActiveCount+=Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active;Humans+=!Pair.Value.bServerBot;}
+        SoloHuman|=Humans==1&&SurvivorTotal==2;
+    }
+}
+
+// 출구 근처 위협: 아는 출구 가까이에서 마지막으로 본 생존자가 있으면 서두름. 모든 마네킹 봇. 값 ExitThreat를 돌려준다.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 1855~1860행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+float UProjectMatchBots::MannequinExitThreat(FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now)
+{
+    using namespace ProjectBots;
+    // A survivor last seen close to an exit this mannequin knows: hurry to stop it. It charges in straighter
+    // as a result, which is easier to stare down or bait.
+    float ExitThreat=0;
+    for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>=0&&Now-Entry.Seen.At<=Level.Memory)
+        if(const AActor* Exit=NearestKnownExit(Mine,Spec,U(Entry.Seen.Position),Level))
+            ExitThreat=FMath::Max(ExitThreat,ExitProximityBoldness(Level,FVector::Dist2D(Exit->GetActorLocation(),U(Entry.Seen.Position))));
+    return ExitThreat;
+}
+
+// 커스텀 게임 고장 에스컬레이터: 30초마다 정상 출구 옆을 지키러 감(커스텀 게임에서만). 모든 마네킹 봇.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 1875~1889행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::GuardWorkingEscalator(AMultiplayTestPlayerController* PC,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,AMultiplayTestGameMode* GM,UWorld* World,const ProjectBots::Difficulty& Level,double Now)
+{
+    using namespace ProjectBots;
+    // Broken escalators: the mannequin player sees which ways still work (green EXIT on its screen only), so now and
+    // then (AffixCareChance, every 30 s) the viewed body goes to stand by the nearest working way. Tell: a body
+    // lingers at a working way; weak spot: it hunts nowhere else meanwhile.
+    static const bool NoGuardForTest=FParse::Param(FCommandLine::Get(),TEXT("BotSimNoGuard")); // Simulation only: cause check.
+    if(GM->HasPlaygroundEscalators()&&!NoGuardForTest&&Now>=Mine.GuardRollAt)
+    {
+        Mine.GuardRollAt=Now+30.;
+        if(auto* Guard=PC->GetViewedMannequin();Guard&&FMath::FRand()<AffixCareChance(Level))if(auto* GB=Brains.Find(Guard);GB&&GB->Initialized)
+        {
+            const AActor* Best=nullptr;float BestD=MAX_flt;
+            for(TActorIterator<AProjectProject01LevelTransitionTrigger> It(World);It;++It)if(It->IsEscortObjective()&&!It->IsPlaygroundBroken())
+                if(const float D=FVector::Dist2D(It->GetActorLocation(),Guard->GetActorLocation());D<BestD){BestD=D;Best=*It;}
+            if(Best){GB->LostCheck=InsideGoal(Best);GB->LostCheckUntil=Now+12.;UE_LOG(LogTemp,Display,TEXT("[BotPlay] Mannequin=%s guards working way"),*Spec.BotId.Left(8));}
+        }
+    }
+}
+
+// 붙잡힌 몸이 있을 때 자유로운 몸을 보냄(Coordination · Blitz 계획). 모든 마네킹 봇.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 2031~2037행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::SendFreeMannequinIn(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,const FProjectMatchBotBrain* Held,FBotPlayState& Mine,AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now,bool StuckFrozen,bool Blitz,float PlanStrength,TFunctionRef<bool(const AMannequinAICharacter*)> IsParked)
+{
+    using namespace ProjectBots;
+    // While one body is held, send a free one in on the watcher (more often with coordination, i.e. level).
+    if(StuckFrozen&&Now-Mine.HelperSentAt>4.&&FMath::FRand()<Level.Coordination+(Blitz?.1f*PlanStrength:0.f))
+    {
+        AMannequinAICharacter* Free=nullptr;float Best=MAX_flt;
+        for(auto* X:Bodies)if(X!=Body&&!X->IsFrozenBySurvivorVision()&&!IsParked(X)){const float D=FVector::DistSquared2D(X->GetActorLocation(),Held->Known);if(D<Best){Best=D;Free=X;}}
+        if(Free){GM->AssignMannequinCommand(Free,EMultiplayMannequinCommand::ChaseInDetectionRange);Mine.HelperSentAt=Now;}
+    }
+}
+
+// 교착: 생존자를 마지막으로 본 곳에 가장 가까운 자유로운 몸에 정착하고, 가까운 두 몸만 보냄. 모든 마네킹 봇. 값 Settle을 돌려준다.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 2038~2059행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+AMannequinAICharacter* UProjectMatchBots::ChooseStalemateSettleBody(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,AMultiplayTestGameMode* GM,double Now,bool Stalled,TFunctionRef<bool(const AMannequinAICharacter*)> IsParked)
+{
+    using namespace ProjectBots;
+    // Stalemate: settle on the free body closest to where a survivor was last seen and send the rest in
+    // (near ones chase, far ones follow), instead of flicking between bodies.
+    AMannequinAICharacter* Settle=nullptr;
+    if(Stalled)
+    {
+        FVector LastSeen=FVector::ZeroVector;double SeenAt=-1;
+        for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>SeenAt){SeenAt=Entry.Seen.At;LastSeen=U(Entry.Seen.Position);}
+        if(SeenAt>=0)
+        {
+            float Best=MAX_flt;
+            for(auto* X:Bodies)if(!X->IsFrozenBySurvivorVision()){const float D=FVector::DistSquared2D(X->GetActorLocation(),LastSeen);if(D<Best){Best=D;Settle=X;}}
+            if(Now-Mine.HelperSentAt>4.)
+            {
+                // Only the two nearest free bodies: sending them all bunches them up where one stare freezes the lot.
+                Mine.HelperSentAt=Now;TArray<AMannequinAICharacter*,TInlineAllocator<10>> Free;
+                for(auto* X:Bodies)if(X!=Settle&&X!=Body&&!X->IsFrozenBySurvivorVision()&&!IsParked(X))Free.Add(X);
+                Free.Sort([&](const AMannequinAICharacter& A,const AMannequinAICharacter& C){return FVector::DistSquared2D(A.GetActorLocation(),LastSeen)<FVector::DistSquared2D(C.GetActorLocation(),LastSeen);});
+                for(int32 I=0;I<FMath::Min(2,Free.Num());++I)
+                    GM->AssignMannequinCommand(Free[I],FVector::DistSquared2D(Free[I]->GetActorLocation(),LastSeen)<FMath::Square(2000.f)?EMultiplayMannequinCommand::ChaseInDetectionRange:EMultiplayMannequinCommand::FollowMannequinPlayer);
+            }
+        }
+    }
+    return Settle;
+}
+
+// 세워 둘 몸 점검(ParkedBodies · EndgameParkDelay: M · P 라인의 주 손잡이). 사람 둘(M) · 사람 하나 + 봇 동료(P)는 SoloHuman으로 표를 고른다.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 2081~2106행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::ReviewParkedBodies(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now,float Urgency,bool SoloHuman)
+{
+    using namespace ProjectBots;
+    // Lower levels leave some bodies parked (the existing Hold command): the ones farthest from where survivors
+    // were last seen, as a beginner does not manage them all. Reviewed every 1.5 s (a body just left behind is parked
+    // again promptly instead of hunting on its own); the rest keep their AI.
+    if(Now>=Mine.ParkCheckAt)
+    {
+        Mine.ParkCheckAt=Now+1.5;
+        // A beginner notices the last survivor late: parked bodies wake only after the endgame has lasted a while.
+        if(Urgency>0){if(Mine.EndgameSince<0)Mine.EndgameSince=Now;}else Mine.EndgameSince=-1;
+        const int32 ParkCount=ParkedBodies(Level,Urgency>0&&Now-Mine.EndgameSince>=EndgameParkDelay(Level,SoloHuman),SoloHuman);
+        FVector Ref=Body->GetActorLocation();double RefAt=-1;
+        for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>RefAt){RefAt=Entry.Seen.At;Ref=U(Entry.Seen.Position);}
+        TArray<AMannequinAICharacter*,TInlineAllocator<10>> Order;for(auto* X:Bodies)if(X!=Body)Order.Add(X);
+        Order.Sort([&](const AMannequinAICharacter& A,const AMannequinAICharacter& C){return FVector::DistSquared2D(A.GetActorLocation(),Ref)>FVector::DistSquared2D(C.GetActorLocation(),Ref);});
+        TArray<TWeakObjectPtr<AMannequinAICharacter>> Next;
+        for(int32 I=0;I<FMath::Min(ParkCount,Order.Num());++I)
+        {
+            Next.Add(Order[I]);
+            // Re-hold a parked body whose order something else changed since the last review.
+            if(!Mine.Parked.ContainsByPredicate([&](const TWeakObjectPtr<AMannequinAICharacter>& W){return W.Get()==Order[I];})||
+               Order[I]->GetMultiplayCommand()!=EMultiplayMannequinCommand::HoldPosition)
+                GM->AssignMannequinCommand(Order[I],EMultiplayMannequinCommand::HoldPosition);
+        }
+        for(const auto& Old:Mine.Parked)if(AMannequinAICharacter* X=Old.Get();X&&X!=Body&&!Next.Contains(Old))
+            GM->AssignMannequinCommand(X,EMultiplayMannequinCommand::Patrol);
+        Mine.Parked=MoveTemp(Next);
+    }
+}
+
+// [진단 전용, 결과에 영향 없음] 교착 중 10초마다 "[BotStall]" 로그.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 2107~2114행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::LogMannequinStall(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,ProjectBots::Director& Dir,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,const ProjectBots::MatchScript& Script,double Now,bool Stalled,AMannequinAICharacter* Settle)
+{
+    using namespace ProjectBots;
+    if(Stalled&&Now>=Mine.StallLogAt)
+    {
+        Mine.StallLogAt=Now+10.;int32 Frozen=0;for(auto* X:Bodies)Frozen+=X->IsFrozenBySurvivorVision();
+        const auto* Focus=Brains.Find(Body);
+        UE_LOG(LogTemp,Display,TEXT("[BotStall] Mannequin=%s L%d Plan=%s Bodies=%d Frozen=%d ViewedFrozen=%d Knows=%d Manual=%d Plays=%d Settle=%d"),
+            *Spec.BotId.Left(8),Level.Level,ANSI_TO_TCHAR(MatchScript::Name(Script.Mannequin)),Bodies.Num(),Frozen,Body->IsFrozenBySurvivorVision(),
+            Focus&&Focus->Target.IsValid()&&Now-Focus->SeenAt<=Level.Memory,Body->IsManualControlEnabled(),Dir.ActiveCount(),Settle!=nullptr);
+    }
+}
+
+// 모든 몸으로 출구 찾기, 콤보 학습 결과 기록. 모든 마네킹 봇.
+// 12-18 TickMannequin에서 줄 그대로 옮김(원래 2115~2119행, 동작 불변). 계산 순서 · 무작위 수 순서는 부르는 자리에서 그대로다.
+void UProjectMatchBots::TrackMannequinExitsAndCombos(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now)
+{
+    using namespace ProjectBots;
+    // Every body is this player's eyes for finding exits.
+    {TArray<APawn*,TInlineAllocator<10>> Eyes;for(auto* X:Bodies)Eyes.Add(X);DiscoverExits(Mine,Spec,Eyes,Level,Now);}
+    // Combo feedback: a play worked for the mannequin if it ended close on a known survivor.
+    if(const auto* Focus=Brains.Find(Body))
+        TrackLearning(Mine,Level,Now,Focus->Target.IsValid()&&Now-Focus->SeenAt<=Focus->Policy.Profile.Memory&&FVector::Dist2D(Body->GetActorLocation(),Focus->Known)<900.f);
 }

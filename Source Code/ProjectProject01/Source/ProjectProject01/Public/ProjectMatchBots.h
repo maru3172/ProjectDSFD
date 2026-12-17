@@ -9,6 +9,8 @@
 struct FMultiplayTestServerPlayerRecord;
 #include "ProjectMatchBots.generated.h"
 
+class AMannequinAICharacter; // TickMannequin 행동 함수 선언용(2026-12-18)
+
 UCLASS()
 class PROJECTPROJECT01_API UProjectMatchBotMovement final : public UCharacterMovementComponent
 {
@@ -289,4 +291,27 @@ private:
     TSet<TWeakObjectPtr<AActor>> CoveringSurvivors;
     FString BaitBotId;
     double ReliefScanAt=0,CoverScanAt=0,BaitUntil=0;
+    // TickSurvivor 행동 함수 (2026-12-18 분리, 동작 불변). 각 정의 위 주석에 걸리는 라인 · 팀 조건.
+    void LogSurvivorCaught(class AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,class AProjectMatchBotCharacter* Pawn);
+    void UpdateSurvivorPlan(const ProjectBots::MatchScript& Script,const ProjectBots::Difficulty& Level,FProjectMatchBotBrain& B,bool TeamPlay,float& PlanStrength);
+    void UpdateSurvivorEndgameUrgency(class AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,FProjectMatchBotBrain& B,float& Urgency);
+    ProjectBots::LoneApproach ChooseSurvivorLoneWay(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,bool Rush);
+    void SenseSurvivorThreats(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,class AMultiplayTestGameMode* GM,class UWorld* World,class AMultiplayTestPlayerController* BuddyPC,bool HumanTeam,double Now);
+    void TrackSurvivorComboFeedback(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,class AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now);
+    void UpdateSurvivorExitKnowledge(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,bool HumanAlly,bool BotBuddy,const FString& BuddyBotId);
+    void HearSurvivorFootsteps(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,ProjectBots::Director& Dir,class UWorld* World,const ProjectBots::Difficulty& Level,double Now,float ReliefNow,float Mistake,TFunctionRef<bool(ProjectBots::Play)> Want);
+    void UpdateSurvivorFear(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,class AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,const ProjectBots::Persona& Quirks,const ProjectBots::Context& C,bool HumanAlly,double Now);
+    void RunSurvivorTeamPlays(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,ProjectBots::Director& Dir,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now,float ReliefNow,float Skill,bool Knows,bool TeamPlay,bool BotBuddy,class APlayerCharacter* Buddy,bool Runner,TFunctionRef<bool(ProjectBots::Play)> Want);
+    void ScanFlickeringLights(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,class UWorld* World,double Now);
+    void ScanPlaygroundEscalators(class AMultiplayTestPlayerController* PC,class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,class AMultiplayTestGameMode* GM,class UWorld* World,const ProjectBots::Difficulty& Level,double Now);
+    void AvoidPlaygroundFire(class AProjectMatchBotCharacter* Pawn,FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,class AMultiplayTestGameMode* GM,class UWorld* World,double Now,TArray<ProjectBots::ThreatView,TInlineAllocator<6>>& DangerViews);
+    // TickMannequin 행동 함수 (2026-12-18 분리, 동작 불변). 각 정의 위 주석에 걸리는 라인 · 팀 조건.
+    void CountMannequinOpponents(class AMultiplayTestGameMode* GM,bool& SoloHuman,int32& SurvivorTotal,int32& ActiveCount);
+    float MannequinExitThreat(FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now);
+    void GuardWorkingEscalator(class AMultiplayTestPlayerController* PC,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,class AMultiplayTestGameMode* GM,class UWorld* World,const ProjectBots::Difficulty& Level,double Now);
+    void SendFreeMannequinIn(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,const FProjectMatchBotBrain* Held,FBotPlayState& Mine,class AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now,bool StuckFrozen,bool Blitz,float PlanStrength,TFunctionRef<bool(const AMannequinAICharacter*)> IsParked);
+    AMannequinAICharacter* ChooseStalemateSettleBody(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,class AMultiplayTestGameMode* GM,double Now,bool Stalled,TFunctionRef<bool(const AMannequinAICharacter*)> IsParked);
+    void ReviewParkedBodies(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,class AMultiplayTestGameMode* GM,const ProjectBots::Difficulty& Level,double Now,float Urgency,bool SoloHuman);
+    void LogMannequinStall(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,ProjectBots::Director& Dir,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,const ProjectBots::MatchScript& Script,double Now,bool Stalled,AMannequinAICharacter* Settle);
+    void TrackMannequinExitsAndCombos(AMannequinAICharacter* Body,const TArray<AMannequinAICharacter*>& Bodies,FBotPlayState& Mine,const FProjectMatchBotSpec& Spec,const ProjectBots::Difficulty& Level,double Now);
 };
