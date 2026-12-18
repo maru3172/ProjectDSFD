@@ -383,3 +383,8 @@
   3. 데이터 폴더에 `README.md`(파일 목록 · 조건 · 열 뜻 · 계산식)를 두었다.
   4. 원래 에디터 로그(136MB)와 측정 · 계산 스크립트를 `Saved/SimLogs/2026-12-18/`(git 밖, 이 PC)에 보관했다.
 - **도중의 실수:** 처음 만든 요약이 1,092줄로 나왔다. 로그의 `Route` 필드(경로 길이 cm)가 경로 구분 열 이름과 겹쳐 덮어썼기 때문이다. 경로 구분을 `RouteKind`, 길이를 `RouteLengthCm`으로 나눠 다시 만들었다(24줄).
+- **올림(12-18 10:3x, 보충 기록):** 위 데이터를 두 PR에 커밋했다.
+  - PR #88(`Develop/Bots5`) 4ea51b6 "docs(Bots): Keep each sim run with derived columns": 추격 CSV 재생성 · 진단 · 시험 A · B · 요약 · README · `analysis/` · 이 로그. 처음 제목이 51자라 길이 검사에 걸려 줄였다.
+  - PR #90(`Develop/Bots7`) 52e03b6 "docs(Bots): Add all log fields to partner run CSVs": 파트너 120판 CSV 4개 재생성.
+  - 두 PR 설명의 커밋 목록도 고쳤다.
+  - (이 항목은 12-19 0시 점검에서 로그에 빠진 것을 발견해 보충했다.)
