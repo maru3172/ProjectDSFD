@@ -500,13 +500,13 @@ void UProjectMatchBots::Sense(APawn* Observer,AActor* Target,uint32 Team,FProjec
     const auto ObserverAt=V(Observer->GetActorLocation());
     Shared.Publish({Team,Observer->GetUniqueID(),Target->GetUniqueID(),V(B.Known),V(Velocity),Now},true,.2f,Velocity.SizeSquared2D()<1225,Velocity.SizeSquared2D()>122500,Watching,Turn,&ObserverAt);
 }
-ProjectBots::Context UProjectMatchBots::Context(const FProjectMatchBotBrain& B,bool Mannequin)const
+ProjectBots::Context UProjectMatchBots::Context(const FProjectMatchBotBrain& B,bool Mannequin,uint32 Viewer)const
 {
     ProjectBots::Context C;C.Playing=Mode()->IsAuthoritativeMatchInProgress();C.Mannequin=Mannequin;
     C.MatchSeconds=Mode()->GetElapsedMatchSeconds(); // Carried across floors: evolution spans the whole match.
     const double Now=Mode()->GetWorld()->GetTimeSeconds();const bool Known=B.Target.IsValid()&&Now>=B.ReactAt&&Now-B.SeenAt<=B.Policy.Profile.Memory;
     C.Visible=Known&&B.Visible;C.Remembered=Known;
-    if(Known)if(const auto* Entry=Shared.Find(Mannequin?1:2,B.Target->GetUniqueID(),Now,B.Policy.Profile.Memory))C.Opponent=Entry->Statistics.Read(Now);
+    if(Known)if(const auto* Entry=Shared.Find(Mannequin?1:2,B.Target->GetUniqueID(),Now,B.Policy.Profile.Memory,Viewer))C.Opponent=Entry->Statistics.Read(Now);
     return C;
 }
 void UProjectMatchBots::InitializeBrain(FProjectMatchBotBrain& B,const FProjectMatchBotSpec& Spec,uint32 Salt)
@@ -627,7 +627,7 @@ bool UProjectMatchBots::ChooseTacticPoint(APawn* Pawn,FProjectMatchBotBrain& B,P
     Q.Radius=Radius;Q.FlankDegrees=Mannequin?85.f:65.f;Q.WantsSight=WantsSight||(!Mannequin&&(Tactic==Action::Cover||Tactic==Action::Observe));
     if(Preferred)Q.Preferred=V(Preferred->GetSafeNormal2D());
     else if(Mannequin&&Profile.AllowsDeception())
-        if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0))
+        if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0,Pawn->GetUniqueID()))
             Q.Preferred=PredictFlee(Q.Self,Q.Target,B.Policy.Perceived(Habits->Read(Now),Mode()->GetElapsedMatchSeconds()));
     struct FScored{FVector Point;float Score;};TArray<FScored,TInlineAllocator<12>> Scored;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(MatchBotTacticPoint),false,Pawn);if(AActor* Target=B.Target.Get())Query.AddIgnoredActor(Target);
@@ -1069,7 +1069,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     FlushPing(PC,Mine,Now);
     const float Mistake=MistakeScale(Level);
     HearSurvivorFootsteps(Pawn,B,Mine,Dir,World,Level,Now,ReliefNow,Mistake,Want);
-    auto C=Context(B,false);C.HasAlly=Buddy!=nullptr;C.HumanAlly=HumanTeam;C.Stamina=Pawn->GetCurrentStamina()/FMath::Max(1.f,Pawn->GetMaxStamina());
+    auto C=Context(B,false,Pawn->GetUniqueID());C.HasAlly=Buddy!=nullptr;C.HumanAlly=HumanTeam;C.Stamina=Pawn->GetCurrentStamina()/FMath::Max(1.f,Pawn->GetMaxStamina());
     // Multiplayer has zero EXTRA death counts: zero means alive until caught, not critically hurt.
     C.Health=Pawn->IsGameOver()?0.f:1.f;
     if(C.Visible||C.Remembered)C.Range=FMath::Clamp(FVector::Dist2D(Pawn->GetActorLocation(),B.Known)/2400.f,0.f,1.f);
@@ -2033,7 +2033,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     TrackMannequinExitsAndCombos(Body,Bodies,Mine,Spec,Level,Now);
     // The viewed body can be outside Bodies (hidden or past the 10-body cap): never assert on it.
     auto& B=Brains.FindOrAdd(Body);InitializeBrain(B,Spec,Body->GetUniqueID());B.Policy.Relief=ReliefNow;
-    auto C=Context(B,true);C.Frozen=Body->IsFrozenBySurvivorVision();C.HasAlly=Bodies.Num()>1;
+    auto C=Context(B,true,Body->GetUniqueID());C.Frozen=Body->IsFrozenBySurvivorVision();C.HasAlly=Bodies.Num()>1;
     if(C.Visible||C.Remembered)C.Range=FMath::Clamp(FVector::Dist2D(Body->GetActorLocation(),B.Known)/2400.f,0.f,1.f);
     {
         // Habit reading (turn bias, escape side) is only exploited inside a telegraphed HabitFlank window.
@@ -2060,7 +2060,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     if(B.HadKnowledge&&!Knows&&B.Target.IsValid())
     {
         FVector Heading=FVector::ZeroVector;
-        if(const auto* Entry=Shared.Find(1,B.Target->GetUniqueID(),Now,8.f))Heading=U(Entry->Seen.Velocity);
+        if(const auto* Entry=Shared.Find(1,B.Target->GetUniqueID(),Now,8.f,Body->GetUniqueID()))Heading=U(Entry->Seen.Velocity);
         FVector Guess=Heading.GetSafeNormal2D()*FMath::Min(Heading.Size2D()*1.2f,600.f);
         if(B.Policy.Random()<.45f*Mistake)Guess=Guess.RotateAngleAxis(B.Policy.Random()<.5f?-70.f:70.f,FVector::UpVector);
         B.LostCheck=B.Known+Guess;B.LostCheckUntil=Now+3.f+2.f*Quirks.Curiosity;
@@ -2089,7 +2089,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
             bool Started=false;
             // Cover break (3+): go for the survivor who is freezing a mannequin to protect an ally.
             for(const auto& S:Survivors)if(!Started&&CoveringSurvivors.Contains(S.Pawn))
-                if(const auto* Entry=Shared.Find(1,S.Pawn->GetUniqueID(),Now,B.Policy.Profile.Memory))
+                if(const auto* Entry=Shared.Find(1,S.Pawn->GetUniqueID(),Now,B.Policy.Profile.Memory,Body->GetUniqueID()))
                     if(Want(Play::CoverBreak)&&Dir.Start(Play::CoverBreak,Level,Now,ReliefNow)){Mine.Subject=S.Pawn;Mine.Point=U(Entry->Seen.Position);Started=true;}
             if(!Started&&Knows&&Prey&&B.Visible)
             {
@@ -2165,7 +2165,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     if(LostCheck){Spot=B.LostCheck;HuntSpot=true;}
     // Expert/master, once unlocked by match progress: search where this survivor was actually seen resting.
     else if(!PlayControl&&!Knows&&Tactic==Action::Search&&Now>=B.SpotIgnoreUntil&&B.Policy.Profile.AllowsDeception())
-        if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0))
+        if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0,Body->GetUniqueID()))
             if(const auto Seen=B.Policy.Perceived(Habits->Read(Now),C.MatchSeconds);Seen.RestConfidence>.4f){Spot=U(Seen.RestSpot);HuntSpot=true;}
     if(Now>=B.CommandAt)
     {
@@ -2248,7 +2248,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     if(Dir.Active(Play::CoverBreak))
     {
         auto* Subject=Cast<APlayerCharacter>(Mine.Subject.Get());
-        if(const auto* Entry=Subject?Shared.Find(1,Subject->GetUniqueID(),Now,B.Policy.Profile.Memory):nullptr)Mine.Point=U(Entry->Seen.Position);
+        if(const auto* Entry=Subject?Shared.Find(1,Subject->GetUniqueID(),Now,B.Policy.Profile.Memory,Body->GetUniqueID()):nullptr)Mine.Point=U(Entry->Seen.Position);
         if(Dir.Signalling(Play::CoverBreak,Now)){FaceAndHold(Mine.Point);return;}
         // Close in on the coverer from a point it cannot see.
         FVector Point;Goal=ChooseTacticPoint(Body,B,Action::Hold,true,250.f,Point,&Mine.Point,nullptr,false,203)?Point:Mine.Point;Planned=true;

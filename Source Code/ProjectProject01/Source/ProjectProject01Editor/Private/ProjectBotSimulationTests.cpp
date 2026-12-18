@@ -56,6 +56,22 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
     ProjectBots::HumanTeamOverride()=Parameter.StartsWith(TEXT("Ladder.P"));
     ProjectBots::ReferenceStandIns()=Ladder; // human stand-ins keep fixed values; only the measured side's table moves
     {int32 Diag=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimSoloDiag="),Diag);ProjectBots::SoloDiagnostic()=Diag;}
+    // -BotSimAblate=Shared,Adapt,Utility,Steer (ablation test, 2026-12-18): switches those algorithms off for every bot in
+    // this run (see ProjectBots::Ablate). Without it all stay on. Logged per run so the result line can be checked.
+    {
+        FString Off;int32 Mask=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimAblate="),Off,false);
+        TArray<FString> Parts;Off.ParseIntoArray(Parts,TEXT(","));
+        for(const FString& P:Parts)
+        {
+            if(P==TEXT("Shared"))Mask|=static_cast<int32>(ProjectBots::Ablate::Shared);
+            else if(P==TEXT("Adapt"))Mask|=static_cast<int32>(ProjectBots::Ablate::Adapt);
+            else if(P==TEXT("Utility"))Mask|=static_cast<int32>(ProjectBots::Ablate::Utility);
+            else if(P==TEXT("Steer"))Mask|=static_cast<int32>(ProjectBots::Ablate::Steer);
+            else AddError(FString::Printf(TEXT("Unknown -BotSimAblate part '%s' (Shared, Adapt, Utility, Steer)"),*P));
+        }
+        ProjectBots::AblationMask()=Mask;
+        UE_LOG(LogTemp,Display,TEXT("[BotSim] Ablate=%s Mask=%d Test=%s"),Off.IsEmpty()?TEXT("none"):*Off,Mask,*Parameter);
+    }
     // -BotSimProbe=N: masters take one expert value (1 reaction, 2 sharing, 3 coordination, 4 skill) or one expert
     // table group (5 watch discipline, 6 combo book, 7 play tuning, 8 map/mood/ping tables).
     int32 Probe=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimProbe="),Probe);ProjectBots::Difficulty::Probe()=Probe;

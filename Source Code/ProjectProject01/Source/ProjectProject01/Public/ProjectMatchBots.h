@@ -183,7 +183,8 @@ private:
     void TickSurvivor(class AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta);
     void TickMannequin(class AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta);
     void Sense(APawn* Observer,AActor* Target,uint32 Team,FProjectMatchBotBrain& Brain,bool Visible,bool HumanAlly=false);
-    ProjectBots::Context Context(const FProjectMatchBotBrain& Brain,bool Mannequin)const;
+    // Viewer: the body asking (used only by the Shared ablation, see ProjectBots::Ablate).
+    ProjectBots::Context Context(const FProjectMatchBotBrain& Brain,bool Mannequin,uint32 Viewer=0)const;
     bool Move(APawn* Pawn,FProjectMatchBotBrain& Brain,const FVector& Goal,float Delta,bool FaceTravel=true,bool Calm=false);
     FRotator HumanLook(FProjectMatchBotBrain& Brain,const FRotator& Current,const FRotator& Target,float Delta);
     void InitializeBrain(FProjectMatchBotBrain& Brain,const FProjectMatchBotSpec& Spec,uint32 Salt);

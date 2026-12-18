@@ -477,6 +477,14 @@ struct Pattern
     }
 };
 
+// Ablation test only (2026-12-18 plan, Docs/WorkLogs/2026-12-18_봇전_AI_구조_평가.md): -BotSimAblate=Shared,Adapt,Utility,Steer
+// switches one of the five algorithms off to measure what it adds. 0 (the default, and every real match) keeps all on.
+// Shared: no pooling between bodies/allies, each body sees only what it published itself. Adapt: no habit reading
+// (Perceived() is empty). Utility: any legal tactic with equal chance. Steer: plain path direction, no separation/slowing.
+enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8 };
+inline int& AblationMask(){static int Value=0;return Value;}
+inline bool Ablated(Ablate A){return (AblationMask()&static_cast<int>(A))!=0;}
+
 struct SharedSenses
 {
     struct Report { uint32_t Team=0,Source=0,Target=0;Vec Position{},Velocity{};double At=-1; };
@@ -486,17 +494,19 @@ struct SharedSenses
     bool Publish(const Report& R,bool ActuallyVisible,float Seconds,bool Still,bool Sprint,bool Watching,float Turn,const Vec* Observer=nullptr)
     {
         if(!ActuallyVisible||!R.Source||!R.Target||!Finite(R.At)||R.At<0||R.At>1.e12||!R.Position.Valid()||!R.Velocity.Valid())return false;
-        Entry* Slot=nullptr;
-        for(auto& E:Entries)if(E.Seen.Team==R.Team&&E.Seen.Target==R.Target){Slot=&E;break;}
+        Entry* Slot=nullptr;const bool Own=Ablated(Ablate::Shared); // Ablation: one slot per publisher, nothing pooled.
+        for(auto& E:Entries)if(E.Seen.Team==R.Team&&E.Seen.Target==R.Target&&(!Own||E.Seen.Source==R.Source)){Slot=&E;break;}
         if(!Slot)for(auto& E:Entries)if(!E.Seen.Target){Slot=&E;break;}
         if(!Slot){Slot=&*std::min_element(Entries.begin(),Entries.end(),[](const Entry& A,const Entry& B){return A.Seen.At<B.Seen.At;});*Slot=Entry{};}
         if(R.At<Slot->Seen.At)return false;
         Slot->Statistics.Observe(R.At,Seconds,Still,Sprint,Watching,Turn,&R.Position,&R.Velocity,Observer);Slot->Seen=R;return true;
     }
     // Habit statistics outlive the short position memory; their own decay still expires them.
-    const Pattern* FindHabits(uint32_t Team,uint32_t Target)const
+    // Viewer: the asking body. Used only by the Shared ablation (0 or ablation off: any ally's report, as always).
+    const Pattern* FindHabits(uint32_t Team,uint32_t Target,uint32_t Viewer=0)const
     {
-        for(const auto& E:Entries)if(E.Seen.Target==Target&&E.Seen.Team==Team&&Target)return &E.Statistics;
+        const bool Own=Viewer&&Ablated(Ablate::Shared);
+        for(const auto& E:Entries)if(E.Seen.Target==Target&&E.Seen.Team==Team&&Target&&(!Own||E.Seen.Source==Viewer))return &E.Statistics;
         return nullptr;
     }
     // Restore habits learned on an earlier floor for a (new) target id. No position is known yet:
@@ -510,11 +520,12 @@ struct SharedSenses
         if(!Slot)return false;
         Slot->Seen=Report{Team,0,Target,{},{},-1};Slot->Statistics=Habits;return true;
     }
-    const Entry* Find(uint32_t Team,uint32_t Target,double Now,float Lifetime)const
+    const Entry* Find(uint32_t Team,uint32_t Target,double Now,float Lifetime,uint32_t Viewer=0)const
     {
         if(!Finite(Now)||!Finite(Lifetime)||Lifetime<=0)return nullptr;
+        const bool Own=Viewer&&Ablated(Ablate::Shared);
         // At<0: habits restored without a sighting yet (SeedHabits) carry no position.
-        for(const auto& E:Entries)if(E.Seen.Target==Target&&E.Seen.Team==Team&&E.Seen.At>=0&&E.Seen.At<=Now&&Now-E.Seen.At<=std::min(Lifetime,8.f))return &E;
+        for(const auto& E:Entries)if(E.Seen.Target==Target&&E.Seen.Team==Team&&E.Seen.At>=0&&E.Seen.At<=Now&&Now-E.Seen.At<=std::min(Lifetime,8.f)&&(!Own||E.Seen.Source==Viewer))return &E;
         return nullptr;
     }
 };
@@ -555,6 +566,7 @@ struct Policy
     // What this level has learned to read so far: locked habits are invisible to it, not just down-weighted.
     Pattern::Summary Perceived(const Pattern::Summary& Raw,double MatchSeconds)const
     {
+        if(Ablated(Ablate::Adapt))return {}; // Ablation: no habit is read at all.
         Pattern::Summary S=Raw;
         if(!Profile.Uses(Trait::Defensive,MatchSeconds))S.Defensive=0;
         if(!Profile.Uses(Trait::Sprinting,MatchSeconds))S.Sprinting=0;
@@ -702,7 +714,7 @@ struct Policy
             // Selection only; the learned utility itself stays intact.
             const bool Attack=A==Action::Pressure||A==Action::FlankLeft||A==Action::FlankRight||A==Action::Lure;
             const float Stale=Attack&&Knows?Profile.Variety()*std::min(1.f,Recent[I]/3.f):0.f;
-            if(Legal){Chances[I]=std::pow(std::max(.001f,Weights[I]-Stale),2.8f+2.2f*Profile.Skill);Total+=Chances[I];}
+            if(Legal){Chances[I]=Ablated(Ablate::Utility)?1.f:std::pow(std::max(.001f,Weights[I]-Stale),2.8f+2.2f*Profile.Skill);Total+=Chances[I];}
         }
         if(Total<=0){Current={Root::Active,State::Waiting,Action::Hold};return Current;}
         float Pick=Random()*Total;Action Chosen=Action::Hold;
@@ -1365,6 +1377,7 @@ inline Vec Steer(Vec Position,Vec PathDirection,const Vec* Neighbours,size_t Cou
 {
     if(!Position.Valid()||!PathDirection.Valid()||!Finite(Separation)||!Finite(Speed)||!Finite(Remaining)||Speed<=0)return {};
     PathDirection.Z=0;const Vec Forward=PathDirection.Unit();if(Forward.Length()<.5f)return {};
+    if(Ablated(Ablate::Steer))return Forward*Speed; // Ablation: follow the path only.
     Vec Push{};
     for(size_t I=0;I<std::min(Count,size_t(12));++I)if(Neighbours&&Neighbours[I].Valid())
     {
