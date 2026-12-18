@@ -38,6 +38,7 @@
 //   -SingleSimLookBack                        봇이 "발소리"(안 보이는 곳에서 움직이는 15m 안 마네킹)를 들으면 1초 돌아본다
 //   -SingleSimDilation=4  -SingleSimLimit=600 시간 배속, 판당 게임 시간 상한(초)
 //   -SingleSimRuns=120                        조건마다 판 수(기본 30). 판 번호가 경로 시드라 1~30판은 이전 기록과 같은 경로다
+//   -SingleSimMannequinAI=TwoStage            파트너 판에서도 맵 마네킹의 AI를 TwoStage(또는 Basic = A*)로 바꿔 끼운다(12-18)
 // 기록: 파트너 판은 Saved/PartnerMetrics/PartnerMetricsBot.csv(파트너가 씀), 추격 판은 ChaseMetricsBot.csv. 로그에 "[SingleSim]".
 IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectProject01.Simulation.SingleCompare",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -116,9 +117,13 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		return false;
 	}
 	const bool bChase = Parameter.StartsWith(TEXT("Chase."));
-	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic"));
+	// -SingleSimMannequinAI=TwoStage|Basic (12-18): 파트너 판(Partner.*)에서도 맵 마네킹의 AI를 바꿔 끼운다. 싱글 모드의 마네킹 AI가
+	// TwoStage로 바뀌어, 파트너 비교를 그 마네킹 상대로 다시 재기 위해서다. 추격 판은 조건 이름(Chase.*)을 따르고 이 인자를 보지 않는다.
+	FString MannequinAI;
+	FParse::Value(FCommandLine::Get(), TEXT("SingleSimMannequinAI="), MannequinAI);
+	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic")) || (!bChase && MannequinAI == TEXT("Basic"));
 	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 A*(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
-	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage"));
+	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage")) || (!bChase && MannequinAI == TEXT("TwoStage"));
 	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : TEXT("Chain");
 	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
 	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
@@ -364,7 +369,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			}
 			// 몸 설정 차이(12-18): 셔터 맵 마네킹 몸과 팀원이 확정한 TwoStage 몸(BP_MannequinAICharacter_TwoStage)에서 값이 다른 설정을 판마다 로그로 남긴다.
 			// TwoStage 조건에는 TwoStage 몸의 분산 배회 설정(RoamingDistributionSettings, PR #86)을 그대로 넣는다. 속성이 없으면 건너뛴다.
-			UClass* TwoStageBody = bChase
+			UClass* TwoStageBody = bChase || bTwoStage
 				? LoadClass<AMannequinAICharacter>(nullptr, TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAICharacter_TwoStage.BP_MannequinAICharacter_TwoStage_C"))
 				: nullptr;
 			const AMannequinAICharacter* TwoStageDefaults = TwoStageBody ? GetDefault<AMannequinAICharacter>(TwoStageBody) : nullptr;
@@ -471,6 +476,24 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			// 모드를 먼저 정한 뒤 기록을 켠다(기록 시작 뒤 바꾸면 "판 중 전환"으로 남는다). 추격 판은 파트너 CSV를 쓰지 않는다.
 			Helper->SetPartnerMode(Mode);
 			Helper->SetPrioritizePlayerBlindSpots(!bRearOnly);
+			// 파트너 수치 시험(12-18): -PartnerSet="GuardSightRadius=2000;GuardHalfAngleDegrees=75" 처럼 이번 PIE 월드의 파트너 값만 덮어쓴다.
+			// 파트너 코드 · 에셋은 그대로다. 적용된 항목을 로그에 남긴다.
+			FString PartnerOverrides;
+			if (FParse::Value(FCommandLine::Get(), TEXT("PartnerSet="), PartnerOverrides, false))
+			{
+				TArray<FString> Pairs, Applied;
+				PartnerOverrides.ParseIntoArray(Pairs, TEXT(";"));
+				for (const FString& Pair : Pairs)
+				{
+					FString Key, Value;
+					if (!Pair.Split(TEXT("="), &Key, &Value)) continue;
+					if (FProperty* Field = Helper->GetClass()->FindPropertyByName(FName(*Key)))
+					{
+						if (Field->ImportText_InContainer(*Value, Helper, Helper, PPF_None)) Applied.Add(Pair);
+					}
+				}
+				UE_LOG(LogTemp, Display, TEXT("[SingleSim] PartnerSet requested=%s applied=%s"), *PartnerOverrides, *FString::Join(Applied, TEXT(";")));
+			}
 			if (!bChase) Helper->EnablePartnerMetricsForBotRun();
 			if (AWorldSettings* Settings = World->GetWorldSettings()) Settings->SetTimeDilation(Dilation);
 			State->Player = Player;
