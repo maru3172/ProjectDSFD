@@ -127,9 +127,13 @@ struct Difficulty
     {
         // M2[0] .07 -> .05 (2026-12-10, M1 73.3% vs 80-85: level 1 parks the most bodies already, so skill is the knob left).
         static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        // 2026-12-18 retune (120-game verdicts vs single targets M/P 80/65/50/35/20): M2[0] .05 -> .056 (M1 84.2% vs 80: .01 moved M1
+        // about 6.7 points on 12-10), M1[0] .015 -> .028 (P1 85.0% vs 80: about 4 points per .01 at level 1), M1[1] .2 -> .15 (P2 53.3%
+        // vs 65: the solo parked bodies are already at 9, skill is the knob left; about 2.5 points per .01 between levels 1 and 4),
+        // M1[2] .29 -> .26 (P3 44.2% vs 50, same slope). Condition ranges still rise (checked by hand, unit test checks too).
         // M1[3] .4 -> .34 (2026-12-10, P4 21.7% vs 35-40: 11-22 runs moved P4 about 10%p per .06; .34 is the lowest the
         // frozen condition band allows above level 3).
-        static constexpr float M2[]={.05f,.1f,.36f,.42f,.62f},M1[]={.015f,.2f,.29f,.34f,.57f};
+        static constexpr float M2[]={.056f,.1f,.36f,.42f,.62f},M1[]={.028f,.15f,.26f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -227,12 +231,17 @@ inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.
 // 60-65 (55.0%, 43.3% vs 55.0% at 1x) and reverted. It still opens them.
 // Level 2 2x -> 3x (2026-12-11, S2 70.0% of 120 games vs 75-80: 1x -> 2x moved S2 about +7 points; the same step again,
 // level 1's value). Cell tier: survivor bot team, level 2 only.
-inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,3.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+// Level 1 3x -> 4x (2026-12-18, S1 86.7% of 120 games vs 90, 3.3 points short: level 2 1x -> 2x moved S2 about +7, a third more
+// fumbling time at level 1 is aimed at about +3). Cell tier: survivor bot team, level 1 only.
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={4.f,3.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
 // Survivor bot team only (user, 2026-12-06): walk and sprint speed scale by level - the S-cell balance knob, as parked bodies
 // are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
 // ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
 // removed: bots rarely track more than 2 bodies anyway, so a cap of 2 changed nothing - S4 38.3% vs 36.7%.)
-inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,1.f,1.f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// V[4] 1 -> 1.05 (2026-12-18, S5 38.3% of 120 games vs 30, -8.3 needed: S5 has no proven knob yet - skill is at its cap and six behaviour
+// tweaks did not move it - so this first use pairs a speed step with MapFamiliarity level 5 .9 -> .95 (about -1 to -2); the speed is aimed
+// at about -6. First planned 1.03 with familiarity 1, which the unit test rejects (masters below 98% known exits).
+inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,1.f,1.05f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Survivor bot team only (user, 2026-12-07): scale on the last-survivor urgency (EndgameUrgency) by level. 0 = a survivor left
 // alone never switches to the last-survivor plan (LoneApproach) and keeps playing as before. Hypothesis: from level 3 up most
 // survivor wins are one caught + one out, so the lone survivor's exit run decides S3-S4. Level-only table, no spill; mirror of
@@ -1090,10 +1099,13 @@ struct PlayTuning
 // .7 -> .3), so the exit-finding weaknesses that moved S1-S2 reach them too. Still rising by level. Every other team keeps F.
 // Level 4 .3 -> .85 (2026-12-11, S4 60.8% of 120 games vs 45-50: .7 -> .3 moved S4 about +8 points, so about 2 points per .1;
 // -11 to -16 needs +.5 to +.75; .85 is the highest value below level 5's .9 that keeps the table rising).
+// Level 4 .85 -> .65 (2026-12-18, S4 38.3% of 120 games vs 45: .3 -> .85 moved S4 60.8 -> 38.3%, about 4 points per .1 on this code,
+// so -.2 aims at about +6.7 to +8). Level 5 .9 -> .95 (S5 38.3% vs 30; part of the S5 change below). Not 1: the unit test keeps masters
+// below 98% known exits at the start (some exploring is part of every level).
 // Cell tier; rows in BotTeam order (only the survivor bot team row differs).
 inline float MapFamiliarity(const Difficulty& D)
 {
-    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.85f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.65f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
         {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
     return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
 }
@@ -1191,7 +1203,8 @@ inline int& SoloDiagnostic(){static int Value=0;return Value;}
 inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,30,12,11,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}
 // P[3] 8->9 (2026-12-10, M4 2nd try: about +5%p per body at level 4 in the 11-22 runs). M5: P[4] 3->4 gave 6.7% (from 15.0%, within
 // the error), so P[4] 4->6 and E[4] 3->4 (2nd try; 11-22: +2 normal and +1 endgame body moved M5 about +10%p).
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,9,6},E[]={9,7,5,5,4};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// E[2] 5->6 (2026-12-18, M3 42.5% of 120 games vs 50: about +5 points per body; one body keeps the table strictly falling).
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,9,6},E[]={9,7,6,5,4};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
