@@ -1,0 +1,26 @@
+
+short: default n=30, test A n=30 (timeouts 0 / 0)
+  roaming-crowd share %      81.54 ->   70.06  diff -11.48 [-18.94 ~ -4.01]
+  roaming crowd s            13.11 ->   11.23  diff -1.87 [-3.08 ~ -0.67]
+  search crowd s              0.03 ->    0.02  diff -0.01 [-0.08 ~ 0.06]
+  crowd (pre-declared) s      7.70 ->    6.47  diff -1.23 [-2.28 ~ -0.19]
+  clump s                     0.01 ->    0.02  diff +0.01 [-0.02 ~ 0.04]
+  distAssign                 17.60 ->   15.67  diff -1.93 [-4.96 ~ 1.09]
+  catches                     0.13 ->    0.17  diff +0.03 [-0.15 ~ 0.22]
+  pressure s                  0.65 ->    0.62  diff -0.03 [-0.35 ~ 0.29]
+  engaged                     3.33 ->    3.17  diff -0.17 [-0.52 ~ 0.19]
+  surround                    1.38 ->    1.37  diff -0.01 [-0.12 ~ 0.10]
+  duration s                 16.07 ->   16.03  diff -0.03 [-0.15 ~ 0.08]
+
+long: default n=30, test A n=30 (timeouts 1 / 2)
+  roaming-crowd share %      57.44 ->   58.72  diff +1.28 [-7.05 ~ 9.61]
+  roaming crowd s            27.54 ->   35.96  diff +8.43 [0.55 ~ 16.31]
+  search crowd s              6.04 ->    6.87  diff +0.83 [-1.64 ~ 3.30]
+  crowd (pre-declared) s     19.79 ->   24.56  diff +4.77 [-0.49 ~ 10.04]
+  clump s                     3.83 ->    4.85  diff +1.02 [-0.62 ~ 2.66]
+  distAssign                 36.27 ->   44.07  diff +7.80 [-1.99 ~ 17.59]
+  catches                     1.47 ->    1.33  diff -0.13 [-0.76 ~ 0.50]
+  pressure s                  5.97 ->    6.76  diff +0.79 [-2.68 ~ 4.26]
+  engaged                     7.90 ->    9.13  diff +1.23 [-0.55 ~ 3.02]
+  surround                    1.54 ->    1.60  diff +0.06 [-0.20 ~ 0.32]
+  duration s                 63.93 ->   88.47  diff +24.53 [-37.43 ~ 86.50]
