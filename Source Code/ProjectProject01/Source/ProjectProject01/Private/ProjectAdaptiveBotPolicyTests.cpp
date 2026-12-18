@@ -84,20 +84,20 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
     {
         // Ablation switches (measurement only, 2026-12-18): off by default; each one turns off only its own algorithm.
         Check(AblationMask()==0,"Ablation switches are off by default");
-        AblationMask()=static_cast<int>(Ablate::Steer);const Vec Plain=Steer({}, {1,0,0},Neighbours,3,150,300,20);
-        AblationMask()=static_cast<int>(Ablate::Adapt);Policy Reader;Reader.Reset(5,3);Pattern::Summary Raw;Raw.Confidence=1;Raw.Defensive=1;
-        const auto Read=Reader.Perceived(Raw,1000.);
-        AblationMask()=static_cast<int>(Ablate::Shared);SharedSenses Own;
-        Own.Publish({1,11,7,{100,0,0},{0,0,0},1.},true,.2f,false,false,false,0);Own.Publish({1,12,7,{200,0,0},{0,0,0},2.},true,.2f,false,false,false,0);
-        const auto* First=Own.Find(1,7,2.5,5.f,11);const auto* Second=Own.Find(1,7,2.5,5.f,12);
+        AblationMask()=static_cast<int>(Ablate::Steer);const Vec AbSteer=Steer({}, {1,0,0},Neighbours,3,150,300,20);
+        AblationMask()=static_cast<int>(Ablate::Adapt);Policy AbReader;AbReader.Reset(5,3);Pattern::Summary AbRaw;AbRaw.Confidence=1;AbRaw.Defensive=1;
+        const auto AbRead=AbReader.Perceived(AbRaw,1000.);
+        AblationMask()=static_cast<int>(Ablate::Shared);SharedSenses AbOwn;
+        AbOwn.Publish({1,11,7,{100,0,0},{0,0,0},1.},true,.2f,false,false,false,0);AbOwn.Publish({1,12,7,{200,0,0},{0,0,0},2.},true,.2f,false,false,false,0);
+        const auto* AbFirst=AbOwn.Find(1,7,2.5,5.f,11);const auto* AbSecond=AbOwn.Find(1,7,2.5,5.f,12);
         AblationMask()=0;
-        Check(std::abs(Plain.Y)<.001f&&std::abs(Plain.X-300.f)<.01f,"Steer ablation follows the path only (no separation, no arrival slowing)");
-        Check(Read.Confidence==0&&Read.Defensive==0,"Adapt ablation reads no habit");
-        Check(First&&Second&&First->Seen.Source==11&&Second->Seen.Source==12,"Shared ablation keeps each body's own report apart");
-        SharedSenses Pooled;
-        Pooled.Publish({1,11,7,{100,0,0},{0,0,0},1.},true,.2f,false,false,false,0);Pooled.Publish({1,12,7,{200,0,0},{0,0,0},2.},true,.2f,false,false,false,0);
-        const auto* Shared11=Pooled.Find(1,7,2.5,5.f,11);
-        Check(Shared11&&Shared11->Seen.Source==12,"Without the ablation a body still sees its ally's newer report");
+        Check(std::abs(AbSteer.Y)<.001f&&std::abs(AbSteer.X-300.f)<.01f,"Steer ablation follows the path only (no separation, no arrival slowing)");
+        Check(AbRead.Confidence==0&&AbRead.Defensive==0,"Adapt ablation reads no habit");
+        Check(AbFirst&&AbSecond&&AbFirst->Seen.Source==11&&AbSecond->Seen.Source==12,"Shared ablation keeps each body's own report apart");
+        SharedSenses AbPooled;
+        AbPooled.Publish({1,11,7,{100,0,0},{0,0,0},1.},true,.2f,false,false,false,0);AbPooled.Publish({1,12,7,{200,0,0},{0,0,0},2.},true,.2f,false,false,false,0);
+        const auto* AbPooledFind=AbPooled.Find(1,7,2.5,5.f,11);
+        Check(AbPooledFind&&AbPooledFind->Seen.Source==12,"Without the ablation a body still sees its ally's newer report");
     }
 
     // Match-long evolution and level-scaled pattern repertoire.
