@@ -19,7 +19,16 @@ const sets = [
   { name: 'Bot_Partner120_ShutterLong_2026-12-17', dir: 'p120', bot: 'LookBack', files: ['long_simple', 'long_reactive'], since: '2026-12-17 22:36:06', until: '2026-12-17 23:16', stage: 0 },
   { name: 'Bot_Partner120_ShutterShort_2026-12-17', dir: 'p120', bot: 'LookBack', files: ['short_simple', 'short_reactive'], since: '2026-12-17 22:36:06', until: '2026-12-17 23:16', stage: 1 },
   { name: 'Bot_Partner120_ShutterLong_NoLookBack_2026-12-17', dir: 'p120nl', bot: 'NoLookBack', files: ['long_simple', 'long_reactive'], since: '2026-12-17 23:50:12', until: '2026-12-18 00:33', stage: 0 },
-  { name: 'Bot_Partner120_ShutterShort_NoLookBack_2026-12-17', dir: 'p120nl', bot: 'NoLookBack', files: ['short_simple', 'short_reactive'], since: '2026-12-17 23:50:12', until: '2026-12-18 00:33', stage: 1 }];
+  { name: 'Bot_Partner120_ShutterShort_NoLookBack_2026-12-17', dir: 'p120nl', bot: 'NoLookBack', files: ['short_simple', 'short_reactive'], since: '2026-12-17 23:50:12', until: '2026-12-18 00:33', stage: 1 },
+  { name: 'Bot_PartnerTS120_ShutterLong_2026-12-18', dir: 'p120ts/lb', bot: 'LookBack', files: ['long_simple', 'long_reactive'] },
+  { name: 'Bot_PartnerTS120_ShutterShort_2026-12-18', dir: 'p120ts/lb', bot: 'LookBack', files: ['short_simple', 'short_reactive'] },
+  { name: 'Bot_PartnerTS120_ShutterLong_NoLookBack_2026-12-18', dir: 'p120ts/nl', bot: 'NoLookBack', files: ['long_simple', 'long_reactive'] },
+  { name: 'Bot_PartnerTS120_ShutterShort_NoLookBack_2026-12-18', dir: 'p120ts/nl', bot: 'NoLookBack', files: ['short_simple', 'short_reactive'] },
+  { name: 'Bot_PartnerTSPilot_Sight2000_ShutterShort_2026-12-18', dir: 'p120ts2/pilot', bot: 'LookBack', files: ['short_Simple', 'short_Reactive'] },
+  { name: 'Bot_PartnerTS120_Sight2000_ShutterLong_2026-12-18', dir: 'p120ts2/lb', bot: 'LookBack', files: ['long_simple', 'long_reactive'] },
+  { name: 'Bot_PartnerTS120_Sight2000_ShutterShort_2026-12-18', dir: 'p120ts2/lb', bot: 'LookBack', files: ['short_simple', 'short_reactive'] },
+  { name: 'Bot_PartnerTS120_Sight2000_ShutterLong_NoLookBack_2026-12-18', dir: 'p120ts2/nl', bot: 'NoLookBack', files: ['long_simple', 'long_reactive'] },
+  { name: 'Bot_PartnerTS120_Sight2000_ShutterShort_NoLookBack_2026-12-18', dir: 'p120ts2/nl', bot: 'NoLookBack', files: ['short_simple', 'short_reactive'] }];
 const summary = [];
 for (const s of sets) {
   const rows = []; let keys = new Set();

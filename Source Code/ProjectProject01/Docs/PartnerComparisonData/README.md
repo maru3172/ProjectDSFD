@@ -14,6 +14,9 @@
 | `Bot_ChaseTestB30_Shutter_2026-12-18.csv` | TwoStage 수치 시험 B(분산 범위 ±5000 → ±8000cm), 두 경로 | 60 |
 | `Bot_Partner120_Shutter{Long,Short}_2026-12-17.csv` | 파트너 비교(단순 동행 vs 반응형), 뒤돌아보는 봇, 마네킹은 맵에 원래 있던 AI(`BP_CombinedMannequinAIController`) | 240씩 |
 | `Bot_Partner120_Shutter{Long,Short}_NoLookBack_2026-12-17.csv` | 파트너 비교, 뒤를 안 보는 봇, 같은 마네킹 AI | 240씩 |
+| `Bot_PartnerTS120_Shutter{Long,Short}[_NoLookBack]_2026-12-18.csv` | 파트너 비교 재측정: 마네킹을 TwoStage(`BP_MannequinAIController_TwoStage`)로 바꿔 끼움, 파트너 시야 1500(지금 값), 두 봇 · 두 경로 | 240씩 |
+| `Bot_PartnerTSPilot_Sight2000_ShutterShort_2026-12-18.csv` | 수치 예비 시험: 파트너 시야 2000(`-PartnerSet`), 뒤돌아보는 봇 · 짧은 경로, 두 모드 60판씩 | 120 |
+| `PartnerMetricsBot_raw_TwoStage_2026-12-18.csv` | TwoStage 상대 960판의 파트너 CSV 원래 줄(09:18~11:47, 사각지대 위협 · 덮은 시간 · 이탈 시간 · 잃은 목숨 포함). 같은 시간에 두 봇이 함께 돌아 판과 1:1로 맞추지 않았다 | 960 |
 | `Summary_SimRuns_2026-12-18.csv` | 위 파일들의 파일 · 봇 · 경로 · 조건별 요약(생존율, 결과별 판 수, 판당 포획, 목숨을 다 쓴 판, 포위 압박 지수 평균 등) | 24줄 |
 | `Bot_*_2026-12-17.csv`(그 밖) | 12-17 이전 측정(30판 등), 기획 문서 5-1 · 5-2 · 5-3의 원본 | |
 
@@ -46,7 +49,7 @@
 | `EncirclementIndex` | **포위 압박 지수** = 100 × (0.7 × `SurroundPart` + 0.3 × `PressurePart`). 가중치는 추격 비교 긴 경로 480판에서 실패를 예측하는 로지스틱 회귀로 정했다(AUC 0.87, 작업 로그 `2026-12-18_추격_AI_비교_TwoStage.md` 결과 9). 목숨 손실은 지수에 넣지 않고 참고 값으로 따로 본다 |
 
 ## 원래 로그
-시뮬레이션 에디터 로그(약 135MB)는 저장소에 넣지 않았다. 이 PC의 `Saved/SimLogs/2026-12-18/`에 보관한다(git 밖). CSV가 로그의 `[SingleSim]` 줄을 빠짐없이 담고 있어, 결과를 다시 계산하는 데 로그는 필요 없다.
+시뮬레이션 에디터 로그는 저장소에 넣지 않았다. 이 PC의 `Saved/SimLogs/2026-12-18/`에 보관한다(git 밖). CSV가 로그의 `[SingleSim]` 줄을 빠짐없이 담고 있어, 결과를 다시 계산하는 데 로그는 필요 없다.
 
 ## 계산 근거 (`analysis/`)
 결과 표에 옮겨 적은 숫자의 원본 출력과, 그 출력을 만든 스크립트다. 스크립트는 `Saved/SimLogs/2026-12-18/`의 로그 폴더를 인자로 받는다(예: `node script_chase_failw.js <SimLogs 폴더>`).
@@ -60,4 +63,6 @@
 | `first_equal_weight_index.txt` | 1차 시험 지수(같은 비중) | 추격 로그 결과 8 |
 | `encirclement_index_regression.txt` | 포위 압박 지수: 로지스틱 회귀 계수 · 가중치 · AUC · 결과별 지수 | 추격 로그 결과 9 · 11 |
 | `partner120_summary_*.txt` · `partner120_retest_vs_30runs.txt` | 파트너 120판 집계(뒤돌아보는 봇 · 뒤를 안 보는 봇), 30판 재측정 비교 | 기획 문서 5-0, 파트너 120판 로그 |
+| `partnerTS120_sight1500_summary.txt` | TwoStage 상대 파트너 960판 집계(지표 10개 · 예전 AI 상대 차이 · 시간 초과 내역 · 부족함 점검) | 파트너 재측정 로그 결과 1 |
+| `partnerTS_pilot_sight2000_vs_1500.txt` | 시야 2000 예비 시험과 1500(같은 판 1~60) 비교 | 파트너 재측정 로그 11:55 |
 | `script_*.js` | 위 출력을 만든 스크립트(집계 · 시간 초과 = 실패 · 진단 · 수치 시험 비교 · 지수 · CSV 내보내기) | — |
