@@ -175,7 +175,11 @@ struct Difficulty
         }
         return D;
     }
+#if defined(PROJECTPROJECT01_API)
+    PROJECTPROJECT01_API static int& Probe(); // One copy for both DLLs (12-19 fix), defined in ProjectMatchBots.cpp.
+#else
     static int& Probe(){static int Value=0;return Value;}
+#endif
     static Difficulty For(int Level)
     {
         Difficulty D;D.Level=std::max(1,std::min(5,Level));
@@ -485,7 +489,14 @@ struct Pattern
 // controller (behaviour tree + NavMesh A*); see UProjectMatchBots::TickMannequin. Walker: the survivor-side "existing A*"
 // (the engine has no survivor AI): walk the NavMesh path to an exit, open shutters in the way, nothing else (TickSurvivor).
 enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8,Player=16,Walker=32 };
+// One copy for the whole editor (12-19 fix): the bot simulation (editor module DLL) sets it and the bots (game module DLL)
+// read it. As an inline function with a static, each DLL had its own copy, so the switch never reached the bots.
+// The portable build without Unreal keeps the inline version.
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API int& AblationMask(); // Defined in ProjectMatchBots.cpp.
+#else
 inline int& AblationMask(){static int Value=0;return Value;}
+#endif
 inline bool Ablated(Ablate A){return (AblationMask()&static_cast<int>(A))!=0;}
 
 struct SharedSenses
@@ -1204,15 +1215,31 @@ inline float LurkPatience(const Difficulty& D,const Persona& P){const TeamTuning
 // Bodies a mannequin player of this level leaves parked (the existing Hold command): a beginner does not manage
 // all ten bodies. The rest keep their usual AI. The endgame table frees a few more from level 2 up.
 // Balance runs only: a value >= 0 replaces the count (0 stands in for a human mannequin, who parks nothing).
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API int& ParkOverride(); // One copy for both DLLs (12-19 fix), defined in ProjectMatchBots.cpp.
+#else
 inline int& ParkOverride(){static int Value=-1;return Value;}
+#endif
 // Balance runs only: one survivor bot (the simulation's "SimHelper") behaves as if a human were on its team (helper
 // mode) and the mannequin treats the match as one human with a bot partner; the other survivor bot plays the human.
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API bool& HumanTeamOverride(); // One copy for both DLLs (12-19 fix), defined in ProjectMatchBots.cpp.
+#else
 inline bool& HumanTeamOverride(){static bool Value=false;return Value;}
+#endif
 // Balance ladder runs only: the bots standing in for humans use the fixed Reference* tables.
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API bool& ReferenceStandIns(); // One copy for both DLLs (12-19 fix), defined in ProjectMatchBots.cpp.
+#else
 inline bool& ReferenceStandIns(){static bool Value=false;return Value;}
+#endif
 // Balance runs only (-BotSimSoloDiag=1): in the solo stand-in the "SimHelper" plays as an ordinary bot partner instead
 // of a helper, to measure how much of the solo gap the deliberately weaker helper accounts for.
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API int& SoloDiagnostic(); // One copy for both DLLs (12-19 fix), defined in ProjectMatchBots.cpp.
+#else
 inline int& SoloDiagnostic(){static int Value=0;return Value;}
+#endif
 // Seconds of endgame before the endgame parking count applies (against two humans only; user, 2026-11-21).
 // T[1] 20->30 (2026-12-10, M2 56.7% -> 66.7% confirmed). T[3] 11->14 moved M4 the wrong way (28.3% -> 20.0%), back to 11.
 inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static constexpr double T[]={60,30,12,11,0};return SoloHuman?0.:T[std::max(1,std::min(5,D.Level))-1];}

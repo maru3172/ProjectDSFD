@@ -300,6 +300,9 @@ void UProjectMatchBots::ImportLearning(const FProjectBotLearning& Learning)
 bool UProjectMatchBots::AcceptRoster(const FString& Room,const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,FString& Error)
 {
     auto* GM=Mode();
+    // Test switches as the bots (this module) see them (12-19): the simulation sets them from the editor module.
+    UE_LOG(LogTemp,Display,TEXT("[BotSim] GameSwitches Ablate=%d Park=%d HumanTeam=%d RefStandIns=%d SoloDiag=%d Probe=%d"),ProjectBots::AblationMask(),
+        ProjectBots::ParkOverride(),ProjectBots::HumanTeamOverride()?1:0,ProjectBots::ReferenceStandIns()?1:0,ProjectBots::SoloDiagnostic(),ProjectBots::Difficulty::Probe());
     if(!GM||!GM->HasAuthority()){Error=TEXT("Bot roster requires server authority.");return false;}
 #if !UE_BUILD_SHIPPING
     // Balance comparison runs only (-BotSimEvolution=2 = the earlier, slower habit growth). Never in shipping.
@@ -2887,3 +2890,11 @@ FString UProjectMatchBots::BehaviourMetricsLine(const TCHAR* Side)
     return FString::Printf(TEXT("Side=%s MoveSec=%.1f ClumpSec=%.1f Reacquires=%d ReacquireSec=%.1f TacticChanges=%d TacticKinds=%d TacticEntropy=%.3f HabitFlank=%d FleePredict=%d RestHunt=%d Tactics=%s"),
         Side,Data.MoveSec,Data.ClumpSec,Data.Reacquires,Data.ReacquireSec,Changes,Data.Tactics.Num(),Entropy,Data.HabitFlank,Data.FleePredict,Data.RestHunt,Kinds.IsEmpty()?TEXT("none"):*Kinds);
 }
+
+int& ProjectBots::AblationMask(){static int Value=0;return Value;} // One copy for the game and editor modules (see the header).
+// Balance-test switches (12-19 fix): defined here so the simulation (editor DLL) and the bots (this DLL) share one copy.
+int& ProjectBots::Difficulty::Probe(){static int Value=0;return Value;}
+int& ProjectBots::ParkOverride(){static int Value=-1;return Value;}
+bool& ProjectBots::HumanTeamOverride(){static bool Value=false;return Value;}
+bool& ProjectBots::ReferenceStandIns(){static bool Value=false;return Value;}
+int& ProjectBots::SoloDiagnostic(){static int Value=0;return Value;}
