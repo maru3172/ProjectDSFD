@@ -83,32 +83,6 @@ private:
 		FVector& OutTrackingLocation
 		) const;
 	
-	// 후보 위치와 정지 마네킹 사이가 벽으로 차단되지 않았는지 검사한다.
-	bool CanCandidateSeeStoppedMannequin(
-		const FVector& CandidateLocation,
-		const AMannequinAICharacter& StoppedMannequin,
-		const TArray<AActor*>& AllMannequins
-		) const;
-	
-	// 플레이어 시선으로 멈춘 마네킹들의 단서를 이용해 위치 후보를 계산한다.
-	bool TryCalculateIndirectTrackingLocation(
-		const AMannequinAICharacter& CurrentMannequin,
-		const TArray<AActor*>& AllMannequins,
-		const FMannequinPlayerObservation& ReferenceObservation,
-		FVector& OutTrackingLocation
-		) const;
-	
-	// 계산 주기가 되지 않았다면 이전 간접 추론 결과를 재사용한다.
-	bool TryGetCachedIndirectTrackingLocation(
-		const AMannequinAICharacter& CurrentMannequin,
-		const TArray<AActor*>& AllMannequins,
-		const FMannequinPlayerObservation& ReferenceObservation,
-		FVector& OutTrackingLocation
-		);
-	
-	// 저장된 간접 추론 결과를 초기화한다.
-	void ResetIndirectTrackingCache();
-	
 	// 목표 위치가 지나치게 자주 바뀌지 않도록 안정화한다.
 	FVector StabilizeTrackingLocation(
 		const FVector& NewTrackingLocation,
@@ -123,11 +97,6 @@ private:
 		const FMannequinPlayerObservation& Observation,
 		FVector& OutTrackingLocation
 		) const;
-	
-	// 더 이상 플레이어 반경이 아니라 직접 관측 정보로 결정되므로 사용되지 않는다.
-	// // 플레이어를 중심으로 1차 마네킹을 지정하는 반경
-	// UPROPERTY(EditAnywhere, Category = "Two Stage Chase", meta = (ClampMin = "0.0", Units = "cm"))
-	// float PlayerPrimaryRadius = 1000.0f;
 	
 	// 배회 마네킹의 랜덤 목적지 검색 반경
 	UPROPERTY(EditAnywhere, Category = "Two Stage Chase", meta = (ClampMin = "0.0", Units = "cm"))
@@ -253,15 +222,6 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Two Stage Chase|Optimization", meta = (ClampMin = "0.0", Units = "s"))
 	float IndirectInferenceInterval = 0.25f;
 	
-	// 마지막으로 간접 위치를 계산한 월드 시각
-	double LastIndirectInferenceTime = -1.0;
-	
-	// 마지막으로 성공한 간접 위치
-	FVector CachedIndirectTrackingLocation = FVector::ZeroVector;
-	
-	// 사용할 수 있는 간접 위치 캐시가 있는지
-	bool bHasCachedIndirectTrackingLocation = false;
-	
 	// 이 거리보다 작은 목표 변화는 기존 위치를 유지한다.
 	UPROPERTY(EditAnywhere, Category = "Two Stage Chase|Stabilization", meta = (ClampMin = "0.0", Units = "cm"))
 	float MinimumTrackingLocationChange = 100.0f;
@@ -285,10 +245,6 @@ private:
 	
 	// 현재 안정화된 추적 위치를 계산할 때 사용한 정보 종류
 	EMannequinTrackingEvidence StabilizedTrackingEvidence = EMannequinTrackingEvidence::None;
-	
-	// 간접 단서 후보로 수집할 정지 마네킹의 최대 거리
-	UPROPERTY(EditAnywhere, Category = "Two Stage Chase|Indirect Clue", meta = (ClampMin = "0.0", Units = "cm"))
-	float StoppedMannequinCollectionRadius = 2500.0f;
 	
 	// 카메라가 안정될 때까지 마네킹을 정지시키는 시간
 	UPROPERTY(EditAnywhere, Category = "Two Stage Chase|Startup", meta = (ClampMin = "0.0", Units = "s"))
