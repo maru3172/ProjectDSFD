@@ -32,7 +32,7 @@ namespace
     // Steering: moving time within the 160 cm separation radius of a body of the same side. Shared senses: how long a lost
     // opponent takes to be known again. Utility: how often and among how many tactics the choice changes. Adaptation:
     // habit-driven plays (habit flank, predicted flee side, rest-spot search).
-    struct FSideBehaviour { double MoveSec=0,ClumpSec=0,ReacquireSec=0;int32 Reacquires=0,HabitFlank=0,FleePredict=0,RestHunt=0;TMap<uint8,int32> Tactics; };
+    struct FSideBehaviour { double MoveSec=0,ClumpSec=0,ReacquireSec=0,CpuSec=0;int32 Reacquires=0,HabitFlank=0,FleePredict=0,RestHunt=0,CpuCalls=0;TMap<uint8,int32> Tactics; };
     FSideBehaviour GSurvivorBehaviour,GMannequinBehaviour;TMap<uint32,double> GLostAt;TMap<uint32,uint8> GLastTactic;
     FSideBehaviour& SideOf(bool Mannequin){return Mannequin?GMannequinBehaviour:GSurvivorBehaviour;}
     void NoteKnowledge(bool Mannequin,uint32 Id,bool Had,bool Knows,double Now)
@@ -485,10 +485,14 @@ void UProjectMatchBots::Tick(float Delta)
     for(const auto& Spec:Specs)
     {
         auto* PC=Controllers.FindRef(Spec.BotId).Get();if(!PC){Failed=true;return;}
-        if(Spec.Role==TEXT("Mannequin"))TickMannequin(PC,Spec,Delta);else TickSurvivor(PC,Spec,Delta);
+        // CPU cost of the bot decisions per side (12-19, ablation test): wall time spent in this bot's tick.
+        const bool CostBody=Spec.Role==TEXT("Mannequin");const double CostStart=FPlatformTime::Seconds();
+        if(CostBody)TickMannequin(PC,Spec,Delta);else TickSurvivor(PC,Spec,Delta);
+        {auto& CostSide=SideOf(CostBody);CostSide.CpuSec+=FPlatformTime::Seconds()-CostStart;++CostSide.CpuCalls;}
     }
     // A stand-in that cannot be found is simply gone (handed back); never an infrastructure failure.
-    for(const auto& Spec:TArray<FProjectMatchBotSpec>(StandIns))if(auto* PC=Controllers.FindRef(Spec.BotId).Get())TickSurvivor(PC,Spec,Delta);
+    for(const auto& Spec:TArray<FProjectMatchBotSpec>(StandIns))if(auto* PC=Controllers.FindRef(Spec.BotId).Get())
+    {const double CostStart=FPlatformTime::Seconds();TickSurvivor(PC,Spec,Delta);auto& CostSide=SideOf(false);CostSide.CpuSec+=FPlatformTime::Seconds()-CostStart;++CostSide.CpuCalls;}
 }
 void UProjectMatchBots::Sense(APawn* Observer,AActor* Target,uint32 Team,FProjectMatchBotBrain& B,bool Visible,bool HumanAlly)
 {
@@ -2887,8 +2891,9 @@ FString UProjectMatchBots::BehaviourMetricsLine(const TCHAR* Side)
     int32 Changes=0;for(const auto& Pair:Data.Tactics)Changes+=Pair.Value;
     double Entropy=0;FString Kinds;
     for(const auto& Pair:Data.Tactics){const double P=Changes>0?double(Pair.Value)/Changes:0.;if(P>0)Entropy-=P*FMath::Log2(P);Kinds+=FString::Printf(TEXT("%s%d:%d"),Kinds.IsEmpty()?TEXT(""):TEXT(","),Pair.Key,Pair.Value);}
-    return FString::Printf(TEXT("Side=%s MoveSec=%.1f ClumpSec=%.1f Reacquires=%d ReacquireSec=%.1f TacticChanges=%d TacticKinds=%d TacticEntropy=%.3f HabitFlank=%d FleePredict=%d RestHunt=%d Tactics=%s"),
-        Side,Data.MoveSec,Data.ClumpSec,Data.Reacquires,Data.ReacquireSec,Changes,Data.Tactics.Num(),Entropy,Data.HabitFlank,Data.FleePredict,Data.RestHunt,Kinds.IsEmpty()?TEXT("none"):*Kinds);
+    return FString::Printf(TEXT("Side=%s MoveSec=%.1f ClumpSec=%.1f Reacquires=%d ReacquireSec=%.1f TacticChanges=%d TacticKinds=%d TacticEntropy=%.3f HabitFlank=%d FleePredict=%d RestHunt=%d CpuMs=%.1f CpuCalls=%d CpuUsPerCall=%.1f Tactics=%s"),
+        Side,Data.MoveSec,Data.ClumpSec,Data.Reacquires,Data.ReacquireSec,Changes,Data.Tactics.Num(),Entropy,Data.HabitFlank,Data.FleePredict,Data.RestHunt,
+        1000.*Data.CpuSec,Data.CpuCalls,Data.CpuCalls>0?1.e6*Data.CpuSec/Data.CpuCalls:0.,Kinds.IsEmpty()?TEXT("none"):*Kinds);
 }
 
 int& ProjectBots::AblationMask(){static int Value=0;return Value;} // One copy for the game and editor modules (see the header).

@@ -55,6 +55,9 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
     ProjectBots::ParkOverride()=Parameter.StartsWith(TEXT("Ladder.H"))?0:-1;
     ProjectBots::HumanTeamOverride()=Parameter.StartsWith(TEXT("Ladder.P"));
     ProjectBots::ReferenceStandIns()=Ladder; // human stand-ins keep fixed values; only the measured side's table moves
+    // -BotSimLegacy (12-19, ablation test only): the conditions the ladder really ran under before the switch fix, when none of
+    // the three switches above reached the bots - so the ablation test can reuse the 720 all-on games measured that way.
+    if(FParse::Param(FCommandLine::Get(),TEXT("BotSimLegacy"))){ProjectBots::ParkOverride()=-1;ProjectBots::HumanTeamOverride()=false;ProjectBots::ReferenceStandIns()=false;}
     {int32 Diag=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimSoloDiag="),Diag);ProjectBots::SoloDiagnostic()=Diag;}
     // -BotSimAblate=Shared,Adapt,Utility,Steer (ablation test, 2026-12-18): switches those algorithms off for every bot in
     // this run (see ProjectBots::Ablate). Without it all stay on. Logged per run so the result line can be checked.
@@ -94,11 +97,12 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
     Request.GameModeOverride=Rescue?AProjectMultiplayerRescueGameMode::StaticClass():AMultiplayTestGameMode::StaticClass();
     Request.GlobalMapOverride=Map; // The real first floor by default, not the practice map.
     GEditor->RequestPlaySession(Request);GEditor->StartQueuedPlaySessionRequest();GEditor->UserEditedPlayWorldURL=Previous;
-    struct FState{bool Initialized=false,Placed=false;TWeakObjectPtr<UWorld> RogueWorld;FString Match;double WallStart=0;TWeakObjectPtr<AProjectOpenObserverController> Observer;};
+    struct FState{bool Initialized=false,Placed=false;TWeakObjectPtr<UWorld> RogueWorld;FString Match;double WallStart=0;TWeakObjectPtr<AProjectOpenObserverController> Observer;int32 Frames=0;};
     const auto State=MakeShared<FState>();State->WallStart=FPlatformTime::Seconds();
     const double Deadline=FPlatformTime::Seconds()+90+LimitSeconds/Dilation;
     ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this,State,Deadline,Level,SurvivorLevel,Dilation,Parameter]()
     {
+        ++State->Frames; // Run cost: editor frames for this run (see the [BotSim] Cost line).
         auto End=[this]()
         {
             GEditor->RequestEndPlayMap();const double Stop=FPlatformTime::Seconds()+20;
@@ -186,6 +190,13 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
         // Behaviour counters per side (ablation test, 2026-12-19). Not a "[BotSim] Run=" line, so win counting is unchanged.
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Survivor")));
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Mannequin")));
+        {
+            // Run cost (12-19): wall time per frame over the whole run (start-up included) - the engine behaviour tree of the
+            // existing-AI condition runs outside the bot code, so only this whole-frame figure covers both kinds of AI.
+            const double Wall=FPlatformTime::Seconds()-State->WallStart;
+            UE_LOG(LogTemp,Display,TEXT("[BotSim] Cost Run=%s WallSec=%.1f GameSec=%.0f Frames=%d FrameMs=%.2f"),*Parameter,Wall,Mode->GetElapsedMatchSeconds(),State->Frames,
+                State->Frames>0?1000.*Wall/State->Frames:0.);
+        }
         End();return true;
     }));
     return true;
