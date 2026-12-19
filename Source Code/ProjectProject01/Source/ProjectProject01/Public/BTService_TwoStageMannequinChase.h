@@ -46,12 +46,6 @@ private:
 		const AMannequinAICharacter& CurrentMannequin
 		) const;
 	
-	// 전달받은 관측 정보를 이용해 플레이어 예상 위치를 계산한다.
-	bool TryCalculateTrackingLocation(
-		const FMannequinPlayerObservation& Observation,
-		FVector& OutTrackingLocation
-		) const;
-	
 	// 배회 목적지 생성
 	bool TryFindRoamingLocation(
 		const AMannequinAICharacter& CurrentMannequin,
@@ -91,12 +85,6 @@ private:
 	
 	// 저장된 추적 목표 안정화 상태를 초기화한다.
 	void ResetTrackingLocationStabilization();
-	
-	// 예측 위치가 실패하면 마지막 관측 위치를 대체 목표로 사용한다.
-	bool TryResolveObservationTrackingLocation(
-		const FMannequinPlayerObservation& Observation,
-		FVector& OutTrackingLocation
-		) const;
 	
 	// 배회 마네킹의 랜덤 목적지 검색 반경
 	UPROPERTY(EditAnywhere, Category = "Two Stage Chase", meta = (ClampMin = "0.0", Units = "cm"))

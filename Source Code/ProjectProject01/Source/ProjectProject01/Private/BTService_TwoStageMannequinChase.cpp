@@ -230,48 +230,22 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 			const FMannequinPlayerObservation& PrimaryObservation = CurrentMannequin->GetPlayerObservation();
 			
 			FVector TrackingLocation;
-			
-			if (PrimaryObservation.bDirectlyVisible)
-			{
-				if (TryProjectTrackingLocation(PrimaryObservation.LastSeenLocation, TrackingLocation))
-				{
-					CurrentMannequin->SetPredictedPlayerLocation(TrackingLocation);
-					
-					ApplyChaseState(*Blackboard, TrackingLocation, Tier, EMannequinTrackingEvidence::DirectObservation);
-				}
-				else
-				{
-					if (Blackboard->IsVectorValueSet(TEXT("TrackingLocation")))
-					{
-						const FVector ExistingTrackingLocation = Blackboard->GetValueAsVector(TEXT("TrackingLocation"));
-						
-						ApplyChaseState(*Blackboard, ExistingTrackingLocation, Tier, EMannequinTrackingEvidence::DirectObservation);
-					}
-					else
-					{
-						ApplyRoamingState(*Blackboard, *CurrentMannequin);
-					}
-				}
-			}
-			else if (TryResolveObservationTrackingLocation(PrimaryObservation, TrackingLocation))
+	
+			if (TryProjectTrackingLocation(PrimaryObservation.LastSeenLocation, TrackingLocation))
 			{
 				CurrentMannequin->SetPredictedPlayerLocation(TrackingLocation);
 				
-				ApplyChaseState(*Blackboard, TrackingLocation, Tier, EMannequinTrackingEvidence::VelocityPrediction);
+				ApplyChaseState(*Blackboard, TrackingLocation, Tier, EMannequinTrackingEvidence::DirectObservation);
+			}
+			else if (Blackboard->IsVectorValueSet(TEXT("TrackingLocation")))
+			{
+				const FVector ExistingTrackingLocation = Blackboard->GetValueAsVector(TEXT("TrackingLocation"));
+				
+				ApplyChaseState(*Blackboard, ExistingTrackingLocation, Tier, EMannequinTrackingEvidence::DirectObservation);
 			}
 			else
 			{
-				// 새 예상 위치와 마지막 관측 위치를 모두 NavMesh 에 보정하지 못했으면 기존 추적 위치를 유지한다.
-				if (Blackboard->IsVectorValueSet(TEXT("TrackingLocation")))
-				{
-					const FVector ExistingTrackingLocation = Blackboard->GetValueAsVector(TEXT("TrackingLocation"));
-					
-					ApplyChaseState(*Blackboard, ExistingTrackingLocation, Tier, EMannequinTrackingEvidence::VelocityPrediction);
-				}
-				else
-				{
-					ApplyRoamingState(*Blackboard, *CurrentMannequin);
-				}
+				ApplyRoamingState(*Blackboard, *CurrentMannequin);
 			}
 			
 			break;
@@ -725,28 +699,6 @@ ETwoStageMannequinTier UBTService_TwoStageMannequinChase::DetermineChaseTier(con
 	return ETwoStageMannequinTier::Roaming;
 }
 
-bool UBTService_TwoStageMannequinChase::TryCalculateTrackingLocation(const FMannequinPlayerObservation& Observation, FVector& OutTrackingLocation) const
-{
-	UWorld* World = GetWorld();
-	if (!IsValid(World))
-	{
-		return false;
-	}
-	
-	if (!Observation.bHasObservation || Observation.Confidence <= 0.0f)
-	{
-		return false;
-	}
-	
-	const double CurrentTime = World->GetTimeSeconds();
-	const double ElapsedTime = FMath::Max(0.0, CurrentTime - Observation.LastSeenTime);
-	
-	const double PredictionTime = FMath::Min(ElapsedTime, static_cast<double>(MaximumPredictionSeconds));
-	const FVector PredictedLocation = Observation.LastSeenLocation + Observation.LastSeenVelocity * PredictionTime;
-	
-	return TryProjectTrackingLocation(PredictedLocation, OutTrackingLocation);
-}
-
 void UBTService_TwoStageMannequinChase::ApplyChaseState(UBlackboardComponent& Blackboard, const FVector& TrackingLocation, ETwoStageMannequinTier Tier, EMannequinTrackingEvidence TrackingEvidence)
 {
 	Blackboard.ClearValue(TEXT("TargetActor"));
@@ -943,19 +895,4 @@ void UBTService_TwoStageMannequinChase::ResetTrackingLocationStabilization()
 	LastTrackingLocationChangeTime = -1.0;
 	bHasStabilizedTrackingLocation = false;
 	StabilizedTrackingEvidence = EMannequinTrackingEvidence::None;
-}
-
-bool UBTService_TwoStageMannequinChase::TryResolveObservationTrackingLocation(const FMannequinPlayerObservation& Observation, FVector& OutTrackingLocation) const
-{
-	if (!Observation.bHasObservation || Observation.Confidence <= 0.0f)
-	{
-		return false;
-	}
-	
-	if (TryCalculateTrackingLocation(Observation, OutTrackingLocation))
-	{
-		return true;
-	}
-	
-	return TryProjectTrackingLocation(Observation.LastSeenLocation, OutTrackingLocation);
 }
