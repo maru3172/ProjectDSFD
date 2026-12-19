@@ -28,6 +28,19 @@ namespace
 {
     ProjectBots::Vec V(const FVector& P){return {float(P.X),float(P.Y),float(P.Z)};}
     FVector U(ProjectBots::Vec P){return FVector(P.X,P.Y,P.Z);}
+    // Ablation test (2026-12-19): behaviour counters per side for one simulated match, read by the bot simulation.
+    // Steering: moving time within the 160 cm separation radius of a body of the same side. Shared senses: how long a lost
+    // opponent takes to be known again. Utility: how often and among how many tactics the choice changes. Adaptation:
+    // habit-driven plays (habit flank, predicted flee side, rest-spot search).
+    struct FSideBehaviour { double MoveSec=0,ClumpSec=0,ReacquireSec=0;int32 Reacquires=0,HabitFlank=0,FleePredict=0,RestHunt=0;TMap<uint8,int32> Tactics; };
+    FSideBehaviour GSurvivorBehaviour,GMannequinBehaviour;TMap<uint32,double> GLostAt;TMap<uint32,uint8> GLastTactic;
+    FSideBehaviour& SideOf(bool Mannequin){return Mannequin?GMannequinBehaviour:GSurvivorBehaviour;}
+    void NoteKnowledge(bool Mannequin,uint32 Id,bool Had,bool Knows,double Now)
+    {
+        if(Had&&!Knows)GLostAt.Add(Id,Now);
+        else if(!Had&&Knows)if(const double* Lost=GLostAt.Find(Id)){auto& Side=SideOf(Mannequin);++Side.Reacquires;Side.ReacquireSec+=Now-*Lost;GLostAt.Remove(Id);}
+    }
+    void NoteTactic(bool Mannequin,uint32 Id,uint8 Tactic){uint8& Last=GLastTactic.FindOrAdd(Id,255);if(Last!=Tactic){Last=Tactic;++SideOf(Mannequin).Tactics.FindOrAdd(Tactic);}}
     // Bots see what a player would on the dark floors: far into a lit pool, only a few metres into the dark
     // (Docs/FireShutterLayout.md, lighting). Maps without the reactive fixtures count as lit (old behaviour).
     constexpr float BotSightRange=2400.f,BotDarkSightRange=1000.f;
@@ -577,6 +590,13 @@ bool UProjectMatchBots::Move(APawn* Pawn,FProjectMatchBotBrain& B,const FVector&
     // Steer only reacts inside the separation radius: skip far bodies so near ones are never crowded out by the cap.
     for(TActorIterator<ACharacter> It(World);It&&Count<12;++It)
         if(*It!=Pawn&&!It->IsHidden()&&FVector::DistSquared2D(It->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(160.f))Neighbours[Count++]=V(It->GetActorLocation());
+    {
+        // Behaviour counter (ablation test): moving time spent inside the separation radius of a body of the same side.
+        const bool BehaviourBody=Pawn->IsA<AMannequinAICharacter>();bool BehaviourNear=false;
+        for(TActorIterator<ACharacter> Near(World);Near&&!BehaviourNear;++Near)
+            BehaviourNear=*Near!=Pawn&&!Near->IsHidden()&&Near->IsA<AMannequinAICharacter>()==BehaviourBody&&FVector::DistSquared2D(Near->GetActorLocation(),Pawn->GetActorLocation())<FMath::Square(160.f);
+        auto& BehaviourSide=SideOf(BehaviourBody);BehaviourSide.MoveSec+=Delta;if(BehaviourNear)BehaviourSide.ClumpSec+=Delta;
+    }
     const float Remaining=B.PathIndex==B.Path.Num()-1?FVector::Dist2D(Pawn->GetActorLocation(),B.Path.Last()):200.f;
     const auto Velocity=ProjectBots::Steer(V(Pawn->GetActorLocation()),V(Direction),Neighbours,Count,160,1,Remaining);
     FVector Travel=U(Velocity).GetSafeNormal2D();auto* Character=Cast<ACharacter>(Pawn);if(!Character)return false;
@@ -628,7 +648,7 @@ bool UProjectMatchBots::ChooseTacticPoint(APawn* Pawn,FProjectMatchBotBrain& B,P
     if(Preferred)Q.Preferred=V(Preferred->GetSafeNormal2D());
     else if(Mannequin&&Profile.AllowsDeception())
         if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0,Pawn->GetUniqueID()))
-            Q.Preferred=PredictFlee(Q.Self,Q.Target,B.Policy.Perceived(Habits->Read(Now),Mode()->GetElapsedMatchSeconds()));
+            {Q.Preferred=PredictFlee(Q.Self,Q.Target,B.Policy.Perceived(Habits->Read(Now),Mode()->GetElapsedMatchSeconds()));++SideOf(Mannequin).FleePredict;}
     struct FScored{FVector Point;float Score;};TArray<FScored,TInlineAllocator<12>> Scored;
     FCollisionQueryParams Query(SCENE_QUERY_STAT(MatchBotTacticPoint),false,Pawn);if(AActor* Target=B.Target.Get())Query.AddIgnoredActor(Target);
     const FVector Eye=B.Known+FVector(0,0,60);const int32 Samples=Profile.TacticSamples();const float Start=B.Policy.Random()*360.f;
@@ -997,6 +1017,16 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     if(Pawn->IsAwaitingMultiplayerRescue()){Pawn->SetBotSprint(false);return;} // Held in the rescue cell: wait for the partner.
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();auto& B=Brains.FindOrAdd(Pawn);
     InitializeBrain(B,Spec,0);
+    // Ablation 6, survivor side (-BotSimAblate=Walker, 2026-12-19): the "existing A*" survivor. The engine has no survivor AI,
+    // so this stands in: it knows every exit, walks the NavMesh (A*) path to the one ChooseObjective picks and opens a closed
+    // shutter in the way (Move does that). Nothing else - no watching, freezing, dodging, hiding or team play.
+    if(Ablated(Ablate::Walker))
+    {
+        ScanObjectives();auto& WalkKnown=Plays.FindOrAdd(Spec.BotId);for(const auto& WalkEntry:Objectives)WalkKnown.KnownExits.Add(WalkEntry);
+        FVector WalkGoal,WalkLook;Pawn->SetBotSprint(false);
+        if(ChooseObjective(Pawn,B,Spec,false,nullptr,WalkGoal,WalkLook))Move(Pawn,B,WalkGoal,Delta,true);
+        return;
+    }
     // Diagnostics (grep "[BotFloor]"): lives and match time as this survivor starts a floor.
     if(!B.FloorLogged){B.FloorLogged=true;UE_LOG(LogTemp,Display,TEXT("[BotFloor] Survivor=%s World=%s Lives=%d At=%.0f"),*Spec.BotId.Left(8),*GetNameSafe(World),Pawn->GetRemainingDeathCount(),GM->GetElapsedMatchSeconds());}
     // Today's form: a small swing inside the level's band (never reaching a neighbouring level).
@@ -1078,7 +1108,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     const bool Runner=TeamPlay&&Now<BaitUntil&&!BaitBotId.IsEmpty()&&BaitBotId==BuddyBotId;
     uint16 Allowed=static_cast<uint16>(0x3ff&~(1<<static_cast<int>(Action::Pressure)));
     if(Runner)Allowed=static_cast<uint16>((1<<static_cast<int>(Action::Search))|(1<<static_cast<int>(Action::Recover)));
-    const auto Tactic=B.Policy.Tick(C,Now,Allowed).Tactic;
+    const auto Tactic=B.Policy.Tick(C,Now,Allowed).Tactic;NoteTactic(false,Pawn->GetUniqueID(),static_cast<uint8>(Tactic));
     UE_VLOG(Pawn, LogProjectBotDecision, Log, TEXT("Survivor tactic=%d visible=%d remembered=%d level=%d"),
         static_cast<int32>(Tactic), C.Visible, C.Remembered, B.Policy.Profile.Level);
     UE_CVLOG_LOCATION(C.Visible||C.Remembered, Pawn, LogProjectBotDecision, Log, B.Known, 20.f, FColor::Yellow, TEXT("Observed or remembered opponent"));
@@ -1095,7 +1125,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     }
     // Lost sight: look back once at where the threat vanished, like a person double-checking.
     if(B.HadKnowledge&&!Knows){B.GlanceDirection=(B.Known-Pawn->GetActorLocation()).GetSafeNormal2D();B.GlanceUntil=Now+.6f+.6f*Quirks.Curiosity;}
-    B.HadKnowledge=Knows;
+    NoteKnowledge(false,Pawn->GetUniqueID(),B.HadKnowledge,Knows,Now);B.HadKnowledge=Knows;
     // Nervous shoulder checks while nothing is known. Beginners check more often than experts, but experts still
     // check every few seconds: with ten bodies on the map a long gap lets one walk up from behind.
     // A scared person checks over the shoulder far more often.
@@ -2053,7 +2083,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     {
         // Habit reading (turn bias, escape side) is only exploited inside a telegraphed HabitFlank window.
         const auto Seen=B.Policy.Perceived(C.Opponent,C.MatchSeconds);
-        if((C.Visible||C.Remembered)&&(FMath::Abs(Seen.LeftBias)>.3f||Seen.EscapeConfidence>.4f))Want(Play::HabitFlank)&&Dir.Start(Play::HabitFlank,Level,Now,ReliefNow);
+        if((C.Visible||C.Remembered)&&(FMath::Abs(Seen.LeftBias)>.3f||Seen.EscapeConfidence>.4f)){if(Want(Play::HabitFlank)&&Dir.Start(Play::HabitFlank,Level,Now,ReliefNow))++SideOf(true).HabitFlank;}
         if(!Dir.Executing(Play::HabitFlank,Now)){C.Opponent.LeftBias=0;C.Opponent.EscapeSide=0;C.Opponent.EscapeConfidence=0;}
     }
     // Frustration shows as rushing in; it builds while the body is held frozen and when the prey slips away.
@@ -2062,7 +2092,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     if(C.Frozen&&B.FrozenSince>=0&&Now-B.FrozenSince>2.){Mine.Mood.Frustrate(Now,.08f*Delta*(Blitz?1.f+.8f*PlanStrength:1.f));B.LongFreezeAt=Now;}
     B.Policy.Tilt=Mine.Mood.Tilt(Level,B.Policy.Character);B.Policy.Urgency=Drive;B.Policy.Resolve=Resolve;
     B.Policy.Stealth=Blitz||Stalled?0.f:PlanStrength;
-    const auto Tactic=B.Policy.Tick(C,Now).Tactic;
+    const auto Tactic=B.Policy.Tick(C,Now).Tactic;NoteTactic(true,Body->GetUniqueID(),static_cast<uint8>(Tactic));
     UE_VLOG(Body, LogProjectBotDecision, Log, TEXT("Mannequin tactic=%d visible=%d remembered=%d frozen=%d level=%d"),
         static_cast<int32>(Tactic), C.Visible, C.Remembered, C.Frozen, B.Policy.Profile.Level);
     UE_CVLOG_LOCATION(C.Visible||C.Remembered, Body, LogProjectBotDecision, Log, B.Known, 20.f, FColor::Yellow, TEXT("Observed or remembered opponent"));
@@ -2081,7 +2111,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
         B.LostCheck=B.Known+Guess;B.LostCheckUntil=Now+3.f+2.f*Quirks.Curiosity;
         Mine.Mood.Frustrate(Now,.3f); // "Where did it go?"
     }
-    B.HadKnowledge=Knows;
+    NoteKnowledge(true,Body->GetUniqueID(),B.HadKnowledge,Knows,Now);B.HadKnowledge=Knows;
     // Hearing: footsteps reveal roughly where a survivor is (running carries far, walking barely).
     if(!Knows&&Now>=B.HearAt)
     {
@@ -2181,7 +2211,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     // Expert/master, once unlocked by match progress: search where this survivor was actually seen resting.
     else if(!PlayControl&&!Knows&&Tactic==Action::Search&&Now>=B.SpotIgnoreUntil&&B.Policy.Profile.AllowsDeception())
         if(const auto* Habits=Shared.FindHabits(1,B.Target.IsValid()?B.Target->GetUniqueID():0,Body->GetUniqueID()))
-            if(const auto Seen=B.Policy.Perceived(Habits->Read(Now),C.MatchSeconds);Seen.RestConfidence>.4f){Spot=U(Seen.RestSpot);HuntSpot=true;}
+            if(const auto Seen=B.Policy.Perceived(Habits->Read(Now),C.MatchSeconds);Seen.RestConfidence>.4f){Spot=U(Seen.RestSpot);HuntSpot=true;++SideOf(true).RestHunt;}
     if(Now>=B.CommandAt)
     {
         B.CommandAt=Now+B.Policy.Profile.Reaction*FMath::FRandRange(1.5f,3.f);
@@ -2845,4 +2875,15 @@ void UProjectMatchBots::TrackMannequinExitsAndCombos(AMannequinAICharacter* Body
     // Combo feedback: a play worked for the mannequin if it ended close on a known survivor.
     if(const auto* Focus=Brains.Find(Body))
         TrackLearning(Mine,Level,Now,Focus->Target.IsValid()&&Now-Focus->SeenAt<=Focus->Policy.Profile.Memory&&FVector::Dist2D(Body->GetActorLocation(),Focus->Known)<900.f);
+}
+
+void UProjectMatchBots::ResetBehaviourMetrics(){GSurvivorBehaviour={};GMannequinBehaviour={};GLostAt.Reset();GLastTactic.Reset();}
+FString UProjectMatchBots::BehaviourMetricsLine(const TCHAR* Side)
+{
+    const FSideBehaviour& Data=FCString::Strcmp(Side,TEXT("Mannequin"))==0?GMannequinBehaviour:GSurvivorBehaviour;
+    int32 Changes=0;for(const auto& Pair:Data.Tactics)Changes+=Pair.Value;
+    double Entropy=0;FString Kinds;
+    for(const auto& Pair:Data.Tactics){const double P=Changes>0?double(Pair.Value)/Changes:0.;if(P>0)Entropy-=P*FMath::Log2(P);Kinds+=FString::Printf(TEXT("%s%d:%d"),Kinds.IsEmpty()?TEXT(""):TEXT(","),Pair.Key,Pair.Value);}
+    return FString::Printf(TEXT("Side=%s MoveSec=%.1f ClumpSec=%.1f Reacquires=%d ReacquireSec=%.1f TacticChanges=%d TacticKinds=%d TacticEntropy=%.3f HabitFlank=%d FleePredict=%d RestHunt=%d Tactics=%s"),
+        Side,Data.MoveSec,Data.ClumpSec,Data.Reacquires,Data.ReacquireSec,Changes,Data.Tactics.Num(),Entropy,Data.HabitFlank,Data.FleePredict,Data.RestHunt,Kinds.IsEmpty()?TEXT("none"):*Kinds);
 }

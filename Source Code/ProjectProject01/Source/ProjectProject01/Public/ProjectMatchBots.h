@@ -145,6 +145,9 @@ public:
     static FString EncodeExperience(const TMap<uint8,FProjectBotExperience>& Styles);
     static bool DecodeExperience(const FString& Text,TMap<uint8,FProjectBotExperience>& Styles);
     static uint8 StyleOf(const FProjectMatchBotSpec& Spec);
+    /** Ablation test only (2026-12-19): per-side behaviour counters of the current simulated match (Side: Survivor or Mannequin). */
+    static void ResetBehaviourMetrics();
+    static FString BehaviourMetricsLine(const TCHAR* Side);
     /** A survivor's team ping (human or bot): bots look, learn the exit, or come to help. */
     void HearPing(class AMultiplayTestPlayerController* Sender,uint8 Type,const FVector& Location); // Type: EProjectProject01PingType
     /** Rescue mode: the alarm every player hears; mannequin bots may send their body to look. */

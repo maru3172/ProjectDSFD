@@ -482,8 +482,9 @@ struct Pattern
 // Shared: no pooling between bodies/allies, each body sees only what it published itself. Adapt: no habit reading
 // (Perceived() is empty). Utility: any legal tactic with equal chance. Steer: plain path direction, no separation/slowing.
 // Player (2026-12-19, "existing AI" baseline): the mannequin bot takes no part, so every body keeps the engine default AI
-// controller (behaviour tree + NavMesh A*); see UProjectMatchBots::TickMannequin.
-enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8,Player=16 };
+// controller (behaviour tree + NavMesh A*); see UProjectMatchBots::TickMannequin. Walker: the survivor-side "existing A*"
+// (the engine has no survivor AI): walk the NavMesh path to an exit, open shutters in the way, nothing else (TickSurvivor).
+enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8,Player=16,Walker=32 };
 inline int& AblationMask(){static int Value=0;return Value;}
 inline bool Ablated(Ablate A){return (AblationMask()&static_cast<int>(A))!=0;}
 
