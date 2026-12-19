@@ -67,7 +67,8 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
             else if(P==TEXT("Adapt"))Mask|=static_cast<int32>(ProjectBots::Ablate::Adapt);
             else if(P==TEXT("Utility"))Mask|=static_cast<int32>(ProjectBots::Ablate::Utility);
             else if(P==TEXT("Steer"))Mask|=static_cast<int32>(ProjectBots::Ablate::Steer);
-            else AddError(FString::Printf(TEXT("Unknown -BotSimAblate part '%s' (Shared, Adapt, Utility, Steer)"),*P));
+            else if(P==TEXT("Player"))Mask|=static_cast<int32>(ProjectBots::Ablate::Player);
+            else AddError(FString::Printf(TEXT("Unknown -BotSimAblate part '%s' (Shared, Adapt, Utility, Steer, Player)"),*P));
         }
         ProjectBots::AblationMask()=Mask;
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Ablate=%s Mask=%d Test=%s"),Off.IsEmpty()?TEXT("none"):*Off,Mask,*Parameter);
