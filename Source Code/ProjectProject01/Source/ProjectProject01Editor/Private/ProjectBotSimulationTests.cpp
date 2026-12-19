@@ -68,10 +68,12 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
             else if(P==TEXT("Utility"))Mask|=static_cast<int32>(ProjectBots::Ablate::Utility);
             else if(P==TEXT("Steer"))Mask|=static_cast<int32>(ProjectBots::Ablate::Steer);
             else if(P==TEXT("Player"))Mask|=static_cast<int32>(ProjectBots::Ablate::Player);
-            else AddError(FString::Printf(TEXT("Unknown -BotSimAblate part '%s' (Shared, Adapt, Utility, Steer, Player)"),*P));
+            else if(P==TEXT("Walker"))Mask|=static_cast<int32>(ProjectBots::Ablate::Walker);
+            else AddError(FString::Printf(TEXT("Unknown -BotSimAblate part '%s' (Shared, Adapt, Utility, Steer, Player, Walker)"),*P));
         }
         ProjectBots::AblationMask()=Mask;
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Ablate=%s Mask=%d Test=%s"),Off.IsEmpty()?TEXT("none"):*Off,Mask,*Parameter);
+        UProjectMatchBots::ResetBehaviourMetrics(); // Behaviour counters start fresh for every run (ablation test).
     }
     // -BotSimProbe=N: masters take one expert value (1 reaction, 2 sharing, 3 coordination, 4 skill) or one expert
     // table group (5 watch discipline, 6 combo book, 7 play tuning, 8 map/mood/ping tables).
@@ -181,6 +183,9 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Run=%s Level=%d SurvivorLevel=%d Mannequin=%s Survivors=%s Result=%s Escaped=%d Caught=%d MatchSeconds=%.0f Floor=%d%s"),*Parameter,Level,SurvivorLevel,
             ANSI_TO_TCHAR(ProjectBots::MatchScript::Name(Script.Mannequin)),ANSI_TO_TCHAR(ProjectBots::MatchScript::Name(Script.Survivors)),Result,Escaped,Caught,
             Mode->GetElapsedMatchSeconds(),Mode->MatchBots->FloorDepth,*Each);
+        // Behaviour counters per side (ablation test, 2026-12-19). Not a "[BotSim] Run=" line, so win counting is unchanged.
+        UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Survivor")));
+        UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Mannequin")));
         End();return true;
     }));
     return true;
