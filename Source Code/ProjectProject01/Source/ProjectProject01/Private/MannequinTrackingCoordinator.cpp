@@ -543,8 +543,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 		}
 
 		// 플레이어 시야 정지가 아닌 다른 정지 원인은 제외한다.
-		if (!Mannequin->HasActivePlayerSightStopClue() ||
-			Mannequin->GetStopReason() != EMannequinStopReason::PlayerSight)
+		if (!Mannequin->HasActivePlayerSightStopClue())
 		{
 			continue;
 		}

@@ -156,12 +156,6 @@ public:
 		return bObservedByPlayer;
 	}
 	
-	// 현재 마네킹이 정지한 원인을 반환한다.
-	EMannequinStopReason GetStopReason() const
-	{
-		return CurrentStopReason;
-	}
-	
 	// 현재 플레이어 시야 정지가 시작된 월드 시각을 반환한다.
 	double GetPlayerSightStopStartTime() const
 	{
