@@ -481,7 +481,9 @@ struct Pattern
 // switches one of the five algorithms off to measure what it adds. 0 (the default, and every real match) keeps all on.
 // Shared: no pooling between bodies/allies, each body sees only what it published itself. Adapt: no habit reading
 // (Perceived() is empty). Utility: any legal tactic with equal chance. Steer: plain path direction, no separation/slowing.
-enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8 };
+// Player (2026-12-19, "existing AI" baseline): the mannequin bot takes no part, so every body keeps the engine default AI
+// controller (behaviour tree + NavMesh A*); see UProjectMatchBots::TickMannequin.
+enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8,Player=16 };
 inline int& AblationMask(){static int Value=0;return Value;}
 inline bool Ablated(Ablate A){return (AblationMask()&static_cast<int>(A))!=0;}
 

@@ -1832,6 +1832,21 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
 {
     using namespace ProjectBots;
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();TArray<AMannequinAICharacter*> Bodies;
+    // Ablation 6 (measurement only, -BotSimAblate=Player): the bot plays no part. A body it may hold goes back to its default
+    // AI controller and nothing is parked, so all bodies run the engine behaviour tree + NavMesh A* (the existing AI).
+    if(Ablated(Ablate::Player))
+    {
+        if(auto* Held=PC->GetViewedMannequin();Held&&Held->IsManualControlEnabled()){Held->SetManualControlEnabled(false);GM->QueueDefaultAIControllerRestore(Held);}
+        if(auto* Old=Plays.Find(Spec.BotId)){for(const auto& Was:Old->Parked)if(AMannequinAICharacter* X=Was.Get())GM->AssignMannequinCommand(X,EMultiplayMannequinCommand::Patrol);Old->Parked.Reset();}
+        static double NextLog=0;if(Now<NextLog-120.)NextLog=0; // A new match starts a new world clock.
+        if(Now>=NextLog)
+        {
+            NextLog=Now+60.;int32 Count=0,Manual=0;FString Controller=TEXT("None");
+            for(TActorIterator<AMannequinAICharacter> It(World);It;++It){++Count;Manual+=It->IsManualControlEnabled();if(const AController* C=It->GetController())Controller=C->GetClass()->GetName();}
+            UE_LOG(LogTemp,Display,TEXT("[BotSim] AblatePlayer bodies=%d manual=%d controller=%s at=%.0f"),Count,Manual,*Controller,Now);
+        }
+        return;
+    }
     for(TActorIterator<AMannequinAICharacter> It(World);It&&Bodies.Num()<10;++It)if(!It->IsHidden()&&(!GM->GetAffixRuntime()||GM->GetAffixRuntime()->CanCommand(*It)))Bodies.Add(*It); // C09: cracked bodies cannot be steered.
     // Today's form: a small swing inside the level's band (never reaching a neighbouring level).
     // One human with a bot partner, for the whole match (the records keep caught and escaped players; one who left
