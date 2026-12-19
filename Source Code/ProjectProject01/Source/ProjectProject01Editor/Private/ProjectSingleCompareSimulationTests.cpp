@@ -238,6 +238,42 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		int32 TierSamples = 0;
 		int32 DistributionAssignments = 0;
 		TMap<uint32, bool> LastDistributionAssigned;
+		// 12-19 연구 1(얼마나 흩어졌는가): 배회 · 시선 밖 마네킹 중 무리(자신 포함 3마리, 10m, 같은 층)에 든 비율과
+		// 같은 층 가장 가까운 배회 마네킹까지의 평균 거리(m). 표본마다 재서 판 평균을 낸다.
+		double RoamShareSum = 0.0;
+		int32 RoamShareSamples = 0;
+		double RoamGapSum = 0.0;
+		int32 RoamGapSamples = 0;
+		// 12-19 팀원 요청(어느 시점에 얼마나 늘고 줄어드는가): 5초 구간별 값. 판 끝에 `[SingleSim] Series` 줄로 남긴다.
+		struct FSeriesBucket
+		{
+			int32 Samples = 0;
+			double RoamShare = 0.0;
+			int32 RoamShareSamples = 0;
+			double RoamGap = 0.0;
+			int32 RoamGapSamples = 0;
+			double RoamCrowd = 0.0;
+			double Crowd = 0.0;
+			double Pressure = 0.0;
+			double Tier[4] = {0.0, 0.0, 0.0, 0.0};
+			int32 Engaged = 0;
+			int32 Catches = 0;
+			int32 DistAssign = 0;
+			int32 TierChanges = 0;
+		};
+		TArray<FSeriesBucket> Series;
+		// 12-19 사용자 요청: 플레이어 둘레 네 방향별 마네킹 수를 10초마다(0 · 10 · 20초 …) 그 순간 값으로 남긴다.
+		double NextQuadAt = 0.0;
+		FString Quad15Text;
+		FString QuadFloorText;
+		FString Local15Text;
+		FString LocalFloorText;
+		FString PrimaryLocalText;
+		double PrimaryDirSec[4] = {0.0, 0.0, 0.0, 0.0};
+		// 12-19 사용자 요청: 단계 전환 12가지(From → To)마다 플레이어 로컬 방향(앞 · 오른쪽 · 뒤 · 왼쪽)별 횟수와, 그중 다른 층이던 횟수.
+		TMap<uint32, uint8> LastTier;
+		int32 TierChangeDir[4][4][4] = {};
+		int32 TierChangeOtherFloor[4][4] = {};
 	};
 	const auto State = MakeShared<FState>();
 	State->WallStart = FPlatformTime::Seconds();
@@ -277,13 +313,56 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			UE_LOG(LogTemp, Display,
 				TEXT("[SingleSim] Run=%s Kind=%s Variant=%s AI=%s Result=%s Duration=%.0f Route=%.0f Catches=%d FirstCatch=%.1f ")
 				TEXT("Pressure=%.1f Clump=%.1f Surround=%.2f LookDecisions=%d LookBacks=%d CoverPct=%.1f Separations=%d PartnerGone=%.1f ")
-				TEXT("Engaged=%d Crowd=%.1f RoamCrowd=%.1f SearchCrowd=%.1f Tiers=%.1f/%.1f/%.1f/%.1f DistAssign=%d"),
+				TEXT("Engaged=%d Crowd=%.1f RoamCrowd=%.1f SearchCrowd=%.1f Tiers=%.1f/%.1f/%.1f/%.1f DistAssign=%d RoamShare=%.3f RoamGap=%.1f"),
 				*Parameter, bChase ? TEXT("Chase") : TEXT("Partner"),
 				bChase ? *ChaseVariant : bRearOnly ? TEXT("RearOnly") : FHelperPartnerMetrics::ModeName(Mode),
 				*State->ChaseAI, Result, Duration, State->RouteLength, State->Catches, State->FirstCatchSec, State->PressureSec,
 				State->ClumpSec, Surround, State->LookDecisions, Metrics.GetLookBackCount(), CoverPct, Metrics.GetSeparationCount(),
 				State->PartnerGoneSec, State->Engaged.Num(), State->CrowdSec, State->RoamCrowdSec, State->SearchCrowdSec,
-				TierMean(0), TierMean(1), TierMean(2), TierMean(3), State->DistributionAssignments);
+				TierMean(0), TierMean(1), TierMean(2), TierMean(3), State->DistributionAssignments,
+				State->RoamShareSamples > 0 ? State->RoamShareSum / State->RoamShareSamples : 0.0,
+				State->RoamGapSamples > 0 ? State->RoamGapSum / State->RoamGapSamples : 0.0);
+			{
+				// 5초 구간별 값을 쉼표로 잇는다. 표본이 없는 구간의 평균은 -1.
+				auto JoinSeries = [&State](auto GetValue)
+				{
+					FString SeriesText;
+					for (const FState::FSeriesBucket& SeriesItem : State->Series)
+					{
+						if (!SeriesText.IsEmpty()) SeriesText += TEXT(",");
+						SeriesText += FString::Printf(TEXT("%.2f"), static_cast<double>(GetValue(SeriesItem)));
+					}
+					return SeriesText;
+				};
+				auto Avg = [](const double Sum, const int32 Count) { return Count > 0 ? Sum / Count : -1.0; };
+				// 단계 전환 12가지: T<From><To>=앞/오른쪽/뒤/왼쪽/다른 층(앞 네 값에 포함된 것 중).
+				FString TierChangeText;
+				const int32 ChangePairs[12][2] = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}, {1, 0}, {2, 0}, {3, 0}, {2, 1}, {3, 1}, {3, 2}};
+				for (const auto& ChangePair : ChangePairs)
+				{
+					const int32* ChangeDir = State->TierChangeDir[ChangePair[0]][ChangePair[1]];
+					TierChangeText += FString::Printf(TEXT("%sT%d%d=%d/%d/%d/%d/%d"), TierChangeText.IsEmpty() ? TEXT("") : TEXT(" "),
+						ChangePair[0], ChangePair[1], ChangeDir[0], ChangeDir[1], ChangeDir[2], ChangeDir[3], State->TierChangeOtherFloor[ChangePair[0]][ChangePair[1]]);
+				}
+				UE_LOG(LogTemp, Display,
+					TEXT("[SingleSim] Series Run=%s Variant=%s Step=5 RoamShare=%s RoamGap=%s RoamCrowd=%s Crowd=%s Pressure=%s Tier0=%s Tier1=%s Tier2=%s Tier3=%s Engaged=%s Catches=%s DistAssign=%s QuadStep=10 Quad15=%s QuadFloor=%s Local15=%s LocalFloor=%s PrimaryLocal=%s PrimaryDirSec=%.1f/%.1f/%.1f/%.1f TierChanges=%s %s"),
+					*Parameter, bChase ? *ChaseVariant : TEXT("Partner"),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.RoamShare, B.RoamShareSamples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.RoamGap, B.RoamGapSamples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.RoamCrowd, B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Crowd, B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Pressure, B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Tier[0], B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Tier[1], B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Tier[2], B.Samples); }),
+					*JoinSeries([&Avg](const FState::FSeriesBucket& B) { return Avg(B.Tier[3], B.Samples); }),
+					*JoinSeries([](const FState::FSeriesBucket& B) { return B.Engaged; }),
+					*JoinSeries([](const FState::FSeriesBucket& B) { return B.Catches; }),
+					*JoinSeries([](const FState::FSeriesBucket& B) { return B.DistAssign; }),
+					*State->Quad15Text, *State->QuadFloorText, *State->Local15Text, *State->LocalFloorText, *State->PrimaryLocalText,
+					State->PrimaryDirSec[0], State->PrimaryDirSec[1], State->PrimaryDirSec[2], State->PrimaryDirSec[3],
+					*JoinSeries([](const FState::FSeriesBucket& B) { return B.TierChanges; }), *TierChangeText);
+			}
 			if (bChase)
 			{
 				// 12-18 열 두 개(추격 참여 · 군집)를 더해 파일 이름을 바꿨다. 옛 파일(ChaseMetricsBot.csv)과 열이 섞이지 않게 한다.
@@ -569,11 +648,50 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			TArray<FVector> RoamingUnseen;
 			TArray<FVector> Searching;
 			int32 TierCount[4] = {0, 0, 0, 0};
+			// 12-19 방향별 마리 수: 포위 지표와 같은 네 방향(월드 축 기준 90° 사분면, 같은 층). 15m 안과 같은 층 전체.
+			int32 Quad15[4] = {0, 0, 0, 0};
+			int32 QuadFloor[4] = {0, 0, 0, 0};
+			int32 Local15[4] = {0, 0, 0, 0};
+			int32 LocalFloor[4] = {0, 0, 0, 0};
+			int32 TierChangesThisSample = 0;
+			int32 PrimaryLocal[4] = {0, 0, 0, 0};
+			// 플레이어 로컬 방향: 보는 방향(GetViewRotation의 Yaw) 기준 0 앞(-45°~45°) · 1 오른쪽 · 2 뒤 · 3 왼쪽.
+			const double ViewYaw = Player->GetViewRotation().Yaw;
+			auto LocalDirection = [ViewYaw](const FVector& Offset)
+			{
+				const double Angle = FMath::UnwindDegrees(FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)) - ViewYaw);
+				if (Angle >= -45.0 && Angle < 45.0) return 0;
+				if (Angle >= 45.0 && Angle < 135.0) return 1;
+				if (Angle >= -135.0 && Angle < -45.0) return 3;
+				return 2;
+			};
 			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 			{
 				const bool bMoving = It->GetVelocity().SizeSquared2D() > FMath::Square(50.0);
 				if (bMoving) MovingAnywhere.Add(It->GetActorLocation());
 				const ETwoStageMannequinTier Tier = It->GetTrackingTier();
+				// 12-19 사용자 요청: 1단계(직접 관측) 마네킹의 플레이어 로컬 방향. 10초마다 그 순간 값과, 판 전체 누적(마리 × 초).
+				if (Tier == ETwoStageMannequinTier::Primary)
+				{
+					const int32 PrimaryDirection = LocalDirection(It->GetActorLocation() - Here);
+					++PrimaryLocal[PrimaryDirection];
+					State->PrimaryDirSec[PrimaryDirection] += Dt;
+				}
+				// 12-19 사용자 요청: 단계가 바뀐 순간(0~3 사이 12가지 전환) 마네킹이 플레이어 로컬 좌표(보는 방향) 기준 어느 방향에 있었는지.
+				{
+					const uint32 TierKey = It->GetUniqueID();
+					const uint8* PreviousTier = State->LastTier.Find(TierKey);
+					const int32 FromTier = PreviousTier ? FMath::Clamp(static_cast<int32>(*PreviousTier), 0, 3) : FMath::Clamp(static_cast<int32>(Tier), 0, 3);
+					const int32 ToTier = FMath::Clamp(static_cast<int32>(Tier), 0, 3);
+					if (FromTier != ToTier)
+					{
+						const FVector ChangeOffset = It->GetActorLocation() - Here;
+						++State->TierChangeDir[FromTier][ToTier][LocalDirection(ChangeOffset)];
+						if (FMath::Abs(ChangeOffset.Z) > 300.0) ++State->TierChangeOtherFloor[FromTier][ToTier];
+						++TierChangesThisSample;
+					}
+					State->LastTier.Add(TierKey, static_cast<uint8>(ToTier));
+				}
 				++TierCount[FMath::Clamp(static_cast<int32>(Tier), 0, 3)];
 				if (Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer()) RoamingUnseen.Add(It->GetActorLocation());
 				if (Tier == ETwoStageMannequinTier::Tertiary) Searching.Add(It->GetActorLocation());
@@ -584,6 +702,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				const FVector Offset = It->GetActorLocation() - Here;
 				if (FMath::Abs(Offset.Z) > 300.0) continue;
 				const double Distance = Offset.Size2D();
+				const int32 Quadrant = FMath::Clamp(static_cast<int32>((FMath::RadiansToDegrees(FMath::Atan2(Offset.Y, Offset.X)) + 180.0) / 90.0), 0, 3);
+				++QuadFloor[Quadrant];
+				if (Distance < 1500.0) ++Quad15[Quadrant];
+				const int32 LocalQuadrant = LocalDirection(Offset);
+				++LocalFloor[LocalQuadrant];
+				if (Distance < 1500.0) ++Local15[LocalQuadrant];
 				if (bMoving && Distance < 1000.0) bPressure = true;
 				if (Distance < 1500.0)
 				{
@@ -628,10 +752,71 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				}
 				return false;
 			};
-			if (HasGroupOfThree(RoamingUnseen)) State->RoamCrowdSec += Dt;
+			const bool bRoamCrowd = HasGroupOfThree(RoamingUnseen);
+			if (bRoamCrowd) State->RoamCrowdSec += Dt;
+			double SampleShare = -1.0;
+			double SampleGap = -1.0;
+			if (RoamingUnseen.Num() >= 2)
+			{
+				int32 Grouped = 0;
+				int32 WithNeighbour = 0;
+				double GapSum = 0.0;
+				for (int32 A = 0; A < RoamingUnseen.Num(); ++A)
+				{
+					int32 Near = 0;
+					double Nearest = TNumericLimits<double>::Max();
+					for (int32 B = 0; B < RoamingUnseen.Num(); ++B)
+					{
+						if (A == B || FMath::Abs(RoamingUnseen[A].Z - RoamingUnseen[B].Z) > 300.0) continue;
+						const double Dist = FVector::Dist2D(RoamingUnseen[A], RoamingUnseen[B]);
+						if (Dist < 1000.0) ++Near;
+						Nearest = FMath::Min(Nearest, Dist);
+					}
+					if (Near >= 2) ++Grouped;
+					if (Nearest < TNumericLimits<double>::Max())
+					{
+						GapSum += Nearest;
+						++WithNeighbour;
+					}
+				}
+				SampleShare = static_cast<double>(Grouped) / RoamingUnseen.Num();
+				State->RoamShareSum += SampleShare;
+				++State->RoamShareSamples;
+				if (WithNeighbour > 0)
+				{
+					SampleGap = GapSum / WithNeighbour / 100.0;
+					State->RoamGapSum += SampleGap;
+					++State->RoamGapSamples;
+				}
+			}
 			if (HasGroupOfThree(Searching)) State->SearchCrowdSec += Dt;
 			for (int32 Index = 0; Index < 4; ++Index) State->TierSum[Index] += TierCount[Index];
 			++State->TierSamples;
+			// 12-19 시간 흐름: 5초 구간마다 평균(비율 · 거리 · 단계별 마리 수)과 구간 끝의 누적 값(추격 참여 · 포획 · 분산 지시).
+			const int32 SeriesIndex = FMath::Max(0, FMath::FloorToInt32((Now - State->StartTime) / 5.0));
+			if (State->Series.Num() <= SeriesIndex) State->Series.SetNum(SeriesIndex + 1);
+			FState::FSeriesBucket& SeriesBucket = State->Series[SeriesIndex];
+			++SeriesBucket.Samples;
+			if (SampleShare >= 0.0) { SeriesBucket.RoamShare += SampleShare; ++SeriesBucket.RoamShareSamples; }
+			if (SampleGap >= 0.0) { SeriesBucket.RoamGap += SampleGap; ++SeriesBucket.RoamGapSamples; }
+			SeriesBucket.RoamCrowd += bRoamCrowd ? 1.0 : 0.0;
+			SeriesBucket.Crowd += bCrowd ? 1.0 : 0.0;
+			SeriesBucket.Pressure += bPressure ? 1.0 : 0.0;
+			for (int32 Index = 0; Index < 4; ++Index) SeriesBucket.Tier[Index] += TierCount[Index];
+			SeriesBucket.Engaged = State->Engaged.Num();
+			SeriesBucket.Catches = State->Catches;
+			SeriesBucket.DistAssign = State->DistributionAssignments;
+			SeriesBucket.TierChanges += TierChangesThisSample;
+			if (Now - State->StartTime >= State->NextQuadAt)
+			{
+				const TCHAR* QuadSeparator = State->Quad15Text.IsEmpty() ? TEXT("") : TEXT(",");
+				State->Quad15Text += FString::Printf(TEXT("%s%d/%d/%d/%d"), QuadSeparator, Quad15[0], Quad15[1], Quad15[2], Quad15[3]);
+				State->QuadFloorText += FString::Printf(TEXT("%s%d/%d/%d/%d"), QuadSeparator, QuadFloor[0], QuadFloor[1], QuadFloor[2], QuadFloor[3]);
+				State->Local15Text += FString::Printf(TEXT("%s%d/%d/%d/%d"), QuadSeparator, Local15[0], Local15[1], Local15[2], Local15[3]);
+				State->LocalFloorText += FString::Printf(TEXT("%s%d/%d/%d/%d"), QuadSeparator, LocalFloor[0], LocalFloor[1], LocalFloor[2], LocalFloor[3]);
+				State->PrimaryLocalText += FString::Printf(TEXT("%s%d/%d/%d/%d"), QuadSeparator, PrimaryLocal[0], PrimaryLocal[1], PrimaryLocal[2], PrimaryLocal[3]);
+				State->NextQuadAt += 10.0;
+			}
 			if (Sectors != 0)
 			{
 				State->SurroundSum += FMath::CountBits(Sectors);
