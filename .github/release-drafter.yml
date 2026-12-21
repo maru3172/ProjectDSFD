@@ -34,7 +34,7 @@ categories:
       conventional:
         breaking: true
 # No @ before the author: a published release must not notify everyone.
-change-template: '- $TITLE (#$NUMBER, $AUTHOR)'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE, $CHANGE_AUTHOR)'
 change-title-escapes: '\<*_&'
 template: |
   ## 바뀐 것
