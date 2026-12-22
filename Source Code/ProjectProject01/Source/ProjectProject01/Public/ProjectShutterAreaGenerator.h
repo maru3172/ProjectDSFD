@@ -61,10 +61,16 @@ public:
 	void ClearGeneratedShutters();
 
 protected:
+	virtual void BeginPlay() override;
+
 	// 에디터에서 설정이 변경될 때 구역 표시를 갱신한다.
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
+	bool GenerateLayout(int32 Seed, bool bInGame);
+	void CollectGeneratedShutters(TArray<AFireShutterActor*>& Shutters) const;
+	bool bRuntimeLayoutInitialized = false;
+
 	// 현재 구역 크기에 맞춰 박스 표시를 갱신한다.
 	void RefreshAreaVisualization();
 	
@@ -161,9 +167,7 @@ private:
 		float CurrentLength) const;
 	
 	// 검증이 끝난 셔터 선분 하나를 실제 셔터 액터로 생성한다.
-	bool SpawnPreviewSegment(
-		const FProjectShutterGridSegment& Segment,
-		int32 SegmentIndex);
+	AFireShutterActor* SpawnSegment(const FProjectShutterGridSegment& Segment, int32 SegmentIndex);
 	
 	// 생성기 컴포넌트의 기준이 되는 루트다.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Shutter Generator", meta = (AllowPrivateAccess = "true"))
