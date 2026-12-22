@@ -45,6 +45,87 @@ IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectP
 
 namespace SingleSim
 {
+	constexpr double InnerRadiusCm = 1500.0;
+	constexpr double OuterRadiusCm = 5000.0;
+	constexpr double FloorToleranceCm = 300.0;
+	constexpr double GroupRadiusCm = 1000.0;
+
+	bool IsInDispersionAnnulus(const FVector& Offset)
+	{
+		const double DistanceSquared = Offset.SizeSquared2D();
+		return FMath::Abs(Offset.Z) <= FloorToleranceCm &&
+			DistanceSquared > FMath::Square(InnerRadiusCm) &&
+			DistanceSquared <= FMath::Square(OuterRadiusCm);
+	}
+
+	struct FRoamingDispersionSample
+	{
+		double GroupedShare = -1.0;
+		double NearestMeanMeters = -1.0;
+	};
+
+	FRoamingDispersionSample MeasureRoamingDispersion(const TArray<FVector>& Positions)
+	{
+		FRoamingDispersionSample Sample;
+		if (Positions.Num() < 2) return Sample;
+
+		int32 Grouped = 0;
+		int32 WithNeighbour = 0;
+		double GapSum = 0.0;
+		for (int32 A = 0; A < Positions.Num(); ++A)
+		{
+			int32 Near = 0;
+			double Nearest = TNumericLimits<double>::Max();
+			for (int32 B = 0; B < Positions.Num(); ++B)
+			{
+				if (A == B || FMath::Abs(Positions[A].Z - Positions[B].Z) > FloorToleranceCm) continue;
+				const double Distance = FVector::Dist2D(Positions[A], Positions[B]);
+				Near += Distance < GroupRadiusCm ? 1 : 0;
+				Nearest = FMath::Min(Nearest, Distance);
+			}
+			Grouped += Near >= 2 ? 1 : 0;
+			if (Nearest < TNumericLimits<double>::Max())
+			{
+				GapSum += Nearest;
+				++WithNeighbour;
+			}
+		}
+		Sample.GroupedShare = static_cast<double>(Grouped) / Positions.Num();
+		if (WithNeighbour > 0) Sample.NearestMeanMeters = GapSum / WithNeighbour / 100.0;
+		return Sample;
+	}
+
+	struct FAnnulusDispersion
+	{
+		int32 Samples = 0;
+		int32 ShareSamples = 0;
+		int32 GapSamples = 0;
+		double ShareSum = 0.0;
+		double GapSum = 0.0;
+		int32 LocalCount[4] = {0, 0, 0, 0};
+
+		void Add(const int32 (&Directions)[4], const TArray<FVector>& RoamingUnseen, const FRoamingDispersionSample& Sample)
+		{
+			++Samples;
+			for (int32 Index = 0; Index < 4; ++Index) LocalCount[Index] += Directions[Index];
+			// At least three eligible mannequins are required for a valid group-membership sample.
+			if (RoamingUnseen.Num() >= 3)
+			{
+				ShareSum += Sample.GroupedShare;
+				++ShareSamples;
+			}
+			if (Sample.NearestMeanMeters >= 0.0)
+			{
+				GapSum += Sample.NearestMeanMeters;
+				++GapSamples;
+			}
+		}
+
+		double MeanShare() const { return ShareSamples > 0 ? ShareSum / ShareSamples : -1.0; }
+		double MeanGap() const { return GapSamples > 0 ? GapSum / GapSamples : -1.0; }
+		double MeanLocalCount(int32 Direction) const { return Samples > 0 ? static_cast<double>(LocalCount[Direction]) / Samples : -1.0; }
+	};
+
 	/** "Partner.Reactive.Run05" → 5. 경로 씨앗이라 같은 번호의 두 조건은 같은 길을 걷는다. */
 	int32 RunNumber(const FString& Parameter)
 	{
@@ -91,6 +172,37 @@ namespace SingleSim
 			bNewFile ? FFileHelper::EEncodingOptions::ForceUTF8 : FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
 			&Files, bNewFile ? FILEWRITE_None : FILEWRITE_Append);
 	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectChaseDispersionBoundsTest, "ProjectProject01.Editor.ChaseDispersionBounds",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FProjectChaseDispersionBoundsTest::RunTest(const FString&)
+{
+	TestFalse(TEXT("15m is excluded"), SingleSim::IsInDispersionAnnulus(FVector(1500.0, 0.0, 0.0)));
+	TestTrue(TEXT("A point just outside 15m is included"), SingleSim::IsInDispersionAnnulus(FVector(1500.01, 0.0, 0.0)));
+	TestTrue(TEXT("50m on the floor tolerance is included"), SingleSim::IsInDispersionAnnulus(FVector(0.0, 5000.0, 300.0)));
+	TestFalse(TEXT("A point beyond 50m is excluded"), SingleSim::IsInDispersionAnnulus(FVector(0.0, 5000.01, 0.0)));
+	TestFalse(TEXT("A point on another floor is excluded"), SingleSim::IsInDispersionAnnulus(FVector(1600.0, 0.0, 300.01)));
+
+	const int32 Directions[4] = {4, 0, 0, 0};
+	const TArray<FVector> GroupAndIsolate = {
+		FVector(1600.0, 0.0, 0.0), FVector(2000.0, 0.0, 0.0),
+		FVector(2400.0, 0.0, 0.0), FVector(5000.0, 0.0, 0.0)
+	};
+	SingleSim::FAnnulusDispersion Annulus;
+	Annulus.Add(Directions, GroupAndIsolate, SingleSim::MeasureRoamingDispersion(GroupAndIsolate));
+	TestEqual(TEXT("Three out of four eligible points belong to a group"), Annulus.MeanShare(), 0.75);
+	TestEqual(TEXT("Nearest distance uses meters"), Annulus.MeanGap(), 9.5);
+	TestEqual(TEXT("Direction count covers all points in the annulus"), Annulus.MeanLocalCount(0), 4.0);
+
+	const TArray<FVector> Pair = {GroupAndIsolate[0], GroupAndIsolate[1]};
+	const int32 PairDirections[4] = {2, 0, 0, 0};
+	SingleSim::FAnnulusDispersion Sparse;
+	Sparse.Add(PairDirections, Pair, SingleSim::MeasureRoamingDispersion(Pair));
+	TestEqual(TEXT("A pair has no valid group sample"), Sparse.MeanShare(), -1.0);
+	TestEqual(TEXT("A pair still supplies neighbour distance"), Sparse.MeanGap(), 4.0);
+	return true;
 }
 
 void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const
@@ -244,6 +356,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		int32 RoamShareSamples = 0;
 		double RoamGapSum = 0.0;
 		int32 RoamGapSamples = 0;
+		SingleSim::FAnnulusDispersion Annulus;
 		// 12-19 팀원 요청(어느 시점에 얼마나 늘고 줄어드는가): 5초 구간별 값. 판 끝에 `[SingleSim] Series` 줄로 남긴다.
 		struct FSeriesBucket
 		{
@@ -260,6 +373,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			int32 Catches = 0;
 			int32 DistAssign = 0;
 			int32 TierChanges = 0;
+			SingleSim::FAnnulusDispersion Annulus;
 		};
 		TArray<FSeriesBucket> Series;
 		// 12-19 사용자 요청: 플레이어 둘레 네 방향별 마네킹 수를 10초마다(0 · 10 · 20초 …) 그 순간 값으로 남긴다.
@@ -365,6 +479,28 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			}
 			if (bChase)
 			{
+				auto JoinAnnulus = [&State](auto GetValue)
+				{
+					FString Values;
+					for (const FState::FSeriesBucket& Bucket : State->Series)
+					{
+						if (!Values.IsEmpty()) Values += TEXT(",");
+						Values += FString::Printf(TEXT("%.3f"), static_cast<double>(GetValue(Bucket.Annulus)));
+					}
+					return Values;
+				};
+				const SingleSim::FAnnulusDispersion& Annulus = State->Annulus;
+				UE_LOG(LogTemp, Display,
+					TEXT("[SingleSim] Annulus Run=%s Map=%s RouteSeed=%d InnerCm=1500 OuterCm=5000 FloorToleranceCm=300 ")
+					TEXT("Samples=%d ShareSamples=%d GapSamples=%d GroupedShare=%.3f NearestM=%.3f LocalMean=%.2f/%.2f/%.2f/%.2f ")
+					TEXT("Step=5 ShareByStep=%s ShareSamplesByStep=%s GapByStep=%s GapSamplesByStep=%s"),
+					*Parameter, *MapName, SingleSim::RunNumber(Parameter),
+					Annulus.Samples, Annulus.ShareSamples, Annulus.GapSamples, Annulus.MeanShare(), Annulus.MeanGap(),
+					Annulus.MeanLocalCount(0), Annulus.MeanLocalCount(1), Annulus.MeanLocalCount(2), Annulus.MeanLocalCount(3),
+					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.MeanShare(); }),
+					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.ShareSamples; }),
+					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.MeanGap(); }),
+					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.GapSamples; }));
 				// 12-18 열 두 개(추격 참여 · 군집)를 더해 파일 이름을 바꿨다. 옛 파일(ChaseMetricsBot.csv)과 열이 섞이지 않게 한다.
 				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBotV2.csv"),
 					TEXT("Timestamp,Map,Variant,ControllerClass,Run,Waypoints,RouteLength,DurationSec,Result,Catches,FirstCatchSec,")
@@ -646,6 +782,8 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			TArray<FVector> Moving;
 			TArray<FVector> MovingAnywhere;
 			TArray<FVector> RoamingUnseen;
+			TArray<FVector> AnnulusRoamingUnseen;
+			int32 AnnulusDirections[4] = {0, 0, 0, 0};
 			TArray<FVector> Searching;
 			int32 TierCount[4] = {0, 0, 0, 0};
 			// 12-19 방향별 마리 수: 포위 지표와 같은 네 방향(월드 축 기준 90° 사분면, 같은 층). 15m 안과 같은 층 전체.
@@ -693,7 +831,8 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					State->LastTier.Add(TierKey, static_cast<uint8>(ToTier));
 				}
 				++TierCount[FMath::Clamp(static_cast<int32>(Tier), 0, 3)];
-				if (Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer()) RoamingUnseen.Add(It->GetActorLocation());
+				const bool bRoamingUnseen = Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer();
+				if (bRoamingUnseen) RoamingUnseen.Add(It->GetActorLocation());
 				if (Tier == ETwoStageMannequinTier::Tertiary) Searching.Add(It->GetActorLocation());
 				const bool bAssigned = It->HasActiveRoamingDistributionAssignment(World->GetTimeSeconds());
 				bool& bWasAssigned = State->LastDistributionAssigned.FindOrAdd(It->GetUniqueID());
@@ -707,6 +846,11 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				if (Distance < 1500.0) ++Quad15[Quadrant];
 				const int32 LocalQuadrant = LocalDirection(Offset);
 				++LocalFloor[LocalQuadrant];
+				if (bChase && SingleSim::IsInDispersionAnnulus(Offset))
+				{
+					++AnnulusDirections[LocalQuadrant];
+					if (bRoamingUnseen) AnnulusRoamingUnseen.Add(It->GetActorLocation());
+				}
 				if (Distance < 1500.0) ++Local15[LocalQuadrant];
 				if (bMoving && Distance < 1000.0) bPressure = true;
 				if (Distance < 1500.0)
@@ -754,40 +898,18 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			};
 			const bool bRoamCrowd = HasGroupOfThree(RoamingUnseen);
 			if (bRoamCrowd) State->RoamCrowdSec += Dt;
-			double SampleShare = -1.0;
-			double SampleGap = -1.0;
-			if (RoamingUnseen.Num() >= 2)
+			const SingleSim::FRoamingDispersionSample RoamSample = SingleSim::MeasureRoamingDispersion(RoamingUnseen);
+			const double SampleShare = RoamSample.GroupedShare;
+			const double SampleGap = RoamSample.NearestMeanMeters;
+			if (SampleShare >= 0.0)
 			{
-				int32 Grouped = 0;
-				int32 WithNeighbour = 0;
-				double GapSum = 0.0;
-				for (int32 A = 0; A < RoamingUnseen.Num(); ++A)
-				{
-					int32 Near = 0;
-					double Nearest = TNumericLimits<double>::Max();
-					for (int32 B = 0; B < RoamingUnseen.Num(); ++B)
-					{
-						if (A == B || FMath::Abs(RoamingUnseen[A].Z - RoamingUnseen[B].Z) > 300.0) continue;
-						const double Dist = FVector::Dist2D(RoamingUnseen[A], RoamingUnseen[B]);
-						if (Dist < 1000.0) ++Near;
-						Nearest = FMath::Min(Nearest, Dist);
-					}
-					if (Near >= 2) ++Grouped;
-					if (Nearest < TNumericLimits<double>::Max())
-					{
-						GapSum += Nearest;
-						++WithNeighbour;
-					}
-				}
-				SampleShare = static_cast<double>(Grouped) / RoamingUnseen.Num();
 				State->RoamShareSum += SampleShare;
 				++State->RoamShareSamples;
-				if (WithNeighbour > 0)
-				{
-					SampleGap = GapSum / WithNeighbour / 100.0;
-					State->RoamGapSum += SampleGap;
-					++State->RoamGapSamples;
-				}
+			}
+			if (SampleGap >= 0.0)
+			{
+				State->RoamGapSum += SampleGap;
+				++State->RoamGapSamples;
 			}
 			if (HasGroupOfThree(Searching)) State->SearchCrowdSec += Dt;
 			for (int32 Index = 0; Index < 4; ++Index) State->TierSum[Index] += TierCount[Index];
@@ -797,6 +919,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			if (State->Series.Num() <= SeriesIndex) State->Series.SetNum(SeriesIndex + 1);
 			FState::FSeriesBucket& SeriesBucket = State->Series[SeriesIndex];
 			++SeriesBucket.Samples;
+			if (bChase)
+			{
+				const SingleSim::FRoamingDispersionSample AnnulusSample = SingleSim::MeasureRoamingDispersion(AnnulusRoamingUnseen);
+				State->Annulus.Add(AnnulusDirections, AnnulusRoamingUnseen, AnnulusSample);
+				SeriesBucket.Annulus.Add(AnnulusDirections, AnnulusRoamingUnseen, AnnulusSample);
+			}
 			if (SampleShare >= 0.0) { SeriesBucket.RoamShare += SampleShare; ++SeriesBucket.RoamShareSamples; }
 			if (SampleGap >= 0.0) { SeriesBucket.RoamGap += SampleGap; ++SeriesBucket.RoamGapSamples; }
 			SeriesBucket.RoamCrowd += bRoamCrowd ? 1.0 : 0.0;
