@@ -90,6 +90,7 @@ html { scroll-behavior: smooth; }
     <a href="#tool">3. Git 관리 도구</a>
     <a href="#desktop">3-1. GitHub Desktop</a>
     <a href="#commit">3-2. 커밋 메시지</a>
+    <a href="#draft-pr">3-3. 초안 PR과 리뷰 전환</a>
     <a href="#checks">4. 자동 검사</a>
     <a href="#branch">5. 브랜치 이름</a>
     <a href="#conflict">6. 충돌</a>
@@ -283,6 +284,21 @@ They now walk the waypoints placed in each level.
 
 Refs: #40</code></pre>
       <p>Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남습니다. PR 제목도 같은 형식으로 씁니다. <b>PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정합니다</b>(10-3) — 형식이 틀리면 "그 밖"으로 들어갑니다. 형식이 틀리면 PR 검사 <b>PR title</b>에 노란 경고가 뜹니다(합치기는 막지 않음). PR 화면 제목 옆 <b>Edit</b>로 고치면 다시 검사합니다.</p>
+    </section>
+
+    <section id="draft-pr">
+      <h2><span class="num">03-3</span>초안 PR과 리뷰 전환</h2>
+      <p>같은 목표의 작업도 독립적으로 검토할 수 있는 단위로 나눕니다. 각 단위는 최신 <code>origin/main</code>에서 새 브랜치로 시작하고, 확인한 변경을 목적별로 커밋·푸시합니다. 그 단위의 작업과 검증이 끝나면 작은 PR을 열고 다음 작업으로 넘어갑니다. 앞 작업에 의존하는 단위는 그 변경이 들어간 <code>main</code>에서 시작합니다.</p>
+      <p>진행 중인 변경을 먼저 공유할 때는 초안 PR을 사용합니다. 초안 상태에서는 병합이 잠깁니다.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>할 일</th><th>GitHub 웹</th><th>GitHub CLI</th></tr></thead>
+        <tbody>
+          <tr><td>초안 PR 열기</td><td>PR 생성 화면의 <b>Create pull request</b> 옆 ▼ → <b>Create draft pull request</b></td><td><code>gh pr create --base main --draft</code></td></tr>
+          <tr><td>열린 PR을 초안으로 돌리기</td><td>오른쪽 <b>Reviewers</b> 아래 <b>Convert to draft</b> → 확인</td><td><code>gh pr ready 112 --undo</code></td></tr>
+          <tr><td>리뷰 가능한 상태로 바꾸기</td><td>필요한 검증을 마치고 결과를 PR에 기록한 뒤, 병합 영역의 <b>Ready for review</b> 선택</td><td><code>gh pr ready 112</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>CLI의 <code>112</code>는 예시 PR 번호입니다. Git 관리 도구의 <b>④ 올리기</b>는 일반 PR을 자동으로 열 수 있습니다. 처음부터 초안으로 공유할 때는 작업 브랜치를 <code>git push -u origin &lt;브랜치&gt;</code>로 올린 뒤 웹이나 CLI에서 초안으로 엽니다. <a href="https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request">GitHub 초안 PR 안내</a></p>
     </section>
 
     <section id="checks">
@@ -526,7 +542,7 @@ git worktree remove ../ProjectDSFD-wt-hotfix                               # 지
         <tbody>
           <tr><td>Git 관리 도구 로그에 <code>error connecting to api.github.com</code></td><td>그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 <a href="https://www.githubstatus.com">githubstatus.com</a>에서 GitHub 장애인지 본다</td></tr>
           <tr><td>PR을 열고 20분이 지나도 자동 병합이 안 켜짐(<b>Disable auto-merge</b>가 안 보임)</td><td>서버가 자동 병합을 켜지 못한 것(관리자 토큰 미등록 · 만료, 충돌, GitHub 예약 실행 지연). PR 화면 맨 아래 <b>Enable auto-merge → Rebase and merge → Confirm</b>을 직접 누르고 관리자에게 알린다</td></tr>
-          <tr><td>아직 작업 중이라 저절로 합쳐지면 안 됨</td><td>PR을 <b>초안</b>으로 연다(웹: Create pull request 옆 ▼ → <b>Create draft pull request</b>, Git 관리 도구로 올렸으면 PR 화면 오른쪽 Reviewers 아래 <b>Convert to draft</b>). 다 되면 <b>Ready for review</b> — 몇 분 안에 자동 병합이 켜진다. 이미 켜졌으면 <b>Disable auto-merge</b>(끈 PR은 서버가 다시 켜지 않음)</td></tr>
+          <tr><td>아직 작업 중인 PR의 병합을 막고 싶음</td><td><a href="#draft-pr">초안 PR과 리뷰 전환</a>을 따릅니다. 리뷰 가능한 상태에서 자동 병합만 끄려면 <b>Disable auto-merge</b>를 누릅니다.</td></tr>
           <tr><td>main을 받았더니 프로젝트가 안 열림 · "엔진 버전" 창</td><td>프로젝트가 UE 5.9로 바뀌었습니다(12-12). 런처에서 5.9 설치 후 다시 엽니다. "다른 엔진 버전으로 열기"에서 5.8을 고르지 말 것(<code>.uproject</code>가 바뀜 — 바뀌었으면 커밋하지 말고 되돌림). 5.8 기준으로 열어 둔 PR은 <b>Update with rebase</b> 후 다시 빌드</td></tr>
           <tr><td>PR에 <b>PR title</b> 노란 경고</td><td>PR 제목이 <code>type(영역): 제목</code> 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고입니다. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 <b>Edit</b>로 고칩니다(고치면 다시 검사)</td></tr>
           <tr><td>승인도 받고 검사도 통과했는데 안 합쳐짐</td><td>PR이 main보다 뒤처졌을 가능성이 큽니다(자동 병합은 최신이 될 때까지 기다림). <b>Update branch ▼ → Update with rebase</b> → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐집니다</td></tr>

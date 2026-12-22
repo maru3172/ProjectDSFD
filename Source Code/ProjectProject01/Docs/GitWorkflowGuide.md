@@ -155,6 +155,20 @@ Refs: #40
 
 Rebase and merge로 합치므로 커밋 메시지가 main에 그대로 남는다. PR 제목도 같은 형식으로 쓴다. **PR 제목의 타입이 다음 버전 번호와 릴리스 노트의 칸을 정한다**(8-8) — 형식이 틀리면 "그 밖"으로 들어간다. 형식이 틀리면 PR 검사 **PR title**에 노란 경고가 뜬다(합치기는 막지 않음). PR 화면 제목 옆 **Edit**로 고치면 다시 검사한다.
 
+### 3-3. 초안 PR과 리뷰 전환
+
+같은 목표의 작업도 독립적으로 검토할 수 있는 단위로 나눈다. 각 단위는 최신 `origin/main`에서 새 브랜치로 시작하고, 확인한 변경을 목적별로 커밋·푸시한다. 그 단위의 작업과 검증이 끝나면 작은 PR을 열고 다음 작업으로 넘어간다. 앞 작업에 의존하는 단위는 그 변경이 들어간 `main`에서 시작한다.
+
+진행 중인 변경을 먼저 공유할 때는 초안 PR을 사용한다. 초안 상태에서는 병합이 잠긴다.
+
+| 할 일 | GitHub 웹 | GitHub CLI |
+|---|---|---|
+| 초안 PR 열기 | PR 생성 화면의 **Create pull request** 옆 ▼ → **Create draft pull request** | `gh pr create --base main --draft` |
+| 열린 PR을 초안으로 돌리기 | 오른쪽 **Reviewers** 아래 **Convert to draft** → 확인 | `gh pr ready 112 --undo` |
+| 리뷰 가능한 상태로 바꾸기 | 필요한 검증을 마치고 결과를 PR에 기록한 뒤, 병합 영역의 **Ready for review** 선택 | `gh pr ready 112` |
+
+CLI의 `112`는 예시 PR 번호다. Git 관리 도구의 **④ 올리기**는 일반 PR을 자동으로 열 수 있다. 처음부터 초안으로 공유할 때는 작업 브랜치를 `git push -u origin <브랜치>`로 올린 뒤 웹이나 CLI에서 초안으로 연다. [GitHub 초안 PR 안내](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request)
+
 ## 4. 자동 검사
 
 | 검사 | 어디서 | 언제 | 무엇을 |
@@ -281,7 +295,7 @@ GitHub Desktop: **Branch → Rebase current branch** → `main` → 충돌 파�
 |---|---|
 | Git 관리 도구 로그에 `error connecting to api.github.com` | 그 순간 인터넷 · GitHub 연결이 끊긴 것(도구 고장 아님). 연결을 확인하고 같은 버튼을 다시 누른다. 계속되면 githubstatus.com에서 GitHub 장애인지 본다 |
 | PR을 열고 20분이 지나도 자동 병합이 안 켜짐(**Disable auto-merge**가 안 보임) | 서버가 자동 병합을 켜지 못한 것(관리자 토큰 미등록 · 만료, 충돌, GitHub 예약 실행 지연). PR 화면 맨 아래 **Enable auto-merge → Rebase and merge → Confirm**을 직접 누르고 관리자에게 알린다 |
-| 아직 작업 중이라 저절로 합쳐지면 안 됨 | PR을 **초안**으로 연다(웹: Create pull request 옆 ▼ → **Create draft pull request**, Git 관리 도구로 올렸으면 PR 화면 오른쪽 Reviewers 아래 **Convert to draft**). 다 되면 **Ready for review** — 몇 분 안에 자동 병합이 켜진다. 이미 켜졌으면 **Disable auto-merge**(끈 PR은 서버가 다시 켜지 않음) |
+| 아직 작업 중인 PR의 병합을 막고 싶음 | [초안 PR과 리뷰 전환](#3-3-초안-pr과-리뷰-전환)을 따른다. 리뷰 가능한 상태에서 자동 병합만 끄려면 **Disable auto-merge**를 누른다 |
 | main을 받았더니 프로젝트가 안 열림 · "엔진 버전" 창 | 프로젝트가 UE 5.9로 바뀌었다(12-12). 런처에서 5.9 설치 후 다시 연다. "다른 엔진 버전으로 열기"에서 5.8을 고르지 말 것(`.uproject`가 바뀜 — 바뀌었으면 커밋하지 말고 되돌림). 5.8 기준으로 열어 둔 PR은 **Update with rebase** 후 다시 빌드 |
 | PR에 **PR title** 노란 경고 | PR 제목이 `type(영역): 제목` 형식이 아니거나(마침표 · 소문자 시작 · 너무 김 포함) 해서 뜨는 경고. 합치기는 막지 않지만, 제목이 버전과 릴리스 노트 칸을 정하니 PR 화면 제목 옆 **Edit**로 고친다(고치면 다시 검사) |
 | 승인도 받고 검사도 통과했는데 안 합쳐짐 | PR이 main보다 뒤처졌을 가능성이 크다(자동 병합은 최신이 될 때까지 기다림). **Update branch ▼ → Update with rebase** → 검사가 다시 돌고 승인을 다시 받으면 자동으로 합쳐진다 |
