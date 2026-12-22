@@ -128,7 +128,7 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
             Address->SetPropertyValue_InContainer(Instance,FString()); // Never report simulated results to a backend.
             auto* Observer=World->SpawnActor<AProjectOpenObserverController>();if(!Observer){AddError(TEXT("Observer spawn failed"));End();return true;}
             Mode->MatchPlayerRecords.Reset();Mode->AuthoritativeMatchId.Reset();
-            Local->SwitchController(Observer);Human->Destroy();
+            Observer->SetPlayer(Local);Human->Destroy();
             const FString Room=FGuid::NewGuid().ToString();State->Match=FGuid::NewGuid().ToString();
             FProjectProject01ValidatedJoinClaim Claim;Claim.UserId=TEXT("Simulation.Observer");Claim.DisplayName=TEXT("관전자");Claim.Role=TEXT("Observer");Claim.MatchId=State->Match;Claim.RoomId=Room;
             Observer->SetAuthenticatedLobbyIdentity(Claim);Observer->Admit();State->Observer=Observer;

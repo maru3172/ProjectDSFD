@@ -76,7 +76,9 @@ bool FProjectActualBotMatchEditorTest::RunTest(const FString& Parameter)
                 auto* Observer=World->SpawnActor<AProjectOpenObserverController>();
                 if(!Observer){AddError(TEXT("Observer controller spawn failed"));End();return true;}
                 Mode->MatchPlayerRecords.Reset();Mode->AuthoritativeMatchId.Reset();
-                Local->SwitchController(Observer);Human->Destroy();
+                Observer->SetPlayer(Local);
+                TestTrue(TEXT("Observer has local player input before admission"),Observer->PlayerInput.Get()!=nullptr);
+                Human->Destroy();
                 State->Room=FGuid::NewGuid().ToString();State->Match=FGuid::NewGuid().ToString();
                 FProjectProject01ValidatedJoinClaim Claim;Claim.UserId=TEXT("ObserverTest.Human");Claim.DisplayName=TEXT("관전자");Claim.Role=TEXT("Observer");Claim.MatchId=State->Match;Claim.RoomId=State->Room;
                 Observer->SetAuthenticatedLobbyIdentity(Claim);Observer->Admit();State->Observer=Observer;
