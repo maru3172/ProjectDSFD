@@ -31,7 +31,9 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/Crc.h"
+#include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "JsonObjectConverter.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -44,6 +46,7 @@
 namespace ProjectProject01CheckpointSave
 {
 	const FName SaveActorTag(TEXT("ProjectProject01CheckpointState"));
+	const FName ShutterSeedKey(TEXT("ProjectProject01.SinglePlayer.ShutterSeed"));
 
 	void SerializeSaveGameProperties(UObject* Object, TArray<uint8>& OutData)
 	{
@@ -400,11 +403,41 @@ bool UProjectProject01SaveSubsystem::DeleteSaveSlot(const int32 SlotIndex)
 
 bool UProjectProject01SaveSubsystem::StartNewGameInSlot(const int32 SlotIndex)
 {
-	if (!IsValidSlotIndex(SlotIndex) || !DeleteSaveSlot(SlotIndex)) return false;
+	const FName SeedKey = ProjectProject01CheckpointSave::ShutterSeedKey;
+	const int32 PreviousSeed = RuntimeProgressState.FindRef(SeedKey);
+	if (!IsValidSlotIndex(SlotIndex) || PendingLoad || !DeleteSaveSlot(SlotIndex)) return false;
+	int32 Seed = FMath::Max(1, FMath::Rand32());
+	if (Seed == PreviousSeed) Seed = Seed == MAX_int32 ? 1 : Seed + 1;
 	CurrentSlotIndex = SlotIndex;
-	PendingLoad = nullptr;
 	RuntimeProgressState.Reset();
+	RuntimeProgressState.Add(SeedKey, Seed);
+	bSinglePlayerRunStarted = true;
 	return true;
+}
+
+int32 UProjectProject01SaveSubsystem::GetSinglePlayerShutterSeed(const UWorld* World)
+{
+	if (!IsValid(World) || World->GetGameInstance() != GetGameInstance() || World->GetNetMode() != NM_Standalone) return 0;
+
+	const FName SeedKey = ProjectProject01CheckpointSave::ShutterSeedKey;
+	if (IsValid(PendingLoad))
+	{
+		// Checkpoint travel loads the snapshot before the destination actors begin play.
+		return PendingLoad->ProgressState.FindRef(SeedKey);
+	}
+
+#if WITH_EDITOR
+	if (!bSinglePlayerRunStarted && World->WorldType == EWorldType::PIE)
+	{
+		int32 Seed = 0;
+		FParse::Value(FCommandLine::Get(), TEXT("SinglePlayerShutterSeed="), Seed);
+		// Existing AI automation relies on the authored map unless it requests a seed.
+		if (Seed <= 0 && GIsAutomationTesting) return 0;
+		RuntimeProgressState.Add(SeedKey, Seed > 0 ? Seed : FMath::Max(1, FMath::Rand32()));
+		bSinglePlayerRunStarted = true;
+	}
+#endif
+	return RuntimeProgressState.FindRef(SeedKey);
 }
 
 bool UProjectProject01SaveSubsystem::IsValidSlotIndex(const int32 SlotIndex)
@@ -581,6 +614,7 @@ bool UProjectProject01SaveSubsystem::ApplyPendingSave(UWorld* World, FString& Ou
 		PendingLoad->PlayerVelocity, PendingLoad->PlayerControlRotation);
 	RestoreAIState(World, PendingLoad);
 	RuntimeProgressState = PendingLoad->ProgressState;
+	bSinglePlayerRunStarted = true;
 	// Failure here only loses recency; it can never damage the world snapshot.
 	if (!RecordLastPlayed(CurrentSlotIndex, PendingLoad))
 		UE_LOG(LogTemp, Warning, TEXT("Could not persist last-played metadata for single-player slot %d."), CurrentSlotIndex);

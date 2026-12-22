@@ -6,8 +6,13 @@
 #include "Components/SceneComponent.h"
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "FireShutterActor.h"
+#include "Misc/Crc.h"
+#include "NavigationData.h"
+#include "NavigationSystem.h"
+#include "ProjectProject01SaveSubsystem.h"
 
 namespace
 {
@@ -18,7 +23,7 @@ namespace
 // 생성기 액터의 기본 컴포넌트와 설정값을 구성한다.
 AProjectShutterAreaGenerator::AProjectShutterAreaGenerator()
 {
-	// 버튼을 눌렀을 때만 동작하므로 매 프레임 Tick을 사용하지 않는다.
+	// 배치는 한 번만 초기화하므로 매 프레임 Tick을 사용하지 않는다.
 	PrimaryActorTick.bCanEverTick = false;
 
 	// 생성기 컴포넌트의 기준이 되는 루트를 만든다.
@@ -47,6 +52,51 @@ AProjectShutterAreaGenerator::AProjectShutterAreaGenerator()
 	// 에디터에서 박스 외곽선이 잘 보이도록 두께와 색상을 설정한다.
 	GenerationArea->SetLineThickness(2.0f);
 	GenerationArea->ShapeColor = FColor(80, 180, 255);
+}
+
+void AProjectShutterAreaGenerator::BeginPlay()
+{
+	Super::BeginPlay();
+	UWorld* World = GetWorld();
+	if (bRuntimeLayoutInitialized || !World || World->GetNetMode() != NM_Standalone) return;
+
+	UGameInstance* GameInstance = World->GetGameInstance();
+	UProjectProject01SaveSubsystem* Saves = GameInstance ? GameInstance->GetSubsystem<UProjectProject01SaveSubsystem>() : nullptr;
+	const int32 Seed = Saves ? Saves->GetSinglePlayerShutterSeed(World) : 0;
+	if (Seed <= 0) return;
+
+	TArray<AProjectShutterAreaGenerator*> Generators;
+	for (TActorIterator<AProjectShutterAreaGenerator> It(World); It; ++It)
+	{
+		if (It->bRuntimeLayoutInitialized) continue;
+		It->bRuntimeLayoutInitialized = true;
+		Generators.Add(*It);
+	}
+	Generators.Sort([](const AProjectShutterAreaGenerator& A, const AProjectShutterAreaGenerator& B)
+	{
+		return A.GetFName().LexicalLess(B.GetFName());
+	});
+
+	bool bLayoutChanged = false;
+	for (AProjectShutterAreaGenerator* Generator : Generators)
+	{
+		const int32 AreaSeed = static_cast<int32>(FCrc::StrCrc32(*Generator->GetName()) ^ static_cast<uint32>(Seed));
+		bLayoutChanged |= Generator->GenerateLayout(AreaSeed, true);
+	}
+	if (!bLayoutChanged) return;
+
+	// The saved navmesh may contain holes at the authored shutter positions. Rebuild it once
+	// after all generators finish, before game ticks and checkpoint restoration.
+	if (UNavigationSystemV1* Navigation = UNavigationSystemV1::GetCurrent(World))
+	{
+		if (ANavigationData* NavData = Navigation->GetDefaultNavDataInstance(FNavigationSystem::Create))
+		{
+			NavData->MarkRequiresInitialRebuild();
+			NavData->RebuildAll();
+			NavData->EnsureBuildCompletion();
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("Single-player shutter layout: session seed=%d, areas=%d"), Seed, Generators.Num());
 }
 
 // 에디터에서 설정이 변경될 때 구역 표시를 갱신한다.
@@ -658,7 +708,7 @@ float AProjectShutterAreaGenerator::GetLengthBasedContinuationChance(float Curre
 		1.0f);
 }
 
-bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGridSegment& Segment, int32 SegmentIndex)
+AFireShutterActor* AProjectShutterAreaGenerator::SpawnSegment(const FProjectShutterGridSegment& Segment, int32 SegmentIndex)
 {
 	// 현재 생성기 액터가 속한 월드를 가져온다.
 	UWorld* World = GetWorld();
@@ -666,7 +716,7 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 	// 월드와 생성할 셔터 클래스가 없으면 실패한다.
 	if (!IsValid(World) || !ShutterClass)
 	{
-		return false;
+		return nullptr;
 	}
 	
 	// 격자 선분을 실제 월드 위치와 회전으로 변환한다.
@@ -677,13 +727,17 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 	
 	// 생성된 셔터가 이 생성기 소유임을 기록한다.
 	SpawnParameters.Owner = this;
+	if (World->IsGameWorld())
+	{
+		SpawnParameters.Name = FName(*FString::Printf(TEXT("%s_Shutter_%d"), *GetName(), SegmentIndex));
+	}
 	
 	// 미리보기에서는 기존 충돌 여부와 관계없이 생성한다.
 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	
 #if WITH_EDITOR
 	// 에디터 실행 취소 시스템에서 생성을 추적하도록 설정한다.
-	SpawnParameters.ObjectFlags |= RF_Transactional;
+	if (!World->IsGameWorld()) SpawnParameters.ObjectFlags |= RF_Transactional;
 #endif
 	// 지정된 셔터 BP 클래스로 실제 액터를 생성한다.
 	AFireShutterActor* SpawnedShutter = World->SpawnActor<AFireShutterActor>(ShutterClass, SpawnTransform, SpawnParameters);
@@ -691,7 +745,7 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 	// 액터 생성에 실패하면 false 를 반환한다.
 	if (!IsValid(SpawnedShutter))
 	{
-		return false;
+		return nullptr;
 	}
 	
 	// 생성 위치와 회전을 유지한 채 셔터를 생성기 루트에 연결한다.
@@ -699,7 +753,7 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 	{
 		// 연결에 실패한 셔터는 제거하고 호출자에 실패를 알린다.
 		SpawnedShutter->Destroy();
-		return false;
+		return nullptr;
 	}
 	
 	// 생성기에서 만든 셔터임을 나타내는 태그를 추가한다.
@@ -707,10 +761,10 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 	
 #if WITH_EDITOR
 	// 월드 아웃라이너에서 확인할 수 있는 이름을 지정한다.
-	SpawnedShutter->SetActorLabel(FString::Printf(TEXT("GeneratedShutter_%03d"), SegmentIndex));
+	if (!World->IsGameWorld()) SpawnedShutter->SetActorLabel(FString::Printf(TEXT("GeneratedShutter_%03d"), SegmentIndex));
 #endif
 	// 셔터 액터가 정상적으로 생성되었다.
-	return true;
+	return SpawnedShutter;
 }
 
 // ===================================================== 디버깅 관련 =====================================================
@@ -718,20 +772,25 @@ bool AProjectShutterAreaGenerator::SpawnPreviewSegment(const FProjectShutterGrid
 // 현재 구역 설정을 기준으로 미리보기 셔터를 생성한다.
 void AProjectShutterAreaGenerator::GeneratePreview()
 {
+	GenerateLayout(RandomSeed, false);
+}
+
+bool AProjectShutterAreaGenerator::GenerateLayout(const int32 Seed, const bool bInGame)
+{
 	// 현재 생성기 액터가 속한 월드를 가져온다.
 	UWorld* World = GetWorld();
 
 	// 유효한 월드가 없으면 생성을 진행하지 않는다.
 	if (!IsValid(World))
 	{
-		return;
+		return false;
 	}
 
 	// 생성할 셔터 클래스가 지정되지 않았다면 생성을 중단한다.
 	if (!ShutterClass)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("%s: ShutterClass가 지정되지 않았습니다."), *GetName());
-		return;
+		return false;
 	}
 	
 	// 장축 방향에 셔터 한 개가 들어갈 공간이 없으면 종료한다.
@@ -739,15 +798,12 @@ void AProjectShutterAreaGenerator::GeneratePreview()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("%s: 장축 길이가 셔터 길이보다 짧습니다."), *GetName());
 		
-		ClearGeneratedShutters();
-		return;
+		if (!bInGame) ClearGeneratedShutters();
+		return false;
 	}
 
-	// 다시 생성하기 전에 기존 미리보기 셔터를 제거한다.
-	ClearGeneratedShutters();
-
 	// 설정된 시드로 재현 가능한 랜덤 스트림을 만든다.
-	FRandomStream RandomStream(RandomSeed);
+	FRandomStream RandomStream(Seed);
 	
 	// 규칙 검사를 통과한 셔터 선분 데이터를 보관한다.
 	TArray<FProjectShutterGridSegment> GeneratedSegments;
@@ -799,18 +855,37 @@ void AProjectShutterAreaGenerator::GeneratePreview()
 		TryAddPerpendicularEndSegment(Endpoints.Value, SectionDirection, RandomStream, GeneratedSegments);
 	}
 	
-	// 검증이 끝난 선분만 실제 셔터 액터로 생성한다.
+	TArray<AFireShutterActor*> PreviousShutters;
+	if (bInGame) CollectGeneratedShutters(PreviousShutters);
+	else ClearGeneratedShutters();
+
+	TArray<AFireShutterActor*> SpawnedShutters;
+	SpawnedShutters.Reserve(GeneratedSegments.Num());
+	uint32 LayoutHash = 0;
 	for (int32 SegmentIndex = 0; SegmentIndex < GeneratedSegments.Num(); ++SegmentIndex)
 	{
-		// 현재 선분을 실제 셔터 액터로 생성한다.
-		const bool bSpawnSucceed = 
-			SpawnPreviewSegment(GeneratedSegments[SegmentIndex], SegmentIndex);
-		
-		// 액터 생성에 실패하면 로그에 남긴다.
-		if (!bSpawnSucceed)
+		const FProjectShutterGridSegment& Segment = GeneratedSegments[SegmentIndex];
+		if (AFireShutterActor* Shutter = SpawnSegment(Segment, SegmentIndex))
+		{
+			SpawnedShutters.Add(Shutter);
+			LayoutHash = HashCombineFast(LayoutHash, GetTypeHash(Segment.Start));
+			LayoutHash = HashCombineFast(LayoutHash, static_cast<uint32>(Segment.Direction));
+		}
+		else
 		{
 			UE_LOG(LogTemp, Warning, TEXT("%s: %d 번 셔터 생성에 실패했습니다."), *GetName(), SegmentIndex);
+			if (bInGame)
+			{
+				for (AFireShutterActor* Spawned : SpawnedShutters) Spawned->Destroy();
+				return false;
+			}
 		}
+	}
+	for (AFireShutterActor* Previous : PreviousShutters) Previous->Destroy();
+	if (bInGame)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Single-player shutter area: %s count=%d layout=%08X"),
+			*GetName(), SpawnedShutters.Num(), LayoutHash);
 	}
 	
 	// 후보 수와 실제 생성 결과를 로그에 기록한다.
@@ -818,11 +893,25 @@ void AProjectShutterAreaGenerator::GeneratePreview()
 		LogTemp,
 		Log,
 		TEXT("%s: 단축 후보 %d 개, 확률 %.3f, 주 구간 %d 개, 셔터 %d 개, 시드 %d"),
-		*GetName(), CandidateCount, GenerationChance, GeneratedSectionCount, GeneratedSegments.Num(), RandomSeed);
+		*GetName(), CandidateCount, GenerationChance, GeneratedSectionCount, SpawnedShutters.Num(), Seed);
+	return !PreviousShutters.IsEmpty() || !SpawnedShutters.IsEmpty();
 }
 
 // 이 생성기가 만든 미리보기 셔터를 모두 제거한다.
 void AProjectShutterAreaGenerator::ClearGeneratedShutters()
+{
+	TArray<AFireShutterActor*> ShuttersToRemove;
+	CollectGeneratedShutters(ShuttersToRemove);
+	for (AFireShutterActor* Shutter : ShuttersToRemove)
+	{
+#if WITH_EDITOR
+		if (!GetWorld()->IsGameWorld()) Shutter->Modify();
+#endif
+		Shutter->Destroy();
+	}
+}
+
+void AProjectShutterAreaGenerator::CollectGeneratedShutters(TArray<AFireShutterActor*>& Shutters) const
 {
 	// 현재 생성기 액터가 속한 월드를 가져온다.
 	UWorld* World = GetWorld();
@@ -832,9 +921,6 @@ void AProjectShutterAreaGenerator::ClearGeneratedShutters()
 	{
 		return;
 	}
-
-	// 반복 중 액터를 바로 제거하지 않도록 삭제 대상을 보관한다.
-	TArray<AFireShutterActor*> ShuttersToRemove;
 
 	// 월드에 존재하는 모든 방화셔터 액터를 확인한다.
 	for (TActorIterator<AFireShutterActor> It(World); It; ++It)
@@ -861,18 +947,6 @@ void AProjectShutterAreaGenerator::ClearGeneratedShutters()
 		}
 
 		// 조건을 만족한 셔터를 삭제 대상에 추가한다.
-		ShuttersToRemove.Add(Shutter);
-	}
-
-	// 검색이 끝난 뒤 수집된 셔터를 안전하게 제거한다.
-	for (AFireShutterActor* Shutter : ShuttersToRemove)
-	{
-#if WITH_EDITOR
-		// 에디터의 실행 취소 기록에 삭제 작업을 포함한다.
-		Shutter->Modify();
-#endif
-
-		// 생성된 셔터 액터를 월드에서 제거한다.
-		Shutter->Destroy();
+		Shutters.Add(Shutter);
 	}
 }

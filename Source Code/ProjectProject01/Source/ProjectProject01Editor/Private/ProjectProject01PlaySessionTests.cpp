@@ -317,7 +317,8 @@ bool FProjectSingleTitleReturnTest::RunTest(const FString&)
 	auto Stage = MakeShared<EStage>(EStage::Start);
 	auto TestSave = MakeShared<TWeakObjectPtr<UProjectProject01SaveSubsystem>>();
 	auto SavedWorld = MakeShared<TWeakObjectPtr<UWorld>>();
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Deadline, Stage, TestSave, SavedWorld]()
+	auto ShutterSeed = MakeShared<int32>(0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Deadline, Stage, TestSave, SavedWorld, ShutterSeed]()
 	{
 		constexpr int32 Slot = 1;
 		const FName Probe(TEXT("AutomationCheckpointProbe"));
@@ -364,6 +365,10 @@ bool FProjectSingleTitleReturnTest::RunTest(const FString&)
 				Save->TestSlotNamespace = FGuid::NewGuid().ToString(EGuidFormats::Digits);
 				*TestSave = Save;
 				*SavedWorld = World;
+				if (!TestTrue(TEXT("Start a new single-player game in an isolated slot"), Save->StartNewGameInSlot(Slot))) return End();
+				*ShutterSeed = Save->GetSinglePlayerShutterSeed(World);
+				TestTrue(TEXT("New game assigns a shutter seed"), *ShutterSeed > 0);
+				TestEqual(TEXT("The seed stays stable within the session"), Save->GetSinglePlayerShutterSeed(World), *ShutterSeed);
 				Save->SetProgressValue(Probe, 1);
 				if (!TestTrue(TEXT("Request checkpoint write"), Save->SaveCheckpointToSlot(Player, Slot, Probe))) return End();
 				*Stage = EStage::Save;
@@ -374,12 +379,16 @@ bool FProjectSingleTitleReturnTest::RunTest(const FString&)
 				if (!TestEqual(TEXT("Checkpoint exists on disk"), Save->GetSaveSlotInfo(Slot).CheckpointId, Probe)) return End();
 				Save->SetProgressValue(Probe, 0);
 				if (!TestTrue(TEXT("Request checkpoint load"), Save->LoadCheckpointFromSlot(Slot))) return End();
+				TestEqual(TEXT("The saved seed is available before checkpoint restoration"), Save->GetSinglePlayerShutterSeed(World), *ShutterSeed);
 				*Stage = EStage::Restore;
 				return false;
 			}
 			if (*Stage == EStage::Restore && bSingleMap && World != SavedWorld->Get() && !Save->PendingLoad)
 			{
 				TestEqual(TEXT("Reloaded world applies saved progress"), Save->GetProgressValue(Probe), 1);
+				TestEqual(TEXT("Continue preserves the original shutter seed"), Save->GetSinglePlayerShutterSeed(World), *ShutterSeed);
+				if (!TestTrue(TEXT("Start a second game in the isolated slot"), Save->StartNewGameInSlot(Slot))) return End();
+				TestTrue(TEXT("Starting again changes the shutter seed"), Save->GetSinglePlayerShutterSeed(World) != *ShutterSeed);
 				Loading->BeginLoading(false);
 				*Stage = EStage::Title;
 				UGameplayStatics::OpenLevel(World, FName(TEXT("/Game/MyProject/Level/TitleLevel")), true);

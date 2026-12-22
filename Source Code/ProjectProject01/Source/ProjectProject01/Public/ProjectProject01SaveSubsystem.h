@@ -73,6 +73,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category="ProjectProject01|Save")
 	bool StartNewGameInSlot(int32 SlotIndex);
 
+	/** Seed for standalone shutter generation, or zero to use the authored layout. */
+	int32 GetSinglePlayerShutterSeed(const UWorld* World);
+
 	UFUNCTION(BlueprintCallable, Category="ProjectProject01|Save")
 	bool DeleteSaveSlot(int32 SlotIndex);
 
@@ -158,6 +161,7 @@ private:
 
 	UPROPERTY()
 	TMap<FName, int32> RuntimeProgressState;
+	bool bSinglePlayerRunStarted = false;
 
 	bool bSaveInProgress = false;
 	FString PendingSaveSuccessMessage;
