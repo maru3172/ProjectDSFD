@@ -162,8 +162,14 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
-		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime) ||
-			(!bCountReservedNeighbours && Mannequin->HasActiveRoamingDistributionAssignment(CurrentTime)))
+		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
+		{
+			continue;
+		}
+
+		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
+		const bool bHasReservation = Assignment.IsActive(CurrentTime);
+		if (!bCountReservedNeighbours && bHasReservation)
 		{
 			continue;
 		}
@@ -184,15 +190,20 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
+		// Let an unpaused neighbour leave the crowd before assigning another.
+		if (bCountReservedNeighbours && bHasReservation && Assignment.PauseStartTime < 0.0)
+		{
+			return false;
+		}
 		++NearbyRoamingMannequinCount;
 
-		if (NearbyRoamingMannequinCount >= SafeCrowdThreshold)
+		if (!bCountReservedNeighbours && NearbyRoamingMannequinCount >= SafeCrowdThreshold)
 		{
 			return true;
 		}
 	}
 
-	return false;
+	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
 bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
