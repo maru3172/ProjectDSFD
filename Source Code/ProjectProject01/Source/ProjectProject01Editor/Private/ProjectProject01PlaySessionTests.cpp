@@ -502,6 +502,29 @@ bool FProjectShutterReplicationTest::RunTest(const FString&)
 				}
 			return FIntVector4(Bad,Rel,Far,FarBad);
 		};
+		// 12-24 (fix: shutters are also relevant to the mannequin player by its viewed body): shutters whose level the mannequin
+		// player's client has loaded, within the cull distance of its viewed body but beyond it from its view point, and how many of
+		// them differ on that client. The rule does not use IsNetRelevantFor, so the same count runs on builds with and without the fix.
+		const auto BodyOnlyAudit=[&]()
+		{
+			int32 Pairs=0,Bad=0,Mannequins=0;
+			for (int32 C=0;C<Clients.Num();++C)
+			{
+				const auto* Role=Cast<AMultiplayTestPlayerController>(Viewers[C]);
+				const AActor* Body=Role ? Role->GetViewedMannequin() : nullptr;
+				if (!Body) continue;
+				++Mannequins;
+				FVector ViewPoint; FRotator ViewRotation; Viewers[C]->GetPlayerViewPoint(ViewPoint,ViewRotation);
+				for (TActorIterator<AFireShutterActor> It(Server);It;++It)
+				{
+					const double Cull=It->GetNetCullDistanceSquared();
+					if (!LevelVisible(**It,*Viewers[C]) || FVector::DistSquared(Body->GetActorLocation(),It->GetActorLocation())>Cull
+						|| FVector::DistSquared(ViewPoint,It->GetActorLocation())<=Cull) continue;
+					++Pairs; Bad+=!Same(CopyOf(Clients[C],**It),**It);
+				}
+			}
+			return FIntVector(Pairs,Bad,Mannequins);
+		};
 		// Diagnostics for relevant pairs that differ (12-23: 8 or 14 such pairs in three of eight runs, also without lag).
 		const auto ListMismatches=[&](const TCHAR* When)
 		{
@@ -537,6 +560,7 @@ bool FProjectShutterReplicationTest::RunTest(const FString&)
 			AddInfo(FString::Printf(TEXT("[ShutterRepl] Initial RelevantMismatches=%d RelevantPairs=%d FarPairs=%d FarMismatches=%d"),A.X,A.Y,A.Z,A.W));
 			TestEqual(TEXT("Every client shows the server's layout and direction for every shutter relevant to it"),A.X,0);
 			if (A.X>0) ListMismatches(TEXT("Initial"));
+			{ const FIntVector B=BodyOnlyAudit(); AddInfo(FString::Printf(TEXT("[ShutterRepl] BodyOnly When=Initial MannequinClients=%d Pairs=%d Mismatches=%d"),B.Z,B.X,B.Y)); }
 			for (TActorIterator<AFireShutterActor> It(Server);It && S.Working.Num()<6;++It)
 			{
 				if (It->GetLayoutState()!=EProjectShutterLayoutState::Operable) continue;
@@ -620,6 +644,7 @@ bool FProjectShutterReplicationTest::RunTest(const FString&)
 			TestEqual(TEXT("A client brought within relevance of a shutter caught up within 8 s"),S.CatchUpMissing,0);
 			TestEqual(TEXT("Every client ends with the server's state for every shutter relevant to it"),A.X,0);
 			if (A.X>0) ListMismatches(TEXT("Final"));
+			{ const FIntVector B=BodyOnlyAudit(); AddInfo(FString::Printf(TEXT("[ShutterRepl] BodyOnly When=Final MannequinClients=%d Pairs=%d Mismatches=%d"),B.Z,B.X,B.Y)); }
 			ProjectPlayTests::EndSession(this,Cleanup);
 			return true;
 		}
