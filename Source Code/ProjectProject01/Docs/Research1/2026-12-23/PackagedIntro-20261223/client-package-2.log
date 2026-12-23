@@ -1,0 +1,285 @@
+Running AutomationTool...
+Using bundled DotNet SDK version: 10.0 win-x64
+Starting AutomationTool...
+Parsing command line: BuildCookRun -project="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" -target=ProjectDFSD -platform=Win64 -clientconfig=Development -skipbuild -skipcook -stage -pak -archive -archivedirectory="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedIntro-20261223\Client" -unattended
+Initializing script modules...
+Total script module initialization time: 0.46 s.
+Using C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe
+Executing commands...
+Setting up ProjectParams for C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject
+********** STAGE COMMAND STARTED **********
+Creating Staging Manifest...
+Patching bootstrap executable; C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Intermediate\Staging\ProjectDFSD.exe
+Begin update resource 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Intermediate\Staging\ProjectDFSD.exe' (0)
+Add resource 101, length 104 (True)
+Add resource 1, length 1996 (True)
+Add resource 2, length 2447 (True)
+Add resource 3, length 2535 (True)
+Add resource 4, length 3037 (True)
+Add resource 5, length 3244 (True)
+Add resource 6, length 3531 (True)
+Add resource 7, length 6931 (True)
+Add resource 201, length 86 (True)
+Add resource 202, length 24 (True)
+Add resource 205, length 2 (True)
+End update resource (True/0)
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\ToolTips.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseSourceControlSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseUnrealInsightsSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PortableObjectImport.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BasePakFileRules.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PropertyNames.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsEditorPerProjectUserSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\WordCount.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditor.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Category.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Engine.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseLightmass.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\RepairData.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsEditorSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorKeyBindings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Editor.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorPerProjectUserSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Keywords.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PortableObjectExport.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Layouts\DefaultLayout.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\PluginBase.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\ConsoleVariables.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEngine.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\VulkanPC\DataDrivenPlatformInfo.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseScalability.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseRuntimeOptions.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\ConfigRedirects.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseMaterialExpressions.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseInstallBundle.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseHardware.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseGameUserSettings.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\DataDrivenPlatformInfo.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseDeviceProfiles.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseCompat.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Base.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsEngine.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Layouts\UE4ClassicLayout.ini
+Excluding config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEditor.ini
+Excluding config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEditorPerProjectUserSettings.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\Windows\WindowsEngine.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultInput.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultGame.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEngine.ini
+Reading oplog from Zen...
+Reading oplog from http://[::1]:8558/prj/ProjectDFSD.35555d3f/oplog/Windows/entries?trim_by_referencedset=true
+Parsed 656 package entries from oplog.
+Cleaning Stage Directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Creating pak using staging manifest.
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_NonUFSFiles.txt, NumItems: 38
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_NonUFSFilesDebug.txt, NumItems: 6
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_UFSFiles.txt, NumItems: 2787
+No matching platform for PakFileRules for Section ExcludeContentForMobile : Windows
+Using 0 pak order files:
+Running UnrealPak with arguments: "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject"  -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -unattended -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -platform=Windows  -CreateMultiple="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PakCommands.txt"
+Running: C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealPak.exe "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject"  -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -unattended -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -platform=Windows  -CreateMultiple="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PakCommands.txt"
+LogTrace: Display: Control listening on port 1985
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/
+LogPakFile: Display: Parsing crypto keys from a crypto key cache file
+LogPakFile: Display: CompressionFormats in priority order: Oodle, Zlib
+LogZenServiceInstance: Display: Launching zen utility 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/zen.exe service status'.
+LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/5.9/Saved/Zen/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Installed service at 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog ProjectDFSD.35555d3f / Windows
+LogIoStore: Display: Fetched 657 oplog items from Zen in 0.46 seconds
+LogIoStore: Display: Parsed 657 oplog items 0.02 seconds, 3896 chunks
+LogIoStore: Display: Loaded 804 chunk hashes from Zen in 0.01 seconds, 804 hashes updated in 0.00 seconds
+LogPakFile: Display: Oodle enabled on 'NoPluginCompression' files
+LogPakFile: Display: Loading response file C:\Program Files\Epic Games\UE_5.9\Engine\Programs\AutomationTool\Saved\ResponseFiles\PakList_ProjectDFSD-Windows.txt
+LogPakFile: Display: Added 1970 entries to add to pak file.
+LogPakFile: Display: Collecting files to add to pak file...
+LogPakFile: Display: Collected 1970 files in 0.01s.
+LogPakFile: Display: Creating pak C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/StagedBuilds/Windows/ProjectDFSD/Content/Paks/ProjectDFSD-Windows.pak.
+LogPakFile: Display: Created pak file: C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/StagedBuilds/Windows/ProjectDFSD/Content/Paks/ProjectDFSD-Windows.pak
+LogPakFile: Display: CompressionFormat 0 [Oodle] : 441 files, 30236322 -> 10150285 bytes
+LogPakFile: Display: CompressionFormat 2 [None] : 1529 files, 862645 -> 862645 bytes
+LogPakFile: Display: Added 1970 files, 11765674 bytes total
+LogPakFile: Display: PrimaryIndex size: 27310 bytes
+LogPakFile: Display: PathHashIndex size: 67649 bytes
+LogPakFile: Display: FullDirectoryIndex size: 68757 bytes
+LogPakFile: Display: Compression summary: 33.57% of original size. Compressed Size 10150285 bytes, Original Size 30236322 bytes.
+LogPakFile: Display: Encryption - DISABLED
+LogPakFile: Display:
+LogPakFile: Display: Writer and Compression Threads exited.
+LogPakFile: Display: UnrealPak executed in 0.800478 seconds
+Took 1.24s to run UnrealPak.exe, ExitCode=0
+Running UnrealPak with arguments: "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject -CreateGlobalContainer="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows\ProjectDFSD\Content\Paks\global.utoc" -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows" -Commands="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
+Running: C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealPak.exe "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject -CreateGlobalContainer="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows\ProjectDFSD\Content\Paks\global.utoc" -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows" -Commands="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
+LogTrace: Display: Control listening on port 1985
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/
+LogIoStore: Display: ==================== IoStore Utils ====================
+LogIoStore: Display: Parsing crypto keys from a crypto key cache file 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json'
+LogIoStore: Display: Container signing - DISABLED
+LogIoStore: Display: Directory index - ENABLED
+LogIoStore: Display: Using compression format 'Oodle'
+LogConfig: Display: Read in platform Windows ini files took 0.05 seconds
+LogIoStore: Display: Using memory mapping alignment '16384'
+LogIoStore: Display: Using compression block size '65536'
+LogIoStore: Display: Using compression block alignment '2048'
+LogIoStore: Display: Using compression min bytes saved '1024'
+LogIoStore: Display: Using compression min percent saved '5'
+LogIoStore: Display: Using max partition size '0'
+LogIoStore: Display: Not using DDC for compression
+LogIoStore: Display: Container metadata disabled
+LogIoStore: Display: Using command list file: 'C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt'
+LogIoStore: Display: Selected Oodle level 4 (Normal) from command line for shaders
+LogZenServiceInstance: Display: Launching zen utility 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/zen.exe service status'.
+LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/5.9/Saved/Zen/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Installed service at 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog ProjectDFSD.35555d3f / Windows
+LogIoStore: Display: Fetched 657 oplog items from Zen in 0.35 seconds
+LogIoStore: Display: Parsed 657 oplog items 0.02 seconds, 3896 chunks
+LogIoStore: Display: Loaded 804 chunk hashes from Zen in 0.01 seconds, 804 hashes updated in 0.00 seconds
+LogIoStore: Display: Searching for cooked assets in folder 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows'
+LogIoStore: Display: Found '8' files
+LogIoStore: Display: Creating container targets...
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default_2x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam_2x.uasset') ChunkId(65642066756e6374696f6e73)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand_2x.uasset') ChunkId(9796d85c0900000000020000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Display: Processing shader libraries, compressing with Oodle Mermaid, level 4 (Normal)
+LogIoStore: Display: Shader library chunk override is disabled
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 441 groups (210 of them didn't need new indices), average uncompressed size 144644 bytes, min 253 bytes, max 1044723 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-PCD3D_SM5(PCD3D_SM5): Recompressed 4767 shaders as 441 groups. Library size changed from 15247 KB (4.09 : 1 ratio) to 6479 KB (9.61 : 1 ratio), 42.49% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-PCD3D_SM5-PCD3D_SM5' with ChunkId 'c3fad98e7ca0cc3100000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-Global-PCD3D_SM5-PCD3D_SM5.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 246 groups (68 of them didn't need new indices), average uncompressed size 129083 bytes, min 2386 bytes, max 1020711 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: ProjectDFSD-PCD3D_SM6(PCD3D_SM6): Recompressed 2346 shaders as 246 groups. Library size changed from 23680 KB (1.31 : 1 ratio) to 16106 KB (1.93 : 1 ratio), 68.02% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'ProjectDFSD-PCD3D_SM6-PCD3D_SM6' with ChunkId 'f5b29c3d4124311d00000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-ProjectDFSD-PCD3D_SM6-PCD3D_SM6.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 199 groups (121 of them didn't need new indices), average uncompressed size 57253 bytes, min 329 bytes, max 1012765 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: ProjectDFSD-PCD3D_SM5(PCD3D_SM5): Recompressed 1113 shaders as 199 groups. Library size changed from 3092 KB (3.60 : 1 ratio) to 1568 KB (7.10 : 1 ratio), 50.71% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'ProjectDFSD-PCD3D_SM5-PCD3D_SM5' with ChunkId 'ac98fd6d7edb03bb00000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-ProjectDFSD-PCD3D_SM5-PCD3D_SM5.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 745 groups (278 of them didn't need new indices), average uncompressed size 306467 bytes, min 1261 bytes, max 1050218 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-PCD3D_SM6(PCD3D_SM6): Recompressed 12005 shaders as 745 groups. Library size changed from 169294 KB (1.32 : 1 ratio) to 105001 KB (2.12 : 1 ratio), 62.02% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-PCD3D_SM6-PCD3D_SM6' with ChunkId '1680bae1ae38d5b900000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-Global-PCD3D_SM6-PCD3D_SM6.ushaderbytecode'
+LogIoStore: Display: Shaders processed in 1.67 seconds
+LogIoStore: Display: Initialized WriteRequestManager with MaxConcurrentSourceReads=8 (16 cores), MaxSourceBufferMemory=3072MiB
+LogIoStore: Display: Processing redirects...
+LogIoStore: Display: Creating disk layout...
+LogIoStore: Display: Ordered 654 packages using fallback bundle order
+LogIoStore: Display: Disabled WriteRequestManager memory throttling, MaxConcurrentSourceReads=8 (16 cores)
+LogIoStore: Display: Writing container(s)...
+LogIoStore: Display: Writing and compressing took 0.67 seconds, writes to disk took 0.46 seconds for 289,010,176 bytes @ 628,078,729 bytes per second.
+LogIoStore: Display: global: Found perfect hashmap for 1 items.
+LogIoStore: Display: ProjectDFSD-Windows: Found perfect hashmap for 2440 items.
+LogIoStore: Display: Finalize took 0.0 seconds for 2 writers to write 250,866 bytes, 8,349,425 bytes per second
+LogIoStore: Display: Writing tocs... [Physical: 929 MiB, Virtual: 3549 MiB]
+LogIoStore: Display: 804 / 2,441 hashes were loaded from the hash database, by type:
+LogIoStore: Display:     ExportBundleData           654
+LogIoStore: Display:     BulkData                   150
+LogIoStore: Display: 804 / 2,441 chunks attempted to compress, by type:
+LogIoStore: Display:     ExportBundleData           654 / 654
+LogIoStore: Display:     BulkData                   150 / 150
+LogIoStore: Display:     ScriptObjects              0 / 1
+LogIoStore: Display:     ContainerHeader            0 / 1
+LogIoStore: Display:     ShaderCodeLibrary          0 / 4
+LogIoStore: Display:     ShaderCode                 0 / 1,631
+LogIoStore: Display: Source bytes read:
+LogIoStore: Display:     Zen:                        245,747,109
+LogIoStore: Display:         ExportBundleData        184,283,358 bytes over 654 reads
+LogIoStore: Display:         BulkData                 61,463,751 bytes over 150 reads
+LogIoStore: Display:     Loose File:                           0
+LogIoStore: Display:     Memory:                     265,617,392
+LogIoStore: Display:         ShaderCodeLibrary         1,107,296 bytes over 8 reads
+LogIoStore: Display:         ShaderCode              264,510,096 bytes over 3,262 reads
+LogIoStore: Display: Calculating stats...
+LogIoStore: Display:
+LogIoStore: Display: Container Summary
+LogIoStore: Display: ==================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Flags      Chunk(s) #       TOC (KiB)       Raw Size (MiB)           Size (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global  -/-/-/-/-               1            0.89                 3.75                 3.75 -
+LogIoStore: Display:  ProjectDFSD-Windows  C/-/-/I/-            2440          244.09               362.81               271.88 (25.06% Oodle)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:                Total                       2441          244.99               366.56               275.62
+LogIoStore: Display:
+LogIoStore: Display: ** Flags: (C)ompressed / (E)ncrypted / (S)igned) / (I)ndexed) / (O)nDemand **
+LogIoStore: Display:
+LogIoStore: Display: Compression block padding:     1.77 MiB
+LogIoStore: Display:
+LogIoStore: Display: Container Directory Index
+LogIoStore: Display: ==========================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)
+LogIoStore: Display: ------------------------------------
+LogIoStore: Display:               global            0.00
+LogIoStore: Display:  ProjectDFSD-Windows           39.57
+LogIoStore: Display:
+LogIoStore: Display: Container Patch Report
+LogIoStore: Display: ========================
+LogIoStore: Display:
+LogIoStore: Display:            Container          Total #       Modified #          Added #   Modified (MiB)      Added (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global                1                0                0             0.00             0.00
+LogIoStore: Display:  ProjectDFSD-Windows             2440                0             2440             0.00           270.11
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:
+LogIoStore: Display: PackageStore
+LogIoStore: Display: =============
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)      Packages #     Localized #
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:  ProjectDFSD-Windows              18             654               0
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:                Total              18             654               0
+LogIoStore: Display:
+LogIoStore: Display:
+LogIoStore: Display: Input:       654 Packages
+LogIoStore: Display: Input:         0   B UExp
+LogIoStore: Display: Input:    175.75 MiB UAsset
+LogIoStore: Display: Input:     58.62 MiB UBulk
+LogIoStore: Display: Input:    108.87 MiB for 1186 Global shaders
+LogIoStore: Display: Input:      1.83 MiB for 203 Shared shaders
+LogIoStore: Display: Input:         0   B for 0 Unique shaders
+LogIoStore: Display: Input:     15.43 MiB for 242 Inline shaders
+LogIoStore: Display:
+LogIoStore: Display: Output:      745 Imported package entries
+LogIoStore: Display: Output:      403 Packages without imports
+LogIoStore: Display: Output:        0 Public runtime script objects
+LogIoStore: Display: Output:     3.75 MiB InitialLoadData
+LogIoStore: Display:
+LogIoStore: Display: Success
+LogPakFile: Display: UnrealPak executed in 2.972156 seconds
+Took 3.47s to run UnrealPak.exe, ExitCode=0
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_UFSFiles.txt, NumItems: 2788
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_NonUFSFiles.txt, NumItems: 38
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_NonUFSFilesDebug.txt, NumItems: 6
+Copying NonUFSFiles to staging directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Copying DebugFiles to staging directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Stage command time: 8.30 s
+********** STAGE COMMAND COMPLETED **********
+********** ARCHIVE COMMAND STARTED **********
+Archiving to C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedIntro-20261223\Client
+Archive command time: 0.79 s
+********** ARCHIVE COMMAND COMPLETED **********
+BuildCookRun time: 11.66 s
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 0m 13s
+AutomationTool exiting with ExitCode=0 (Success)

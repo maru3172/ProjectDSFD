@@ -1,0 +1,964 @@
+Running AutomationTool...
+Using bundled DotNet SDK version: 10.0 win-x64
+Starting AutomationTool...
+Parsing command line: BuildCookRun -project="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" -target=ProjectDFSD -platform=Win64 -clientconfig=Development -skipbuild -cook -stage -pak -archive -archivedirectory="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedIntro-20261223\Client" -unattended
+Initializing script modules...
+Total script module initialization time: 1.10 s.
+Using C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe
+Executing commands...
+Setting up ProjectParams for C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject
+********** COOK COMMAND STARTED **********
+Running UnrealEditor Cook for project C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject
+Commandlet log file is C:\Program Files\Epic Games\UE_5.9\Engine\Programs\AutomationTool\Saved\Cook-2026.12.23-18.11.25.txt
+Running: C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor-Cmd.exe "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" -run=Cook  -TargetPlatform=Windows  -unversioned -fileopenlog -abslog="C:\Program Files\Epic Games\UE_5.9\Engine\Programs\AutomationTool\Saved\Cook-2026.12.23-18.11.25.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogTrace: Display: Control listening on port 1985
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" -run=Cook -TargetPlatform=Windows -unversioned -fileopenlog -abslog="C:\Program Files\Epic Games\UE_5.9\Engine\Programs\AutomationTool\Saved\Cook-2026.12.23-18.11.25.txt" -stdout -CrashForUAT -unattended -NoLogTimes""
+LogCsvProfiler: Display: Metadata set : loginid="509c75b1448010f55345c5a09a7cd295"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogAssetRegistry: Display: FindShardedCacheFiles: 1 via .ref, 0 via migration fallback, 1 total
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: LoadCacheFiles: loading 1 cache files, memory-mapping=enabled
+LogConfig: Display: Loading VulkanPC ini files took 0.11 seconds
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" -Mode=ValidatePlatforms -OutputSDKs  -AllPlatforms  -project="C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/ProjectDFSD.uproject" -log="C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Logs/AutoSDKInfo.txt" -verbose -timestamps
+LogConfig: Display: Loading IOS ini files took 0.13 seconds
+LogConfig: Display: Loading Mac ini files took 0.14 seconds
+LogConfig: Display: Loading Android ini files took 0.14 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.14 seconds
+LogConfig: Display: Loading Windows ini files took 0.15 seconds
+LogConfig: Display: Loading TVOS ini files took 0.16 seconds
+LogConfig: Display: Loading Unix ini files took 0.16 seconds
+LogConfig: Display: Loading Linux ini files took 0.18 seconds
+LogAssetRegistry: Display: Asset registry cache read as 129.0 MiB from ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_86AD85A44E85CA8666AE63B771BED908.bin (memory-mapped=yes)
+RenderDocPlugin: Display: RenderDoc plugin will not be loaded. Use '-AttachRenderDoc' on the cmd line or enable 'renderdoc.AutoAttach' in the plugin settings.
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=368MiB, MaxMemoryAvailable=37934MiB
+Log file: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Logs\AutoSDKInfo.txt
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogHAL: Display: Platform has ~ 32 GB [33602789376 / 34359738368 / 32], which maps to Largest [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+##PlatformValidate: Win64 VALID 10.0.26100.0
+##PlatformValidate: Mac INVALID 26.1.1
+##PlatformValidate: IOS INVALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID v26_clang-20.1.8-rockylinux8
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS INVALID 26.1.1
+##PlatformValidate: VisionOS INVALID <UNKNOWN>
+##PlatformValidate: Wasm INVALID <UNKNOWN>
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform VisionOS. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Wasm. Check your SDK.json files
+Trace written to file C:\Users\maru3\AppData\Local\UnrealBuildTool\Trace.uba with size 1.1kb
+LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.16.dll
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'IOS'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Linux'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Mac'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'TVOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'Windows'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'WindowsEditor'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'WindowsServer'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'WindowsClient'
+LogTargetPlatformManager: Display: Building Assets For Windows
+LogAudioDebug: Display: Lib vorbis DLL was dynamically loaded.
+LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+LogCsvProfiler: Display: Metadata set : shaderplatform="PCD3D_SM6"
+LogCsvProfiler: Display: Metadata set : gpu=""
+LogCsvProfiler: Display: Metadata set : gpudriver=""
+LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (1743 MiB)
+LogZenServiceInstance: Display: Launching zen utility 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/zen.exe service status'.
+LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/5.9/Saved/Zen/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Installed service at 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+LogShaderCompilers: Display: No distributed shader compiler controller found
+LogShaderCompilers: Display: Using 13 local workers for shader compilation
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogEditorDomain: Display: EditorDomain is Disabled
+LogAssetRegistry: Display: AssetDataGatherer spent 0.001s loading caches from ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Intermediate/CachedAssetRegistry.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+LogCsvProfiler: Display: Metadata set : deviceprofile="WindowsEditor"
+LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+LogMeshReduction: Display: Using ProxyLODMeshReduction for automatic mesh merging
+LogMeshReduction: Display: No distributed automatic mesh merging module available
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 3.225 ms
+LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+LogAudio: Display: Registering Engine Module Parameter Interfaces...
+LogLore: Display: Successfully initialized Lore SDK (0.12.1-nightly+2160_3929)
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogToolsetRegistry: Display: Registering Toolset SequencerAnimTools.SequencerAnimToolsEditorLibrary
+LogToolsetRegistry: Display: Registering Toolset EaseCurveTool.EaseCurveToolSubsystem
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneTimeWarpExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneDoubleVectorTrackExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneFloatVectorTrackExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneBindingExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneSequenceExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneSectionEasingExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneSectionExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneBindingTagExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieScenePropertyTrackExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneTrackExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneFolderExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneEventTrackExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScripting.MovieSceneConditionExtensions
+LogToolsetRegistry: Display: Registering Toolset SequencerScriptingEditor.SequencerToolsFunctionLibrary
+LogToolsetRegistry: Display: Registering Toolset PCGEditor.PCGEditorSubsystem
+LogToolsetRegistry: Display: Registering Toolset Engine.WorldPartitionBlueprintLibrary
+LogToolsetRegistry: Display: Registering Toolset UMGEditor.UMGDebuggerSubsystem
+LogToolsetRegistry: Display: Registering Toolset UMGEditor.WidgetBlueprintEditorSubsystem
+LogToolsetRegistry: Display: Registering Toolset UnrealEd.EditorActorSubsystem
+LogToolsetRegistry: Display: Registering Toolset WidgetExecutor.WidgetExecutorSubsystem
+LogToolsetRegistry: Display: Registering Toolset WidgetFinder.WidgetFinderSubsystem
+LogToolsetRegistry: Display: Registering Toolset BlueprintToolsets.BlueprintToolset
+LogToolsetRegistry: Display: Registering Toolset BlueprintToolsets.BlueprintDslToolset
+LogToolsetRegistry: Display: Registering Toolset AnimBlueprintToolset.AnimBlueprintDslToolset
+LogToolsetRegistry: Display: Registering Toolset FabToolset.FabToolset
+LogToolsetRegistry: Display: Registering Toolset Engine.ConsoleSubsystem
+LogToolsetRegistry: Display: Registering Toolset Engine.LogSubsystem
+LogToolsetRegistry: Display: Registering Toolset CustomizableObjectEditor.CustomizableObjectScriptingSubsystem
+LogToolsetRegistry: Display: Registering Toolset SkeletalMeshEditor.SkeletalMeshEditorSubsystem
+LogToolsetRegistry: Display: Registering Toolset SkeletalMeshModelingTools.SkeletalMeshConversionSubsystem
+LogToolsetRegistry: Display: Registering Toolset DataflowEditor.DataflowScriptingSubsystem
+LogToolsetRegistry: Display: Registering Toolset ToolsetRegistry.AgentSkillToolset
+LogToolsetRegistry: Display: Registering Toolset AIAssistantEditor.AIAssistantToolset
+LogGameFeatures: Display: Total built in plugin load time 0.0018s
+LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+LogToolsetRegistry: Display: Registering Toolset SourceControl.SourceControlHelpers
+LogCsvProfiler: Display: Metadata set : raytracing="0"
+LogToolsetRegistry: Display: Registering Toolset SequenceValidator.SequenceValidatorSubsystem
+LogToolsetRegistry: Display: Registering Toolset TemplateSequenceEditor.TemplateSequenceEditorSubsystem
+LogToolsetRegistry: Display: Registering Toolset LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary
+LogToolsetRegistry: Display: Registering Toolset LevelSequenceEditor.LevelSequenceEditorSubsystem
+LogToolsetRegistry: Display: Registering Toolset ControlRigEditor.ControlRigSequencerEditorLibrary
+LogToolsetRegistry: Display: Registering Toolset OptimusScripting.DeformerGraphScriptingSubsystem
+LogToolsetRegistry: Display: Registering Toolset IKRigEditor.IKRigToolset
+LogToolsetRegistry: Display: Registering Toolset IKRigEditor.IKRigSolverToolset
+LogToolsetRegistry: Display: Registering Toolset IKRigEditor.IKRetargeterToolset
+LogToolsetRegistry: Display: Registering Toolset IKRigEditor.IKRetargetOpToolset
+LogToolsetRegistry: Display: Registering Toolset IKRigEditor.IKRetargetEvaluationToolset
+LogToolsetRegistry: Display: Registering Toolset SlateDebugger.SlateDebuggerSubsystem
+LogToolsetRegistry: Display: Registering Toolset AgentPluginToolset.AgentPluginToolset
+LogToolsetRegistry: Display: Registering Toolset AIModuleToolset.BehaviorTreeToolset
+LogToolsetRegistry: Display: Registering Toolset AIModuleToolset.EnvironmentQueryToolset
+LogToolsetRegistry: Display: Registering Toolset AnimationAssistantToolset.SequencerDirectorToolset
+LogToolsetRegistry: Display: Registering Toolset ChaosClothAssetToolset.ChaosClothAssetToolset
+LogToolsetRegistry: Display: Registering Toolset DataflowAgent.DataflowAgentToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.ActorToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.AssetToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.CurveAtlasToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.CurveTableToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.DataAssetToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.DataTableToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.EditorAppToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.LevelToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.MaterialInstanceToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.MaterialToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.ObjectToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.PrimitiveToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.SkeletalMeshToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.SoundWaveToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.StaticMeshToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.StringTableToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.TextureToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.UndoHistoryToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.UserDefinedEnumToolset
+LogToolsetRegistry: Display: Registering Toolset EditorToolset.UserDefinedStructToolset
+LogToolsetRegistry: Display: Registering Toolset DataRegistryToolset.DataRegistryTools
+LogToolsetRegistry: Display: Registering Toolset GameFeaturesToolset.GameFeaturesToolset
+LogToolsetRegistry: Display: Registering Toolset CheatsToolset.CheatsToolset
+LogToolsetRegistry: Display: Registering Toolset GameplayTagsToolset.GameplayTagsToolset
+LogToolsetRegistry: Display: Registering Toolset GASToolsets.GameplayAbilityToolset
+LogToolsetRegistry: Display: Registering Toolset GASToolsets.GameplayCueToolset
+LogToolsetRegistry: Display: Registering Toolset GASToolsets.AttributeSetToolset
+LogToolsetRegistry: Display: Registering Toolset GASToolsets.AbilitySystemInspectorToolset
+LogToolsetRegistry: Display: Registering Toolset FileSystemToolset.FileSystemToolset
+LogToolsetRegistry: Display: Registering Toolset InputToolset.InputToolset
+LogToolsetRegistry: Display: Registering Toolset LiveCodingToolset.LiveCodingToolset
+LogToolsetRegistry: Display: Registering Toolset MediaToolset.MediaToolset
+LogToolsetRegistry: Display: Registering Toolset MetaSoundToolset.MetaSoundDiscoveryToolset
+LogToolsetRegistry: Display: Registering Toolset MetaSoundToolset.MetaSoundInspectionToolset
+LogToolsetRegistry: Display: Registering Toolset MetaSoundToolset.MetaSoundAuthoringToolset
+LogToolsetRegistry: Display: Registering Toolset MVVMToolset.MVVMToolset
+LogToolsetRegistry: Display: Registering Toolset NavMeshToolset.NavMeshToolset
+LogToolsetRegistry: Display: Registering Toolset PluginToolset.PluginToolset
+LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Info
+LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Component
+LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Blueprint
+LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_System
+LogToolsetRegistry: Display: Registering Toolset NiagaraToolsets.NiagaraToolset_Assets
+LogToolsetRegistry: Display: Registering Toolset PhysicsToolsets.PhysicsAssetToolset
+LogToolsetRegistry: Display: Registering Toolset PerfToolset.CsvProfilerToolset
+LogToolsetRegistry: Display: Registering Toolset PerfToolset.MemoryToolset
+LogToolsetRegistry: Display: Registering Toolset PerfToolset.StatsToolset
+LogToolsetRegistry: Display: Registering Toolset PerfToolset.GpuProfilerToolset
+LogToolsetRegistry: Display: Registering Toolset SceneCaptureToolset.SceneCaptureToolset
+LogToolsetRegistry: Display: Registering Toolset RewindDebuggerToolset.RewindDebuggerToolset
+LogToolsetRegistry: Display: Registering Toolset RewindDebuggerVLogToolset.RewindDebuggerVLogToolset
+LogToolsetRegistry: Display: Registering Toolset ShellToolset.ShellToolset
+LogToolsetRegistry: Display: Registering Toolset TextureGraphToolset.TextureGraphTools
+LogToolsetRegistry: Display: Registering Toolset SlateInspectorToolset.SlateInspectorToolset
+LogToolsetRegistry: Display: Registering Toolset WorldConditionsToolset.WorldConditionTools
+LogToolsetRegistry: Display: Registering Toolset ConfigSettingsToolset.ConfigSettingsToolset
+LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGToolset
+LogToolsetRegistry: Display: Registering Toolset PCGToolset.PCGSpatialToolset
+LogToolsetRegistry: Display: Registering Toolset AutomationTestToolset.AutomationTestToolset
+LogToolsetRegistry: Display: Registering Toolset WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset
+LogToolsetRegistry: Display: Registering Toolset CommonUIToolset.CommonUIToolset
+LogCook: Display: CookProcessCount=1. CookMultiprocess is disabled and the cooker is running as a single process.
+LogCook: Display: CookSettings for Memory:
+	MemoryMaxUsedVirtual 0MiB
+	MemoryMaxUsedPhysical 0MiB
+	MemoryMinFreeVirtual 2048MiB
+	MemoryMinFreePhysical 2048MiB
+	MemoryTriggerGCAtPressureLevel None
+	SoftGCMemoryUseTrigger disabled
+	SoftGCTimeBudgetTrigger enabled (0.05 budget, 30s min period)
+LogCook: Display: SkipOnlyEditorOnly is enabled, unsolicited packages will not be cooked unless they are referenced from the cooked version of the instigator package.
+LogCook: Display: ---- Pre Content Initialisation: End ----
+LogCook: Display: ---- Post Content Initialisation: Start ----
+LogEditorDomain: Display: Cycle detected in parents of class /Script/RigVMDeveloper.RigVMUnitNode. Allow flags for editordomain and incremental cooking will be invalid.
+LogZenStore: Display: Establishing oplog 'ProjectDFSD.35555d3f/EditorDomain'
+LogZenStore: Display: Zen project 'ProjectDFSD.35555d3f' already exists
+LogZenStore: Display: Zen oplog 'ProjectDFSD.35555d3f/EditorDomain' already exists
+LogCook: Display: Waiting for Asset Registry
+LogAssetRegistry: Display: OnInitialSearchCompleted: skipping cache save: no packages were parsed from disk since the last save (NumCachedAssetFiles=9461, NumUncachedAssetFiles=0, LastCacheSaveNumUncachedAssetFiles=0) -- the on-disk cache already matches the in-memory state.
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogCook: Display: INCREMENTAL COOK DEPENDENCIES: Enabled. Incremental Cook Dependencies are enabled in Editor.ini:[CookSettings]:LegacyIterative=false.
+LogZenStore: Display: Establishing oplog 'ProjectDFSD.35555d3f/Windows'
+LogZenStore: Display: Zen project 'ProjectDFSD.35555d3f' already exists
+LogStorageServerPlatformFile: Display: Found 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using connection settings from ue.projectstore: HostAddrs='[::1]+192.168.219.104' and HostPort='8558'
+LogStorageServerPlatformFile: Display: Found 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using password authentication from ue.projectstore
+LogStorageServerPlatformFile: Display: Using settings from ue.projectstore: ServerProject='ProjectDFSD.35555d3f' and ServerPlatform='Windows'
+LogStorageServerConnection: Display: Creating zen store connection to [::1]:8558 ("::1").
+LogStorageServerConnection: Display: Zen store connection established to [::1]:8558.
+LogCook: Display: CalculateGlobalDependenciesHash(Windows):
+LogCook: Display: 	FGuid CookIncrementalVersion = 2a76bc74-3fbc-4203-bddc-20ffa01de846
+LogCook: Display: 	[Editor]:CookSettings.ProjectCookIncrementalVersion = 00000000-0000-0000-0000-000000000000
+LogCook: Display: 	[Engine]:Core.System.CanStripEditorOnlyExportsAndImports = True
+LogCook: Display: 	[Engine]:Core.System.CanSkipEditorReferencedPackagesWhenCooking = False
+LogCook: Display: 	CanUseUnversionedPropertySerialization = True
+LogCook: Display: 	[Editor]:CookSettings.AutomaticOptionalInclusionAssetType = /Script/Niagara.NiagaraScript, /Script/Niagara.NiagaraEmitter, /Script/Niagara.NiagaraSystem, /Script/NiagaraEditor.NiagaraParameterDefinitions, /Script/Niagara.NiagaraEffectType, /Script/Niagara.NiagaraValidationRuleSet, /Script/OptimusCore.OptimusDeformer
+LogCook: Display: 	IsCookFlagSet(ECookInitializationFlags::Unversioned) = True
+LogCook: Display: 	FCoreRedirects::AppendHashOfGlobalRedirects = 1e569c440baed1e5f308a4ab8f99173c9ce5aebb9f378ef2cb77e678f080d5de
+LogCook: Display: 	GlobalDependenciesHash(Windows) = e559f73448afd741d4976f45945ff8d696fd757ea508d0dc28f718849992e86a
+LogCook: Display: FULL COOK: Incremental Cooks are disabled by default in Editor.ini:[CookSettings]:CookIncrementalDefaultIncremental=false, and commandline did not specify -forcerecook=false. Deleting previously cooked packages for platform Windows and recooking all packages discovered in the current cook.
+LogZenStore: Display: Deleting oplog 'ProjectDFSD.35555d3f/Windows' if it exists
+LogZenStoreWriter: Display: Deleting C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/...
+LogZenStore: Display: Zen oplog 'ProjectDFSD.35555d3f/Windows' created
+LogCook: Display: Sandbox cleanup took 0.063 seconds for platforms Windows
+LogCook: Display: Compiling global changed shaders for platform 'Windows'
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (PCD3D_SM6-PCD3D_SM6) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 575 (57500.00%)
+LogShaderLibrary: Display: Total Shaders: 12008, Unique Shaders: 12005 (99.98%)
+LogShaderLibrary: Display: Total Shader Size: 165.33mb, Unique Shaders Size: 165.33mb (100.00%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 3
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 548
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     2, 2, 2, 1, 1, 1, 1, 1, 1, 1
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 8885 shaders (74.01%), compressed size: 116.19 MB (13.39 KB avg per shader), uncompressed size: 151.21 MB (17.43 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 2499 shaders (20.82%), compressed size: 25.59 MB (10.48 KB avg per shader), uncompressed size: 32.62 MB (13.37 KB avg per shader)
+LogShaderLibrary: Display: SF_RayGen: 433 shaders (3.61%), compressed size: 23.03 MB (54.46 KB avg per shader), uncompressed size: 33.27 MB (78.68 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 158 shaders (1.32%), compressed size: 0.43 MB (2.79 KB avg per shader), uncompressed size: 0.53 MB (3.47 KB avg per shader)
+LogShaderLibrary: Display: SF_RayCallable: 7 shaders (0.06%), compressed size: 0.04 MB (5.44 KB avg per shader), uncompressed size: 0.05 MB (6.84 KB avg per shader)
+LogShaderLibrary: Display: SF_RayHitGroup: 13 shaders (0.11%), compressed size: 0.04 MB (2.93 KB avg per shader), uncompressed size: 0.04 MB (3.47 KB avg per shader)
+LogShaderLibrary: Display: SF_RayMiss: 6 shaders (0.05%), compressed size: 0.01 MB (1.45 KB avg per shader), uncompressed size: 0.01 MB (1.63 KB avg per shader)
+LogShaderLibrary: Display: SF_Geometry: 3 shaders (0.02%), compressed size: 0.01 MB (2.15 KB avg per shader), uncompressed size: 0.01 MB (3.31 KB avg per shader)
+LogShaderLibrary: Display: SF_WorkGraphComputeNode: 1 shaders (0.01%), compressed size: 0.00 MB (2.91 KB avg per shader), uncompressed size: 0.00 MB (3.38 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Shaders/PCD3D_SM6-PCD3D_SM6/ShaderDebug-Global-PCD3D_SM6-PCD3D_SM6/Dump.txt'
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (PCD3D_SM5-PCD3D_SM5) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 395 (39500.00%)
+LogShaderLibrary: Display: Total Shaders: 4783, Unique Shaders: 4767 (99.67%)
+LogShaderLibrary: Display: Total Shader Size: 14.90mb, Unique Shaders Size: 14.89mb (99.96%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 2
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 384
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     3, 3, 2, 2, 2, 2, 2, 2, 2, 2
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Pixel: 2129 shaders (44.66%), compressed size: 8.26 MB (3.97 KB avg per shader), uncompressed size: 34.05 MB (16.38 KB avg per shader)
+LogShaderLibrary: Display: SF_Compute: 2506 shaders (52.57%), compressed size: 6.55 MB (2.68 KB avg per shader), uncompressed size: 26.60 MB (10.87 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 130 shaders (2.73%), compressed size: 0.08 MB (0.64 KB avg per shader), uncompressed size: 0.18 MB (1.39 KB avg per shader)
+LogShaderLibrary: Display: SF_Geometry: 2 shaders (0.04%), compressed size: 0.00 MB (0.49 KB avg per shader), uncompressed size: 0.00 MB (1.55 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Shaders/PCD3D_SM5-PCD3D_SM5/ShaderDebug-Global-PCD3D_SM5-PCD3D_SM5/Dump.txt'
+LogShaderLibrary: Display: =================
+LogCook: Display: Discovering localized assets for cultures: en
+LogCook: Display: Found 0 localized assets
+LogCook: Display: ---- Post Content Initialisation: End ----
+LogCook: Display: Cooked packages 0 Packages Remain 533 Total 533
+LogCook: Display: Cook Diagnostics: OpenFileHandles=341, VirtualMemory=2055MiB, VirtualMemoryAvailable=19778MiB
+LogCook: Display: Garbage collection triggered (Soft). Triggered by conditions:
+  CookSettings.SoftGCTimeTrigger: Periodic triggering of SoftGC: No duration data.
+LogCookCommandlet: Display: GarbageCollection... (Periodic GC)
+LogCook: Display: Cooked packages 48 Packages Remain 605 Total 653
+LogCook: Display: Cooked packages 96 Packages Remain 557 Total 653
+LogCook: Display: Cooked packages 254 Packages Remain 399 Total 653
+LogCook: Display: Splitting Package /ToolsetRegistry/ToolsetManifestSeed with splitter FToolsetManifestCookPackageSplitter acting on object ToolsetManifestSeed /ToolsetRegistry/ToolsetManifestSeed.ToolsetManifestSeed.
+LogCook: Display: Cooked packages 400 Packages Remain 253 Total 653
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.13.dll
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.5.dll
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.11.dll
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.12.dll
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: oo2tex_win64_2.9.15.dll
+LogCook: Display: Cooked packages 661 Packages Remain 0 Total 661
+LogCook: Display: Cook Diagnostics: OpenFileHandles=5045, VirtualMemory=2598MiB, VirtualMemoryAvailable=19274MiB
+LogCook: Display: ---- Finalisation: Start ----
+LogCook: Display: CookArtifact 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Metadata/ValidationCookArtifact.json' saved.
+LogAssetRegistryGenerator: Display: Saving asset registry v24.
+LogAssetRegistryGenerator: Display: Generated development asset registry C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Metadata/DevelopmentAssetRegistry.bin num assets 684, size is 543.72kb, XxHash64[LE] = 0x29EEEDF766B8599A, waited on hash 0.00 seconds
+LogAssetRegistryGenerator: Display: Generated asset registry num assets 677, size is 193.64kb
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'ProjectDFSD' (PCD3D_SM6-PCD3D_SM6) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 131, Unique Shadermaps: 127 (96.95%)
+LogShaderLibrary: Display: Total Shaders: 3349, Unique Shaders: 2346 (70.05%)
+LogShaderLibrary: Display: Total Shader Size: 29.38mb, Unique Shaders Size: 23.13mb (78.71%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 14
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 876
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     113, 31, 27, 26, 23, 19, 18, 17, 17, 16
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 495 shaders (21.10%), compressed size: 8.11 MB (16.77 KB avg per shader), uncompressed size: 10.92 MB (22.60 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 851 shaders (36.27%), compressed size: 5.70 MB (6.86 KB avg per shader), uncompressed size: 7.38 MB (8.88 KB avg per shader)
+LogShaderLibrary: Display: SF_RayHitGroup: 295 shaders (12.57%), compressed size: 4.02 MB (13.96 KB avg per shader), uncompressed size: 5.15 MB (17.86 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 550 shaders (23.44%), compressed size: 3.85 MB (7.18 KB avg per shader), uncompressed size: 5.09 MB (9.47 KB avg per shader)
+LogShaderLibrary: Display: SF_Mesh: 148 shaders (6.31%), compressed size: 1.39 MB (9.62 KB avg per shader), uncompressed size: 1.69 MB (11.67 KB avg per shader)
+LogShaderLibrary: Display: SF_RayCallable: 2 shaders (0.09%), compressed size: 0.02 MB (12.79 KB avg per shader), uncompressed size: 0.03 MB (17.27 KB avg per shader)
+LogShaderLibrary: Display: SF_RayMiss: 3 shaders (0.13%), compressed size: 0.01 MB (3.99 KB avg per shader), uncompressed size: 0.01 MB (4.76 KB avg per shader)
+LogShaderLibrary: Display: SF_Geometry: 2 shaders (0.09%), compressed size: 0.01 MB (5.53 KB avg per shader), uncompressed size: 0.02 MB (7.83 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Shaders/PCD3D_SM6-PCD3D_SM6/ShaderDebug-ProjectDFSD-PCD3D_SM6-PCD3D_SM6/Dump.txt'
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'ProjectDFSD' (PCD3D_SM5-PCD3D_SM5) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 131, Unique Shadermaps: 126 (96.18%)
+LogShaderLibrary: Display: Total Shaders: 1736, Unique Shaders: 1113 (64.11%)
+LogShaderLibrary: Display: Total Shader Size: 4.37mb, Unique Shaders Size: 3.02mb (69.08%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 7
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 361
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     16, 16, 15, 15, 15, 14, 13, 12, 12, 11
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Vertex: 457 shaders (41.06%), compressed size: 1.14 MB (2.54 KB avg per shader), uncompressed size: 3.44 MB (7.71 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 540 shaders (48.52%), compressed size: 1.03 MB (1.96 KB avg per shader), uncompressed size: 3.66 MB (6.95 KB avg per shader)
+LogShaderLibrary: Display: SF_Compute: 114 shaders (10.24%), compressed size: 0.85 MB (7.62 KB avg per shader), uncompressed size: 3.75 MB (33.69 KB avg per shader)
+LogShaderLibrary: Display: SF_Geometry: 2 shaders (0.18%), compressed size: 0.00 MB (1.76 KB avg per shader), uncompressed size: 0.01 MB (5.60 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Shaders/PCD3D_SM5-PCD3D_SM5/ShaderDebug-ProjectDFSD-PCD3D_SM5-PCD3D_SM5/Dump.txt'
+LogShaderLibrary: Display: =================
+LogCook: Display: Dependent plugin "SteamShared" referenced by "EOS Shared" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "UAF" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "UAFAnimGraph" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "UAFAnimNode" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Finalize package store(s)...
+LogZenStoreWriter: Display: Flushing...
+LogZenStoreWriter: Display: Saving Zen filesystem manifest 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Metadata/zenfs.manifest'
+LogZenStoreWriter: Display: Output:	59952 Public runtime script objects
+LogCook: Display: Cook by the book total time in tick 12.531883s total time 24.492935
+LogCook: Display: Peak Used virtual 2715 MiB Peak Used physical 2817 MiB
+LogCook: Display: Packages Cooked: 654, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 661
+LogCookStats: Display: Hierarchy Timer Information:
+LogCookStats: Display:   Root: 0.000s (0)
+LogCookStats: Display:     CleanSandbox: 0.063s (1)
+LogCookStats: Display:     CollectFilesToCook: 0.011s (1)
+LogCookStats: Display:       CookModificationDelegate: 0.001s (1)
+LogCookStats: Display:     GenerateLongPackageName: 0.001s (1)
+LogCookStats: Display:     TickMainCookLoop: 12.578s (Workers: 10.491s) (38634)
+LogCookStats: Display:       PumpPollables: 0.001s (Workers: 0.000s) (15)
+LogCookStats: Display:       PumpRequests: 0.039s (21)
+LogCookStats: Display:       LoadPackageForCooking: 3.845s (Workers: 2.144s) (29547)
+LogCookStats: Display:       ValidateSourcePackage: 0.000s (661)
+LogCookStats: Display:       PostLoadPackageFixup: 0.000s (11)
+LogCookStats: Display:       SavingPackages: 8.430s (Workers: 4.718s) (9515)
+LogCookStats: Display:         PollPendingCookedPlatformDatas: 0.534s (Workers: 0.001s) (1681)
+LogCookStats: Display:         PrepareSave: 0.423s (Workers: 0.363s) (2538)
+LogCookStats: Display:         PrecachePlatformDataForNextPackage: 2.598s (Workers: 0.328s) (5091)
+LogCookStats: Display:           PrepareSave: 2.597s (Workers: 0.328s) (5284)
+LogCookStats: Display:         SaveCookedPackage: 4.830s (Workers: 4.018s) (3585)
+LogCookStats: Display:           GEditorSavePackage: 3.921s (Workers: 2.726s) (2775)
+LogCookStats: Display:             VerifyCanCookPackage: 0.004s (654)
+LogCookStats: Display:           TargetDomainDependencies: 0.438s (661)
+LogCookStats: Display:         ClearAllCachedCookedPlatformData: 0.031s (Workers: 0.005s) (791)
+LogCookStats: Display:     CookByTheBookFinished: 0.823s (Workers: 0.041s) (82)
+LogCookStats: Display:       SavingCurrentIniSettings: 0.060s (1)
+LogCookStats: Display:         ProcessingAccessedStrings: 0.004s (1)
+LogCookStats: Display:       ChunkGeneration: 0.022s (1)
+LogCookStats: Display:       FinishPopulateShaderLibrary: 0.001s (1)
+LogCookStats: Display:       CalculateReferencedSet: 0.000s (1)
+LogCookStats: Display:       CookArtifacts.UpdateOplogPackages: 0.009s (Workers: 0.000s) (4)
+LogCookStats: Display:       PruneShaderLibrary: 0.002s (1)
+LogCookStats: Display:       GeneratorPreSave: 0.000s (1)
+LogCookStats: Display:       BuildChunkManifest: 0.021s (1)
+LogCookStats: Display:         FixupPackageDependenciesForChunks: 0.010s (1)
+LogCookStats: Display:       SaveManifests: 0.000s (1)
+LogCookStats: Display:       SaveAssetRegistry: 0.064s (Workers: 0.018s) (70)
+LogCookStats: Display:       WriteCookerOpenOrder: 0.005s (1)
+LogCookStats: Display:       WriteCookMetadata: 0.002s (1)
+LogCookStats: Display:       WriteReferencedSet: 0.002s (1)
+LogCookStats: Display:       FinalizePackageStore: 0.415s (Workers: 0.022s) (10)
+LogCookStats: Display: Misc Cook Stats
+LogCookStats: Display: ===============
+LogCookStats: Display: Validation
+LogCookStats: Display:     Stats=[]
+LogCookStats: Display: Niagara
+LogCookStats: Display:     NiagaraScriptTranslationCount=0
+LogCookStats: Display:     NiagaraCpuScriptCompileCount=0
+LogCookStats: Display:     NiagaraCpuScriptDdcCacheHitCount=0
+LogCookStats: Display:     NiagaraCpuScriptDdcCacheMissCount=0
+LogCookStats: Display:     NiagaraGpuScriptCompileCount=0
+LogCookStats: Display:     NiagaraGpuScriptDdcCacheHitCount=0
+LogCookStats: Display:     NiagaraGpuScriptDdcCacheMissCount=0
+LogCookStats: Display:     NiagaraSystemWaitForCompilationCompleteTime=0.000000
+LogCookStats: Display: ComputeKernelShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: OpenColorIOShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: NiagaraShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: ShaderCompiler
+LogCookStats: Display:     BlockingTimeSec=0.000207
+LogCookStats: Display:     AsyncCompileTimeSec=0.000000
+LogCookStats: Display:     GlobalBeginCompileShaderTimeSec=0.000000
+LogCookStats: Display:     GlobalBeginCompileShaderCalls=0
+LogCookStats: Display:     ProcessAsyncResultsTimeSec=0.000272
+LogCookStats: Display: GlobalShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: Material
+LogCookStats: Display:     FinishCacheShadersSec=0.810485
+LogCookStats: Display: Cook.Profile.Params
+LogCookStats: Display:     CookProject=ProjectDFSD
+LogCookStats: Display:     CookCultures=
+LogCookStats: Display:     CookLabel=
+LogCookStats: Display:     TargetPlatforms=Windows
+LogCookStats: Display:     IsCookAll=false
+LogCookStats: Display:     IsCookOnTheFly=false
+LogCookStats: Display:     IsIncrementalCook=false
+LogCookStats: Display:     IsIterativeCook=false
+LogCookStats: Display:     IsFastCook=false
+LogCookStats: Display:     IsUnversioned=true
+LogCookStats: Display: CookOnTheFlyServer.Package.Load
+LogCookStats: Display:     NumRequestedLoads=3302
+LogCookStats: Display:     NumPackagesLoaded=3412
+LogCookStats: Display:     NumInlineLoads=110
+LogCookStats: Display: CookOnTheFlyServer.Package.Save
+LogCookStats: Display:     NumPackagesIncrementallySkipped=0
+LogCookStats: Display: CookOnTheFlyServer.QueueSize
+LogCookStats: Display:     PeakRequest=652
+LogCookStats: Display:     PeakLoad=56
+LogCookStats: Display:     PeakSave=52
+LogCookStats: Display: Package.Load
+LogCookStats: Display:     LoadPackageTimeSec=4.824355
+LogCookStats: Display: Package.Save
+LogCookStats: Display:     NumPackagesSaved=661
+LogCookStats: Display:     SavePackageTimeSec=3.887054
+LogCookStats: Display:     TagPackageExportsPresaveTimeSec=0.000000
+LogCookStats: Display:     TagPackageExportsTimeSec=0.000000
+LogCookStats: Display:     FullyLoadLoadersTimeSec=0.000000
+LogCookStats: Display:     ResetLoadersTimeSec=0.000000
+LogCookStats: Display:     TagPackageExportsGetObjectsWithOuter=0.000000
+LogCookStats: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
+LogCookStats: Display:     SerializeImportsTimeSec=0.000000
+LogCookStats: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
+LogCookStats: Display:     SerializeExportsTimeSec=0.000000
+LogCookStats: Display:     SerializeBulkDataTimeSec=0.009042
+LogCookStats: Display:     AsyncWriteTimeSec=0.000000
+LogCookStats: Display:     MBWritten=0.000000
+LogCookStats: Display: Package.DifferentPackagesSizeMBPerAsset
+LogCookStats: Display: Package.NumberOfDifferencesInPackagesPerAsset
+LogCookStats: Display: Package.PackageDifferencesSizeMBPerAsset
+LogCookStats: Display: Package.DiffTotal
+LogCookStats: Display:     NumberOfDifferentPackages=0
+LogCookStats: Display:     DifferentPackagesSizeMB=0.000000
+LogCookStats: Display:     NumberOfDifferencesInPackages=0
+LogCookStats: Display:     PackageDifferencesSizeMB=0.000000
+LogCookStats: Display: UnversionedProperties
+LogCookStats: Display:     SavedStructs=0
+LogCookStats: Display:     SavedMB=0
+LogCookStats: Display:     EquivalentTaggedMB=0
+LogCookStats: Display:     CompressionRatio=-nan(ind)
+LogCookStats: Display:     BitfieldWasteKB=0
+LogCookStats: Display:
+LogCookStats: Display: Cook Profile
+LogCookStats: Display: ============
+LogCookStats: Display:  0.CookWallTimeSec=39.536713
+LogCookStats: Display:  0. 0.StartupWallTimeSec=14.710701
+LogCookStats: Display:  0. 1.CookProcessingTime=24.826012
+LogCookStats: Display:  0. 1. 1.StartCookByTheBookTimeSec=11.427545
+LogCookStats: Display:  0. 1. 1. 0.BlockOnAssetRegistryTimeSec=0.142684
+LogCookStats: Display:  0. 1. 1. 1.GameCookModificationDelegateTimeSec=0.001291
+LogCookStats: Display:  0. 1. 2.TickCookOnTheSideTimeSec=0.609700
+LogCookStats: Display:  0. 1. 2. 0.TickCookOnTheSideLoadPackagesTimeSec=3.810916
+LogCookStats: Display:  0. 1. 2. 1.TickCookOnTheSideSaveCookedPackageTimeSec=8.848277
+LogCookStats: Display:  0. 1. 2. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
+LogCookStats: Display:  0. 1. 2. 2.TickCookOnTheSidePrepareSaveTimeSec=3.020393
+LogCookStats: Display:  0. 1. 3.TickLoopGCTimeSec=0.032761
+LogCookStats: Display:  0. 1. 4.TickLoopRecompileShaderRequestsTimeSec=0.000000
+LogCookStats: Display:  0. 1. 5.TickLoopShaderProcessAsyncResultsTimeSec=0.000008
+LogCookStats: Display:  0. 1. 6.TickLoopProcessDeferredCommandsTimeSec=0.000001
+LogCookStats: Display:  0. 1. 7.TickLoopTickCommandletStatsTimeSec=0.000001
+LogCookStats: Display:  0. 1. 8.TickLoopFlushRenderingCommandsTimeSec=0.000457
+LogCookStats: Display:  0. 1. 9.ShaderFlushTimeSec=0.000000
+LogCookStats: Display:  0. 1. 10.ValidationTimeSec=0.000396
+LogCookStats: Display:
+LogCookStats: Display: DDC Summary Stats
+LogCookStats: Display: =================
+LogCookStats: Display: BackEnd         = Installed
+LogCookStats: Display: HasLocalCache   =      true
+LogCookStats: Display: HasSharedCache  =     false
+LogCookStats: Display: HasCloudCache   =     false
+LogCookStats: Display: HasZenCache     =      true
+LogCookStats: Display: TotalGetHits    =      5078
+LogCookStats: Display: TotalGetMisses  =         0
+LogCookStats: Display: TotalGets       =      5078
+LogCookStats: Display: TotalGetHitPct  =  1.000000
+LogCookStats: Display: GetMissPct      =  0.000000
+LogCookStats: Display: TotalPutHits    =         0
+LogCookStats: Display: TotalPutMisses  =         0
+LogCookStats: Display: TotalPuts       =         0
+LogCookStats: Display: TotalPutHitPct  =  0.000000
+LogCookStats: Display: PutMissPct      =  0.000000
+LogCookStats: Display: LocalGetHits    =      4062
+LogCookStats: Display: LocalGetMisses  =         0
+LogCookStats: Display: LocalGetTotal   =      4062
+LogCookStats: Display: LocalGetHitPct  =  1.000000
+LogCookStats: Display: SharedGetHits   =         0
+LogCookStats: Display: SharedGetTotal  =         0
+LogCookStats: Display: SharedGetHitPct =  0.000000
+LogCookStats: Display: ZenLocalGetHits =      4062
+LogCookStats: Display: ZenLocalGetTotal=      4062
+LogCookStats: Display: ZenLocalGetHitPct=  1.000000
+LogCookStats: Display: ZenRemoteGetHits=         0
+LogCookStats: Display: ZenRemoteGetTotal=         0
+LogCookStats: Display: ZenRemoteGetHitPct=  0.000000
+LogCookStats: Display: ZenRemoteReadSpeed=  0.000000
+LogCookStats: Display: ZenRemoteWriteSpeed=  0.000000
+LogCookStats: Display: ZenRemoteLatency=  0.000000
+LogCookStats: Display: CloudGetHits    =         0
+LogCookStats: Display: CloudGetTotal   =         0
+LogCookStats: Display: CloudGetHitPct  =  0.000000
+LogCookStats: Display: LocalLatency    =  3.272138
+LogCookStats: Display: LocalReadSpeed  = 98.586911
+LogCookStats: Display: LocalWriteSpeed =  0.000000
+LogCookStats: Display: SharedLatency   =  0.000000
+LogCookStats: Display: SharedReadSpeed =  0.000000
+LogCookStats: Display: SharedWriteSpeed=  0.000000
+LogCookStats: Display: CloudLatency    =  0.000000
+LogCookStats: Display: CloudReadSpeed  =  0.000000
+LogCookStats: Display: CloudWriteSpeed =  0.000000
+LogCookStats: Display:
+LogCookStats: Display: DDC Resource Stats
+LogCookStats: Display: =======================================================================================================
+LogCookStats: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
+LogCookStats: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
+LogCookStats: Display: GlobalShader                                    1.09                   1.08             0        183.27
+LogCookStats: Display: Texture                                         0.23                   0.00             0         33.23
+LogCookStats: Display: StaticMesh                                      0.08                   0.00             0          1.35
+LogCookStats: Display: CardRepresentation                              0.04                   0.00             0          0.02
+LogCookStats: Display: DistanceField                                   0.04                   0.00             0          2.67
+LogCookStats: Display: MaterialShader                                  0.03                   0.69             0         36.42
+LogCookStats: Display: NavCollision                                    0.03                   0.00             0          0.16
+LogCookStats: Display: BulkDataList                                    0.02                   0.00             0          0.57
+LogCookStats: Display: SkeletalMesh                                    0.01                   0.00             0         10.67
+LogCookStats: Display: ComputeKernel                                   0.01                   0.01             0          0.36
+LogCookStats: Display: STREAMEDAUDIO                                   0.00                   0.00             0          0.13
+LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.32
+LogCookStats: Display: Audio                                           0.00                   0.00             0          0.13
+LogCookStats: Display: BodySetup                                       0.00                   0.00             0          0.31
+LogCookStats: Display:
+LogCookStats: Display: Accumulated DDC Resource Stats Per Asset Type
+LogCookStats: Display: =======================================================================================================
+LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.32
+LogCookStats: Display: Audio                                           0.00                   0.00             0          0.13
+LogCookStats: Display: CardRepresentation                              0.04                   0.00             0          0.02
+LogCookStats: Display: DistanceField                                   0.04                   0.00             0          2.67
+LogCookStats: Display: MaterialShader                                  0.03                   0.69             0         36.42
+LogCookStats: Display: MaterialTranslation                             0.00                   0.00             0          0.00
+LogCookStats: Display: NiagaraScript                                   0.00                   0.00             0          0.00
+LogCookStats: Display: SkeletalMesh                                    0.01                   0.00             0         10.67
+LogCookStats: Display: StaticMesh                                      0.08                   0.00             0          1.35
+LogCookStats: Display: Texture                                         0.23                   0.00             0         33.23
+LogCookStats: Display: Other                                           1.15                   1.09             0        184.80
+LogPackageBuildDependencyTracker: Display: Package Accesses (308 referencing packages with a total of 3027 unique accesses)
+LogConfigBuildDependencyTracker: Display: Config Accesses (256 referencing packages with a total of 514 unique accesses). 1810 unique accesses that were not associated with a package.
+LogCook: Display: ---- Finalisation: End ----
+LogCook: Display: Done!
+LogSavePackage: Display: Took 0.011629s to verify the EDL loading graph.
+LogInit: Display:
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+LogInit: Display:
+
+Execution of commandlet took:  24.84 seconds, PeakPhysMemoryMB=2817 MB, PeakVirtMemoryMB=2715 MB
+LogToolsetRegistry: Display: Unregistering Toolset CustomizableObjectEditor.CustomizableObjectScriptingSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset SkeletalMeshEditor.SkeletalMeshEditorSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset SkeletalMeshModelingTools.SkeletalMeshConversionSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset DataflowEditor.DataflowScriptingSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset ToolsetRegistry.AgentSkillToolset
+LogToolsetRegistry: Display: Unregistering Toolset AIAssistantEditor.AIAssistantToolset
+LogToolsetRegistry: Display: Unregistering Toolset OptimusScripting.DeformerGraphScriptingSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset LiveCodingToolset.LiveCodingToolset
+LogToolsetRegistry: Display: Unregistering Toolset RewindDebuggerToolset.RewindDebuggerToolset
+LogToolsetRegistry: Display: Unregistering Toolset RewindDebuggerVLogToolset.RewindDebuggerVLogToolset
+LogToolsetRegistry: Display: Unregistering Toolset SlateInspectorToolset.SlateInspectorToolset
+LogToolsetRegistry: Display: Unregistering Toolset AutomationTestToolset.AutomationTestToolset
+LogToolsetRegistry: Display: Unregistering Toolset Engine.ConsoleSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset Engine.LogSubsystem
+LogToolsetRegistry: Display: Unregistering Toolset WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset
+LogToolsetRegistry: Display: Unregistering Toolset NiagaraToolsets.NiagaraToolset_Info
+LogToolsetRegistry: Display: Unregistering Toolset NiagaraToolsets.NiagaraToolset_Component
+LogToolsetRegistry: Display: Unregistering Toolset NiagaraToolsets.NiagaraToolset_Blueprint
+LogToolsetRegistry: Display: Unregistering Toolset NiagaraToolsets.NiagaraToolset_System
+LogToolsetRegistry: Display: Unregistering Toolset NiagaraToolsets.NiagaraToolset_Assets
+LogToolsetRegistry: Display: Unregistering Toolset CommonUIToolset.CommonUIToolset
+LogToolsetRegistry: Display: Unregistering Toolset PCGEditor.PCGEditorSubsystem
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogStreaming: Display: ============ Loader Stats ============
+LogStreaming: Display: Unique Partial Flushes: 0
+LogStreaming: Display: ============ Loader Stats End ============
+LogShaderCompilers: Display: Exiting ShaderCompilingThread
+Took 44.17s to run UnrealEditor-Cmd.exe, ExitCode=0
+Cook command time: 44.26 s
+********** COOK COMMAND COMPLETED **********
+********** STAGE COMMAND STARTED **********
+Creating Staging Manifest...
+Patching bootstrap executable; C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Intermediate\Staging\ProjectDFSD.exe
+Begin update resource 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Intermediate\Staging\ProjectDFSD.exe' (0)
+Add resource 101, length 104 (True)
+Add resource 1, length 1996 (True)
+Add resource 2, length 2447 (True)
+Add resource 3, length 2535 (True)
+Add resource 4, length 3037 (True)
+Add resource 5, length 3244 (True)
+Add resource 6, length 3531 (True)
+Add resource 7, length 6931 (True)
+Add resource 201, length 86 (True)
+Add resource 202, length 24 (True)
+Add resource 205, length 2 (True)
+End update resource (True/0)
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\ToolTips.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Engine.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsEditorPerProjectUserSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseLightmass.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PortableObjectImport.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseSourceControlSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Category.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BasePakFileRules.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditor.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\WordCount.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Keywords.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsEditorSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PropertyNames.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseUnrealInsightsSettings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\RepairData.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\Editor.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorKeyBindings.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Localization\PortableObjectExport.ini
+Excluding config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEditorPerProjectUserSettings.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\ConfigRedirects.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Layouts\DefaultLayout.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\PluginBase.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\ConsoleVariables.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\VulkanPC\DataDrivenPlatformInfo.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseEngine.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseScalability.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseRuntimeOptions.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsEngine.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\DataDrivenPlatformInfo.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\BaseWindowsInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseHardware.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseGameUserSettings.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsInput.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Windows\WindowsGame.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseDeviceProfiles.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseCompat.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Base.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseMaterialExpressions.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\BaseInstallBundle.ini
+Including config file C:\Program Files\Epic Games\UE_5.9\Engine\Config\Layouts\UE4ClassicLayout.ini
+Excluding config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEditor.ini
+Excluding config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEditorPerProjectUserSettings.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultInput.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\Windows\WindowsEngine.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultGame.ini
+Including config file C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Config\DefaultEngine.ini
+Reading oplog from Zen...
+Reading oplog from http://[::1]:8558/prj/ProjectDFSD.35555d3f/oplog/Windows/entries?trim_by_referencedset=true
+Parsed 656 package entries from oplog.
+Cleaning Stage Directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Creating pak using staging manifest.
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_NonUFSFiles.txt, NumItems: 38
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_NonUFSFilesDebug.txt, NumItems: 6
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PrePak_Windows_UFSFiles.txt, NumItems: 2787
+No matching platform for PakFileRules for Section ExcludeContentForMobile : Windows
+Using 0 pak order files:
+Running UnrealPak with arguments: "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject"  -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -unattended -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -platform=Windows  -CreateMultiple="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PakCommands.txt"
+Running: C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealPak.exe "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject"  -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -unattended -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -platform=Windows  -CreateMultiple="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\PakCommands.txt"
+LogTrace: Display: Control listening on port 1985
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/
+LogPakFile: Display: Parsing crypto keys from a crypto key cache file
+LogPakFile: Display: CompressionFormats in priority order: Oodle, Zlib
+LogZenServiceInstance: Display: Launching zen utility 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/zen.exe service status'.
+LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/5.9/Saved/Zen/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Installed service at 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog ProjectDFSD.35555d3f / Windows
+LogIoStore: Display: Fetched 657 oplog items from Zen in 0.47 seconds
+LogIoStore: Display: Parsed 657 oplog items 0.02 seconds, 3896 chunks
+LogIoStore: Display: Loaded 804 chunk hashes from Zen in 0.05 seconds, 804 hashes updated in 0.00 seconds
+LogPakFile: Display: Oodle enabled on 'NoPluginCompression' files
+LogPakFile: Display: Loading response file C:\Program Files\Epic Games\UE_5.9\Engine\Programs\AutomationTool\Saved\ResponseFiles\PakList_ProjectDFSD-Windows.txt
+LogPakFile: Display: Added 1970 entries to add to pak file.
+LogPakFile: Display: Collecting files to add to pak file...
+LogPakFile: Display: Collected 1970 files in 0.01s.
+LogPakFile: Display: Creating pak C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/StagedBuilds/Windows/ProjectDFSD/Content/Paks/ProjectDFSD-Windows.pak.
+LogPakFile: Display: Created pak file: C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/StagedBuilds/Windows/ProjectDFSD/Content/Paks/ProjectDFSD-Windows.pak
+LogPakFile: Display: CompressionFormat 0 [Oodle] : 441 files, 30236322 -> 10150285 bytes
+LogPakFile: Display: CompressionFormat 2 [None] : 1529 files, 862645 -> 862645 bytes
+LogPakFile: Display: Added 1970 files, 11765674 bytes total
+LogPakFile: Display: PrimaryIndex size: 27310 bytes
+LogPakFile: Display: PathHashIndex size: 67649 bytes
+LogPakFile: Display: FullDirectoryIndex size: 68757 bytes
+LogPakFile: Display: Compression summary: 33.57% of original size. Compressed Size 10150285 bytes, Original Size 30236322 bytes.
+LogPakFile: Display: Encryption - DISABLED
+LogPakFile: Display:
+LogPakFile: Display: Writer and Compression Threads exited.
+LogPakFile: Display: UnrealPak executed in 0.882656 seconds
+Took 1.51s to run UnrealPak.exe, ExitCode=0
+Running UnrealPak with arguments: "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject -CreateGlobalContainer="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows\ProjectDFSD\Content\Paks\global.utoc" -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows" -Commands="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
+Running: C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealPak.exe "C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject -CreateGlobalContainer="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows\ProjectDFSD\Content\Paks\global.utoc" -ProjectStore="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ue.projectstore" -CookedDirectory="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows" -Commands="C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Windows  -unattended
+LogTrace: Display: Control listening on port 1985
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/
+LogIoStore: Display: ==================== IoStore Utils ====================
+LogIoStore: Display: Parsing crypto keys from a crypto key cache file 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows\ProjectDFSD\Metadata\Crypto.json'
+LogIoStore: Display: Container signing - DISABLED
+LogIoStore: Display: Directory index - ENABLED
+LogIoStore: Display: Using compression format 'Oodle'
+LogConfig: Display: Read in platform Windows ini files took 0.05 seconds
+LogIoStore: Display: Using memory mapping alignment '16384'
+LogIoStore: Display: Using compression block size '65536'
+LogIoStore: Display: Using compression block alignment '2048'
+LogIoStore: Display: Using compression min bytes saved '1024'
+LogIoStore: Display: Using compression min percent saved '5'
+LogIoStore: Display: Using max partition size '0'
+LogIoStore: Display: Not using DDC for compression
+LogIoStore: Display: Container metadata disabled
+LogIoStore: Display: Using command list file: 'C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\IoStoreCommands.txt'
+LogIoStore: Display: Selected Oodle level 4 (Normal) from command line for shaders
+LogZenServiceInstance: Display: Launching zen utility 'C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/zen.exe service status'.
+LogZenServiceInstance: Display: Writing plugin version info to 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/5.9/Saved/Zen/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Read zen version cache file from 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.16-202606120834-windows-x64-release-bfcab991'
+LogZenServiceInstance: Display: Installed service at 'C:/Users/maru3/AppData/Local/UnrealEngine/Common/Zen/Install/zenserver.exe' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog ProjectDFSD.35555d3f / Windows
+LogIoStore: Display: Fetched 657 oplog items from Zen in 0.37 seconds
+LogIoStore: Display: Parsed 657 oplog items 0.02 seconds, 3896 chunks
+LogIoStore: Display: Loaded 804 chunk hashes from Zen in 0.01 seconds, 804 hashes updated in 0.00 seconds
+LogIoStore: Display: Searching for cooked assets in folder 'C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Cooked\Windows'
+LogIoStore: Display: Found '8' files
+LogIoStore: Display: Creating container targets...
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default_2x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam_2x.uasset') ChunkId(65642066756e6374696f6e73)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand_2x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand_2x.uasset') ChunkId(9796d85c0900000000020000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/TextEditBeam_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/TextEditBeam_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand_1_5x.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand_1_5x.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Hand.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Hand.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Warning: File not found in manifest: 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Content/Slate/Cursors/Default.uasset'  Destination ('../../../ProjectDFSD/Content/Slate/Cursors/Default.uasset') ChunkId(000000000000000000000000)
+LogIoStore: Display: Processing shader libraries, compressing with Oodle Mermaid, level 4 (Normal)
+LogIoStore: Display: Shader library chunk override is disabled
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 441 groups (210 of them didn't need new indices), average uncompressed size 144644 bytes, min 253 bytes, max 1044723 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-PCD3D_SM5(PCD3D_SM5): Recompressed 4767 shaders as 441 groups. Library size changed from 15247 KB (4.09 : 1 ratio) to 6479 KB (9.61 : 1 ratio), 42.49% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-PCD3D_SM5-PCD3D_SM5' with ChunkId 'c3fad98e7ca0cc3100000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-Global-PCD3D_SM5-PCD3D_SM5.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 246 groups (68 of them didn't need new indices), average uncompressed size 129083 bytes, min 2386 bytes, max 1020711 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: ProjectDFSD-PCD3D_SM6(PCD3D_SM6): Recompressed 2346 shaders as 246 groups. Library size changed from 23680 KB (1.31 : 1 ratio) to 16106 KB (1.93 : 1 ratio), 68.02% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'ProjectDFSD-PCD3D_SM6-PCD3D_SM6' with ChunkId 'f5b29c3d4124311d00000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-ProjectDFSD-PCD3D_SM6-PCD3D_SM6.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 199 groups (121 of them didn't need new indices), average uncompressed size 57253 bytes, min 329 bytes, max 1012765 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: ProjectDFSD-PCD3D_SM5(PCD3D_SM5): Recompressed 1113 shaders as 199 groups. Library size changed from 3092 KB (3.60 : 1 ratio) to 1568 KB (7.10 : 1 ratio), 50.71% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'ProjectDFSD-PCD3D_SM5-PCD3D_SM5' with ChunkId 'ac98fd6d7edb03bb00000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-ProjectDFSD-PCD3D_SM5-PCD3D_SM5.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 745 groups (278 of them didn't need new indices), average uncompressed size 306467 bytes, min 1261 bytes, max 1050218 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-PCD3D_SM6(PCD3D_SM6): Recompressed 12005 shaders as 745 groups. Library size changed from 169294 KB (1.32 : 1 ratio) to 105001 KB (2.12 : 1 ratio), 62.02% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-PCD3D_SM6-PCD3D_SM6' with ChunkId '1680bae1ae38d5b900000008' into container 'ProjectDFSD-Windows' for target file 'C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Cooked/Windows/ProjectDFSD/Content/ShaderArchive-Global-PCD3D_SM6-PCD3D_SM6.ushaderbytecode'
+LogIoStore: Display: Shaders processed in 1.62 seconds
+LogIoStore: Display: Initialized WriteRequestManager with MaxConcurrentSourceReads=8 (16 cores), MaxSourceBufferMemory=3072MiB
+LogIoStore: Display: Processing redirects...
+LogIoStore: Display: Creating disk layout...
+LogIoStore: Display: Ordered 654 packages using fallback bundle order
+LogIoStore: Display: Disabled WriteRequestManager memory throttling, MaxConcurrentSourceReads=8 (16 cores)
+LogIoStore: Display: Writing container(s)...
+LogIoStore: Display: Writing and compressing took 0.66 seconds, writes to disk took 0.37 seconds for 289,010,176 bytes @ 787,244,409 bytes per second.
+LogIoStore: Display: global: Found perfect hashmap for 1 items.
+LogIoStore: Display: ProjectDFSD-Windows: Found perfect hashmap for 2440 items.
+LogIoStore: Display: Finalize took 0.0 seconds for 2 writers to write 250,866 bytes, 17,853,958 bytes per second
+LogIoStore: Display: Writing tocs... [Physical: 837 MiB, Virtual: 3521 MiB]
+LogIoStore: Display: 804 / 2,441 hashes were loaded from the hash database, by type:
+LogIoStore: Display:     ExportBundleData           654
+LogIoStore: Display:     BulkData                   150
+LogIoStore: Display: 804 / 2,441 chunks attempted to compress, by type:
+LogIoStore: Display:     ExportBundleData           654 / 654
+LogIoStore: Display:     BulkData                   150 / 150
+LogIoStore: Display:     ScriptObjects              0 / 1
+LogIoStore: Display:     ContainerHeader            0 / 1
+LogIoStore: Display:     ShaderCodeLibrary          0 / 4
+LogIoStore: Display:     ShaderCode                 0 / 1,631
+LogIoStore: Display: Source bytes read:
+LogIoStore: Display:     Zen:                        245,747,109
+LogIoStore: Display:         ExportBundleData        184,283,358 bytes over 654 reads
+LogIoStore: Display:         BulkData                 61,463,751 bytes over 150 reads
+LogIoStore: Display:     Loose File:                           0
+LogIoStore: Display:     Memory:                     265,617,392
+LogIoStore: Display:         ShaderCodeLibrary         1,107,296 bytes over 8 reads
+LogIoStore: Display:         ShaderCode              264,510,096 bytes over 3,262 reads
+LogIoStore: Display: Calculating stats...
+LogIoStore: Display:
+LogIoStore: Display: Container Summary
+LogIoStore: Display: ==================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Flags      Chunk(s) #       TOC (KiB)       Raw Size (MiB)           Size (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global  -/-/-/-/-               1            0.89                 3.75                 3.75 -
+LogIoStore: Display:  ProjectDFSD-Windows  C/-/-/I/-            2440          244.09               362.81               271.88 (25.06% Oodle)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:                Total                       2441          244.99               366.56               275.62
+LogIoStore: Display:
+LogIoStore: Display: ** Flags: (C)ompressed / (E)ncrypted / (S)igned) / (I)ndexed) / (O)nDemand **
+LogIoStore: Display:
+LogIoStore: Display: Compression block padding:     1.77 MiB
+LogIoStore: Display:
+LogIoStore: Display: Container Directory Index
+LogIoStore: Display: ==========================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)
+LogIoStore: Display: ------------------------------------
+LogIoStore: Display:               global            0.00
+LogIoStore: Display:  ProjectDFSD-Windows           39.57
+LogIoStore: Display:
+LogIoStore: Display: Container Patch Report
+LogIoStore: Display: ========================
+LogIoStore: Display:
+LogIoStore: Display:            Container          Total #       Modified #          Added #   Modified (MiB)      Added (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global                1                0                0             0.00             0.00
+LogIoStore: Display:  ProjectDFSD-Windows             2440                0             2440             0.00           270.11
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:
+LogIoStore: Display: PackageStore
+LogIoStore: Display: =============
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)      Packages #     Localized #
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:  ProjectDFSD-Windows              18             654               0
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:                Total              18             654               0
+LogIoStore: Display:
+LogIoStore: Display:
+LogIoStore: Display: Input:       654 Packages
+LogIoStore: Display: Input:         0   B UExp
+LogIoStore: Display: Input:    175.75 MiB UAsset
+LogIoStore: Display: Input:     58.62 MiB UBulk
+LogIoStore: Display: Input:    108.87 MiB for 1186 Global shaders
+LogIoStore: Display: Input:      1.83 MiB for 203 Shared shaders
+LogIoStore: Display: Input:         0   B for 0 Unique shaders
+LogIoStore: Display: Input:     15.43 MiB for 242 Inline shaders
+LogIoStore: Display:
+LogIoStore: Display: Output:      745 Imported package entries
+LogIoStore: Display: Output:      403 Packages without imports
+LogIoStore: Display: Output:        0 Public runtime script objects
+LogIoStore: Display: Output:     3.75 MiB InitialLoadData
+LogIoStore: Display:
+LogIoStore: Display: Success
+LogPakFile: Display: UnrealPak executed in 2.945242 seconds
+Took 3.41s to run UnrealPak.exe, ExitCode=0
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_UFSFiles.txt, NumItems: 2788
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_NonUFSFiles.txt, NumItems: 38
+DumpManifest: C:\Users\maru3\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Program+Files+Epic+Games+UE_5.9\FinalCopyWin64_NonUFSFilesDebug.txt, NumItems: 6
+Copying NonUFSFiles to staging directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Copying DebugFiles to staging directory: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\StagedBuilds\Windows
+Stage command time: 7.46 s
+********** STAGE COMMAND COMPLETED **********
+********** ARCHIVE COMMAND STARTED **********
+Archiving to C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedIntro-20261223\Client
+Archive command time: 5.90 s
+********** ARCHIVE COMMAND COMPLETED **********
+BuildCookRun time: 60.48 s
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 1m 3s
+AutomationTool exiting with ExitCode=0 (Success)
