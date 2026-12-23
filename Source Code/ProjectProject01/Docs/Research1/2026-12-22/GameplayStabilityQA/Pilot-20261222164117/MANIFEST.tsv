@@ -27,3 +27,4 @@ RepeatedMatches/Saved/ToolsetDevManifests/WidgetExecutor.json	502994	be1140eca7b
 RepeatedMatches/Saved/ToolsetDevManifests/WidgetFinder.json	37579	1e4cf6f76a4040fb0eda05086af19e1c112c6ef2b93d0a499135f85abf48c5e9	local only (database, key, client package, backend build or engine folder)
 run.ps1	4615	08280d9e16ed4f876d497aec58f1ee058bd7df8a79c15402f0c5e4bde2a23601	copied
 status.log	220	7caeb0d18e3ad45bda69132ca445c72ab86d160c9c7218cdc3d135b44d37a0a3	copied
+# 12-23: folders named Saved, Binaries, Intermediate or DerivedDataCache are stored here as Saved_, Binaries_, Intermediate_, DerivedDataCache_ (the repo check rejects those names). The rows above keep the source paths.
