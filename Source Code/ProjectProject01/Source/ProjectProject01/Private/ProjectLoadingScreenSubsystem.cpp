@@ -46,7 +46,7 @@ namespace ProjectLoading
 				.WrapTextAt_Lambda([this,Small](){return Small?PeerWidth():OwnWidth();});};
 			TSharedRef<SVerticalBox> Own=SNew(SVerticalBox);
             // Fixed text rows keep the bottom-anchored gauge still when text wraps or cancel appears.
-            Own->AddSlot().AutoHeight().Padding(0,0,0,12)[SNew(SBox).HeightOverride(36)[Text([](){return FString(TEXT("게임을 불러오는 중"));},24)]];
+            Own->AddSlot().AutoHeight().Padding(0,0,0,12)[SNew(SBox).Tag(TEXT("ProjectLoadingOwnTitle")).HeightOverride(36)[Text([](){return FString(TEXT("게임을 불러오는 중"));},24)]];
             Own->AddSlot().AutoHeight().Padding(0,0,0,8)[SNew(SBox).HeightOverride(56).Clipping(EWidgetClipping::ClipToBounds)[Text([this](){const auto S=State->Read();const FString Role=S.OwnRole.IsEmpty()?FString():TEXT(" · ")+S.OwnRole;return FString::Printf(TEXT("%s (나)%s — %d%%"),*S.OwnName,*Role,S.Progress);},22)]];
             Own->AddSlot().AutoHeight()[SNew(SBox).Tag(TEXT("ProjectLoadingOwnGauge")).HeightOverride(24)[SNew(SProgressBar).Style(&BarStyle).Percent_Lambda([this](){return TOptional<float>(State->Read().Progress/100.f);}).FillColorAndOpacity(FLinearColor(.66f,.25f,.12f))]];
             auto Footer=SNew(SHorizontalBox);
@@ -58,7 +58,7 @@ namespace ProjectLoading
 			.OnClicked_Lambda([Cancel=Args._OnCancel](){Cancel.ExecuteIfBound();return FReply::Handled();})
 			[Text([](){return FString(TEXT("세션 대기 취소"));},15)]];
             Own->AddSlot().AutoHeight().Padding(0,10,0,0)[SNew(SBox).HeightOverride(48).Clipping(EWidgetClipping::ClipToBounds)[Footer]];
-			TSharedRef<SVerticalBox> Peers=SNew(SVerticalBox);
+			TSharedRef<SVerticalBox> Peers=SNew(SVerticalBox).Tag(TEXT("ProjectLoadingPeers"));
 			for(int32 Index=0;Index<2;++Index)
 			{
 				auto Other=[this,Index]()->TOptional<FProjectLoadingParticipant>
@@ -94,20 +94,33 @@ namespace ProjectLoading
 			TSharedRef<SOverlay> Layout=SNew(SOverlay)
 				+SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,32,24,0)
 				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(AffixWidth());})[Affixes]]
-				+SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(24,0,0,0)
-				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(PeerWidth());})[Peers]]
+				+SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill).Padding(24,0,0,0)
+				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(PeerWidth());}).VAlign(VAlign_Center)
+					.Padding_Lambda([this,Own,Peers]()
+					{
+						const float Height = static_cast<float>(GetCachedGeometry().GetLocalSize().Y);
+						if (Height <= 0.f) return FMargin(0.f);
+						const float PeerHeight = static_cast<float>(Peers->GetDesiredSize().Y);
+						const float OwnTop = Height - OwnBottomInset - static_cast<float>(Own->GetDesiredSize().Y);
+						const float CenteredPeerBottom = (Height + PeerHeight) * 0.5f;
+						const float BottomPadding = CenteredPeerBottom - OwnTop + PeerTitleGap;
+						return FMargin(0.f, 0.f, 0.f, FMath::Clamp(BottomPadding, 0.f, FMath::Max(0.f, (Height - PeerHeight) * 0.5f)));
+					})[Peers]]
 				+SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(MessageWidth());})
                 [SNew(STextBlock).Tag(TEXT("ProjectLoadingMessage")).Text_Lambda([this](){return FText::FromString(State->Read().Multiplayer?TEXT("모든 참가자가 준비되면 시작됩니다."):TEXT("로딩중입니다. 잠시만 기다려주세요."));})
 				.Font(FCoreStyle::GetDefaultFontStyle("Regular",23)).ColorAndOpacity(FLinearColor(.88f,.87f,.83f))
 				.AutoWrapText(false).WrapTextAt_Lambda([this](){return MessageWidth();}).Justification(ETextJustify::Center)]]
-				+SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24,0,24,32)
+				+SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24,0,24,OwnBottomInset)
 				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(OwnWidth());})[Own]];
 			ChildSlot[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::Black)
 				.Padding(0)[SNew(SBorder).Padding(0).BorderImage(FCoreStyle::Get().GetBrush("NoBrush"))
 				.ColorAndOpacity_Lambda([this](){return FLinearColor(1,1,1,State->ContentOpacity(FPlatformTime::Seconds()));})[Layout]]];
 		}
 	private:
+		static constexpr float OwnBottomInset = 32.f;
+		static constexpr float PeerTitleGap = 12.f;
+
 		float ScreenWidth() const {const float Width=float(GetCachedGeometry().GetLocalSize().X);return Width>0?Width:1280.f;}
 		float PeerWidth() const {return FMath::Min(260.f,ScreenWidth()*.23f);}
 		float AffixWidth() const {return FMath::Min(380.f,ScreenWidth()*.3f);}

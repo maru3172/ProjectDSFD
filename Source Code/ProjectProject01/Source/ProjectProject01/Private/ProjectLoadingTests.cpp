@@ -77,6 +77,15 @@ bool FProjectLoadingRenderTest::RunTest(const FString&)
         auto Gauge=FindTag(TEXT("ProjectLoadingOwnGauge"));
         if(!TestTrue(TEXT("Own gauge is measurable"),Gauge.IsValid()))return false;
         const FVector2D GaugePosition=Gauge->GetCachedGeometry().GetAbsolutePosition();
+        auto Peers=FindTag(TEXT("ProjectLoadingPeers"));
+        auto OwnTitle=FindTag(TEXT("ProjectLoadingOwnTitle"));
+        if(!TestTrue(TEXT("Peer panel and local title are measurable"),Peers.IsValid()&&OwnTitle.IsValid()))return false;
+        const FGeometry& PeerGeometry=Peers->GetCachedGeometry();
+        const float PeerBottom=PeerGeometry.LocalToAbsolute(FVector2D(0,PeerGeometry.GetLocalSize().Y)).Y;
+        const float PeerGap=OwnTitle->GetCachedGeometry().GetAbsolutePosition().Y-PeerBottom;
+        const FString GapDescription=FString::Printf(TEXT("Peer panel leaves 12px above local loading title (%dx%d: %.1fpx)"),Size.X,Size.Y,PeerGap);
+        AddInfo(GapDescription);
+        TestTrue(GapDescription,PeerGap>=11.9f);
 		TArray<FColor> Pixels;FReadSurfaceDataFlags Flags(RCM_UNorm);Flags.SetLinearToGamma(false);
 		TestTrue(TEXT("Loading UI renders real progress pixels"),Target->GameThread_GetRenderTargetResource()->ReadPixels(Pixels,Flags));
 		int32 OwnBarRows=0;
