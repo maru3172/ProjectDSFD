@@ -463,6 +463,69 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	int32 BestOverlap = MAX_int32;
 	TOptional<FVector> ChosenLocation;
 	FNavPathSharedPtr ChosenPath;
+
+	// 12-24 후보 5(-MannequinFarCrowdLocalScatter, 측정용으로만 켠다).
+	// 진단: 같은 무리에서 나간 분산 지시 쌍의 약 83 ~ 86%가 60° 미만 차이로 같은 쪽으로 출발했다. 무리는 대부분 플레이어에게서
+	// 30m 넘게 떨어져 있었다(무리 표본의 87 ~ 99%). 후보 3 · 4는 목적지를 플레이어 주변 ±50m 사각형으로 묶어 둔 채
+	// 방향만 바꾸려 해서 실패했다(그 거리에서는 사각형이 좁은 각도 안에 들어온다).
+	// 후보 5: 플레이어에게서 30m 이상 떨어진 무리의 마네킹은 자기 자리 주변 15 ~ 30m, 무리 중심에서 바깥쪽 ±90° 안으로 흩는다.
+	// 간격(7m) · 경로 확인 규칙은 기존과 같다. 그런 목적지를 못 찾거나 플레이어 가까운 무리면 기존처럼 사각형에서 고른다.
+	static const bool bFarCrowdLocalScatter = FParse::Param(FCommandLine::Get(), TEXT("MannequinFarCrowdLocalScatter"));
+	if (bFarCrowdLocalScatter && FVector::DistSquared2D(StartLocation, DistributionCenter) >= FMath::Square(3000.0))
+	{
+		FVector NeighbourSum = FVector::ZeroVector;
+		int32 NeighbourCount = 0;
+		const double CrowdRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.CrowdDetectionRadius)));
+		for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+		{
+			const AMannequinAICharacter* Other = MannequinPointer.Get();
+			if (!IsValid(Other) || Other == &CurrentMannequin || !IsEligibleRoamingMannequin(*Other, CurrentTime))
+			{
+				continue;
+			}
+			const FVector OtherLocation = Other->GetNavAgentLocation();
+			if (FMath::Abs(OtherLocation.Z - StartLocation.Z) > FMath::Max(0.0f, Settings.MaximumHeightDifference) ||
+				FVector::DistSquared2D(OtherLocation, StartLocation) > CrowdRadiusSquared)
+			{
+				continue;
+			}
+			NeighbourSum += OtherLocation;
+			++NeighbourCount;
+		}
+		const FVector ScatterOutwardDirection = NeighbourCount > 0 ? (StartLocation - NeighbourSum / NeighbourCount).GetSafeNormal2D() : FVector::ZeroVector;
+		if (!ScatterOutwardDirection.IsNearlyZero())
+		{
+			const double OutwardYaw = FMath::RadiansToDegrees(FMath::Atan2(ScatterOutwardDirection.Y, ScatterOutwardDirection.X));
+			for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
+			{
+				const double Yaw = FMath::DegreesToRadians(OutwardYaw + FMath::FRandRange(-90.0, 90.0));
+				const double Distance = FMath::FRandRange(1500.0, 3000.0);
+				const FVector RandomLocation = StartLocation + FVector(FMath::Cos(Yaw), FMath::Sin(Yaw), 0.0) * Distance;
+				FNavLocation NavigationLocation;
+				if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
+				{
+					continue;
+				}
+				const FVector& CandidateLocation = NavigationLocation.Location;
+				if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
+				{
+					continue;
+				}
+				FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, CandidateLocation);
+				PathQuery.SetAllowPartialPaths(false);
+				if (!NavigationSystem->TestPathSync(PathQuery))
+				{
+					continue;
+				}
+				FMannequinRoamingDistributionAssignment NewAssignment;
+				NewAssignment.TargetLocation = CandidateLocation;
+				NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
+				CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+				OutLocation = CandidateLocation;
+				return true;
+			}
+		}
+	}
 	
 
 	// 12-23 후보(-MannequinRoamingSpread, 측정용으로만 켠다). 연구 1에서 분산이 시작되는 처음 25초에 A*보다 무리가 많았다.
