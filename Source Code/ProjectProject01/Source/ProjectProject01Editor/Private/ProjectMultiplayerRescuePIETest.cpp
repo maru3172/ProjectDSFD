@@ -40,6 +40,7 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 		double DetainedAt = 0.;
 		bool bSawLocalFall = false;
 		int32 RampWaypoint = 0;
+		double WalkStartedAt = 0., WalkLoggedAt = 0., WaypointStartedAt = 0.;
 		FVector CaptiveLocation = FVector::ZeroVector;
 		TWeakObjectPtr<AProjectMultiplayerRescueStation> Station;
 		TWeakObjectPtr<AProjectMultiplayerRescueStation> LocalStation;
@@ -49,16 +50,32 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 	};
 	const auto State = MakeShared<FState>();
 	const double Deadline = FPlatformTime::Seconds() + 80.;
+	// 12-23: step 8 sometimes ran out of the 80 s budget (2 of 14 runs, also without lag). Log the walk so the cause can be seen.
+	const auto WalkSnapshot = [](const FState& S, const TCHAR* Why) -> FString
+	{
+		const APlayerCharacter* Server = S.Captive.Get(); const APlayerCharacter* Client = S.WalkingClient.Get();
+		FString Near;
+		if (Server)
+			for (TActorIterator<APawn> It(Server->GetWorld()); It; ++It)
+				if (*It != Server && FVector::Dist(It->GetActorLocation(), Server->GetActorLocation()) < 200.f)
+					Near += FString::Printf(TEXT("%s@%.0f "), *It->GetName(), FVector::Dist(It->GetActorLocation(), Server->GetActorLocation()));
+		return FString::Printf(TEXT("[RescueWalk] %s Waypoint=%d WalkS=%.1f WaypointS=%.1f Server=%s Client=%s ServerSpeed=%.0f ClientSpeed=%.0f ServerMode=%d Near=%s"),
+			Why, S.RampWaypoint, FPlatformTime::Seconds() - S.WalkStartedAt, FPlatformTime::Seconds() - S.WaypointStartedAt,
+			Server ? *Server->GetActorLocation().ToCompactString() : TEXT("none"), Client ? *Client->GetActorLocation().ToCompactString() : TEXT("none"),
+			Server ? Server->GetVelocity().Size2D() : -1.f, Client ? Client->GetVelocity().Size2D() : -1.f,
+			Server && Server->GetCharacterMovement() ? int32(Server->GetCharacterMovement()->MovementMode.GetValue()) : -1, Near.IsEmpty() ? TEXT("-") : *Near.TrimEnd());
+	};
 	const auto End = [Voice, VoiceProperty, bOldVoice]()
 	{
 		GEditor->RequestEndPlayMap();
 		VoiceProperty->SetPropertyValue_InContainer(Voice, bOldVoice);
 	};
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, End]()
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, End, WalkSnapshot]()
 	{
 		const double Now = FPlatformTime::Seconds();
 		if (Now > Deadline)
 		{
+			if (State->Step == 8 && State->WalkStartedAt > 0.) AddInfo(WalkSnapshot(*State, TEXT("Timeout")));
 			AddError(FString::Printf(TEXT("Three-client rescue timed out at step %d"), State->Step));
 			End();
 			return true;
@@ -245,6 +262,8 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 					FVector(2725,550,-151), FVector(2050,550,96), FVector(1850,550,96)
 				};
 				const FVector Target = Route[State->RampWaypoint];
+				if (State->WalkStartedAt == 0.) State->WalkStartedAt = State->WaypointStartedAt = State->WalkLoggedAt = Now;
+				if (Now - State->WalkLoggedAt >= 5.) { State->WalkLoggedAt = Now; AddInfo(WalkSnapshot(*State, TEXT("Progress"))); }
 				if (FVector::Dist2D(Target, State->Captive->GetActorLocation()) > 40.f)
 				{
 					State->WalkingClient->AddMovementInput((Target - State->WalkingClient->GetActorLocation()).GetSafeNormal2D());
@@ -252,6 +271,8 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 				}
 				TestTrue(TEXT("The rescued survivor stays at the physical height of the ramp"),
 					FMath::Abs(State->Captive->GetActorLocation().Z - Target.Z) < 62.f);
+				AddInfo(WalkSnapshot(*State, TEXT("Reached")));
+				State->WaypointStartedAt = Now;
 				if (++State->RampWaypoint < UE_ARRAY_COUNT(Route)) break;
 				TestTrue(TEXT("Only the survivor who walks up the ramp returns to 1F"),
 					State->Captive->GetActorLocation().Z > 0.f && State->Rescuer->GetActorLocation().Z < 0.f);
