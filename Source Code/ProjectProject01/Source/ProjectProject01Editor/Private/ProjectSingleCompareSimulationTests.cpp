@@ -430,6 +430,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		TMap<uint32, double> GroupedSince;
 		int32 EpisodeCount[4] = {};
 		double EpisodeSec[4] = {};
+		// 12-24 진단 2: 새 분산 지시마다 출발점 -> 목적지 방향을, 3초 안에 10m 안에서 출발한(같은 무리) 다른 지시와 비교한다.
+		// 방향 차이: 30° 미만 · 30 ~ 60° · 60 ~ 90° · 90° 이상(쌍 수). 같은 쪽으로 출발하는지 본다.
+		struct FRecentOrder { double At; FVector Start; FVector Heading; };
+		TArray<FRecentOrder> RecentOrders;
+		int32 OrderPairAngle[4] = {};
+		int32 OrdersWithTarget = 0;
 		void CloseEpisode(const double Seconds)
 		{
 			const int32 Bin = Seconds < 2.0 ? 0 : Seconds < 5.0 ? 1 : Seconds < 15.0 ? 2 : 3;
@@ -500,12 +506,13 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				UE_LOG(LogTemp, Display,
 					TEXT("[SingleSim] CrowdDiag Run=%s Variant=%s Classes=Excluded,Assigned,Demoted10,DemotedOld,NeverChased Split=Stopped/Moving ")
 					TEXT("All=%s Grouped=%s GroupedPlayerDist=%lld/%lld/%lld AICrowd=%.1f AIBlindCrowd=%.1f RoamCrowd=%.1f ")
-					TEXT("EpisodeCount=%d/%d/%d/%d EpisodeSec=%.1f/%.1f/%.1f/%.1f"),
+					TEXT("EpisodeCount=%d/%d/%d/%d EpisodeSec=%.1f/%.1f/%.1f/%.1f Orders=%d OrderPairAngle=%d/%d/%d/%d"),
 					*Parameter, *ChaseVariant, *Pairs(State->DiagAll), *Pairs(State->DiagGrouped),
 					State->DiagGroupedDist[0], State->DiagGroupedDist[1], State->DiagGroupedDist[2],
 					State->AICrowdSec, State->AIBlindCrowdSec, State->RoamCrowdSec,
 					State->EpisodeCount[0], State->EpisodeCount[1], State->EpisodeCount[2], State->EpisodeCount[3],
-					State->EpisodeSec[0], State->EpisodeSec[1], State->EpisodeSec[2], State->EpisodeSec[3]);
+					State->EpisodeSec[0], State->EpisodeSec[1], State->EpisodeSec[2], State->EpisodeSec[3],
+					State->OrdersWithTarget, State->OrderPairAngle[0], State->OrderPairAngle[1], State->OrderPairAngle[2], State->OrderPairAngle[3]);
 			}
 			{
 				// 5초 구간별 값을 쉼표로 잇는다. 표본이 없는 구간의 평균은 -1.
@@ -986,6 +993,24 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				const bool bAssigned = It->HasActiveRoamingDistributionAssignment(World->GetTimeSeconds());
 				bool& bWasAssigned = State->LastDistributionAssigned.FindOrAdd(It->GetUniqueID());
 				if (bAssigned && !bWasAssigned) ++State->DistributionAssignments;
+				if (bAssigned && !bWasAssigned)
+				{
+					const double OrderAt = World->GetTimeSeconds();
+					const FVector OrderStart = It->GetActorLocation();
+					const FVector OrderHeading = (It->GetRoamingDistributionAssignment().TargetLocation - OrderStart).GetSafeNormal2D();
+					if (!OrderHeading.IsNearlyZero())
+					{
+						++State->OrdersWithTarget;
+						State->RecentOrders.RemoveAll([OrderAt](const FState::FRecentOrder& Old) { return OrderAt - Old.At > 3.0; });
+						for (const FState::FRecentOrder& Old : State->RecentOrders)
+						{
+							if (FVector::Dist2D(Old.Start, OrderStart) >= SingleSim::GroupRadiusCm || FMath::Abs(Old.Start.Z - OrderStart.Z) > SingleSim::FloorToleranceCm) continue;
+							const double Angle = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Old.Heading, OrderHeading), -1.0, 1.0)));
+							++State->OrderPairAngle[Angle < 30.0 ? 0 : Angle < 60.0 ? 1 : Angle < 90.0 ? 2 : 3];
+						}
+						State->RecentOrders.Add({OrderAt, OrderStart, OrderHeading});
+					}
+				}
 				bWasAssigned = bAssigned;
 				const FVector Offset = It->GetActorLocation() - Here;
 				if (FMath::Abs(Offset.Z) > 300.0) continue;
