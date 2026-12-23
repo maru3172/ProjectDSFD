@@ -210,7 +210,7 @@ void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArra
 	int32 Runs = 30;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimRuns="), Runs);
 	Runs = FMath::Clamp(Runs, 1, 999);
-	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage")})
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage"), TEXT("Chase.Engine")})
 	{
 		for (int32 Run = 1; Run <= Runs; ++Run)
 		{
@@ -236,7 +236,10 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic")) || (!bChase && MannequinAI == TEXT("Basic"));
 	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 A*(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
 	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage")) || (!bChase && MannequinAI == TEXT("TwoStage"));
-	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : TEXT("Chain");
+	// Chase.Engine (12-23): 엔진 부품만 쓴 기준 AI(AProjectEngineDefaultMannequinController). "Basic"은 엔진 기본 A*가 아니라 기존 프로젝트 AI다
+	// (시야 정지, 15m 밖 정지, 5 · 10 · 15m 규칙). 그동안 "A*"라고 부른 것을 바로잡으려고 이 조건을 더했다.
+	const bool bEngineChase = Parameter.StartsWith(TEXT("Chase.Engine")) || (!bChase && MannequinAI == TEXT("Engine"));
+	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : bEngineChase ? TEXT("Engine") : TEXT("Chain");
 	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
 	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
 	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
@@ -574,6 +577,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			TMap<FString, int32> ControllerCounts;
 			const TCHAR* SwapPath = bBasicChase ? TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C")
 				: bTwoStage ? TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAIController_TwoStage.BP_MannequinAIController_TwoStage_C")
+				: ChaseVariant == TEXT("Engine") ? TEXT("/Script/ProjectProject01.ProjectEngineDefaultMannequinController")
 				: nullptr;
 			UClass* BasicController = SwapPath ? LoadClass<AController>(nullptr, SwapPath) : nullptr;
 			if (SwapPath && !BasicController)
