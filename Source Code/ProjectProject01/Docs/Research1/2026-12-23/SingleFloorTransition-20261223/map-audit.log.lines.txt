@@ -1,0 +1,126 @@
+# first 30 lines
+﻿Log file open, 12/23/26 10:14:07
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=4760)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (63 of 63)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-01.14.08:289][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-01.14.08:289][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-01.14.08:289][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-01.14.08:290][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-01.14.08:290][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-01.14.08:290][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-01.14.08:294][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-01.14.08:294][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-01.14.08:294][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-01.14.08:295][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-01.14.08:295][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-01.14.08:296][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-01.14.08:296][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-01.14.08:297][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-01.14.08:297][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-01.14.08:297][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-01.14.08:297][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-01.14.08:297][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-01.14.08:297][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-01.14.08:297][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-01.14.08:298][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-01.14.08:298][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/SingleFloorTransition-20261223/user/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-01.14.12:864][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-01.14.15:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-01.14.15:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-01.14.15:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-01.14.15:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-01.14.15:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-01.14.15:196][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-01.14.17:258][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-01.14.18:329][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T01:14:18.329Z using C
+[2026.12.23-01.14.18:330][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-01.14.18:330][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-01.14.18:341][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.18:769][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-01.14.24:801][  0]LogPython: [FloorProbe] {"map": "LevelTest01", "starts": [{"label": "PlayerStart", "z_cm": 112.0}], "exits": [{"label": "TriggerBox", "z_cm": 140.0}], "transitions": [], "mannequins": 10, "partners": 1}
+[2026.12.23-01.14.24:983][  0]LogPython: [FloorProbe] {"map": "LevelTest02", "starts": [{"label": "PlayerStart", "z_cm": 92.0}], "exits": [], "transitions": [], "mannequins": 1, "partners": 0}
+[2026.12.23-01.14.25:153][  0]LogPython: [FloorProbe] {"map": "SinglePlayerIntro", "starts": [{"label": "Intro player start", "z_cm": -800.0}], "exits": [], "transitions": [], "mannequins": 0, "partners": 0}
+[2026.12.23-01.14.25:305][  0]LogPython: [FloorProbe] {"map": "CombinedAILevel", "starts": [{"label": "PlayerStart", "z_cm": 92.0}], "exits": [], "transitions": [], "mannequins": 3, "partners": 0}
+[2026.12.23-01.14.25:554][  0]LogPython: [FloorProbe] {"map": "ShutterGeneratorTestLevel", "starts": [{"label": "PlayerStart", "z_cm": 92.0}], "exits": [], "transitions": [], "mannequins": 29, "partners": 0}
+[2026.12.23-01.14.25:876][  0]LogPython: [FloorProbe] {"map": "TwoStageMannequinAITestLevel", "starts": [{"label": "PlayerStart", "z_cm": 92.0}], "exits": [], "transitions": [], "mannequins": 58, "partners": 0}
+[2026.12.23-01.14.26:254][  0]LogPython: [FloorProbe] {"map": "TwoStageMannequinAITestLevelMannequinCountUp", "starts": [{"label": "PlayerStart", "z_cm": 92.0}], "exits": [], "transitions": [], "mannequins": 99, "partners": 0}
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FPerformanceMetricsExtension] ...
+# last 30 lines
+[2026.12.23-01.14.27:849][  1]LogHttpListener: HttpListener stopping listening on Port 8000
+[2026.12.23-01.14.27:849][  1]LogHttpServerModule: All listeners stopped
+[2026.12.23-01.14.27:892][  1]LogModelContextProtocol: Tool search enabled: registered 4 meta-tools (0 toolsets discoverable via list_toolsets)
+[2026.12.23-01.14.27:930][  1]LogObjectProfiler: Shutdown
+[2026.12.23-01.14.27:930][  1]LogMemoryProfiler: Shutdown
+[2026.12.23-01.14.27:930][  1]LogNetworkingProfiler: Shutdown
+[2026.12.23-01.14.27:930][  1]LogLoadingProfiler: Shutdown
+[2026.12.23-01.14.27:930][  1]LogTimingProfiler: Shutdown
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-01.14.27:931][  1]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-01.14.28:356][  1]LogChaosDD: Chaos Debug Draw Shutdown
+[2026.12.23-01.14.28:375][  1]LogEOSSDK: LogEOS: SDK Config Platform Update Request Successful, Time: 10.033575
+[2026.12.23-01.14.28:377][  1]LogEOSSDK: LogEOSAnalytics: [SDKAnalytics.Heartbeat] RecordRate resolved to 60.0000 seconds.
+[2026.12.23-01.14.28:378][  1]LogEOSSDK: LogEOS: [MetricsClient.Heartbeat] RecordRate resolved to 120.0000 seconds.
+[2026.12.23-01.14.28:378][  1]LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 10.034360
+[2026.12.23-01.14.28:879][  1]LogEOSSDK: LogEOS: SDK Config Product Update Request Successful, Time: 10.554714
+[2026.12.23-01.14.28:880][  1]LogEOSSDK: LogEOSAnalytics: [SDKAnalytics.Heartbeat] RecordRate resolved to 60.0000 seconds.
+[2026.12.23-01.14.28:881][  1]LogEOSSDK: LogEOS: [MetricsClient.Heartbeat] RecordRate resolved to 120.0000 seconds.
+[2026.12.23-01.14.28:882][  1]LogEOSSDK: LogEOS: SDK Config Data - Watermark: -298344172
+[2026.12.23-01.14.28:882][  1]LogEOSSDK: LogEOS: ScheduleNextSDKConfigDataUpdate - Time: 10.554714, Update Interval: 343.816650
+[2026.12.23-01.14.29:186][  1]LogEOSShared: FEOSSDKManager::Shutdown EOS_Shutdown Result=[EOS_Success]
+[2026.12.23-01.14.29:199][  1]LogNFORDenoise: NFORDenoise function shutting down
+[2026.12.23-01.14.29:200][  1]LogXGEController: Cleaning working directory: C:/Users/maru3/AppData/Local/Temp/UnrealXGEWorkingDir/
+[2026.12.23-01.14.29:202][  1]LogPakFile: Destroying PakPlatformFile
+[2026.12.23-01.14.29:287][  1]LogExit: Exiting.
+[2026.12.23-01.14.29:300][  1]Log file closed, 12/23/26 10:14:29
+

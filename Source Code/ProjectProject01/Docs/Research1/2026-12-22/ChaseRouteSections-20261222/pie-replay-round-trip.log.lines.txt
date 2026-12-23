@@ -1,2 +1,162 @@
-[2026.12.22-14.16.16:787][323]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Editor.Replay.RoundTrip'
+# first 30 lines
+﻿Log file open, 12/22/26 23:15:47
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=876)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (99 of 99)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-14.15.47:804][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-14.15.47:804][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-14.15.47:804][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-14.15.51:976][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-14.15.54:679][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-14.15.54:679][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-14.15.54:680][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-14.15.54:680][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-14.15.54:680][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-14.15.54:811][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-14.15.55:404][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-14.15.58:842][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-22T14:15:58.842Z using C
+[2026.12.22-14.15.58:843][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.22-14.15.58:843][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.22-14.15.58:854][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:404][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.15.59:405][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-14.16.05:294][  0]LogAutomationController: Ignoring very large delta of 16879198.03 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.22-14.16.08:472][  0]LogAutomationController: Ignoring very large delta of 3.18 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.22-14.16.14:431][322]LogAutomationController: Received FindWorkersResponseMessage from D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.14:431][322]LogAutomationController: Requesting test list from D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:418][323]LogAutomationController: Received RequestTestsReplyCompleteMessage from D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:456][323]LogAutomationController: 22703 tests available on D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:792][323]LogAutomationController: Sending StopTests to D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:818][323]LogAutomationController: Sending StartTestSession to D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:818][323]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.22-14.16.16:828][323]LogAutomationController: Sending RunTest RoundTrip to D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.16:828][324]LogAutomationController: Display: Test Started. Name={RoundTrip} Path={ProjectProject01.Editor.Replay.RoundTrip}
+[2026.12.22-14.16.16:868][324]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-14.16.17:112][324]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: Warning: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_3 | Distance=1118cm | Candidate=97.9 | EncounterBPM=97.9
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: Warning: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_4 | Distance=1440cm | Candidate=78.6 | EncounterBPM=97.9
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_6 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: Warning: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_7 | Distance=1379cm | Candidate=82.2 | EncounterBPM=97.9
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: Warning: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_9 | Distance=820cm | Candidate=115.8 | EncounterBPM=115.8
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_9 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.22-14.16.17:181][325]LogTemp: [Heartbeat] BPM=112.1 | DistanceFloor=110.2 | Encounter=112.1 | Active=7
+[2026.12.22-14.16.17:194][325]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.22-14.16.17:237][327]LogTemp: [Heartbeat] BPM=110.9 | DistanceFloor=110.2 | Encounter=110.9 | Active=7
+[2026.12.22-14.16.17:339][339]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_0, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.22-14.16.17:377][342]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.4 | Interval=0.538s
+[2026.12.22-14.16.20:342][691]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_0, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_0, IsServer: YES, PC: ProjectReplayController_0, Owner: ProjectReplayController_0, UniqueId: INVALID, Channels: 17, Time: 2026.12.22-14.16.20
+[2026.12.22-14.16.20:342][691]LogNet: UNetDriver::RemoveClientConnection - Removed address Demo Internet Address from MappedClientConnections for: [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_0, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_0, IsServer: YES, PC: ProjectReplayController_0, Owner: ProjectReplayController_0, UniqueId: INVALID
+[2026.12.22-14.16.20:650][708]LogDemo: ReplayStreamingReady: replay was recorded with: MinHz: 0.00 MaxHz: 8.00 FrameMS: -1.00 CheckpointMS: -1.00 Platform: [WindowsEditor] Config: [Development] Target: [Editor]
+[2026.12.22-14.16.20:813][711]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.22-14.16.20:899][713]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_1, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_1, IsServer: NO, PC: ProjectReplayController_0, Owner: NULL, UniqueId: INVALID, Channels: 18, Time: 2026.12.22-14.16.20
+[2026.12.22-14.16.20:899][713]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_1, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_1, IsServer: NO, PC: ProjectReplayController_0, Owner: NULL, UniqueId: INVALID
+[2026.12.22-14.16.20:899][713]LogNet: UNetConnection::PendingConnectionLost. [UNetConnection] RemoteAddr: UDemoNetConnection, Name: DemoNetConnection_1, Driver: Name:DemoNetDriver Def:DemoNetDriver DemoNetDriver_1, IsServer: YES, PC: ProjectReplayController_0, Owner: NULL, UniqueId: INVALID bPendingDestroy=0 
+[2026.12.22-14.16.20:933][713]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
 [2026.12.22-14.16.21:323][725]LogAutomationController: Display: Test Completed. Result={Success} Name={RoundTrip} Path={ProjectProject01.Editor.Replay.RoundTrip}
+[2026.12.22-14.16.21:323][725]LogAutomationController: BeginEvents: ProjectProject01.Editor.Replay.RoundTrip
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogProjectProject01Multiplayer: Survivor start plan: 2 of 2 survivor spots are off the navmesh. [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_3 | Distance=1118cm | Candidate=97.9 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_4 | Distance=1440cm | Candidate=78.6 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_7 | Distance=1379cm | Candidate=82.2 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_9 | Distance=820cm | Candidate=115.8 | EncounterBPM=115.8 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.4 | Interval=0.538s [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogProjectProject01Multiplayer: Tutorial.Learner disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: EndEvents: ProjectProject01.Editor.Replay.RoundTrip
+[2026.12.22-14.16.21:326][725]LogAutomationController: Sending StopTestSession to D2F8AB10478A52DEB9B5E4A4D90005BA
+# last 30 lines
+[2026.12.22-14.16.21:153][720]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.22-14.16.21:153][720]LogWorld: BeginTearingDown for /Game/MyProject/Level/UEDPIE_0_LoginLevel
+[2026.12.22-14.16.21:153][720]LogSlate: Window '백화점 화재사건 프리뷰 [NetMode: Standalone 0]  (64-bit/)' being destroyed
+[2026.12.22-14.16.21:154][720]LogWorld: UWorld::CleanupWorld for LoginLevel, bSessionEnded=true, bCleanupResources=true
+[2026.12.22-14.16.21:154][720]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.22-14.16.21:155][720]LogPlayLevel: Display: Shutting down PIE online subsystems
+[2026.12.22-14.16.21:163][720]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.22-14.16.21:213][720]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.22-14.16.21:216][720]LogUObjectHash: Compacting FUObjectHashTables data took   1.35ms
+[2026.12.22-14.16.21:255][722]LogPlayLevel: Display: Destroying online subsystem :Context_1
+[2026.12.22-14.16.21:259][723]LogWorld: UWorld::CleanupWorld for MultiplayerTutorial, bSessionEnded=true, bCleanupResources=true
+[2026.12.22-14.16.21:259][723]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.22-14.16.21:310][723]LogUObjectHash: Compacting FUObjectHashTables data took   1.32ms
+[2026.12.22-14.16.21:323][725]LogAutomationController: Display: Test Completed. Result={Success} Name={RoundTrip} Path={ProjectProject01.Editor.Replay.RoundTrip}
+[2026.12.22-14.16.21:323][725]LogAutomationController: BeginEvents: ProjectProject01.Editor.Replay.RoundTrip
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogProjectProject01Multiplayer: Survivor start plan: 2 of 2 survivor spots are off the navmesh. [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_3 | Distance=1118cm | Candidate=97.9 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_4 | Distance=1440cm | Candidate=78.6 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_7 | Distance=1379cm | Candidate=82.2 | EncounterBPM=97.9 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_9 | Distance=820cm | Candidate=115.8 | EncounterBPM=115.8 [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.4 | Interval=0.538s [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: Warning: LogProjectProject01Multiplayer: Tutorial.Learner disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.22-14.16.21:323][725]LogAutomationController: EndEvents: ProjectProject01.Editor.Replay.RoundTrip
+[2026.12.22-14.16.21:326][725]LogAutomationController: Sending StopTestSession to D2F8AB10478A52DEB9B5E4A4D90005BA
+[2026.12.22-14.16.21:326][725]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.22-14.16.21:326][726]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.22-14.16.21:327][726]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-14.16.21:327][726]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-14.16.21:327][726]LogCore: Engine exit requested (reason: Win RequestExit)
+

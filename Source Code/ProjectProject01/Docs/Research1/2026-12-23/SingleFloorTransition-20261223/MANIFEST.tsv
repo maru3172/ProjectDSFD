@@ -1,34 +1,34 @@
 path	bytes	sha256	handling
 editor-build-claude.log	102	1729ea995aa75b5bc3d76453f368a5b5ed2e03c9eeaa4136caa1a668797be195	copied
-floor-claude-r1.log	227036	3174da8700694e55481b795998f71c97bfb92992c5389a7656e636e3463e1778	local only (large log, no result lines)
-floor-claude-r2.log	259975	b8964f6ed7557edf1a16a23e381384c68c45f339571579f54839536c75c449bd	lines extracted (5)
-floor-claude-r3.log	260233	b622fc9a6a889519f9c78c8d5e9cd9fe22f906ce3193d7b028069a799ed58ccd	lines extracted (5)
-floor-claude-r4.log	259878	123fc9b7324b02c9592bbd419d008f02938057cf374cc81e9004e16b2ef9cc2d	lines extracted (5)
+floor-claude-r1.log	227036	3174da8700694e55481b795998f71c97bfb92992c5389a7656e636e3463e1778	lines extracted (33)
+floor-claude-r2.log	259975	b8964f6ed7557edf1a16a23e381384c68c45f339571579f54839536c75c449bd	lines extracted (71)
+floor-claude-r3.log	260233	b622fc9a6a889519f9c78c8d5e9cd9fe22f906ce3193d7b028069a799ed58ccd	lines extracted (70)
+floor-claude-r4.log	259878	123fc9b7324b02c9592bbd419d008f02938057cf374cc81e9004e16b2ef9cc2d	lines extracted (70)
 inspect_single_floors.py	2092	1744b349614fda275d70dcaf56576cec2414a66f233d94507b29911057c1049d	copied
 Lore.log	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	copied
-map-audit.log	368446	6cf15ce7b5aa28bb2b570efd45ce6944bb8549c3c70bf8fb845bdfa663942f28	local only (large log, no result lines)
+map-audit.log	368446	6cf15ce7b5aa28bb2b570efd45ce6944bb8549c3c70bf8fb845bdfa663942f28	lines extracted (63)
 map-transition-audit.json	1703	e3e2b20ed3557ee0633d7c1a4c95508f5c81ffebf5b86ba491843855c1a0e615	copied
-user/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0.ref	58	234fb4f65bc470afbfde81a4a1a1f34b72cb2c956dc887688ea2ed2f6c181a99	local only (.ref, not evidence)
-user/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_B6EB62404067A715E8531CA1DE8AA992.bin	135298405	b66878caad63462c4be08114a034e3a37c4fc4557ad1c8ccc63cc8aae502cdef	local only (binary trace/cache)
-user/Intermediate/CachedAssetRegistryDiscovery.bin	308199	398b280ff15281ac189ff63ff92f35ee13f2020da8e8185d9772ac53c909f3e5	local only (binary trace/cache)
-user/Intermediate/PipInstall/extra_urls.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	copied
-user/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (.pth, not evidence)
-user/Intermediate/PipInstall/merged_requirements.in	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (.in, not evidence)
-user/Intermediate/PipInstall/pyreqs_plugins.list	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (.list, not evidence)
-user/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush	17202	f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce	local only (binary trace/cache)
-user/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush	17202	f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce	local only (binary trace/cache)
-user/Saved/Autosaves/PackageRestoreData.json	96	fdc2d5bebf9cdef10fe7088228558cb57ff12b0ea92ea114809e20fd2add5bb6	copied
-user/Saved/Config/CrashReportClient/UECC-Windows-580115D8426C413D1266F1AB10111F8F/CrashReportClient.ini	239	ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893	local only (client package, database, user/automation output)
-user/Saved/Config/WindowsEditor/Editor.ini	95	0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6	local only (client package, database, user/automation output)
-user/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini	109118	9e031743137971b13df78f6461742a6da544b68f43e6580523119df8e0876971	local only (client package, database, user/automation output)
-user/Saved/Config/WindowsEditor/GameUserSettings.ini	2159	ab03153ec9445ba3876daaafd708de0c2ab0e51110d6f744a904ab3a55e1d3ff	local only (client package, database, user/automation output)
-user/Saved/Logs/AutoSDKInfo.json	18440	6d70d9453344dd58e59f2f97444b8207d11297a7248862a1a3e1ce3195e25b9b	local only (client package, database, user/automation output)
-user/Saved/Logs/AutoSDKInfo.txt	5042	c24f37ee8a0d55bb364f147475a566cb6944062a56f691eee81487002acefed3	local only (client package, database, user/automation output)
-user/Saved/ToolsetDevManifests/Engine.json	20786	b708e74d18f72412eac9bbdac5d64f8db156efee84e98f4473ae8a0e3585e63f	copied
-user/Saved/ToolsetDevManifests/InputToolset.json	51094	a2127bf4ec7facb4f82c4295eacea4623537e8e9da01061afece1516598e3669	copied
-user/Saved/ToolsetDevManifests/NavMeshToolset.json	413232	68bca5c51b7c2aad63a00a7031a59c16ed317893ed1dcdcceef83989d4c7b3e9	copied
-user/Saved/ToolsetDevManifests/PerfToolset.json	88436	644314b431c34d8e48521f8dc85e4540aa9e3d38372a90234b4f04c76ba38256	copied
-user/Saved/ToolsetDevManifests/SceneCaptureToolset.json	361044	4ee2ea21f8600c917154cfb64f51b910394f6b15e9eecc2a9d07b86259a73027	copied
-user/Saved/ToolsetDevManifests/ToolsetRegistry.json	15096	c60e23afbd68be9d0f15477bd2085d7598ec9ab9830ca94fdb1d4f83a0889ab0	copied
-user/Saved/ToolsetDevManifests/WidgetExecutor.json	502994	be1140eca7bdf5f6d7a7ef74f2d9810b391d8fca53379c2c7f2e504ed6826d77	copied
-user/Saved/ToolsetDevManifests/WidgetFinder.json	37579	1e4cf6f76a4040fb0eda05086af19e1c112c6ef2b93d0a499135f85abf48c5e9	copied
+user/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0.ref	58	234fb4f65bc470afbfde81a4a1a1f34b72cb2c956dc887688ea2ed2f6c181a99	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_B6EB62404067A715E8531CA1DE8AA992.bin	135298405	b66878caad63462c4be08114a034e3a37c4fc4557ad1c8ccc63cc8aae502cdef	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/CachedAssetRegistryDiscovery.bin	308199	398b280ff15281ac189ff63ff92f35ee13f2020da8e8185d9772ac53c909f3e5	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/PipInstall/extra_urls.txt	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/PipInstall/merged_requirements.in	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/PipInstall/pyreqs_plugins.list	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush	17202	f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce	local only (database, key, client package, backend build or engine folder)
+user/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush	17202	f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce	local only (database, key, client package, backend build or engine folder)
+user/Saved/Autosaves/PackageRestoreData.json	96	fdc2d5bebf9cdef10fe7088228558cb57ff12b0ea92ea114809e20fd2add5bb6	local only (binary .json)
+user/Saved/Config/CrashReportClient/UECC-Windows-580115D8426C413D1266F1AB10111F8F/CrashReportClient.ini	239	ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893	local only (database, key, client package, backend build or engine folder)
+user/Saved/Config/WindowsEditor/Editor.ini	95	0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6	local only (database, key, client package, backend build or engine folder)
+user/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini	109118	9e031743137971b13df78f6461742a6da544b68f43e6580523119df8e0876971	local only (database, key, client package, backend build or engine folder)
+user/Saved/Config/WindowsEditor/GameUserSettings.ini	2159	ab03153ec9445ba3876daaafd708de0c2ab0e51110d6f744a904ab3a55e1d3ff	local only (database, key, client package, backend build or engine folder)
+user/Saved/Logs/AutoSDKInfo.json	18440	6d70d9453344dd58e59f2f97444b8207d11297a7248862a1a3e1ce3195e25b9b	copied
+user/Saved/Logs/AutoSDKInfo.txt	5042	c24f37ee8a0d55bb364f147475a566cb6944062a56f691eee81487002acefed3	copied
+user/Saved/ToolsetDevManifests/Engine.json	20786	b708e74d18f72412eac9bbdac5d64f8db156efee84e98f4473ae8a0e3585e63f	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/InputToolset.json	51094	a2127bf4ec7facb4f82c4295eacea4623537e8e9da01061afece1516598e3669	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/NavMeshToolset.json	413232	68bca5c51b7c2aad63a00a7031a59c16ed317893ed1dcdcceef83989d4c7b3e9	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/PerfToolset.json	88436	644314b431c34d8e48521f8dc85e4540aa9e3d38372a90234b4f04c76ba38256	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/SceneCaptureToolset.json	361044	4ee2ea21f8600c917154cfb64f51b910394f6b15e9eecc2a9d07b86259a73027	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/ToolsetRegistry.json	15096	c60e23afbd68be9d0f15477bd2085d7598ec9ab9830ca94fdb1d4f83a0889ab0	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/WidgetExecutor.json	502994	be1140eca7bdf5f6d7a7ef74f2d9810b391d8fca53379c2c7f2e504ed6826d77	local only (database, key, client package, backend build or engine folder)
+user/Saved/ToolsetDevManifests/WidgetFinder.json	37579	1e4cf6f76a4040fb0eda05086af19e1c112c6ef2b93d0a499135f85abf48c5e9	local only (database, key, client package, backend build or engine folder)

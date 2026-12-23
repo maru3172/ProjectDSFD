@@ -1,2 +1,144 @@
-[2026.12.22-07.35.25:195][201]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Editor.ChaseDispersionBounds'
+# first 30 lines
+﻿Log file open, 12/22/26 16:34:47
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=28968)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (81 of 81)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-07.34.48:714][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-07.34.48:715][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-07.34.48:715][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-07.34.48:715][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-07.34.48:715][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-07.34.48:715][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-07.34.48:716][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-07.34.48:717][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-07.34.48:717][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-07.34.48:717][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-07.34.48:718][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-07.34.48:718][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-07.34.48:719][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-07.34.48:719][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-07.34.48:719][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-07.34.48:719][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-07.34.48:719][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-07.34.48:721][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-07.34.48:721][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-07.34.48:722][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-07.34.48:722][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-07.34.48:722][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/ChaseDispersionQA/bounds/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-07.34.50:555][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.22-07.34.50:995][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x0000017F6ECF0C00)
+[2026.12.22-07.34.50:995][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x0000017F6ECF0EC0)
+[2026.12.22-07.34.50:995][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x0000017F6ECF1180)
+[2026.12.22-07.34.56:957][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-07.34.59:738][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-07.34.59:738][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-07.34.59:738][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-07.34.59:738][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-07.34.59:738][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-07.34.59:830][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-07.35.00:210][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-07.35.03:172][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-22T07:35:03.172Z using C
+[2026.12.22-07.35.03:173][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.22-07.35.03:173][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.22-07.35.03:182][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.03:603][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.35.12:970][  1]RHIResources: Name: EditorShaderBall - Type: Buffer - Size: 1.754638672 MB - Flags: Resident | RTAS - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.35.12:970][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: TransformGizmoFreeRotation - Type: Buffer - Size: 0.668090820 MB - Flags: Resident | RTAS - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.557388306 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.527450562 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.526351929 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.499420166 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: TransformGizmoFreeRotation_VB - Type: Buffer - Size: 0.372070312 MB - Flags: Resident - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: EditorShaderBall_TC - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.35.12:971][  1]RHIResources: Name: EditorShaderBall_VB - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.35.12:972][  1]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.350906372 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.35.23:294][200]LogAutomationController: Received FindWorkersResponseMessage from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.23:294][200]LogAutomationController: Requesting test list from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.24:930][201]LogAutomationController: Received RequestTestsReplyCompleteMessage from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.24:951][201]LogAutomationController: 22992 tests available on 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:198][201]LogAutomationController: Sending StopTests to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:216][201]LogAutomationController: Sending StartTestSession to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:216][201]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/ChaseDispersionQA/bounds/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/ChaseDispersionQA/bounds/Saved/Automation/Tmp/
+[2026.12.22-07.35.25:225][201]LogAutomationController: Sending RunTest ChaseDispersionBounds to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:225][201]LogAutomationController: Display: Test Started. Name={ChaseDispersionBounds} Path={ProjectProject01.Editor.ChaseDispersionBounds}
 [2026.12.22-07.35.25:244][203]LogAutomationController: Display: Test Completed. Result={Success} Name={ChaseDispersionBounds} Path={ProjectProject01.Editor.ChaseDispersionBounds}
+[2026.12.22-07.35.25:244][203]LogAutomationController: BeginEvents: ProjectProject01.Editor.ChaseDispersionBounds
+[2026.12.22-07.35.25:244][203]LogAutomationController: EndEvents: ProjectProject01.Editor.ChaseDispersionBounds
+[2026.12.22-07.35.25:248][203]LogAutomationController: Sending StopTestSession to 277A009C4DC1790D5C3DC7AC817BB774
+# last 30 lines
+[2026.12.22-07.35.18:275][599]LogAutomationCommandLine: Display: Ready to start automation
+[2026.12.22-07.35.23:285][199]LogModuleManager: InternalLoadLibrary: 'ScreenShotComparisonTools' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ScreenShotComparisonTools.dll')
+[2026.12.22-07.35.23:294][200]LogAutomationWorker: Received FindWorkersMessage from E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.23:294][200]LogAutomationController: Received FindWorkersResponseMessage from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.23:294][200]LogAutomationController: Requesting test list from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.23:302][201]LogAutomationWorker: Received RequestTestsMessage from E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.24:930][201]LogAutomationWorker: Set 22992 tests to E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.24:930][201]LogAutomationController: Received RequestTestsReplyCompleteMessage from 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.24:951][201]LogAutomationController: 22992 tests available on 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:195][201]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Editor.ChaseDispersionBounds'
+[2026.12.22-07.35.25:195][201]LogAutomationCommandLine: Display: 	ProjectProject01.Editor.ChaseDispersionBounds
+[2026.12.22-07.35.25:198][201]LogAutomationController: Sending StopTests to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:216][201]LogAutomationController: Sending StartTestSession to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:216][201]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/ChaseDispersionQA/bounds/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/ChaseDispersionQA/bounds/Saved/Automation/Tmp/
+[2026.12.22-07.35.25:217][201]AutomationTestingLog: -----Test Run 3----
+[2026.12.22-07.35.25:225][201]LogAutomationController: Sending RunTest ChaseDispersionBounds to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:225][201]LogAutomationController: Display: Test Started. Name={ChaseDispersionBounds} Path={ProjectProject01.Editor.ChaseDispersionBounds}
+[2026.12.22-07.35.25:234][202]LogAutomationWorker: Received StopTests from E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.25:234][202]LogAutomationWorker: Received StartTestSession from E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.25:234][202]LogAutomationWorker: Received RunTests ChaseDispersionBounds from E415FBB8415573E3B02E3FBC6D37A2C0
+[2026.12.22-07.35.25:244][203]LogAutomationController: Display: Test Completed. Result={Success} Name={ChaseDispersionBounds} Path={ProjectProject01.Editor.ChaseDispersionBounds}
+[2026.12.22-07.35.25:244][203]LogAutomationController: BeginEvents: ProjectProject01.Editor.ChaseDispersionBounds
+[2026.12.22-07.35.25:244][203]LogAutomationController: EndEvents: ProjectProject01.Editor.ChaseDispersionBounds
+[2026.12.22-07.35.25:248][203]LogAutomationController: Sending StopTestSession to 277A009C4DC1790D5C3DC7AC817BB774
+[2026.12.22-07.35.25:248][203]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.22-07.35.25:248][204]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.22-07.35.25:248][204]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-07.35.25:248][204]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-07.35.25:248][204]LogCore: Engine exit requested (reason: Win RequestExit)
+

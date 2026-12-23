@@ -1,3 +1,140 @@
-[2026.12.22-13.41.56:084][577]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01'
+# first 30 lines
+﻿Log file open, 12/22/26 22:41:32
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=28452)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (77 of 77)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-13.41.33:658][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-13.41.33:660][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-13.41.33:660][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-13.41.33:660][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-13.41.33:660][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-13.41.33:660][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-13.41.33:664][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-13.41.33:664][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-13.41.33:664][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-13.41.33:665][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-13.41.33:666][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-13.41.33:666][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-13.41.33:667][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-13.41.33:667][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-13.41.33:668][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-13.41.33:668][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-13.41.33:668][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-13.41.38:187][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-13.41.40:363][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-13.41.40:364][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-13.41.40:364][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-13.41.40:364][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-13.41.40:364][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-13.41.40:470][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-13.41.42:295][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-13.41.43:567][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-22T13:41:43.567Z using C
+[2026.12.22-13.41.43:567][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.22-13.41.43:567][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.22-13.41.43:577][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:996][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.43:997][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-13.41.55:233][576]LogAutomationController: Received FindWorkersResponseMessage from C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.55:233][576]LogAutomationController: Requesting test list from C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.55:782][577]LogAutomationController: Received RequestTestsReplyCompleteMessage from C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.55:813][577]LogAutomationController: 22529 tests available on C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.56:090][577]LogAutomationController: Sending StopTests to C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.56:115][577]LogAutomationController: Sending StartTestSession to C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.56:115][577]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.22-13.41.56:124][577]LogAutomationController: Sending RunTest Run01 to C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.56:124][578]LogAutomationController: Display: Test Started. Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01}
+[2026.12.22-13.41.56:238][578]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-13.41.57:075][578]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.22-13.41.57:400][579]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
 [2026.12.22-13.41.58:083][592]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01}
+[2026.12.22-13.41.58:083][592]LogAutomationController: BeginEvents: ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogStreaming: FlushAsyncLoading(372): 1 QueuedPackages, 0 AsyncPackages [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogNavigationDataBuild:    ANavigationData::RebuildAll load time: 0.00s [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogNavigationDataBuild:    FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 0.01s [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogCsvProfiler: Metadata set : systemresolution.resy="718" [log] 
 [2026.12.22-13.41.58:083][592]LogAutomationController: Error: Could not place the route waypoints on the NavMesh [C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Source\ProjectProject01Editor\Private\ProjectSingleCompareSimulationTests.cpp(396)]
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_1 [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: EndEvents: ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01
+[2026.12.22-13.41.58:086][592]LogAutomationController: Sending StopTestSession to C87D8D3D497203CD4333C88AE4D62A93
+# last 30 lines
+[2026.12.22-13.41.57:870][591]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.22-13.41.57:870][591]LogWorld: BeginTearingDown for /Game/MyProject/Level/UEDPIE_0_TwoStageMannequinAITestLevelMannequinCountUp
+[2026.12.22-13.41.57:871][591]LogSlate: Window '백화점 화재사건 프리뷰 [NetMode: Standalone 0]  (64-bit/)' being destroyed
+[2026.12.22-13.41.57:891][591]LogWorld: UWorld::CleanupWorld for TwoStageMannequinAITestLevelMannequinCountUp, bSessionEnded=true, bCleanupResources=true
+[2026.12.22-13.41.57:903][591]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.22-13.41.57:905][591]LogPlayLevel: Display: Shutting down PIE online subsystems
+[2026.12.22-13.41.57:913][591]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.22-13.41.57:988][591]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.22-13.41.58:044][591]LogUObjectHash: Compacting FUObjectHashTables data took   1.80ms
+[2026.12.22-13.41.58:067][592]LogPlayLevel: Display: Destroying online subsystem :Context_1
+[2026.12.22-13.41.58:083][592]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01}
+[2026.12.22-13.41.58:083][592]LogAutomationController: BeginEvents: ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogStreaming: FlushAsyncLoading(372): 1 QueuedPackages, 0 AsyncPackages [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogNavigationDataBuild:    ANavigationData::RebuildAll load time: 0.00s [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogNavigationDataBuild:    FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 0.01s [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogCsvProfiler: Metadata set : systemresolution.resy="718" [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: Error: Could not place the route waypoints on the NavMesh [C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Source\ProjectProject01Editor\Private\ProjectSingleCompareSimulationTests.cpp(396)]
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_1 [log] 
+[2026.12.22-13.41.58:083][592]LogAutomationController: EndEvents: ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01
+[2026.12.22-13.41.58:086][592]LogAutomationController: Sending StopTestSession to C87D8D3D497203CD4333C88AE4D62A93
+[2026.12.22-13.41.58:086][592]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.22-13.41.58:086][593]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.22-13.41.58:086][593]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-13.41.58:086][593]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.22-13.41.58:086][593]LogCore: Engine exit requested (reason: Win RequestExit)
+

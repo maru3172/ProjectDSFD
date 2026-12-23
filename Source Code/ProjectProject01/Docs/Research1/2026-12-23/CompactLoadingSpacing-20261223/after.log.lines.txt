@@ -1,3 +1,146 @@
-[2026.12.23-00.53.36:273][161]LogAutomationCommandLine: Display: Found 2 automation tests based on 'ProjectProject01.Multiplayer.Loading.Render+ProjectProject01.Multiplayer.Loading.Barrier'
+# first 30 lines
+﻿Log file open, 12/23/26 09:53:01
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=18236)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (83 of 83)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-00.53.02:339][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-00.53.02:339][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-00.53.02:339][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-00.53.02:340][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-00.53.02:340][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-00.53.02:340][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-00.53.02:345][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-00.53.02:345][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-00.53.02:346][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-00.53.02:346][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-00.53.02:347][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-00.53.02:347][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-00.53.02:348][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-00.53.02:348][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-00.53.02:348][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-00.53.02:349][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-00.53.02:349][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-00.53.02:350][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-00.53.02:351][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-00.53.02:352][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-00.53.02:352][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-00.53.02:352][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/CompactLoadingSpacing-20261223/user-after/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-00.53.04:376][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.23-00.53.04:836][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002A4807F0C00)
+[2026.12.23-00.53.04:836][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002A4807F0EC0)
+[2026.12.23-00.53.04:837][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002A4807F1180)
+[2026.12.23-00.53.10:678][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-00.53.13:426][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-00.53.13:426][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-00.53.13:426][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-00.53.13:426][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-00.53.13:426][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-00.53.13:527][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-00.53.14:051][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-00.53.17:115][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T00:53:17.115Z using C
+[2026.12.23-00.53.17:115][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-00.53.17:115][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-00.53.17:127][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.17:599][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.557388306 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.527450562 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.526351929 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-00.53.23:741][  0]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.499420166 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-00.53.23:742][  0]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-00.53.23:742][  0]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.350906372 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-00.53.35:514][161]LogAutomationController: Received FindWorkersResponseMessage from ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.35:514][161]LogAutomationController: Requesting test list from ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:030][161]LogAutomationController: Received RequestTestsReplyCompleteMessage from ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:051][161]LogAutomationController: 22992 tests available on ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:280][161]LogAutomationController: Sending StopTests to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:303][161]LogAutomationController: Sending StartTestSession to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:303][161]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/CompactLoadingSpacing-20261223/user-after/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/CompactLoadingSpacing-20261223/user-after/Saved/Automation/Tmp/
+[2026.12.23-00.53.36:311][161]LogAutomationController: Sending RunTest Barrier to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:311][162]LogAutomationController: Display: Test Started. Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
 [2026.12.23-00.53.36:350][165]LogAutomationController: Display: Test Completed. Result={Success} Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.53.36:350][165]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.53.36:350][165]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.53.36:350][165]LogAutomationController: Sending RunTest Render to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:350][165]LogAutomationController: Display: Test Started. Name={Render} Path={ProjectProject01.Multiplayer.Loading.Render}
 [2026.12.23-00.53.36:559][167]LogAutomationController: Display: Test Completed. Result={Success} Name={Render} Path={ProjectProject01.Multiplayer.Loading.Render}
+[2026.12.23-00.53.36:559][167]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Render
+[2026.12.23-00.53.36:559][167]LogAutomationController: Peer panel leaves 12px above local loading title (1280x720: 20.0px)
+[2026.12.23-00.53.36:560][167]LogAutomationController: Peer panel leaves 12px above local loading title (800x600: 64.0px)
+[2026.12.23-00.53.36:560][167]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Render
+[2026.12.23-00.53.36:569][167]LogAutomationController: Sending StopTestSession to ACFE7B0044DDC9B02BD88BAE12DC3889
+# last 30 lines
+[2026.12.23-00.53.36:273][161]LogAutomationCommandLine: Display: 	ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.53.36:273][161]LogAutomationCommandLine: Display: 	ProjectProject01.Multiplayer.Loading.Render
+[2026.12.23-00.53.36:280][161]LogAutomationController: Sending StopTests to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:303][161]LogAutomationController: Sending StartTestSession to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:303][161]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/CompactLoadingSpacing-20261223/user-after/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/CompactLoadingSpacing-20261223/user-after/Saved/Automation/Tmp/
+[2026.12.23-00.53.36:303][161]AutomationTestingLog: -----Test Run 3----
+[2026.12.23-00.53.36:311][161]LogAutomationController: Sending RunTest Barrier to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:311][162]LogAutomationController: Display: Test Started. Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.53.36:321][162]LogAutomationWorker: Received StopTests from 434FC025411AF4FE378B6BABCA40AB19
+[2026.12.23-00.53.36:322][162]LogAutomationWorker: Received StartTestSession from 434FC025411AF4FE378B6BABCA40AB19
+[2026.12.23-00.53.36:322][162]LogAutomationWorker: Received RunTests Barrier from 434FC025411AF4FE378B6BABCA40AB19
+[2026.12.23-00.53.36:350][165]LogAutomationController: Display: Test Completed. Result={Success} Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.53.36:350][165]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.53.36:350][165]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.53.36:350][165]LogAutomationController: Sending RunTest Render to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:350][165]LogAutomationController: Display: Test Started. Name={Render} Path={ProjectProject01.Multiplayer.Loading.Render}
+[2026.12.23-00.53.36:360][165]LogAutomationWorker: Received RunTests Render from 434FC025411AF4FE378B6BABCA40AB19
+[2026.12.23-00.53.36:395][165]LogSlate: Slate: Had to block on waiting for a draw buffer
+[2026.12.23-00.53.36:559][167]LogAutomationController: Display: Test Completed. Result={Success} Name={Render} Path={ProjectProject01.Multiplayer.Loading.Render}
+[2026.12.23-00.53.36:559][167]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Render
+[2026.12.23-00.53.36:559][167]LogAutomationController: Peer panel leaves 12px above local loading title (1280x720: 20.0px)
+[2026.12.23-00.53.36:560][167]LogAutomationController: Peer panel leaves 12px above local loading title (800x600: 64.0px)
+[2026.12.23-00.53.36:560][167]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Render
+[2026.12.23-00.53.36:569][167]LogAutomationController: Sending StopTestSession to ACFE7B0044DDC9B02BD88BAE12DC3889
+[2026.12.23-00.53.36:570][167]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 2 tests performed.
+[2026.12.23-00.53.36:570][168]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-00.53.36:570][168]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.53.36:570][168]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.53.36:570][168]LogCore: Engine exit requested (reason: Win RequestExit)
+
