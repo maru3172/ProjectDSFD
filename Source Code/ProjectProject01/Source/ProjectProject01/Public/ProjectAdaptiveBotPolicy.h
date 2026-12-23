@@ -126,14 +126,20 @@ struct Difficulty
     static float SideSkill(int Level,BotTeam Team)
     {
         // M2[0] .07 -> .05 (2026-12-10, M1 73.3% vs 80-85: level 1 parks the most bodies already, so skill is the knob left).
-        static constexpr float S[]={0.f,.038f,.045f,.57f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
+        // S[2] .045 -> .35, S[3] .57 -> .8: S3 92.5% / S4 76.7% vs 60 / 45 (mannequin wins). 11-22 runs moved S4 about 4-5 points per .1,
+        // so +.3 aims at about -12 to -15 each; the rest comes from MapFamiliarity and speed below. Still rising (0 < .038 < .35 < .8 < 1).
+        static constexpr float S[]={0.f,.038f,.35f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         // 2026-12-18 retune (120-game verdicts vs single targets M/P 80/65/50/35/20): M2[0] .05 -> .056 (M1 84.2% vs 80: .01 moved M1
         // about 6.7 points on 12-10), M1[0] .015 -> .028 (P1 85.0% vs 80: about 4 points per .01 at level 1), M1[1] .2 -> .15 (P2 53.3%
         // vs 65: the solo parked bodies are already at 9, skill is the knob left; about 2.5 points per .01 between levels 1 and 4),
         // M1[2] .29 -> .26 (P3 44.2% vs 50, same slope). Condition ranges still rise (checked by hand, unit test checks too).
         // M1[3] .4 -> .34 (2026-12-10, P4 21.7% vs 35-40: 11-22 runs moved P4 about 10%p per .06; .34 is the lowest the
         // frozen condition band allows above level 3).
-        static constexpr float M2[]={.056f,.1f,.36f,.42f,.62f},M1[]={.028f,.15f,.26f,.34f,.57f};
+        // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
+        // M1[0] .028 -> 0, M1[1] .15 -> .08: P1 52.5% / P2 52.5% vs 80 / 65. The solo parked bodies are already 9 at levels 1-4 and P1-P4 sat
+        // flat near 52%, so skill and the solo attack interval (SoloAttackScale) are the knobs left; both move only the P line.
+        static constexpr float M2[]={.056f,.1f,.36f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -229,7 +235,8 @@ inline float BeginnerWeight(const Difficulty& D){static constexpr float W[]={1.f
 // Survivor bot team, levels 1-2 (user: level 1 2026-12-05 for S1 90-95, level 2 2026-12-06 for S2 75-80; level 3 .7 had no effect): an exit in sight is
 // recognised on a 0.5 s check only this
 // often, so a beginner walking past one for 1-2 s mostly misses it. Every other team and level notices at once.
-inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.1f,.25f,.7f,1.f,1.f};return D.Team==BotTeam::Survivor?C[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// C[2] .7 -> .9 (2026-12-23 F2, S3 92.5% vs 60: level 3 bots notice more exits; survivor bot team only).
+inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.1f,.25f,.9f,1.f,1.f};return D.Team==BotTeam::Survivor?C[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Wait in front of a closed working shutter before opening it: a human beat (.6 x reaction, at least .25 s). Survivor bot
 // team fumbles longer at level 1 (3x, user 2026-12-06, S1 target 90-95: about 1.3 s -> 4 s at skill 0). Level 3 1.5x and 3x were tried for S3
 // 60-65 (55.0%, 43.3% vs 55.0% at 1x) and reverted. It still opens them.
@@ -237,7 +244,9 @@ inline float ExitNoticeChance(const Difficulty& D){static constexpr float C[]={.
 // level 1's value). Cell tier: survivor bot team, level 2 only.
 // Level 1 3x -> 4x (2026-12-18, S1 86.7% of 120 games vs 90, 3.3 points short: level 2 1x -> 2x moved S2 about +7, a third more
 // fumbling time at level 1 is aimed at about +3). Cell tier: survivor bot team, level 1 only.
-inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={4.f,3.f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
+// F[0] 4 -> 3, F[1] 3 -> 1.5 (2026-12-23 F2, S1 97.5% / S2 94.2% vs 90 / 75: 12-11 runs moved S2 about 7 points per 1x of delay,
+// so -1x aims at about -7 (S1) and -1.5x at about -10 (S2, with MapFamiliarity level 2 below). Still falling with level.
+inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={3.f,1.5f,1.f,1.f,1.f};return std::max(.25f,.6f*D.Reaction)*(D.Team==BotTeam::Survivor?F[std::max(1,std::min(5,D.Level))-1]:1.f);}
 // Survivor bot team only (user, 2026-12-06): walk and sprint speed scale by level - the S-cell balance knob, as parked bodies
 // are for a mannequin. Body speed, not judgement, so it moves results one way. 1 = a player's speed. Level-only table:
 // ConditionSkill does not read it, so no neighbour moves. (ThreatAttention, a cap on tracked bodies, was tried first and
@@ -245,7 +254,9 @@ inline float ShutterOpenDelay(const Difficulty& D){static constexpr float F[]={4
 // V[4] 1 -> 1.05 (2026-12-18, S5 38.3% of 120 games vs 30, -8.3 needed: S5 has no proven knob yet - skill is at its cap and six behaviour
 // tweaks did not move it - so this first use pairs a speed step with MapFamiliarity level 5 .9 -> .95 (about -1 to -2); the speed is aimed
 // at about -6. First planned 1.03 with familiarity 1, which the unit test rejects (masters below 98% known exits).
-inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,1.f,1.05f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// V[3] 1 -> 1.05, V[4] 1.05 -> 1.15 (2026-12-23 F2, S4 76.7% / S5 60.0% vs 45 / 30; level 5 skill is at its cap, so speed is the
+// S5 knob: the 12-18 step 1 -> 1.05 is still unmeasured on the corrected conditions, so this takes a larger step).
+inline float SurvivorSpeedScale(const Difficulty& D){static constexpr float V[]={1.f,1.f,1.f,1.05f,1.15f};return D.Team==BotTeam::Survivor?V[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // Survivor bot team only (user, 2026-12-07): scale on the last-survivor urgency (EndgameUrgency) by level. 0 = a survivor left
 // alone never switches to the last-survivor plan (LoneApproach) and keeps playing as before. Hypothesis: from level 3 up most
 // survivor wins are one caught + one out, so the lone survivor's exit run decides S3-S4. Level-only table, no spill; mirror of
@@ -1131,7 +1142,9 @@ struct PlayTuning
 // Cell tier; rows in BotTeam order (only the survivor bot team row differs).
 inline float MapFamiliarity(const Difficulty& D)
 {
-    static constexpr float F[TeamCount][5]={{.1f,.25f,.2f,.65f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+    // Survivor bot row levels 2-4 .25/.2/.65 -> .45/.55/.8 (2026-12-23 F2, S2-S4 mannequin wins 94.2/92.5/76.7% vs 75/60/45; about 2-4
+    // points per .1 on 12-11/12-18 runs). The row rises again (.1 < .45 < .55 < .8 < .95); level 5 stays below the 98% unit-test cap.
+    static constexpr float F[TeamCount][5]={{.1f,.45f,.55f,.8f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
         {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
     return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
 }
@@ -1246,12 +1259,17 @@ inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static conste
 // P[3] 8->9 (2026-12-10, M4 2nd try: about +5%p per body at level 4 in the 11-22 runs). M5: P[4] 3->4 gave 6.7% (from 15.0%, within
 // the error), so P[4] 4->6 and E[4] 3->4 (2nd try; 11-22: +2 normal and +1 endgame body moved M5 about +10%p).
 // E[2] 5->6 (2026-12-18, M3 42.5% of 120 games vs 50: about +5 points per body; one body keeps the table strictly falling).
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,9,9,6},E[]={9,7,6,5,4};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// 2026-12-23 F2 (M2-M5 survivor wins 70.0/64.2/55.0/25.0% vs 65/50/35/20, fewer parked bodies -> fewer survivor wins): E[1] 7 -> 6
+// (about -8 per body, 11-22 N2d), P[2] 9 -> 8 and E[2] 6 -> 4 (-14 needed; one endgame body alone did not move M3 on 12-18), P[3] 9 -> 7
+// and E[3] 5 -> 3 (about -5 per body at level 4, -20 needed), E[4] 4 -> 3 (-5 needed). Still non-increasing with level.
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,6},E[]={9,6,4,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
 // E[1..3] 8->9, E[4] 3->5 (2026-12-10, P2-P5 below band)
-inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,9,5},E[]={9,9,9,9,5};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+// 2026-12-23 F2: level 4 9 -> 8 (P4 51.7% vs 35) and level 5 5 -> 6 (P5 7.5% vs 20). F1 put P1-P4 at 9 bodies near 52% and P5 at 5 bodies
+// at 7.5%, about 11 points per body including the skill gap, so one body each way aims at about -11 / +11.
+inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,8,6},E[]={9,9,9,8,6};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
 // Seconds between a mannequin's attack tries at skill 0, eased toward TeamTuning::AttackSkilled as skill rises (cell tier;
 // moved here from ProjectMatchBots.cpp on 2026-12-10, where every mannequin team shared it).
 inline float AttackIntervalBase(const Difficulty& D)
@@ -1261,7 +1279,9 @@ inline float AttackIntervalBase(const Difficulty& D)
     return TeamCell(A,D);
 }
 // S[3] 1 -> 1.2 (2026-12-10, P4 2nd try with M1[3]: the attack interval 20% longer against one person, P line only).
-inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1,1,1,1.2f,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// 2026-12-23 F2: S[0] 1 -> 1.6, S[1] 1 -> 1.25 (P1 / P2 need +27.5 / +12.5 with bodies already at 9: slower attacks against one person),
+// S[3] 1.2 -> 1 (P4 needs -16.7: the 12-10 slowdown came from the invalid P records).
+inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1.6f,1.25f,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
 inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
