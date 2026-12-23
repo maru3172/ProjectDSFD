@@ -421,6 +421,42 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		}
 	}
 	const int32 Passes = OutwardDirection.IsNearlyZero() ? 1 : 2;
+	// 12-24 후보 4(-MannequinCrowdHeadingSpread, 측정용으로만 켠다). 진단 2(2026-12-24_군집_원인_진단.md)에서 같은 무리에서
+	// 3초 안에 나간 분산 지시 쌍의 85.8%가 60° 미만 차이로 같은 쪽으로 출발했다. 후보 3(바깥쪽 ±60°)은 목적지 범위가
+	// 플레이어 주변 사각형이라 방향을 거의 바꾸지 못했다. 후보 4는 범위는 그대로 두고, 15개 후보 중 같은 무리(10m 안 ·
+	// 같은 층)에 3초 안에 나간 지시들과 출발 방향이 가장 다른 후보부터 경로를 확인해 고른다. 최근 지시가 없거나
+	// 인자가 없으면 기존처럼 첫 번째 유효 후보를 쓴다.
+	static const bool bSpreadHeadings = FParse::Param(FCommandLine::Get(), TEXT("MannequinCrowdHeadingSpread"));
+	TArray<FVector> RecentCrowdHeadings;
+	if (bSpreadHeadings)
+	{
+		const double CrowdRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.CrowdDetectionRadius)));
+		for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+		{
+			const AMannequinAICharacter* Other = MannequinPointer.Get();
+			if (!IsValid(Other) || Other == &CurrentMannequin || !Other->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				continue;
+			}
+			const FMannequinRoamingDistributionAssignment& OtherAssignment = Other->GetRoamingDistributionAssignment();
+			const double OrderedAt = OtherAssignment.ExpirationTime - static_cast<double>(Other->GetRoamingDistributionSettings().AssignmentLifetime);
+			const FVector OtherLocation = Other->GetNavAgentLocation();
+			if (CurrentTime - OrderedAt > 3.0 ||
+				FMath::Abs(OtherLocation.Z - StartLocation.Z) > FMath::Max(0.0f, Settings.MaximumHeightDifference) ||
+				FVector::DistSquared2D(OtherLocation, StartLocation) > CrowdRadiusSquared)
+			{
+				continue;
+			}
+			const FVector OtherHeading = (OtherAssignment.TargetLocation - OtherLocation).GetSafeNormal2D();
+			if (!OtherHeading.IsNearlyZero())
+			{
+				RecentCrowdHeadings.Add(OtherHeading);
+			}
+		}
+	}
+	const bool bScoreHeadings = RecentCrowdHeadings.Num() > 0;
+	// (점수, 후보 위치). 점수 = 최근 지시 방향과의 코사인 중 가장 큰 값. 작을수록 방향이 더 다르다.
+	TArray<TPair<double, FVector>> HeadingScoredCandidates;
 	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
 	constexpr int32 MaxReachableAlternatives = 3;
 	int32 ReachableAlternatives = 0;
@@ -531,6 +567,19 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			continue;
 		}
 		
+		// 후보 4: 최근 같은 무리 지시가 있으면 여기서는 점수만 매기고, 경로 확인과 배정은 반복이 끝난 뒤 점수 순으로 한다.
+		if (bScoreHeadings)
+		{
+			const FVector CandidateHeading = (CandidateLocation - StartLocation).GetSafeNormal2D();
+			double ClosestCosine = -1.0;
+			for (const FVector& RecentHeading : RecentCrowdHeadings)
+			{
+				ClosestCosine = FMath::Max(ClosestCosine, FVector::DotProduct(CandidateHeading, RecentHeading));
+			}
+			HeadingScoredCandidates.Emplace(ClosestCosine, CandidateLocation);
+			continue;
+		}
+		
 		FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, CandidateLocation);
 		
 		PathQuery.SetAllowPartialPaths(false);
@@ -571,6 +620,23 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		if (BestOverlap == 0 || ReachableAlternatives >= MaxReachableAlternatives)
 		{
 			break;
+		}
+	}
+
+	// 12-24 stack: #154 (-MannequinCrowdHeadingSpread) only scored candidates inside the loop; check their paths best first
+	// here and hand the choice to the common assignment below (#122). Without the switch this block does nothing.
+	if (!ChosenLocation.IsSet() && bScoreHeadings)
+	{
+		HeadingScoredCandidates.Sort([](const TPair<double, FVector>& A, const TPair<double, FVector>& B) { return A.Key < B.Key; });
+		for (const TPair<double, FVector>& Scored : HeadingScoredCandidates)
+		{
+			FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, Scored.Value);
+			PathQuery.SetAllowPartialPaths(false);
+			if (NavigationSystem->TestPathSync(PathQuery))
+			{
+				ChosenLocation = Scored.Value;
+				break;
+			}
 		}
 	}
 
