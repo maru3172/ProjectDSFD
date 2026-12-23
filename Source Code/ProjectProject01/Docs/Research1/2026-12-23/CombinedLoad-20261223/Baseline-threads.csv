@@ -1,0 +1,90 @@
+Id,Name,Group
+1196447025,GPU1,GPU
+1196447026,GPU2,GPU
+1448235845,VerseSampling,Verse
+16777216,Game Frames,Frame Tracks
+16777217,Rendering Frames,Frame Tracks
+65536,GPU0-Graphics0,GPU
+65538,GPU0-Copy0,GPU
+65537,GPU0-Compute0,GPU
+2,GameThread,GameThread
+31,RHIInterruptThread,Render
+32,RHISubmissionThread,Render
+43,RHIThread,Render
+45,RTHeartBeat 0,Render
+44,RenderThread 0,Render
+20,FAsyncWriter_Run,FAsyncWriter Threads
+4,BackgroundThreadPool #0,BackgroundThreadPool
+5,BackgroundThreadPool #1,BackgroundThreadPool
+8,Background Worker #0,Background Workers
+9,Background Worker #1,Background Workers
+17,Background Worker #10,Background Workers
+19,Background Worker #11,Background Workers
+10,Background Worker #2,Background Workers
+11,Background Worker #3,Background Workers
+14,Background Worker #4,Background Workers
+12,Background Worker #5,Background Workers
+13,Background Worker #6,Background Workers
+15,Background Worker #7,Background Workers
+18,Background Worker #8,Background Workers
+16,Background Worker #9,Background Workers
+41,Background Worker (Standby #0),Background Workers
+61,Background Worker (Standby #1),Background Workers
+62,Background Worker (Standby #2),Background Workers
+72,Background Worker (Standby #3),Background Workers
+6,Foreground Worker #0,Foreground Workers
+7,Foreground Worker #1,Foreground Workers
+60,Foreground Worker (Standby #0),Foreground Workers
+63,Foreground Worker (Standby #1),Foreground Workers
+27,IOThreadPool #0,IOThreadPool
+28,IOThreadPool #1,IOThreadPool
+29,IOThreadPool #2,IOThreadPool
+30,IOThreadPool #3,IOThreadPool
+58,AudioDeviceThread(1),Audio Threads
+69,AudioDeviceThread(2),Audio Threads
+76,AudioDeviceThread(3),Audio Threads
+81,AudioDeviceThread(4),Audio Threads
+55,AudioMixerNullCallbackThread,Audio Threads
+66,AudioMixerNullCallbackThread,Audio Threads
+73,AudioMixerNullCallbackThread,Audio Threads
+78,AudioMixerNullCallbackThread,Audio Threads
+57,AudioMixerRenderThread(1),Audio Threads
+68,AudioMixerRenderThread(2),Audio Threads
+75,AudioMixerRenderThread(3),Audio Threads
+80,AudioMixerRenderThread(4),Audio Threads
+33,DDC IO ThreadPool #0,DDC IO ThreadPool
+34,DDC IO ThreadPool #1,DDC IO ThreadPool
+35,DDC IO ThreadPool #2,DDC IO ThreadPool
+36,DDC IO ThreadPool #3,DDC IO ThreadPool
+48,FUdpMessageBeacon,Other Threads
+54,FUdpMessageProcessor,Other Threads
+47,FUdpMessageProcessor.Sender,Other Threads
+40,IoDispatcher,Other Threads
+49,UdpMessageMulticastReceiver,Other Threads
+50,UdpMessageUnicastReceiver,Other Threads
+51,AsyncTaskThread_1,Other Threads
+59,FAndroidDeviceDetectionRunnable,Other Threads
+22,FMediaTicker,Other Threads
+42,FMessageBus.DefaultBus.Router,Other Threads
+46,FTcpMessageTransport,Other Threads
+38,HttpConnectionPool,Other Threads
+23,HttpManagerThread,Other Threads
+53,MegascansPlugin1,Other Threads
+70,OnlineAsyncTaskThreadNull Context_1(3),Other Threads
+77,OnlineAsyncTaskThreadNull Context_2(4),Other Threads
+82,OnlineAsyncTaskThreadNull Context_3(5),Other Threads
+25,OnlineAsyncTaskThreadNull DefaultInstance(1),Other Threads
+65,OnlineAsyncTaskThreadNull DefaultInstance(2),Other Threads
+26,OutputDeviceRedirector,Other Threads
+71,ScreenSaverInhibitor,Other Threads
+37,ShaderCompilingThread,Other Threads
+64,StallDetectorThread,Other Threads
+21,FAssetDataDiscovery,Other Threads
+39,FAssetDataGatherer,Other Threads
+52,FContentBrowserFileDataDiscovery,Other Threads
+24,LibwebsocketsThread,Other Threads
+79,WasapiServiceWatcher,Other Threads
+74,WasapiServiceWatcher,Other Threads
+56,WasapiServiceWatcher,Other Threads
+67,WasapiServiceWatcher,Other Threads
+3,Trace,Other Threads
