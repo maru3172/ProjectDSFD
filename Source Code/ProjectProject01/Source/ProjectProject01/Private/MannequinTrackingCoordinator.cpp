@@ -6,13 +6,58 @@
 #include "NavigationData.h"
 
 #include "MannequinAICharacter.h"
+#include "EngineUtils.h"
+
+void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	if (UWorld* World = GetWorld())
+	{
+		// 프레임 중간에 마네킹이 생기면 프레임 캐시를 버려, 매번 액터를 검색하던 때와 같은 목록을 돌려준다.
+		ActorSpawnedHandle = World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateWeakLambda(this, [this](AActor* SpawnedActor)
+		{
+			if (IsValid(SpawnedActor) && SpawnedActor->IsA<AMannequinAICharacter>())
+			{
+				FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
+			}
+		}));
+	}
+}
+
+void UMannequinTrackingCoordinator::Deinitialize()
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->RemoveOnActorSpawnedHandler(ActorSpawnedHandle);
+	}
+	ActorSpawnedHandle.Reset();
+	FrameMannequinActors.Reset();
+	RegisteredMannequinKeys.Reset();
+	Super::Deinitialize();
+}
+
+const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFrame()
+{
+	if (FrameMannequinActorsFrame != GFrameCounter)
+	{
+		FrameMannequinActorsFrame = GFrameCounter;
+		FrameMannequinActors.Reset();
+		// UGameplayStatics::GetAllActorsOfClass와 같은 순회(TActorIterator, 파괴 대기 액터 제외)다.
+		for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It)
+		{
+			FrameMannequinActors.Add(*It);
+		}
+	}
+	return ToRawPtrTArrayUnsafe(FrameMannequinActors);
+}
 
 void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Mannequin)
 {
 	const TWeakObjectPtr<AMannequinAICharacter> MannequinPointer(&Mannequin);
 
-	if (!RegisteredMannequins.Contains(MannequinPointer))
+	if (!RegisteredMannequinKeys.Contains(FObjectKey(&Mannequin)))
 	{
+		RegisteredMannequinKeys.Add(FObjectKey(&Mannequin));
 		RegisteredMannequins.Add(MannequinPointer);
 
 		// 새 마네킹이 추가된 프레임에는 중앙 정보와 2 차 단서 그룹을 다시 계산한다.
@@ -27,12 +72,21 @@ void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Man
 
 void UMannequinTrackingCoordinator::RemoveInvalidMannequins()
 {
-	RegisteredMannequins.RemoveAll(
+	const int32 RemovedCount = RegisteredMannequins.RemoveAll(
 		[](const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer)
 		{
 			return !MannequinPointer.IsValid();
 		}
 		);
+	if (RemovedCount > 0)
+	{
+		// 조회용 키 집합을 남은 목록과 다시 맞춘다.
+		RegisteredMannequinKeys.Reset();
+		for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+		{
+			RegisteredMannequinKeys.Add(FObjectKey(MannequinPointer.Get()));
+		}
+	}
 }
 
 void UMannequinTrackingCoordinator::GetMannequinsByTier(ETwoStageMannequinTier Tier, TArray<AMannequinAICharacter*>& OutMannequins) const
