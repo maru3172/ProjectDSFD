@@ -1,0 +1,28 @@
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectMatchBots.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectMatchBots.cpp
+index 6b0ecc6..e536751 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectMatchBots.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectMatchBots.cpp	
+@@ -1856,10 +1856,8 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
+             {
+                 FNavLocation On;
+                 if(!Nav->ProjectPointToNavigation(Here,On,FVector(50,50,150))){if(Nav->ProjectPointToNavigation(Here,On,FVector(800,800,400)))B.StrandedTo=On.Location;}
+-                // Follow the partial path a corner at a time, not straight at its end (2026-12-04: a basement survivor pushed
+-                // into a wall toward the path end 19 m away for whole matches).
+-                else if(auto* Path=HasGoal?UNavigationSystemV1::FindPathToLocationSynchronously(World,Here,Goal,Pawn):nullptr;Path&&Path->IsValid())
+-                    for(const FVector& Point:Path->PathPoints)if(FVector::DistSquared2D(Point,Here)>FMath::Square(150.f)){B.StrandedTo=Point;break;}
++                else if(auto* Path=HasGoal?UNavigationSystemV1::FindPathToLocationSynchronously(World,Here,Goal,Pawn):nullptr;
++                    Path&&Path->IsValid()&&Path->PathPoints.Num()>1&&FVector::DistSquared2D(Path->PathPoints.Last(),Here)>FMath::Square(150.f))B.StrandedTo=Path->PathPoints.Last();
+             }
+             UE_LOG(LogTemp,Display,TEXT("[BotStranded] Survivor=%s At=%s To=%s"),*Spec.BotId.Left(8),*Here.ToCompactString(),*B.StrandedTo.ToCompactString());
+         }
+@@ -1869,9 +1867,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
+     // At an exit volume's goal but not through yet: step straight into the box (it triggers on overlap).
+     // Covers the whole 3 m arrival radius (a 2-3 m gap used to get neither this push nor a walk-out); an off-navmesh
+     // walk-out goes first, since pushing at the box is what left it stuck there.
+-    // A walk-out target under its own feet is no walk-out (2026-12-04: a survivor 2 m from an exit, just off the navmesh,
+-    // had its nearest walkable spot at its feet and its exit push switched off for the rest of the match).
+-    const bool WalkingOut=B.StrandedSince>=0&&Now-B.StrandedSince>6.&&B.OffNav&&FVector::DistSquared2D(B.StrandedTo,Here)>FMath::Square(60.f);
++    const bool WalkingOut=B.StrandedSince>=0&&Now-B.StrandedSince>6.&&B.OffNav;
+     if(ExitGoal&&!Holding&&!WalkingOut&&FVector::DistSquared2D(Here,Goal)<FMath::Square(320.f))
+         Pawn->AddMovementInput((ExitObjective->GetComponentsBoundingBox(true).GetCenter()-Here).GetSafeNormal2D(),1.f);
+     // Fidgets while waiting with nothing in sight (never during a silent hide, a stare or a play hold).
