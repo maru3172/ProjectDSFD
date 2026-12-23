@@ -1,0 +1,32 @@
+[2026-12-22T19:28:38.4749453+09:00] BuildGuard started on 67d4209 (Develop/ShutterPathResearch)
+[2026-12-22T19:29:31.7385328+09:00] BuildGuard exit=0
+[2026-12-22T22:01:50.7963286+09:00] Starting BuildGuard for 5m and 10m paired metrics
+[2026-12-22T22:02:08.3024358+09:00] BuildGuard passed for paired group metrics
+[2026-12-22T22:02:08.3230295+09:00] Starting bounds-5m-10m
+[2026-12-22T22:02:36.0208740+09:00] Passed bounds-5m-10m (1 tests)
+[2026-12-22T22:02:36.0312038+09:00] Starting seed-731
+[2026-12-22T22:03:07.4116640+09:00] FAILED seed-731 completed tests=0 expected=6
+[2026-12-22T22:03:55.0485658+09:00] Starting authored-long (waypoints=4 shutterSeed=0)
+[2026-12-22T22:05:41.4002016+09:00] Finished authored-long exit=0 pass=6 fail=0 metricRows=6
+[2026-12-22T22:05:41.4103482+09:00] Starting seed-731-short (waypoints=0 shutterSeed=731)
+[2026-12-22T22:09:12.0714029+09:00] Finished seed-731-short exit=0 pass=6 fail=0 metricRows=6
+[2026-12-22T22:09:12.0818421+09:00] Starting seed-1291-long (waypoints=4 shutterSeed=1291)
+[2026-12-22T22:09:43.0182910+09:00] Finished seed-1291-long exit=0 pass=0 fail=6 metricRows=0
+[2026-12-22T22:09:43.0279397+09:00] Starting seed-558714-long (waypoints=4 shutterSeed=558714)
+[2026-12-22T22:10:13.5155767+09:00] Finished seed-558714-long exit=0 pass=0 fail=6 metricRows=0
+[2026-12-22T22:13:37.6440917+09:00] Temporary NavMesh probe build on 42db6c6
+[2026-12-22T22:14:12.6812286+09:00] Starting before/after navigation probe (731)
+[2026-12-22T22:14:37.8466961+09:00] Navigation probe process exit=0
+[2026-12-22T22:16:48.8285982+09:00] Building exact tile and octree probe
+[2026-12-22T22:17:18.6994532+09:00] Starting default navigation probe (731)
+[2026-12-22T22:17:43.7501822+09:00] default navigation probe process exit=0
+[2026-12-22T22:17:43.7986450+09:00] Starting dynamic navigation probe (731)
+[2026-12-22T22:18:17.3585321+09:00] dynamic navigation probe process exit=0
+[2026-12-22T22:19:07.3740534+09:00] Archived temporary probe diff and removed instrumentation from source
+[2026-12-22T22:19:08.1099982+09:00] Starting BuildGuard for dynamic navigation measurement
+[2026-12-22T22:19:45.6889432+09:00] Starting dynamic nav seed 731
+[2026-12-22T22:21:30.3990051+09:00] Finished dynamic seed 731 exit=0 pass=6 fail=0 metricRows=6
+[2026-12-22T22:21:30.4132388+09:00] Starting dynamic nav seed 1291
+[2026-12-22T22:23:04.2013685+09:00] Finished dynamic seed 1291 exit=0 pass=6 fail=0 metricRows=6
+[2026-12-22T22:23:04.2095303+09:00] Starting dynamic nav seed 558714
+[2026-12-22T22:24:38.8836873+09:00] Finished dynamic seed 558714 exit=0 pass=6 fail=0 metricRows=6

@@ -1,0 +1,62 @@
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01Editor/Private/ProjectSingleCompareSimulationTests.cpp b/Source Code/ProjectProject01/Source/ProjectProject01Editor/Private/ProjectSingleCompareSimulationTests.cpp
+index 381e9573..981ee13c 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01Editor/Private/ProjectSingleCompareSimulationTests.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01Editor/Private/ProjectSingleCompareSimulationTests.cpp	
+@@ -357,6 +357,14 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
+ 		double RoamGapSum = 0.0;
+ 		int32 RoamGapSamples = 0;
+ 		SingleSim::FAnnulusDispersion Annulus;
++		struct FRouteSection
++		{
++			SingleSim::FAnnulusDispersion Annulus;
++			FBox PlayerBounds = FBox(ForceInit);
++			double PressureSeconds = 0.0;
++			int32 TierChanges = 0;
++		};
++		TArray<FRouteSection> RouteSections;
+ 		// 12-19 팀원 요청(어느 시점에 얼마나 늘고 줄어드는가): 5초 구간별 값. 판 끝에 `[SingleSim] Series` 줄로 남긴다.
+ 		struct FSeriesBucket
+ 		{
+@@ -501,6 +509,22 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
+ 					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.ShareSamples; }),
+ 					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.MeanGap(); }),
+ 					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.GapSamples; }));
++				for (int32 Index = 0; Index < State->RouteSections.Num(); ++Index)
++				{
++					const FState::FRouteSection& Section = State->RouteSections[Index];
++					const SingleSim::FAnnulusDispersion& Leg = Section.Annulus;
++					const FString Height = Section.PlayerBounds.IsValid
++						? FString::Printf(TEXT("%.0f/%.0f"), Section.PlayerBounds.Min.Z, Section.PlayerBounds.Max.Z)
++						: TEXT("none");
++					UE_LOG(LogTemp, Display,
++						TEXT("[SingleSim] RouteLeg Run=%s Map=%s Leg=%d TotalLegs=%d GoalZ=%.0f PlayerMinMaxZ=%s ")
++						TEXT("Samples=%d ShareSamples=%d GroupedShare=%.3f NearestM=%.3f Directions=%.2f/%.2f/%.2f/%.2f ")
++						TEXT("GapSamples=%d TierChanges=%d PressureSec=%.2f"),
++						*Parameter, *MapName, Index + 1, State->RouteSections.Num(), State->Route[Index].Z, *Height,
++						Leg.Samples, Leg.ShareSamples, Leg.MeanShare(), Leg.MeanGap(), Leg.MeanLocalCount(0),
++						Leg.MeanLocalCount(1), Leg.MeanLocalCount(2), Leg.MeanLocalCount(3),
++						Leg.GapSamples, Section.TierChanges, Section.PressureSeconds);
++				}
+ 				// 12-18 열 두 개(추격 참여 · 군집)를 더해 파일 이름을 바꿨다. 옛 파일(ChaseMetricsBot.csv)과 열이 섞이지 않게 한다.
+ 				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBotV2.csv"),
+ 					TEXT("Timestamp,Map,Variant,ControllerClass,Run,Waypoints,RouteLength,DurationSec,Result,Catches,FirstCatchSec,")
+@@ -568,6 +592,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
+ 				World, State->Route.Num() > 0 ? State->Route.Last() : Start, Goal, Player);
+ 			State->RouteLength += LastLeg && LastLeg->IsValid() ? LastLeg->GetPathLength() : 0.0;
+ 			State->Route.Add(Goal);
++			State->RouteSections.SetNum(State->Route.Num());
+ 
+ 			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형 A*(Basic) · TwoStage로 바꿔 끼운다.
+ 			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
+@@ -924,6 +949,11 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
+ 				const SingleSim::FRoamingDispersionSample AnnulusSample = SingleSim::MeasureRoamingDispersion(AnnulusRoamingUnseen);
+ 				State->Annulus.Add(AnnulusDirections, AnnulusRoamingUnseen, AnnulusSample);
+ 				SeriesBucket.Annulus.Add(AnnulusDirections, AnnulusRoamingUnseen, AnnulusSample);
++				FState::FRouteSection& Section = State->RouteSections[State->RouteIndex];
++				Section.Annulus.Add(AnnulusDirections, AnnulusRoamingUnseen, AnnulusSample);
++				Section.PlayerBounds += Here;
++				Section.PressureSeconds += bPressure ? Dt : 0.0;
++				Section.TierChanges += TierChangesThisSample;
+ 			}
+ 			if (SampleShare >= 0.0) { SeriesBucket.RoamShare += SampleShare; ++SeriesBucket.RoamShareSamples; }
+ 			if (SampleGap >= 0.0) { SeriesBucket.RoamGap += SampleGap; ++SeriesBucket.RoamGapSamples; }

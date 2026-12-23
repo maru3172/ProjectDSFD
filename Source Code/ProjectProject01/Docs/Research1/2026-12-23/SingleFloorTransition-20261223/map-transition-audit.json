@@ -1,0 +1,98 @@
+[
+  {
+    "map": "LevelTest01",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 112.0
+      }
+    ],
+    "exits": [
+      {
+        "label": "TriggerBox",
+        "z_cm": 140.0
+      }
+    ],
+    "transitions": [],
+    "mannequins": 10,
+    "partners": 1
+  },
+  {
+    "map": "LevelTest02",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 92.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 1,
+    "partners": 0
+  },
+  {
+    "map": "SinglePlayerIntro",
+    "starts": [
+      {
+        "label": "Intro player start",
+        "z_cm": -800.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 0,
+    "partners": 0
+  },
+  {
+    "map": "CombinedAILevel",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 92.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 3,
+    "partners": 0
+  },
+  {
+    "map": "ShutterGeneratorTestLevel",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 92.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 29,
+    "partners": 0
+  },
+  {
+    "map": "TwoStageMannequinAITestLevel",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 92.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 58,
+    "partners": 0
+  },
+  {
+    "map": "TwoStageMannequinAITestLevelMannequinCountUp",
+    "starts": [
+      {
+        "label": "PlayerStart",
+        "z_cm": 92.0
+      }
+    ],
+    "exits": [],
+    "transitions": [],
+    "mannequins": 99,
+    "partners": 0
+  }
+]

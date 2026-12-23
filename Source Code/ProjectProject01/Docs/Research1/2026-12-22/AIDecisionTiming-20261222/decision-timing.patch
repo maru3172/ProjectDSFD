@@ -1,0 +1,96 @@
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_MannequinAI.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_MannequinAI.cpp
+index 1c97517b..4e0c6a07 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_MannequinAI.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_MannequinAI.cpp	
+@@ -2,6 +2,7 @@
+ 
+ 
+ #include "BTService_MannequinAI.h"
++#include "ProfilingDebugging/CpuProfilerTrace.h"
+ 
+ #include "Kismet/GameplayStatics.h"
+ #include "BehaviorTree/BlackboardComponent.h"
+@@ -195,6 +196,7 @@ void UBTService_MannequinAI::SetActiveRangeRegion(
+ 
+ void UBTService_MannequinAI::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
+ {
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MannBasicDecision);
+ 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
+ 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
+ 	DiagnosticWork.AddVisionCheck();
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_TwoStageMannequinChase.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_TwoStageMannequinChase.cpp
+index e1d7010b..4c28e34b 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_TwoStageMannequinChase.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/BTService_TwoStageMannequinChase.cpp	
+@@ -2,6 +2,7 @@
+ 
+ 
+ #include "BTService_TwoStageMannequinChase.h"
++#include "ProfilingDebugging/CpuProfilerTrace.h"
+ 
+ #include "AIController.h"
+ #include "BehaviorTree/BlackboardComponent.h"
+@@ -31,6 +32,7 @@ UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
+ 
+ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
+ {
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MannChainDecision);
+ 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
+ 
+ 	AAIController* AIController = OwnerComp.GetAIOwner();
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardAIController.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardAIController.cpp
+index 02eca559..e269afb6 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardAIController.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardAIController.cpp	
+@@ -2,6 +2,7 @@
+ // Target: ProjectProject01Editor Win64 DebugGame, Unreal Engine 5.9
+ 
+ #include "HelperRearGuardAIController.h"
++#include "ProfilingDebugging/CpuProfilerTrace.h"
+ 
+ #include "HelperRearGuardCharacter.h"
+ #include "Navigation/PathFollowingComponent.h"
+@@ -70,6 +71,7 @@ void AHelperRearGuardAIController::OnPossess(APawn* InPawn)
+ void AHelperRearGuardAIController::Tick(float DeltaSeconds)
+ {
+ 	Super::Tick(DeltaSeconds);
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerController);
+ 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
+ 
+ 	if (!ControlledHelper.IsValid())
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp
+index 9f64f4a8..404ba804 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp	
+@@ -2,6 +2,7 @@
+ // Target: ProjectProject01Editor Win64 DebugGame, Unreal Engine 5.9
+ 
+ #include "HelperRearGuardCharacter.h"
++#include "ProfilingDebugging/CpuProfilerTrace.h"
+ 
+ #include "Components/BoxComponent.h"
+ #include "Components/CapsuleComponent.h"
+@@ -503,6 +504,7 @@ void AHelperRearGuardCharacter::Tick(float DeltaTime)
+ 
+ bool AHelperRearGuardCharacter::CanObserveActor(const AActor* TargetActor) const
+ {
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerObservation);
+ 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
+ 	DiagnosticWork.AddVisionCheck();
+ 	const float SightHalfAngleDegrees = GetEffectiveGuardSightHalfAngleDegrees();
+@@ -757,6 +759,7 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
+ 
+ void AHelperRearGuardCharacter::UpdateGuardViewDirection()
+ {
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerGuardView);
+ 	FVector UpdatedViewDirection;
+ 	if (CalculateGuardViewDirection(UpdatedViewDirection))
+ 	{
+@@ -935,6 +938,7 @@ bool AHelperRearGuardCharacter::HasGuardedPlayerMovementInput() const
+ 
+ void AHelperRearGuardCharacter::UpdateVisionRetreatState()
+ {
++	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerRetreat);
+ 	// 단순 동행은 시선이 흔들려도 물러나지 않는다(반응형만의 판단).
+ 	if (!GuardedPlayer.IsValid() || PartnerMode == EHelperPartnerMode::SimpleFollow)
+ 	{
