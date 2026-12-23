@@ -1,0 +1,17 @@
+# usage: ladderPar.sh <logdir> <config> <instances> [runs=30] : runs the missing Run01..RunNN split across parallel editors
+# Caller checks that no build is running; other sim editors may be running.
+cd "/c/DSFD/ProjectDSFD/Source Code/ProjectProject01"
+if tasklist | grep -qiE "UnrealBuildTool"; then echo "UBT running, stop"; exit 1; fi
+E="/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe"; W=$(cygpath -w "$PWD/ProjectDFSD.uproject")
+P=ProjectProject01.Simulation.BotMatch.Ladder; D=Saved/Logs/$1; c=$2; N=${3:-2}; R=${4:-30}; mkdir -p $D
+done_runs() { cat $D/$c*.log 2>/dev/null | tr -d '\000' | grep -a 'Display: \[BotSim\] Run=Ladder' | grep -av 'Result=Unfinished' | grep -aoE "Run=Ladder\.$c\.Run[0-9]+" | grep -oE '[0-9]+$' | sort -u; }
+Done=$(done_runs); declare -a L; i=0
+for r in $(seq -f %02g 1 $R); do echo "$Done" | grep -qx "$r" && continue; L[$((i%N))]="${L[$((i%N))]}+$P.$c.Run$r"; i=$((i+1)); done
+t=$(date +%H%M%S)
+for k in $(seq 0 $((N-1))); do
+  [ -n "${L[$k]}" ] || continue
+  "$E" "$W" -ExecCmds="Automation RunTests ${L[$k]#+}; Quit" -unattended -nopause -nosplash -RenderOffscreen -BotSimLimit=2400 ${SIMARGS} -abslog="$(cygpath -w "$PWD/$D/$c.par$t-$k.log")" > /dev/null 2>&1 &
+  sleep 20
+done
+wait
+echo "$1/$c $(done_runs | wc -l)/$R"

@@ -1,5 +1,67 @@
-[2026.12.19-12.41.03:510][186]LogAutomationCommandLine: Display: Found 15 automation tests based on 'ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run02+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run04+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run06+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run08+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run10+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run12+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run14+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run16+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run18+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run20+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run22+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run24+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run26+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run28+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run30'
+# first 30 lines
+﻿Log file open, 12/19/26 21:40:24
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=21456)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 36489
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (4 of 4)
 [2026.12.19-12.41.03:554][187]LogTemp: Display: [BotSim] Ablate=Shared,Adapt,Utility,Steer Mask=15 Test=Ladder.M3S3.Run02
 [2026.12.19-12.41.05:965][188]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
 [2026.12.19-12.42.02:469][ 64]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
 [2026.12.19-12.42.33:402][478]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
+# last 30 lines
+[2026.12.19-12.43.26:765][248]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.19-12.43.26:988][259]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_95 (corridor)
+[2026.12.19-12.43.26:989][259]LogTemp: Display: [BotShutterPass] Survivor=3ADAFFE6 Chaser=0 Stranded=0 Threats=0
+[2026.12.19-12.43.27:012][260]LogProjectProject01Multiplayer: Survivor ProjectMatchBotCharacter_1 escaped at 552.23 seconds.
+[2026.12.19-12.43.27:012][260]LogProjectProject01Multiplayer: Match completion check: Survivors=2 Resolved=1 Eliminated=0 Escaped=1.
+[2026.12.19-12.43.27:012][260]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.27:107][265]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.27:410][281]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.27:472][284]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.27:575][289]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 4 (BP_MannequinAICharacter_C_4) while its AI remains active.
+[2026.12.19-12.43.28:735][352]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.19-12.43.29:540][394]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 6 (BP_MannequinAICharacter_C_6) while its AI remains active.
+[2026.12.19-12.43.29:629][399]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.29:724][404]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.29:745][405]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.30:270][431]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_99 (corridor)
+[2026.12.19-12.43.30:315][433]LogTemp: Display: [BotShutterPass] Survivor=3ADAFFE6 Chaser=0 Stranded=0 Threats=0
+[2026.12.19-12.43.30:477][441]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.30:551][445]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.19-12.43.30:702][453]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.31:177][478]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.31:202][479]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.31:433][490]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.31:475][492]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.31:546][496]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.31:720][506]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.19-12.43.32:335][541]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.32:352][542]LogTemp: Display: [BotStall] Mannequin=8CA23086 L3 Plan=Shadow Bodies=10 Frozen=3 ViewedFrozen=0 Knows=0 Manual=1 Plays=0 Settle=1
+[2026.12.19-12.43.32:787][567]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_101 (corridor)
+

@@ -1,0 +1,130 @@
+# first 30 lines
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=10220)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+# result lines (67 of 67)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-07.22.14:181][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-07.22.14:188][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-07.22.14:188][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-07.22.14:193][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-07.22.14:196][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-07.22.14:197][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-07.22.14:209][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-07.22.14:210][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-07.22.14:212][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-07.22.14:225][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-07.22.14:236][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-07.22.14:239][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-07.22.14:247][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-07.22.14:253][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-07.22.14:259][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-07.22.14:260][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-07.22.14:261][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-07.22.14:261][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-07.22.14:262][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-07.22.14:262][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-07.22.14:263][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-07.22.14:263][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/SingleShutterSeedQA/DirectPIE-20261222162211/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-07.22.21:839][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.22-07.22.22:294][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00000182F9D60C00)
+[2026.12.22-07.22.22:296][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00000182F9D60EC0)
+[2026.12.22-07.22.22:296][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00000182F9D61180)
+[2026.12.22-07.22.28:357][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-07.22.31:198][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-07.22.31:198][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-07.22.31:198][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-07.22.31:198][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-07.22.31:199][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-07.22.31:310][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-07.22.34:060][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-07.22.34:867][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-22T07:22:34.867Z using C
+[2026.12.22-07.22.34:868][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.22-07.22.34:868][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.22-07.22.34:879][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.22-07.22.35:422][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:425][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:427][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:427][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:427][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.35:427][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.22.44:948][  1]RHIResources: Name: EditorShaderBall - Type: Buffer - Size: 1.754638672 MB - Flags: Resident | RTAS - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.22.44:950][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.22.44:951][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.22.44:951][  1]RHIResources: Name: TransformGizmoFreeRotation - Type: Buffer - Size: 0.668090820 MB - Flags: Resident | RTAS - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.22.44:952][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.557388306 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.22.44:952][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.527450562 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.22.44:953][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.526351929 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.22.44:953][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.499420166 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.22.44:961][  1]RHIResources: Name: TransformGizmoFreeRotation_VB - Type: Buffer - Size: 0.372070312 MB - Flags: Resident - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.22.44:962][  1]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.22.44:962][  1]RHIResources: Name: EditorShaderBall_VB - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.22.44:962][  1]RHIResources: Name: EditorShaderBall_TC - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+# last 30 lines
+[2026.12.22-07.22.45:208][  2]LogSlate: Display: Took 0.010099 seconds to synchronously load lazily loaded font '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' (160K) on Game thread.
+[2026.12.22-07.22.45:209][  2]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' subface 0 in Game thread.
+[2026.12.22-07.22.45:209][  2]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.12.22-07.22.45:318][  2]LogEOSSDK: LogEOS: SDK Config Platform Update Request Successful, Time: 10.105464
+[2026.12.22-07.22.45:320][  2]LogEOSSDK: LogEOSAnalytics: [SDKAnalytics.Heartbeat] RecordRate resolved to 60.0000 seconds.
+[2026.12.22-07.22.45:321][  2]LogEOSSDK: LogEOSAnalytics: EOS SDK Analytics disabled for route [0].
+[2026.12.22-07.22.45:322][  2]LogEOSSDK: LogEOS: [MetricsClient.Heartbeat] RecordRate resolved to 120.0000 seconds.
+[2026.12.22-07.22.45:323][  2]LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 10.437652
+[2026.12.22-07.22.45:629][ 22]LogEOSSDK: LogEOSAnalytics: [SDKAnalytics.Heartbeat] RecordRate resolved to 60.0000 seconds.
+[2026.12.22-07.22.45:629][ 23]LogEOSSDK: LogEOSAnalytics: Start Session (User: ...)
+[2026.12.22-07.22.45:871][ 51]LogEOSSDK: LogEOS: SDK Config Product Update Request Successful, Time: 10.983216
+[2026.12.22-07.22.45:878][ 52]LogEOSSDK: LogEOSAnalytics: [SDKAnalytics.Heartbeat] RecordRate resolved to 60.0000 seconds.
+[2026.12.22-07.22.45:879][ 52]LogEOSSDK: LogEOS: [MetricsClient.Heartbeat] RecordRate resolved to 120.0000 seconds.
+[2026.12.22-07.22.45:879][ 52]LogEOSSDK: LogEOS: SDK Config Data - Watermark: -298344172
+[2026.12.22-07.22.45:879][ 52]LogEOSSDK: LogEOS: ScheduleNextSDKConfigDataUpdate - Time: 10.983216, Update Interval: 318.670013
+[2026.12.22-07.22.46:078][ 76]LogSourceControl: Uncontrolled asset discovery finished in 1.146408 seconds (Found 9437 uncontrolled assets)
+[2026.12.22-07.22.46:416][115]LogNiagaraDebugger: No session instance selected. Defaulting to the local instance. | Instance: 040775E54D841A97E9F01BA746F3C00A (maru3172-2664).
+[2026.12.22-07.22.46:425][116]LogNiagaraDebugger: Session selection changed. Dropping connections not from this session. | Session: B43D3C0BDB214238881D803D48002200 ()
+[2026.12.22-07.22.46:426][116]LogNiagaraDebugger: Establishing connection. | Session: B43D3C0BDB214238881D803D48002200 | Instance: 040775E54D841A97E9F01BA746F3C00A (maru3172-2664).
+[2026.12.22-07.22.46:426][116]LogNiagaraDebuggerClient: Connection request received and accepted. | Session: B43D3C0BDB214238881D803D48002200 | Instance: 040775E54D841A97E9F01BA746F3C00A (maru3172-2664).
+[2026.12.22-07.22.46:426][116]LogNiagaraDebugger: Connection accepted. | Session: B43D3C0BDB214238881D803D48002200 | Instance: 040775E54D841A97E9F01BA746F3C00A |
+[2026.12.22-07.22.46:426][117]LogNiagaraDebugger: Sending updated debug HUD settings. | Session: B43D3C0BDB214238881D803D48002200 | Instance: 040775E54D841A97E9F01BA746F3C00A |
+[2026.12.22-07.22.46:427][117]LogNiagaraDebugger: Received simple client info update. | Sender: CC7110034E6E29555FED16A5A1D2F2B0 
+[2026.12.22-07.22.46:427][117]LogNiagaraDebuggerClient: Received updated DebugHUD settings. | Session: B43D3C0BDB214238881D803D48002200 | Instance: 040775E54D841A97E9F01BA746F3C00A (maru3172-2664).
+[2026.12.22-07.22.46:428][117]Cmd: fx.Niagara.Debug.GlobalLoopTime 0.000
+[2026.12.22-07.22.46:428][117]fx.Niagara.Debug.GlobalLoopTime = "0"
+[2026.12.22-07.22.47:593][257]LogAssetRegistry: Display: Asset registry cache written as 129.0 MiB to C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/SingleShutterSeedQA/DirectPIE-20261222162211/Intermediate/CachedAssetRegistry/CachedAssetRegistry_*.ref (1 shards for 9461 assets with 70659253 tag characters, heaviest shard 70659253)
+[2026.12.22-07.22.47:594][257]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.22-07.22.47:594][257]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+

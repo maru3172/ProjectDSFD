@@ -1,4 +1,35 @@
-[2026.12.21-17.33.30:299][141]LogAutomationCommandLine: Display: Found 15 automation tests based on 'ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run03+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run05+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run07+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run09+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run11+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run13+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run15+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run17+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run19+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run21+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run23+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run25+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run27+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run29'
+# first 30 lines
+﻿Log file open, 12/22/26 02:32:57
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=4820)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (315 of 315)
 [2026.12.21-17.33.30:337][142]LogTemp: Display: [BotSim] Ablate=Player Mask=16 Test=Ladder.M3S3.Run01
 [2026.12.21-17.33.32:827][143]LogTemp: Display: [BotSim] GameSwitches Ablate=16 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
 [2026.12.21-17.33.32:990][145]LogTemp: Display: [BotSim] AblatePlayer bodies=10 manual=0 controller=BP_MannequinAIController_C at=1
@@ -314,3 +345,34 @@
 [2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run29 Side=Survivor MoveSec=70.6 ClumpSec=5.0 Reacquires=9 ReacquireSec=33.2 TacticChanges=33 TacticKinds=7 TacticEntropy=2.433 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=794.9 CpuCalls=2930 CpuUsPerCall=271.3 Tactics=0:9,8:9,3:6,5:1,2:5,6:1,7:2 [log] 
 [2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run29 Side=Mannequin MoveSec=0.0 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=0 TacticKinds=0 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2.4 CpuCalls=1465 CpuUsPerCall=1.7 Tactics=none [log] 
 [2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.M3S3.Run29 WallSec=18.2 GameSec=71 Frames=1466 FrameMs=12.40 [log] 
+# last 30 lines
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=A1499160 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=664F90D1 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=A1499160 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: Warning: LogTemp: Player ProjectMatchBotCharacter_1 reached game over after being caught by mannequin BP_MannequinAICharacter_C_4. [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [CatchBy] Activity=EMultiplayMannequinActivity::Chasing Command=EMultiplayMannequinCommand::Patrol Frozen=0 Viewed=0 CatcherSpeed=404 VictimSpeed=0 Victim= Second=59 PartnerDistance=1129 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotCaught] Survivor=A1499160 Seconds=57 CatcherDist=0.7 CatcherPlayer=0 CatcherKnown=1 CatcherSeenAgo=0.7 CatcherInFront=-0.67 BodiesWithin5m=2 Threats=4 Disciplined=0 LookingAway=0 WatchFor=-1.0 TrackedIsCatcher=1 TrackedFrozen=0 TrackedDist=0.7 TacticFor=220 PartnerDist=11.3 PartnerOut=0 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=664F90D1 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotSim] AblatePlayer bodies=10 manual=0 controller=BP_MannequinAIController_C at=62 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=664F90D1 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotTell] Survivor=664F90D1 flicker spots=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: Warning: LogTemp: Player ProjectMatchBotCharacter_0 reached game over after being caught by mannequin BP_MannequinAICharacter_C_5. [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [CatchBy] Activity=EMultiplayMannequinActivity::Chasing Command=EMultiplayMannequinCommand::Patrol Frozen=0 Viewed=0 CatcherSpeed=14 VictimSpeed=0 Victim= Second=71 PartnerDistance=-1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotCaught] Survivor=664F90D1 Seconds=69 CatcherDist=0.7 CatcherPlayer=0 CatcherKnown=1 CatcherSeenAgo=1.1 CatcherInFront=-0.88 BodiesWithin5m=5 Threats=5 Disciplined=0 LookingAway=0 WatchFor=-1.0 TrackedIsCatcher=0 TrackedFrozen=0 TrackedDist=1.1 TacticFor=222 PartnerDist=15.0 PartnerOut=1 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotScript] Match=5A6D251143469C1FE2DA168B366B5B96 Mannequin=Shadow Survivors=Split Bots=M3,S3,S3 Floor=0 Escaped=0 Caught=2 Seconds=71 [log] 
+[2026.12.21-17.41.06:882][495]LogAutomationController: LogTemp: [BotSim] Run=Ladder.M3S3.Run29 Level=3 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=71 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run29 Side=Survivor MoveSec=70.6 ClumpSec=5.0 Reacquires=9 ReacquireSec=33.2 TacticChanges=33 TacticKinds=7 TacticEntropy=2.433 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=794.9 CpuCalls=2930 CpuUsPerCall=271.3 Tactics=0:9,8:9,3:6,5:1,2:5,6:1,7:2 [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run29 Side=Mannequin MoveSec=0.0 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=0 TacticKinds=0 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2.4 CpuCalls=1465 CpuUsPerCall=1.7 Tactics=none [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.M3S3.Run29 WallSec=18.2 GameSec=71 Frames=1466 FrameMs=12.40 [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogAudioMixer: FAudioMixerWasapi::StopAudioStream() InstanceID=16, StreamState=4 [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogAudioMixerWasapi: FWasapiServiceWatcher stopped. [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_15 [log] 
+[2026.12.21-17.41.06:883][495]LogAutomationController: EndEvents: ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run29
+[2026.12.21-17.41.06:883][495]LogAutomationController: Sending StopTestSession to 074F86FB4027F3C689DD319B316F38C5
+[2026.12.21-17.41.06:887][495]LogAutomationWorker: Received StopTestSession from 4D13C7D14136FC8E083D4EBDD53AE76A
+[2026.12.21-17.41.06:999][495]LogAutomationCommandLine: Shutting down. ExitCode=-1 GIsCriticalError=0
+[2026.12.21-17.41.06:999][495]LogAutomationCommandLine: Display: **** TEST COMPLETE. EXIT CODE: -1 ****
+[2026.12.21-17.41.06:999][495]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 255, <NoCallSiteInfo>)
+[2026.12.21-17.41.06:999][495]LogCore: Engine exit requested (reason: Win RequestExit)
+

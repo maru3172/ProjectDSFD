@@ -1,0 +1,126 @@
+# first 30 lines
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=23208)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" "C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\ProjectDFSD.uproject" /Game/MyProject/Level/MannequinLightingTest -game -unattended -nop4 -nosplash -RenderOffscreen -windowed -ResX=1280 -ResY=720 -NoVSync -NoSound -d3d12 -csvGpuStats -csvCaptureFrames=120 -ExitAfterCsvProfiling -stdout -FullStdOutLogOutput -log -UserDir="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\ReactiveLightQA\QuickFrameProbe-20261222160612" -abslog="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\ReactiveLightQA\QuickFrameProbe-20261222160612\Run.log"""
+LogCsvProfiler: Display: Metadata set : loginid="509c75b1448010f55345c5a09a7cd295"
+LogCsvProfiler: Display: Capture Starting
+LogCsvProfiler: Doing a boot time capture. Start time offset 0.31
+LogCsvProfiler: Display: Starting CSV processing thread with priority TPri_Lowest
+LogCsvProfiler: Display: Metadata set : csvid="ACA1C0254981B3F60997DF8A18D6858B"
+LogCsvProfiler: Display: Capture started. CSV ID: ACA1C0254981B3F60997DF8A18D6858B
+# result lines (63 of 63)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-07.06.19:229][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-07.06.19:234][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-07.06.19:234][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-07.06.19:237][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-07.06.19:240][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-07.06.19:241][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-07.06.19:250][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-07.06.19:251][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-07.06.19:254][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-07.06.19:264][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-07.06.19:274][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-07.06.19:276][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-07.06.19:282][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-07.06.19:283][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-07.06.19:290][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-07.06.19:290][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-07.06.19:291][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-07.06.19:291][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-07.06.19:292][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-07.06.19:292][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-07.06.19:293][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-07.06.19:294][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/ReactiveLightQA/QuickFrameProbe-20261222160612/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-07.06.20:947][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.22-07.06.21:405][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000001CF20B73C00)
+[2026.12.22-07.06.21:407][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000001CF20B73EC0)
+[2026.12.22-07.06.21:407][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000001CF20B74180)
+[2026.12.22-07.06.41:380][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-07.06.43:877][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-07.06.45:488][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-07.07.18:488][  0]RHIResources: Name: SKM_Manny_Simple - Type: Buffer - Size: 5.563964844 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:489][  0]RHIResources: Name: SKM_Manny_Simple - Type: Buffer - Size: 5.563964844 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:489][  0]RHIResources: Name: SKM_Manny_Simple - Type: Buffer - Size: 5.563964844 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:492][  0]RHIResources: Name: EditorShaderBall - Type: Buffer - Size: 3.917236328 MB - Flags: Resident | RTAS - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.07.18:494][  0]RHIResources: Name: TransformGizmoFreeRotation - Type: Buffer - Size: 2.159667969 MB - Flags: Resident | RTAS - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.07.18:499][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:499][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:499][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:500][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:500][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:500][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:500][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:501][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:501][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:501][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:501][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:501][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:502][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:502][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:502][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:502][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:502][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:503][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:503][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:503][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.07.18:504][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:504][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:504][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:505][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:505][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.07.18:505][  0]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+# last 30 lines
+[2026.12.22-07.07.22:204][121]LogEditorDataStorage: Deinitializing
+[2026.12.22-07.07.22:204][121]LogEditorDataStorage: De-initializing TEDS Compatibility.
+[2026.12.22-07.07.22:204][121]LogEditorDataStorage: De-initialized TEDS Compatibility.
+[2026.12.22-07.07.22:205][121]LogEditorDataStorage: De-initializing TEDS Core.
+[2026.12.22-07.07.22:205][121]LogEditorDataStorage: Resetting TEDS Core.
+[2026.12.22-07.07.22:207][121]LogEditorDataStorage: Reset TEDS Core.
+[2026.12.22-07.07.22:207][121]LogEditorDataStorage: De-initialized TEDS Core.
+[2026.12.22-07.07.22:277][121]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.22-07.07.22:281][121]LogDemo: Cleaned up 0 splitscreen connections, owner deletion: enabled
+[2026.12.22-07.07.22:313][121]LogExit: Game engine shut down
+[2026.12.22-07.07.22:399][121]LogTemp: Actor being destructed
+[2026.12.22-07.07.22:516][121]LogEditorDataStorage: Destroyed TEDS Core.
+[2026.12.22-07.07.22:517][121]LogEditorDataStorage: Destroyed TEDS Compatibility.
+[2026.12.22-07.07.22:536][121]LogEditorDataStorage: Destroyed TEDS Core.
+[2026.12.22-07.07.22:537][121]LogEditorDataStorage: Destroyed TEDS Compatibility.
+[2026.12.22-07.07.22:619][121]LogExit: Object subsystem successfully closed.
+[2026.12.22-07.07.22:694][121]LogShaderCompilers: Display: Exiting ShaderCompilingThread
+[2026.12.22-07.07.22:775][121]LogHttpServerModule: Stopping all listeners...
+[2026.12.22-07.07.22:776][121]LogHttpListener: HttpListener stopping listening on Port 8000
+[2026.12.22-07.07.22:776][121]LogHttpServerModule: All listeners stopped
+[2026.12.22-07.07.22:792][121]LogModelContextProtocol: Tool search enabled: registered 4 meta-tools (0 toolsets discoverable via list_toolsets)
+[2026.12.22-07.07.22:889][121]LogChaosDD: Chaos Debug Draw Shutdown
+[2026.12.22-07.07.22:916][121]LogEOSShared: FEOSSDKManager::Shutdown EOS_Shutdown Result=[EOS_Success]
+[2026.12.22-07.07.22:916][121]LogNFORDenoise: NFORDenoise function shutting down
+[2026.12.22-07.07.22:921][121]RenderDocPlugin: plugin has been unloaded.
+[2026.12.22-07.07.22:931][121]LogXGEController: Cleaning working directory: C:/Users/maru3/AppData/Local/Temp/UnrealXGEWorkingDir/
+[2026.12.22-07.07.22:937][121]LogPakFile: Destroying PakPlatformFile
+[2026.12.22-07.07.23:132][121]LogD3D12RHI: ~FD3D12DynamicRHI
+[2026.12.22-07.07.23:178][121]LogExit: Exiting.
+

@@ -1,5 +1,67 @@
-[2026.12.19-12.40.42:985][180]LogAutomationCommandLine: Display: Found 15 automation tests based on 'ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run03+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run05+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run07+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run09+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run11+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run13+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run15+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run17+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run19+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run21+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run23+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run25+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run27+ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run29'
+# first 30 lines
+﻿Log file open, 12/19/26 21:40:04
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=19604)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (4 of 4)
 [2026.12.19-12.40.43:030][181]LogTemp: Display: [BotSim] Ablate=Shared,Adapt,Utility,Steer Mask=15 Test=Ladder.M3S3.Run01
 [2026.12.19-12.40.45:669][182]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
 [2026.12.19-12.41.04:554][234]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
 [2026.12.19-12.41.51:636][503]LogTemp: Display: [BotSim] GameSwitches Ablate=15 Park=-1 HumanTeam=0 RefStandIns=0 SoloDiag=0 Probe=0
+# last 30 lines
+[2026.12.19-12.43.27:662][394]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.27:684][395]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.27:773][399]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.27:909][405]LogTemp: Display: [BotStall] Survivor=3D0BFD72 L3 Helper=0 Tactic=9 Knows=1 Watching=0 Danger=0 Holding=1 PlayHold=0 Listening=1 Lurking=0 Moving=0 HasGoal=1 Goal=28m Exit=None Plays=1 Stamina=0.95 At=V(X=4046.80, Y=6100.24, Z=90.15) GoalAt=V(X=5638.19, Y=3840.84, Z=10.00) OnNav=1
+[2026.12.19-12.43.27:972][408]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 5 (BP_MannequinAICharacter_C_5) while its AI remains active.
+[2026.12.19-12.43.28:014][410]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.28:226][420]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.19-12.43.28:457][431]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 8 (BP_MannequinAICharacter_C_8) while its AI remains active.
+[2026.12.19-12.43.28:696][442]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.29:094][462]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.19-12.43.29:553][484]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.29:641][488]LogTemp: Display: [BotStall] Mannequin=DCB405B4 L3 Plan=Shadow Bodies=10 Frozen=4 ViewedFrozen=0 Knows=0 Manual=1 Plays=0 Settle=1
+[2026.12.19-12.43.29:921][501]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.29:942][502]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.30:326][520]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.30:351][521]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.30:410][524]LogTemp: Display: [BotStall] Survivor=3D0BFD72 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=24m Exit=None Plays=0 Stamina=0.26 At=V(X=7982.02, Y=2079.45, Z=90.15) GoalAt=V(X=6332.69, Y=287.89, Z=10.00) OnNav=1
+[2026.12.19-12.43.30:719][538]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.30:738][539]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.30:758][540]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.30:841][544]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 5 (BP_MannequinAICharacter_C_5) while its AI remains active.
+[2026.12.19-12.43.31:756][589]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.31:834][593]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.19-12.43.32:107][607]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.32:182][611]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.32:350][620]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.32:367][621]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=true; speed=1600.0 cm/s.
+[2026.12.19-12.43.32:439][625]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_0 sprint=false; speed=600.0 cm/s.
+[2026.12.19-12.43.32:601][633]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+

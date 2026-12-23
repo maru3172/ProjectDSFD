@@ -1,4 +1,35 @@
-[2026.12.20-09.27.06:931][156]LogAutomationCommandLine: Display: Found 15 automation tests based on 'ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run01+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run03+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run05+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run07+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run09+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run11+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run13+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run15+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run17+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run19+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run21+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run23+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run25+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run27+ProjectProject01.Simulation.BotMatch.Ladder.M5S3.Run29'
+# first 30 lines
+﻿Log file open, 12/20/26 18:26:30
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=35600)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (265 of 265)
 [2026.12.20-09.27.06:976][157]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M5S3.Run01
 [2026.12.20-09.27.09:562][158]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
 [2026.12.20-09.27.22:164][753]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
@@ -264,3 +295,34 @@
 [2026.12.20-09.38.29:333][264]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
 [2026.12.20-09.38.29:334][264]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
 [2026.12.20-09.38.29:339][264]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+# last 30 lines
+[2026.12.20-09.38.29:339][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_0', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_1', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_0', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_2', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_3', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.525533 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_9', movement 'Walking' [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterPass] Survivor=15170CA7 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterPass] Survivor=15170CA7 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_216 (corridor) [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterPass] Survivor=15170CA7 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_215 (corridor) [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterReach] Body=BP_MannequinAICharacter_C_9 Down=0 RunnerDist=116 Toward=0.53 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutter] BP_MannequinAICharacter_C_9 lowered BP_FireShutter_C_216 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_252 (exit row) [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterPass] Survivor=15170CA7 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_209 (corridor) [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterPass] Survivor=F759B335 Chaser=0 Stranded=0 Threats=1 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotStranded] Survivor=F759B335 At=V(X=-903.32, Y=32.76, Z=89.90) To=V(X=-1102.14, Y=320.80, Z=10.00) [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotStall] Mannequin=90C2B35E L5 Plan=Shadow Bodies=10 Frozen=3 ViewedFrozen=0 Knows=0 Manual=1 Plays=1 Settle=1 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotStall] Survivor=F759B335 L3 Helper=0 Tactic=3 Knows=1 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=16m Exit=None Plays=0 Stamina=0.89 At=V(X=-908.28, Y=948.35, Z=90.08) GoalAt=V(X=-757.13, Y=2523.57, Z=10.00) OnNav=1 [log] 
+[2026.12.20-09.38.29:340][264]LogAutomationController: LogTemp: [BotShutterReach] Body=BP_MannequinAICharacter_C_2 Down=1 RunnerDist=77 Toward=-0.83 [log] 
+
