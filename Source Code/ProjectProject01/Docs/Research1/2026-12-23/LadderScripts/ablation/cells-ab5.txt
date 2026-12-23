@@ -1,0 +1,4 @@
+# Ablation 5 = all four off at once (-BotSimAblate=Shared,Adapt,Utility,Steer): bots follow the engine NavMesh path (A*) only;
+# the HFSM skeleton (phases, interrupts), parking and team plays stay. User 12-19 08:1x: measure the existing A* algorithm last.
+M3 AB5M3 AR5M3 M3S3 50 M
+S3 AB5S3 AR5S3 H3S3 60 S
