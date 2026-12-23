@@ -49,7 +49,7 @@ UCLASS()
 class PROJECTPROJECT01_API AProjectSingleIntroGameMode : public AProjectPracticeGameModeBase
 {
 	GENERATED_BODY()
-	friend class FProjectSingleIntroPIETest;
+	friend struct FProjectSingleIntroFlowCheck; // the intro drive shared by the editor and packaged intro tests
 	friend class FProjectSingleIntroTravelTest;
 
 public:
