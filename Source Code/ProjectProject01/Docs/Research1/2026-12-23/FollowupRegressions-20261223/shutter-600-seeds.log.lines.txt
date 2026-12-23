@@ -1,2 +1,138 @@
-[2026.12.23-00.37.53:349][591]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Editor.ShutterLayoutOnMaps'
+# first 30 lines
+﻿Log file open, 12/23/26 09:37:24
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=27212)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Warning: UTS: Unreal Trace Server process returned an error (0x000020b7)
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (75 of 75)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-00.37.26:113][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-00.37.26:113][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-00.37.26:113][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-00.37.26:114][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-00.37.26:114][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-00.37.26:114][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-00.37.26:119][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-00.37.26:119][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-00.37.26:119][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-00.37.26:120][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-00.37.26:121][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-00.37.26:122][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-00.37.26:122][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-00.37.26:123][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-00.37.26:123][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-00.37.26:123][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-00.37.26:124][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-shutter-600-seeds/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-00.37.31:411][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-00.37.34:283][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-00.37.34:283][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-00.37.34:283][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-00.37.34:283][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-00.37.34:283][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-00.37.34:418][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-00.37.38:001][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-00.37.38:538][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T00:37:38.538Z using C
+[2026.12.23-00.37.38:539][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-00.37.38:539][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-00.37.38:552][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:112][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:113][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:113][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:113][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:113][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.45:516][  0]LogAutomationController: Ignoring very large delta of 16916501.53 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.23-00.37.52:457][590]LogAutomationController: Received FindWorkersResponseMessage from 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.52:457][590]LogAutomationController: Requesting test list from 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:079][591]LogAutomationController: Received RequestTestsReplyCompleteMessage from 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:102][591]LogAutomationController: 22703 tests available on 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:355][591]LogAutomationController: Sending StopTests to 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:378][591]LogAutomationController: Sending StartTestSession to 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:379][591]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-shutter-600-seeds/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-shutter-600-seeds/Saved/Automation/Tmp/
+[2026.12.23-00.37.53:386][591]LogAutomationController: Sending RunTest ShutterLayoutOnMaps to 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.37.53:387][592]LogAutomationController: Display: Test Started. Name={ShutterLayoutOnMaps} Path={ProjectProject01.Editor.ShutterLayoutOnMaps}
+[2026.12.23-00.44.55:124][592]LogAutomationController: Ignoring very large delta of 421.81 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
 [2026.12.23-00.44.55:500][593]LogAutomationController: Display: Test Completed. Result={Success} Name={ShutterLayoutOnMaps} Path={ProjectProject01.Editor.ShutterLayoutOnMaps}
+[2026.12.23-00.44.55:500][593]LogAutomationController: BeginEvents: ProjectProject01.Editor.ShutterLayoutOnMaps
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest: 6 compartment lines; 200 seeds gave 200 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest: nodes 1069 links 1759 escalators 3 corridor slots 118 starts 10 | 200 rolls: 153 short, 199 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest horror weighting off -> on: mannequins behind working shutters 0.22 -> 0.23, ambush junctions on the way 35.46 -> 36.22, far escalator side 45% -> 67%
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1: 6 compartment lines; 200 seeds gave 200 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1: nodes 1217 links 1940 escalators 6 corridor slots 133 starts 10 | 200 rolls: 27 short, 200 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1 horror weighting off -> on: mannequins behind working shutters 0.32 -> 0.32, ambush junctions on the way 51.91 -> 52.79, far escalator side 43% -> 64%
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2: 6 compartment lines; 200 seeds gave 199 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2: nodes 1442 links 2219 escalators 0 corridor slots 127 starts 10 | 200 rolls: 84 short, 200 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2 horror weighting off -> on: mannequins behind working shutters 0.28 -> 0.29, ambush junctions on the way 46.06 -> 45.91, far escalator side 0% -> 0%
+[2026.12.23-00.44.55:500][593]LogAutomationController: EndEvents: ProjectProject01.Editor.ShutterLayoutOnMaps
+[2026.12.23-00.44.55:506][593]LogAutomationController: Sending StopTestSession to 37024A9A4BFBC52329BD248E2D700319
+# last 30 lines
+[2026.12.23-00.42.46:526][592]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.23-00.42.46:607][592]LogUObjectHash: Compacting FUObjectHashTables data took   1.20ms
+[2026.12.23-00.42.46:956][592]LogChaosDD: Creating Chaos Debug Draw Scene for world MultiplayTest2
+[2026.12.23-00.42.47:046][592]LogEditorServer: Finished looking for orphan Actors (0.001 secs)
+[2026.12.23-00.42.47:168][592]LogUObjectHash: Compacting FUObjectHashTables data took   1.69ms
+[2026.12.23-00.42.47:174][592]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.23-00.42.47:174][592]MapCheck: 맵 체크 완료: 오류 0 회, 경고 0 회, 소요 시간 0.444ms.
+[2026.12.23-00.44.55:120][592]LogAutomationWorker: Received FindWorkersMessage from 535192A34C70299AEE499CA6FBE2BD0F
+[2026.12.23-00.44.55:121][592]LogAutomationWorker: Received FindWorkersMessage from 07EB9B724445113CA20F668A5C30F642
+[2026.12.23-00.44.55:124][592]LogAutomationController: Ignoring very large delta of 421.81 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.23-00.44.55:500][593]LogAutomationController: Display: Test Completed. Result={Success} Name={ShutterLayoutOnMaps} Path={ProjectProject01.Editor.ShutterLayoutOnMaps}
+[2026.12.23-00.44.55:500][593]LogAutomationController: BeginEvents: ProjectProject01.Editor.ShutterLayoutOnMaps
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest: 6 compartment lines; 200 seeds gave 200 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest: nodes 1069 links 1759 escalators 3 corridor slots 118 starts 10 | 200 rolls: 153 short, 199 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest horror weighting off -> on: mannequins behind working shutters 0.22 -> 0.23, ambush junctions on the way 35.46 -> 36.22, far escalator side 45% -> 67%
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1: 6 compartment lines; 200 seeds gave 200 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1: nodes 1217 links 1940 escalators 6 corridor slots 133 starts 10 | 200 rolls: 27 short, 200 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest1 horror weighting off -> on: mannequins behind working shutters 0.32 -> 0.32, ambush junctions on the way 51.91 -> 52.79, far escalator side 43% -> 64%
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2: 6 compartment lines; 200 seeds gave 199 different layouts
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2: nodes 1442 links 2219 escalators 0 corridor slots 127 starts 10 | 200 rolls: 84 short, 200 mixed
+[2026.12.23-00.44.55:500][593]LogAutomationController: MultiplayTest2 horror weighting off -> on: mannequins behind working shutters 0.28 -> 0.29, ambush junctions on the way 46.06 -> 45.91, far escalator side 0% -> 0%
+[2026.12.23-00.44.55:500][593]LogAutomationController: EndEvents: ProjectProject01.Editor.ShutterLayoutOnMaps
+[2026.12.23-00.44.55:501][593]LogEOSSDK: LogEOS: Updating Product SDK Config, Time: 437.021362
+[2026.12.23-00.44.55:506][593]LogAutomationController: Sending StopTestSession to 37024A9A4BFBC52329BD248E2D700319
+[2026.12.23-00.44.55:506][593]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-00.44.55:506][594]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-00.44.55:506][594]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.44.55:506][594]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.44.55:506][594]LogCore: Engine exit requested (reason: Win RequestExit)
+

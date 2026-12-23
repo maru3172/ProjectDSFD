@@ -1,3 +1,134 @@
-[2026.12.23-00.37.53:969][591]LogAutomationCommandLine: Display: Found 2 automation tests based on 'ProjectProject01.Review.CheckpointStore+ProjectProject01.Multiplayer.Loading.Barrier'
+# first 30 lines
+﻿Log file open, 12/23/26 09:37:24
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=12444)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 37891
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (71 of 71)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+[2026.12.23-00.37.26:114][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-00.37.26:115][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-00.37.26:115][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-00.37.26:116][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-00.37.26:116][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-00.37.26:116][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-00.37.26:119][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-00.37.26:119][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-00.37.26:120][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-00.37.26:121][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-00.37.26:122][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-00.37.26:122][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-00.37.26:123][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-00.37.26:123][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-00.37.26:124][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-00.37.26:124][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-00.37.26:125][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-00.37.26:125][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-00.37.26:125][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-saving-and-loading-retry/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-00.37.32:582][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-00.37.35:207][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-00.37.35:207][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-00.37.35:207][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-00.37.35:207][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-00.37.35:207][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-00.37.35:332][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-00.37.38:922][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-00.37.39:356][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T00:37:39.356Z using C
+[2026.12.23-00.37.39:357][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-00.37.39:357][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-00.37.39:370][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.39:933][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.37.40:600][  0]LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:8000
+[2026.12.23-00.37.40:600][  0]LogModelContextProtocol: Error: MCP server listener could not start on port 8000. See the preceding HTTPServer error for the reason. Set a different port in Editor Preferences -> Plugins -> Model Context Protocol, or pass -ModelContextProtocolPort=N.
+[2026.12.23-00.37.53:091][590]LogAutomationController: Received FindWorkersResponseMessage from D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.53:091][590]LogAutomationController: Requesting test list from D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.53:663][591]LogAutomationController: Received RequestTestsReplyCompleteMessage from D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.53:690][591]LogAutomationController: 22703 tests available on D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.53:974][591]LogAutomationController: Sending StopTests to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:000][591]LogAutomationController: Sending StartTestSession to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:000][591]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-saving-and-loading-retry/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-saving-and-loading-retry/Saved/Automation/Tmp/
+[2026.12.23-00.37.54:008][591]LogAutomationController: Sending RunTest Barrier to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:008][591]LogAutomationController: Display: Test Started. Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
 [2026.12.23-00.37.54:019][593]LogAutomationController: Display: Test Completed. Result={Success} Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.37.54:019][593]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.37.54:019][593]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.37.54:021][593]LogAutomationController: Sending RunTest CheckpointStore to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:021][594]LogAutomationController: Display: Test Started. Name={CheckpointStore} Path={ProjectProject01.Review.CheckpointStore}
 [2026.12.23-00.37.54:078][596]LogAutomationController: Display: Test Completed. Result={Success} Name={CheckpointStore} Path={ProjectProject01.Review.CheckpointStore}
+[2026.12.23-00.37.54:078][596]LogAutomationController: BeginEvents: ProjectProject01.Review.CheckpointStore
+[2026.12.23-00.37.54:078][596]LogAutomationController: EndEvents: ProjectProject01.Review.CheckpointStore
+[2026.12.23-00.37.54:082][596]LogAutomationController: Sending StopTestSession to D9A1E8F645C0E60E64B1ED982EDA7A8E
+# last 30 lines
+[2026.12.23-00.37.53:690][591]LogAutomationController: 22703 tests available on D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.53:969][591]LogAutomationCommandLine: Display: Found 2 automation tests based on 'ProjectProject01.Review.CheckpointStore+ProjectProject01.Multiplayer.Loading.Barrier'
+[2026.12.23-00.37.53:969][591]LogAutomationCommandLine: Display: 	ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.37.53:969][591]LogAutomationCommandLine: Display: 	ProjectProject01.Review.CheckpointStore
+[2026.12.23-00.37.53:974][591]LogAutomationController: Sending StopTests to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:000][591]LogAutomationController: Sending StartTestSession to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:000][591]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-saving-and-loading-retry/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/FollowupRegressions-20261223/user-saving-and-loading-retry/Saved/Automation/Tmp/
+[2026.12.23-00.37.54:000][591]AutomationTestingLog: -----Test Run 3----
+[2026.12.23-00.37.54:008][591]LogAutomationController: Sending RunTest Barrier to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:008][591]LogAutomationController: Display: Test Started. Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.37.54:010][592]LogAutomationWorker: Received StopTests from A9FFE3444C29AAA6377909A7371F807A
+[2026.12.23-00.37.54:010][592]LogAutomationWorker: Received StartTestSession from A9FFE3444C29AAA6377909A7371F807A
+[2026.12.23-00.37.54:011][592]LogAutomationWorker: Received RunTests Barrier from A9FFE3444C29AAA6377909A7371F807A
+[2026.12.23-00.37.54:019][593]LogAutomationController: Display: Test Completed. Result={Success} Name={Barrier} Path={ProjectProject01.Multiplayer.Loading.Barrier}
+[2026.12.23-00.37.54:019][593]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.37.54:019][593]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.Loading.Barrier
+[2026.12.23-00.37.54:021][593]LogAutomationController: Sending RunTest CheckpointStore to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:021][594]LogAutomationController: Display: Test Started. Name={CheckpointStore} Path={ProjectProject01.Review.CheckpointStore}
+[2026.12.23-00.37.54:027][594]LogAutomationWorker: Received RunTests CheckpointStore from A9FFE3444C29AAA6377909A7371F807A
+[2026.12.23-00.37.54:027][594]LogWindows: WindowsPlatformFeatures enabled
+[2026.12.23-00.37.54:078][596]LogAutomationController: Display: Test Completed. Result={Success} Name={CheckpointStore} Path={ProjectProject01.Review.CheckpointStore}
+[2026.12.23-00.37.54:078][596]LogAutomationController: BeginEvents: ProjectProject01.Review.CheckpointStore
+[2026.12.23-00.37.54:078][596]LogAutomationController: EndEvents: ProjectProject01.Review.CheckpointStore
+[2026.12.23-00.37.54:082][596]LogAutomationController: Sending StopTestSession to D9A1E8F645C0E60E64B1ED982EDA7A8E
+[2026.12.23-00.37.54:082][597]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 2 tests performed.
+[2026.12.23-00.37.54:082][597]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-00.37.54:082][597]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.37.54:082][597]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-00.37.54:082][597]LogCore: Engine exit requested (reason: Win RequestExit)
+

@@ -1,5 +1,134 @@
-[2026.12.23-06.17.11:815][878]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.SinglePlayer.FloorTransition'
+# first 30 lines
+﻿Log file open, 12/23/26 15:16:43
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=7628)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (71 of 71)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+[2026.12.23-06.16.43:994][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-06.16.43:994][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-06.16.43:994][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-06.16.43:995][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-06.16.43:995][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-06.16.43:995][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-06.16.44:024][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-06.16.44:024][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-06.16.44:024][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-06.16.44:025][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-06.16.44:026][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-06.16.44:026][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-06.16.44:027][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-06.16.44:027][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-06.16.44:028][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-06.16.44:028][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-06.16.44:028][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-06.16.44:028][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-06.16.44:029][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-06.16.44:029][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-06.16.44:029][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-06.16.44:031][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-06.16.45:814][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.23-06.16.46:258][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002632F336C00)
+[2026.12.23-06.16.46:259][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002632F336EC0)
+[2026.12.23-06.16.46:259][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002632F337180)
+[2026.12.23-06.16.53:071][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-06.16.55:340][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-06.16.57:596][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-06.17.00:344][  0]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Manny_Simple - Type: Buffer - Size: 5.563964844 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: SKM_Quinn_Simple - Type: Buffer - Size: 5.266601562 MB - Flags: Resident | RTAS - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:323][  0]RHIResources: Name: EditorShaderBall - Type: Buffer - Size: 3.917236328 MB - Flags: Resident | RTAS - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: TransformGizmoFreeRotation - Type: Buffer - Size: 2.159667969 MB - Flags: Resident | RTAS - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.701797485 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:324][  0]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.701797485 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.17.01:385][  0]LogAutomationController: Ignoring very large delta of 16936857.91 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.23-06.17.01:544][  1]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-06.17.11:656][877]LogAutomationController: Received FindWorkersResponseMessage from A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:656][877]LogAutomationController: Requesting test list from A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:763][878]LogAutomationController: Received RequestTestsReplyCompleteMessage from A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:769][878]LogAutomationController: 5060 tests available on A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:816][878]LogAutomationController: Sending StopTests to A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:818][878]LogAutomationController: Sending StartTestSession to A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:818][878]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-06.17.11:820][878]LogAutomationController: Sending RunTest TransientTrigger to A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.11:820][879]LogAutomationController: Display: Test Started. Name={TransientTrigger} Path={ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger}
+[2026.12.23-06.17.12:750][937]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
 [2026.12.23-06.17.14:507][ 32]LogAutomationController: Display: Test Completed. Result={Success} Name={TransientTrigger} Path={ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger}
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: BeginEvents: ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger
 [2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Map=LevelTest01 Standalone=1 PlayerZ=90.1 Total=10 Controlled=10 Running=10 Partners=1
 [2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Map=LevelTest02 Standalone=1 PlayerZ=89.7 Total=1 Controlled=1 Running=1 Partners=1
 [2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Request to player-and-AI ready 2660.233ms
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: EndEvents: ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger
+[2026.12.23-06.17.14:512][ 32]LogAutomationController: Sending StopTestSession to A4D212564FC6261163A014BF92E67C91
+# last 30 lines
+[2026.12.23-06.17.12:737][937]LogStaticMesh: Display: Waiting on static mesh StaticMesh /Engine/MapTemplates/SM_Template_Map_Floor.SM_Template_Map_Floor being ready before playing
+[2026.12.23-06.17.12:737][937]LogStaticMesh: Display: Waiting on static mesh StaticMesh /Engine/EngineSky/SM_SkySphere.SM_SkySphere being ready before playing
+[2026.12.23-06.17.12:737][937]LogStaticMesh: Display: Waiting on static mesh StaticMesh /Game/LevelPrototyping/Meshes/SM_ChamferCube.SM_ChamferCube being ready before playing
+[2026.12.23-06.17.12:743][937]LogWorld: Bringing World /Game/MyProject/Level/LevelTest02.LevelTest02 up for play (max tick rate 120) at 2026.12.23-15.17.12
+[2026.12.23-06.17.12:744][937]LogWorld: Bringing up level for play took: 0.007926
+[2026.12.23-06.17.12:749][937]LogProjectProject01Tuning: Heartbeat tuning applied to BP_PlayerCharacter_C_0.
+[2026.12.23-06.17.12:749][937]LogTemp: Single-player match bound 0 escape trigger(s) tagged ProjectProject01Escape.
+[2026.12.23-06.17.12:750][937]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-06.17.12:750][937]LogProjectProject01Tuning: Heartbeat tuning applied to BP_PlayerCharacter_C_0.
+[2026.12.23-06.17.12:778][937]LogLoad: Took 0.269568 seconds to LoadMap(/Game/MyProject/Level/LevelTest02)
+[2026.12.23-06.17.12:778][937]LogGlobalStatus: UEngine::LoadMap Load map complete /Game/MyProject/Level/LevelTest02
+[2026.12.23-06.17.12:779][937]LogMannequinAI: [BP_MannequinAICharacter_C_5] Region changed: Outside outer range
+[2026.12.23-06.17.12:813][938]LogRenderer: Recreating Persistent SBTs due to initializer changes: 
+		NumShaderSlotsPerGeometrySegment changed: current: 1 - new: 2
+		NumGeometrySegments changed: current: 0 - new: 512
+[2026.12.23-06.17.12:841][938]LogRenderer: Forcing update for all mesh draw commands: SkyLight real-time capture change
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: Display: Test Completed. Result={Success} Name={TransientTrigger} Path={ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger}
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: BeginEvents: ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Map=LevelTest01 Standalone=1 PlayerZ=90.1 Total=10 Controlled=10 Running=10 Partners=1
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Map=LevelTest02 Standalone=1 PlayerZ=89.7 Total=1 Controlled=1 Running=1 Partners=1
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: [SingleFloorTransition] Request to player-and-AI ready 2660.233ms
+[2026.12.23-06.17.14:507][ 32]LogAutomationController: EndEvents: ProjectProject01.SinglePlayer.FloorTransition.TransientTrigger
+[2026.12.23-06.17.14:512][ 32]LogAutomationController: Sending StopTestSession to A4D212564FC6261163A014BF92E67C91
+[2026.12.23-06.17.14:512][ 33]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-06.17.14:515][ 33]LogAutomationWorker: Received StopTestSession from CE7608E34D80622AA731B88F276E94D8
+[2026.12.23-06.17.14:520][ 34]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-06.17.14:520][ 34]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-06.17.14:520][ 34]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-06.17.14:520][ 34]LogCore: Engine exit requested (reason: Win RequestExit)
+
