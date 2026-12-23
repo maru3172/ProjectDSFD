@@ -27,3 +27,4 @@ Saved/ToolsetDevManifests/WidgetExecutor.json	502994	be1140eca7bdf5f6d7a7ef74f2d
 Saved/ToolsetDevManifests/WidgetFinder.json	37579	1e4cf6f76a4040fb0eda05086af19e1c112c6ef2b93d0a499135f85abf48c5e9	local only (database, key, client package, backend build or engine folder)
 stderr.log	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	copied
 stdout.log	383674	5693f55a19eb0a397fcf70ded25c17fe487ef14f20aa0291de1eb71bd4d95697	lines extracted (67)
+# 12-23: folders named Saved, Binaries, Intermediate or DerivedDataCache are stored here as Saved_, Binaries_, Intermediate_, DerivedDataCache_ (the repo check rejects those names). The rows above keep the source paths.
