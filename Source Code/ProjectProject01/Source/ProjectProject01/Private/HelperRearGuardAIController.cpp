@@ -2,6 +2,7 @@
 // Target: ProjectProject01Editor Win64 DebugGame, Unreal Engine 5.9
 
 #include "HelperRearGuardAIController.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "HelperRearGuardCharacter.h"
 #include "Navigation/PathFollowingComponent.h"
@@ -70,6 +71,7 @@ void AHelperRearGuardAIController::OnPossess(APawn* InPawn)
 void AHelperRearGuardAIController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerController);
 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
 
 	if (!ControlledHelper.IsValid())
