@@ -1024,7 +1024,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     if(Pawn->IsAwaitingMultiplayerRescue()){Pawn->SetBotSprint(false);return;} // Held in the rescue cell: wait for the partner.
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();auto& B=Brains.FindOrAdd(Pawn);
     InitializeBrain(B,Spec,0);
-    // Ablation 6, survivor side (-BotSimAblate=Walker, 2026-12-19): the "existing A*" survivor. The engine has no survivor AI,
+    // Ablation 6, survivor side (-BotSimAblate=Walker, 2026-12-19): a stand-in survivor, once called "existing A*" (12-24: not an engine AI). The engine has no survivor AI,
     // so this stands in: it knows every exit, walks the NavMesh (A*) path to the one ChooseObjective picks and opens a closed
     // shutter in the way (Move does that). Nothing else - no watching, freezing, dodging, hiding or team play.
     if(Ablated(Ablate::Walker))
@@ -1870,7 +1870,8 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     using namespace ProjectBots;
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();TArray<AMannequinAICharacter*> Bodies;
     // Ablation 6 (measurement only, -BotSimAblate=Player): the bot plays no part. A body it may hold goes back to its default
-    // AI controller and nothing is parked, so all bodies run the engine behaviour tree + NavMesh A* (the existing AI).
+    // AI controller and nothing is parked. In this game mode that controller runs no behaviour tree (AMannequinAIController::OnPossess);
+    // the mode's own server state machine moves every body (the existing multiplayer AI, not an engine default AI; corrected 12-24).
     if(Ablated(Ablate::Player))
     {
         if(auto* Held=PC->GetViewedMannequin();Held&&Held->IsManualControlEnabled()){Held->SetManualControlEnabled(false);GM->QueueDefaultAIControllerRestore(Held);}
