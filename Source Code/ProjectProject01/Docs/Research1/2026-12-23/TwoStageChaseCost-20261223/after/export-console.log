@@ -1,0 +1,24 @@
+[2026-12-23T15:45:58.0809239+09:00] basic-29-r1 trace extracted and analyzed
+[2026-12-23T15:46:04.5051302+09:00] basic-29-r2 trace extracted and analyzed
+[2026-12-23T15:46:09.8184746+09:00] basic-29-r3 trace extracted and analyzed
+[2026-12-23T15:46:15.7300812+09:00] chain-29-r1 trace extracted and analyzed
+[2026-12-23T15:46:20.8893140+09:00] chain-29-r2 trace extracted and analyzed
+[2026-12-23T15:46:25.9946009+09:00] chain-29-r3 trace extracted and analyzed
+[2026-12-23T15:46:31.9550539+09:00] chain-58-r1 trace extracted and analyzed
+[2026-12-23T15:46:38.0042992+09:00] chain-58-r2 trace extracted and analyzed
+[2026-12-23T15:46:43.9476950+09:00] chain-58-r3 trace extracted and analyzed
+[2026-12-23T15:46:48.0793115+09:00] chain-99-r1 trace extracted and analyzed
+[2026-12-23T15:46:53.0256106+09:00] chain-99-r2 trace extracted and analyzed
+[2026-12-23T15:46:58.1719281+09:00] chain-99-r3 trace extracted and analyzed
+
+[32;1mGroup   [0m[32;1m Metric                   [0m[32;1m Trials[0m[32;1m Median[0m[32;1m  Min[0m[32;1m   Max[0m[32;1m  Mean[0m[32;1m SampleSd[0m
+[32;1m-----   [0m [32;1m------                   [0m [32;1m------[0m [32;1m------[0m [32;1m ---[0m [32;1m  ---[0m [32;1m ----[0m [32;1m--------[0m
+basic-29 MannequinMsPerPartnerTick      3   2.72 2.72  2.73  2.72     0.00
+basic-29 PartnerMsPerPartnerTick        3   0.19 0.19  0.19  0.19     0.00
+chain-29 MannequinMsPerPartnerTick      3   2.24 2.12  2.52  2.30     0.20
+chain-29 PartnerMsPerPartnerTick        3   0.24 0.22  0.24  0.23     0.01
+chain-58 MannequinMsPerPartnerTick      3   4.84 4.48  6.22  5.18     0.92
+chain-58 PartnerMsPerPartnerTick        3   0.35 0.30  0.37  0.34     0.04
+chain-99 MannequinMsPerPartnerTick      3  10.12 9.94 10.60 10.22     0.34
+chain-99 PartnerMsPerPartnerTick        3   0.54 0.53  0.57  0.55     0.02
+
