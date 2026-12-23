@@ -7,6 +7,8 @@
 
 #include "MannequinAICharacter.h"
 #include "EngineUtils.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -337,8 +339,43 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	}
 	
 	const int32 SafeCandidateCount = FMath::Max(1, Settings.CandidateCount);
+
+	// 12-24 후보 3(-MannequinCrowdOutward, 측정용으로만 켠다). 후보 2 측정에서 분산 지시를 받은 마네킹이 낀 무리가 줄지 않았다.
+	// 같은 무리에서 지시를 받은 마네킹들이 같은 쪽(플레이어 주변 사각형)으로 출발해 가는 길에 다시 모이는 것으로 본다.
+	// 후보는 무리 중심에서 자기 쪽 바깥 방향(±60°)에 있는 목적지를 먼저 찾고, 그런 후보가 없으면 기존처럼 고른다.
+	// 인자가 없으면 Passes = 1이고 아래 방향 검사는 건너뛰므로 기존 코드와 같다.
+	static const bool bOutwardTargets = FParse::Param(FCommandLine::Get(), TEXT("MannequinCrowdOutward"));
+	FVector OutwardDirection = FVector::ZeroVector;
+	if (bOutwardTargets)
+	{
+		FVector NeighbourSum = FVector::ZeroVector;
+		int32 NeighbourCount = 0;
+		const double CrowdRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.CrowdDetectionRadius)));
+		for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+		{
+			const AMannequinAICharacter* Other = MannequinPointer.Get();
+			if (!IsValid(Other) || Other == &CurrentMannequin || !IsEligibleRoamingMannequin(*Other, CurrentTime))
+			{
+				continue;
+			}
+			const FVector OtherLocation = Other->GetNavAgentLocation();
+			if (FMath::Abs(OtherLocation.Z - StartLocation.Z) > FMath::Max(0.0f, Settings.MaximumHeightDifference) ||
+				FVector::DistSquared2D(OtherLocation, StartLocation) > CrowdRadiusSquared)
+			{
+				continue;
+			}
+			NeighbourSum += OtherLocation;
+			++NeighbourCount;
+		}
+		if (NeighbourCount > 0)
+		{
+			OutwardDirection = (StartLocation - NeighbourSum / NeighbourCount).GetSafeNormal2D();
+		}
+	}
+	const int32 Passes = OutwardDirection.IsNearlyZero() ? 1 : 2;
 	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
 	
+	for (int32 Pass = 0; Pass < Passes; ++Pass)
 	for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
 	{
 		// X, Y 는 플레이어 주변에서 뽑고, Z 는 마네킹이 걷고 있는 높이를 기준으로 한다.
@@ -364,6 +401,13 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			continue;
 		}
 		
+		// 후보 3: 첫 번째 시도에서는 무리 중심에서 바깥쪽 ±60° 안의 후보만 쓴다.
+		if (Pass == 0 && Passes == 2 &&
+			FVector::DotProduct((CandidateLocation - StartLocation).GetSafeNormal2D(), OutwardDirection) < 0.5)
+		{
+			continue;
+		}
+
 		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
 		{
 			continue;
