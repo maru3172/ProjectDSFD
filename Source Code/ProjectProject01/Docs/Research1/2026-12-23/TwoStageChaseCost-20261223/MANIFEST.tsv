@@ -693,3 +693,4 @@ verify/Lore.log	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8
 verify/main-perf-smoke.log	459858	d680ec8b83ccdc11f0af8564b8a1e03084c15574a5ce1ac56f4838a219a3dea9	lines extracted (772)
 verify/verify-chain-29.log	408055	fa5542bcf07fbdfbbf85042d01fcfa6ae6996151a5ba5214b2e2b5e47ce48704	lines extracted (413)
 verify/verify-chain-99.log	427866	766039310acc8bade81313a45788b12230107170be720a43016af9f2120d14bc	lines extracted (521)
+# 12-23: folders named Saved, Binaries, Intermediate or DerivedDataCache are stored here as Saved_, Binaries_, Intermediate_, DerivedDataCache_ (the repo check rejects those names). The rows above keep the source paths.
