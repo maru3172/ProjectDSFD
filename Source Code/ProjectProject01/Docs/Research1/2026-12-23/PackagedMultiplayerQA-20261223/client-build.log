@@ -1,0 +1,204 @@
+[build] 12/23/2026 09:20:08 빌드 시작
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" ProjectDFSD Win64 Development "-Project=C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\ProjectDFSD.uproject" -WaitMutex
+Log file: C:\Users\maru3\AppData\Local\UnrealBuildTool\Log.txt
+Determining max actions to execute in parallel (8 physical cores, 16 logical cores)
+  Executing up to 8 processes, one per physical core
+Creating makefile for ProjectDFSD (no existing makefile)
+UbaServer - Listening on 0.0.0.0:1345
+UHT compiled-in object format Default
+UHT processed ProjectDFSD in 9.8354233 seconds (193 generated files written)
+Building ProjectDFSD...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.9\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35225 toolchain (C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from ProjectProject01 unity file: ProjectProject01.cpp, AnimNotify_MannequinFootstep.cpp, BTService_CombinedMannequinAI.cpp, BTService_MannequinAI.cpp, BTService_TwoStageMannequinChase.cpp, BTTask_ClearCombinedPendingMove.cpp, BTTask_CompleteCombinedInvestigation.cpp, BTTask_CompleteRoamingTask.cpp, BTT_ClearCombinedRoamingLocation.cpp, FireShutterActor.cpp, FootstepSynthComponent.cpp, HelperPartnerMetrics.cpp, HelperRearGuardAIController.cpp, HelperRearGuardCharacter.cpp, InteractionActorBase.cpp, InteractionInterface.cpp, InteractionPromptWidget.cpp, MannequinAICharacter.cpp, MannequinAIController.cpp, MannequinReactiveLight.cpp, MannequinTrackingCoordinator.cpp, MultiplayMannequinNavigation.cpp, MultiplayTestGameMode.cpp, MultiplayTestPlayerController.cpp, PlasticJointSynthComponent.cpp, PlayerCharacter.cpp, PlayerFeedbackWidgets.cpp, PlayerHeartbeatComponent.cpp, PlayerInteractionComponent.cpp, ProjectAchievementToast.cpp, ProjectAdaptiveBotPolicyTests.cpp, ProjectAffixesTests.cpp, ProjectAffixRuntime.cpp, ProjectAffixRuntimeItems.cpp, ProjectAnnouncementSubsystem.cpp, ProjectCaseCollectionWidgets.cpp, ProjectCaseInvestigationRegion.cpp, ProjectCaseRecords.cpp, ProjectCaseRecordsTests.cpp, ProjectCaseRecordWidgets.cpp, ProjectCaseShutterTests.cpp, ProjectCaseTransactions.cpp, ProjectCaseUiTests.cpp, ProjectConfirmDialog.cpp, ProjectCustomRoomRulesWidget.cpp, ProjectCustomRulesTests.cpp, ProjectDesertionNotice.cpp, ProjectDFSDBranding.cpp, ProjectDFSDStartupIntro.cpp, ProjectDFSDStartupIntroTests.cpp, ProjectDFSDTitleScene.cpp, ProjectDFSDTitleSceneTests.cpp, ProjectDFSDUITheme.cpp, ProjectDFSDUIThemeTests.cpp, ProjectDiagnosticMemoryTests.cpp, ProjectElevatorSynthComponent.cpp, ProjectForfeitRulesTests.cpp, ProjectFrontendBehaviorTests.cpp, ProjectGamepad.cpp, ProjectGamepadTests.cpp, ProjectInstantReplay.cpp, ProjectItemRoguelikeRuntime.cpp, ProjectItemRoguelikeTests.cpp, ProjectLightVariation.cpp, ProjectLoadingGate.cpp, ProjectLoadingScreenSubsystem.cpp, ProjectLoadingTests.cpp, ProjectMailboxTests.cpp, ProjectMailboxWidget.cpp, ProjectMainQuest.cpp, ProjectMannequinAimMarker.cpp, ProjectMannequinWheel.cpp, ProjectMatchBots.cpp, ProjectMatchBotTests.cpp, ProjectMatchBotTypes.cpp, ProjectMatchReplay.cpp, ProjectMatchWait.cpp, ProjectMiniGameRules.cpp, ProjectMiniGames.cpp, ProjectMiniGameSound.cpp, ProjectMiniGameTests.cpp, ProjectMiniGameWidgets.cpp, ProjectMultiplayerRescue.cpp, ProjectNavigationCrowdManager.cpp, ProjectOpenObserver.cpp, ProjectOpenObserverWidget.cpp, ProjectPadSettingsPanel.cpp, ProjectPartyAdmission.cpp, ProjectPartyAdmissionTests.cpp, ProjectPhoneMessenger.cpp, ProjectPlaygroundFire.cpp, ProjectPracticeEnvironment.cpp, ProjectPracticeGameModeBase.cpp, ProjectProcessDiagnostics.cpp, ProjectProject01AuthSubsystem.cpp, ProjectProject01Checkpoint.cpp, ProjectProject01CheckpointAI.cpp, ProjectProject01CheckpointPreview.cpp, ProjectProject01CheckpointPreviewTests.cpp, ProjectProject01CheckpointSaveable.cpp, ProjectProject01CheckpointStore.cpp, ProjectProject01CrashFiles.cpp, ProjectProject01DamageFeedbackTests.cpp, ProjectProject01DiagnosticsSubsystem.cpp, ProjectProject01Elevator.cpp, ProjectProject01ElevatorTests.cpp, ProjectProject01FrontendGameMode.cpp, ProjectProject01GameInstance.cpp, ProjectProject01LevelTransitionTrigger.cpp, ProjectProject01LobbySubsystem.cpp, ProjectProject01Localization.cpp, ProjectProject01LocomotionFeedbackTests.cpp, ProjectProject01LoginWidget.cpp, ProjectProject01MannequinCameraTests.cpp, ProjectProject01MannequinNavigationTests.cpp, ProjectProject01MatchTimeline.cpp, ProjectProject01MatchTimelineTests.cpp, ProjectProject01OperationsTests.cpp, ProjectProject01PingMarker.cpp, ProjectProject01RequestedAudioTests.cpp, ProjectProject01ResultOutbox.cpp, ProjectProject01ReviewRegressionTests.cpp, ProjectProject01RoleSpawnPoint.cpp, ProjectProject01SaveSubsystem.cpp, ProjectProject01SinglePlayerSaveGame.cpp, ProjectProject01SocialSubsystem.cpp, ProjectProject01SocialTests.cpp, ProjectProject01SocialWidget.cpp, ProjectProject01SpatialAudio.cpp, ProjectProject01SpatialAudioTests.cpp, ProjectProject01TuningData.cpp, ProjectProject01Tutorial.cpp, ProjectProject01TutorialTests.cpp, ProjectProject01VersionContract.cpp, ProjectProject01VoiceChatSubsystem.cpp, ProjectProject01VoiceParticipantTests.cpp, ProjectProject01VoicePreferences.cpp, ProjectProject01VoiceRoster.cpp, ProjectProject01VoiceSecurityTests.cpp, ProjectProject01VoiceSettingsWidget.cpp, ProjectReactiveLightTests.cpp, ProjectReplayTests.cpp, ProjectReplicationBudgetComponent.cpp, ProjectReplicationBudgetTests.cpp, ProjectRescueRulesTests.cpp, ProjectResultBlackoutTests.cpp, ProjectRoguePick.cpp, ProjectRuleVote.cpp, ProjectShutterAreaGenerator.cpp, ProjectShutterLayout.cpp, ProjectShutterLayoutRules.cpp, ProjectShutterLayoutTests.cpp, ProjectShutterNavigation.cpp, ProjectSingleIntro.cpp, ProjectSpectatorCameraManager.cpp, ProjectStoreBackdrop.cpp, ProjectSurvivorPresentationTests.cpp, ProjectUIClickSound.cpp, TensionBreathingSynthComponent.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 174 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 31.3 GB physical, 17.21 GB/37.05 GB committed
+  UBA Storage capacity 40 GB
+[1/174] Copy ProjectDFSD-Default.rc2
+[2/174] Copy D3D12Core.dll
+[3/174] Copy d3d12SDKLayers.dll
+[4/174] Copy tbb12.dll
+[5/174] Copy tbbmalloc.dll
+[6/174] Copy DirectML.dll
+[7/174] Compile Resource [x64] ProjectDFSD-Default.rc2
+[8/174] Compile [x64] Module.BuildSettings.cpp
+[9/174] Compile [x64] SharedPCH.Core.Cpp20.cpp
+[10/174] Compile [x64] Module.Projects.cpp
+[11/174] Compile [x64] SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.cpp
+[12/174] Compile [x64] AnimNotify_MannequinFootstep.cpp
+[13/174] Compile [x64] BTT_ClearCombinedRoamingLocation.cpp
+[14/174] Compile [x64] BTService_CombinedMannequinAI.cpp
+[15/174] Compile [x64] BTService_TwoStageMannequinChase.cpp
+[16/174] Compile [x64] BTService_MannequinAI.cpp
+[17/174] Compile [x64] BTTask_ClearCombinedPendingMove.cpp
+[18/174] Compile [x64] BTTask_CompleteCombinedInvestigation.cpp
+[19/174] Compile [x64] BTTask_CompleteRoamingTask.cpp
+[20/174] Compile [x64] HelperPartnerMetrics.cpp
+[21/174] Compile [x64] InteractionActorBase.cpp
+[22/174] Compile [x64] FireShutterActor.cpp
+[23/174] Compile [x64] FootstepSynthComponent.cpp
+[24/174] Compile [x64] HelperRearGuardAIController.cpp
+[25/174] Compile [x64] HelperRearGuardCharacter.cpp
+[26/174] Compile [x64] InteractionInterface.cpp
+[27/174] Compile [x64] InteractionPromptWidget.cpp
+[28/174] Compile [x64] MannequinTrackingCoordinator.cpp
+[29/174] Compile [x64] MannequinAIController.cpp
+[30/174] Compile [x64] MannequinReactiveLight.cpp
+[31/174] Compile [x64] MannequinAICharacter.cpp
+[32/174] Compile [x64] MultiplayMannequinNavigation.cpp
+[33/174] Compile [x64] PlasticJointSynthComponent.cpp
+[34/174] Compile [x64] PlayerFeedbackWidgets.cpp
+[35/174] Compile [x64] PlayerHeartbeatComponent.cpp
+[36/174] Compile [x64] MultiplayTestPlayerController.cpp
+[37/174] Compile [x64] PlayerCharacter.cpp
+[38/174] Compile [x64] MultiplayTestGameMode.cpp
+[39/174] Compile [x64] PlayerInteractionComponent.cpp
+[40/174] Compile [x64] ProjectAchievementToast.cpp
+[41/174] Compile [x64] Module.ProjectProject01.cpp
+[42/174] Compile [x64] ProjectAffixesTests.cpp
+[43/174] Compile [x64] ProjectAffixRuntime.cpp
+[44/174] Compile [x64] ProjectAnnouncementSubsystem.cpp
+[45/174] Compile [x64] ProjectAffixRuntimeItems.cpp
+[46/174] Compile [x64] ProjectCaseCollectionWidgets.cpp
+[47/174] Compile [x64] ProjectCaseInvestigationRegion.cpp
+[48/174] Compile [x64] ProjectCaseRecordsTests.cpp
+[49/174] Compile [x64] ProjectCaseShutterTests.cpp
+[50/174] Compile [x64] ProjectCaseRecords.cpp
+[51/174] Compile [x64] ProjectCaseUiTests.cpp
+[52/174] Compile [x64] ProjectCaseTransactions.cpp
+[53/174] Compile [x64] ProjectConfirmDialog.cpp
+[54/174] Compile [x64] ProjectCustomRulesTests.cpp
+[55/174] Compile [x64] ProjectCaseRecordWidgets.cpp
+[56/174] Compile [x64] ProjectDFSDBranding.cpp
+[57/174] Compile [x64] ProjectDFSDStartupIntro.cpp
+[58/174] Compile [x64] ProjectDFSDTitleScene.cpp
+[59/174] Compile [x64] ProjectDFSDStartupIntroTests.cpp
+[60/174] Compile [x64] ProjectDFSDTitleSceneTests.cpp
+[61/174] Compile [x64] ProjectDFSDUITheme.cpp
+[62/174] Compile [x64] ProjectDesertionNotice.cpp
+[63/174] Compile [x64] ProjectDiagnosticMemoryTests.cpp
+[64/174] Compile [x64] ProjectDFSDUIThemeTests.cpp
+[65/174] Compile [x64] ProjectElevatorSynthComponent.cpp
+[66/174] Compile [x64] ProjectAdaptiveBotPolicyTests.cpp
+[67/174] Compile [x64] ProjectForfeitRulesTests.cpp
+[68/174] Compile [x64] ProjectGamepadTests.cpp
+[69/174] Compile [x64] ProjectCustomRoomRulesWidget.cpp
+[70/174] Compile [x64] ProjectFrontendBehaviorTests.cpp
+[71/174] Compile [x64] ProjectItemRoguelikeTests.cpp
+[72/174] Compile [x64] ProjectGamepad.cpp
+[73/174] Compile [x64] ProjectInstantReplay.cpp
+[74/174] Compile [x64] ProjectLightVariation.cpp
+[75/174] Compile [x64] ProjectItemRoguelikeRuntime.cpp
+[76/174] Compile [x64] ProjectLoadingTests.cpp
+[77/174] Compile [x64] ProjectMailboxTests.cpp
+[78/174] Compile [x64] ProjectMannequinAimMarker.cpp
+[79/174] Compile [x64] ProjectLoadingGate.cpp
+[80/174] Compile [x64] ProjectLoadingScreenSubsystem.cpp
+[81/174] Compile [x64] ProjectMailboxWidget.cpp
+[82/174] Compile [x64] ProjectMatchBotTypes.cpp
+[83/174] Compile [x64] ProjectMannequinWheel.cpp
+[84/174] Compile [x64] ProjectMainQuest.cpp
+[85/174] Compile [x64] ProjectMatchBotTests.cpp
+[86/174] Compile [x64] ProjectMiniGameRules.cpp
+[87/174] Compile [x64] ProjectMiniGameSound.cpp
+[88/174] Compile [x64] ProjectMatchReplay.cpp
+[89/174] Compile [x64] ProjectMatchWait.cpp
+[90/174] Compile [x64] ProjectMiniGameTests.cpp
+[91/174] Compile [x64] ProjectMiniGames.cpp
+[92/174] Compile [x64] ProjectNavigationCrowdManager.cpp
+[93/174] Compile [x64] ProjectOpenObserverWidget.cpp
+[94/174] Compile [x64] ProjectMultiplayerRescue.cpp
+[95/174] Compile [x64] ProjectMiniGameWidgets.cpp
+[96/174] Compile [x64] ProjectOpenObserver.cpp
+[97/174] Compile [x64] ProjectPartyAdmissionTests.cpp
+[98/174] Compile [x64] ProjectPartyAdmission.cpp
+[99/174] Compile [x64] ProjectPlaygroundFire.cpp
+[100/174] Compile [x64] ProjectPadSettingsPanel.cpp
+[101/174] Compile [x64] ProjectMatchBots.cpp
+[102/174] Compile [x64] ProjectPhoneMessenger.cpp
+[103/174] Compile [x64] ProjectProject01.cpp
+[104/174] Compile [x64] ProjectPracticeGameModeBase.cpp
+[105/174] Compile [x64] ProjectPracticeEnvironment.cpp
+[106/174] Compile [x64] ProjectProcessDiagnostics.cpp
+[107/174] Compile [x64] ProjectProject01Checkpoint.cpp
+[108/174] Compile [x64] ProjectProject01AuthSubsystem.cpp
+[109/174] Compile [x64] ProjectProject01CheckpointSaveable.cpp
+[110/174] Compile [x64] ProjectProject01CheckpointPreview.cpp
+[111/174] Compile [x64] ProjectProject01CheckpointStore.cpp
+[112/174] Compile [x64] ProjectProject01CrashFiles.cpp
+[113/174] Compile [x64] ProjectProject01CheckpointAI.cpp
+[114/174] Compile [x64] ProjectProject01CheckpointPreviewTests.cpp
+[115/174] Compile [x64] ProjectProject01DamageFeedbackTests.cpp
+[116/174] Compile [x64] ProjectProject01Elevator.cpp
+[117/174] Compile [x64] ProjectProject01ElevatorTests.cpp
+[118/174] Compile [x64] ProjectProject01FrontendGameMode.cpp
+[119/174] Compile [x64] ProjectProject01DiagnosticsSubsystem.cpp
+[120/174] Compile [x64] ProjectProject01LevelTransitionTrigger.cpp
+[121/174] Compile [x64] ProjectProject01Localization.cpp
+[122/174] Compile [x64] ProjectProject01GameInstance.cpp
+[123/174] Compile [x64] ProjectProject01LocomotionFeedbackTests.cpp
+[124/174] Compile [x64] ProjectProject01LobbySubsystem.cpp
+[125/174] Compile [x64] ProjectProject01MatchTimeline.cpp
+[126/174] Compile [x64] ProjectProject01MannequinCameraTests.cpp
+[127/174] Compile [x64] ProjectProject01MannequinNavigationTests.cpp
+[128/174] Compile [x64] ProjectProject01PingMarker.cpp
+[129/174] Compile [x64] ProjectProject01MatchTimelineTests.cpp
+[130/174] Compile [x64] ProjectProject01RequestedAudioTests.cpp
+[131/174] Compile [x64] ProjectProject01ResultOutbox.cpp
+[132/174] Compile [x64] ProjectProject01RoleSpawnPoint.cpp
+[133/174] Compile [x64] ProjectProject01OperationsTests.cpp
+[134/174] Compile [x64] ProjectProject01SinglePlayerSaveGame.cpp
+[135/174] Compile [x64] ProjectProject01LoginWidget.cpp
+[136/174] Compile [x64] ProjectProject01SocialSubsystem.cpp
+[137/174] Compile [x64] ProjectProject01SaveSubsystem.cpp
+[138/174] Compile [x64] ProjectProject01SpatialAudio.cpp
+[139/174] Compile [x64] ProjectProject01ReviewRegressionTests.cpp
+[140/174] Compile [x64] ProjectProject01SocialTests.cpp
+[141/174] Compile [x64] ProjectProject01TuningData.cpp
+[142/174] Compile [x64] ProjectProject01VersionContract.cpp
+[143/174] Compile [x64] ProjectProject01SpatialAudioTests.cpp
+[144/174] Compile [x64] ProjectProject01VoiceChatSubsystem.cpp
+[145/174] Compile [x64] ProjectProject01SocialWidget.cpp
+[146/174] Compile [x64] ProjectProject01Tutorial.cpp
+[147/174] Compile [x64] ProjectProject01TutorialTests.cpp
+[148/174] Compile [x64] ProjectProject01VoiceParticipantTests.cpp
+[149/174] Compile [x64] ProjectProject01VoicePreferences.cpp
+[150/174] Compile [x64] ProjectProject01VoiceRoster.cpp
+[151/174] Compile [x64] ProjectProject01VoiceSecurityTests.cpp
+[152/174] Compile [x64] ProjectReactiveLightTests.cpp
+[153/174] Compile [x64] ProjectReplayTests.cpp
+[154/174] Compile [x64] ProjectReplicationBudgetComponent.cpp
+[155/174] Compile [x64] ProjectProject01VoiceSettingsWidget.cpp
+[156/174] Compile [x64] ProjectRescueRulesTests.cpp
+[157/174] Compile [x64] ProjectReplicationBudgetTests.cpp
+[158/174] Compile [x64] ProjectResultBlackoutTests.cpp
+[159/174] Compile [x64] ProjectShutterLayoutTests.cpp
+[160/174] Compile [x64] ProjectShutterAreaGenerator.cpp
+[161/174] Compile [x64] ProjectRoguePick.cpp
+[162/174] Compile [x64] ProjectRuleVote.cpp
+[163/174] Compile [x64] ProjectShutterLayoutRules.cpp
+[164/174] Compile [x64] ProjectShutterNavigation.cpp
+[165/174] Compile [x64] ProjectShutterLayout.cpp
+[166/174] Compile [x64] ProjectUIClickSound.cpp
+[167/174] Compile [x64] ProjectSpectatorCameraManager.cpp
+[168/174] Compile [x64] ProjectStoreBackdrop.cpp
+[169/174] Compile [x64] TensionBreathingSynthComponent.cpp
+[170/174] Compile [x64] ProjectSingleIntro.cpp
+[171/174] Compile [x64] ProjectSurvivorPresentationTests.cpp
+[172/174] Link [x64] ProjectDFSD.exe
+   C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Binaries\Win64\ProjectDFSD.lib ﾶ￳￀ￌﾺ￪ﾷﾯﾸﾮ ﾹￗ C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Binaries\Win64\ProjectDFSD.exp ﾰﾳￃﾼﾸﾦ ﾻ�ﾼﾺￇￏﾰ￭ ￀ￖﾽ￀ﾴￏﾴ￙.
+[173/174] WriteMetadata ProjectDFSD.target [NoUba]
+[174/174] cmd Executing post build script (PostBuild-1.bat) [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 327.46 seconds
+Output binary: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Binaries\Win64\ProjectDFSD.exe
+
+Result: Succeeded
+Trace written to file C:\Users\maru3\AppData\Local\UnrealBuildTool\Trace.uba with size 91.2kb
+[build] 종료 코드 0
+빌드 중 바뀐 소스 없음.
