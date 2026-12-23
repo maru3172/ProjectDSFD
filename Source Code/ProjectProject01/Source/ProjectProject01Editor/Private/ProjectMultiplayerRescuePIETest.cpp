@@ -3,7 +3,9 @@
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerState.h"
+#include "Components/CapsuleComponent.h"
 #include "MannequinAICharacter.h"
+#include "NavigationSystem.h"
 #include "Misc/AutomationTest.h"
 #include "MultiplayTestPlayerController.h"
 #include "PlayerCharacter.h"
@@ -262,7 +264,42 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 					FVector(2725,550,-151), FVector(2050,550,96), FVector(1850,550,96)
 				};
 				const FVector Target = Route[State->RampWaypoint];
-				if (State->WalkStartedAt == 0.) State->WalkStartedAt = State->WaypointStartedAt = State->WalkLoggedAt = Now;
+				if (State->WalkStartedAt == 0.)
+				{
+					State->WalkStartedAt = State->WaypointStartedAt = State->WalkLoggedAt = Now;
+					// 12-24 (item 3, user choice 가): in 16 runs step 8 timed out 3 times, each time with a map mannequin standing on
+					// the ramp route and blocking the walk with its body (68-69 cm from the rescued survivor, 0 cm/s for 55 s). Map
+					// mannequins are not what this step checks, so before the walk every mannequin stops moving and any body within
+					// 2.5 m of the route moves to a reachable spot at least 5 m off it. Server only; positions replicate.
+					UWorld* ServerWorld = State->Captive->GetWorld();
+					UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(ServerWorld);
+					const FVector From = State->Captive->GetActorLocation();
+					const auto RouteDistance = [&Route, &From](const FVector& Point)
+					{
+						double Best = static_cast<double>(FMath::PointDistToSegment(Point, From, Route[0]));
+						for (int32 Index = 0; Index + 1 < UE_ARRAY_COUNT(Route); ++Index)
+							Best = FMath::Min(Best, static_cast<double>(FMath::PointDistToSegment(Point, Route[Index], Route[Index + 1])));
+						return Best;
+					};
+					int32 Stopped = 0, Moved = 0, Stuck = 0;
+					for (TActorIterator<AMannequinAICharacter> It(ServerWorld); It; ++It)
+					{
+						if (AController* Brain = It->GetController()) Brain->StopMovement();
+						It->GetCharacterMovement()->DisableMovement();
+						++Stopped;
+						if (RouteDistance(It->GetActorLocation()) >= 250.) continue;
+						bool bMoved = false;
+						for (int32 Try = 0; Nav && Try < 30 && !bMoved; ++Try)
+						{
+							FNavLocation Spot;
+							if (!Nav->GetRandomReachablePointInRadius(It->GetActorLocation(), 1500.f, Spot) || RouteDistance(Spot.Location) < 500.) continue;
+							bMoved = It->TeleportTo(Spot.Location + FVector(0, 0, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), It->GetActorRotation());
+						}
+						bMoved ? ++Moved : ++Stuck;
+					}
+					AddInfo(FString::Printf(TEXT("[RescueWalk] Clear Stopped=%d MovedOffRoute=%d CouldNotMove=%d"), Stopped, Moved, Stuck));
+					TestEqual(TEXT("Every mannequin near the ramp route was moved off it before the walk"), Stuck, 0);
+				}
 				if (Now - State->WalkLoggedAt >= 5.) { State->WalkLoggedAt = Now; AddInfo(WalkSnapshot(*State, TEXT("Progress"))); }
 				if (FVector::Dist2D(Target, State->Captive->GetActorLocation()) > 40.f)
 				{
