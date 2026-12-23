@@ -1,2 +1,133 @@
-[2026.12.23-07.42.35:635][579]LogAutomationCommandLine: Display: Found 1 automation tests based on 'ProjectProject01.Save.InterruptReader'
+# first 30 lines
+﻿Log file open, 12/23/26 16:42:11
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=12496)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (70 of 70)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+[2026.12.23-07.42.12:918][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-07.42.12:918][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-07.42.12:918][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-07.42.12:919][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-07.42.12:919][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-07.42.12:919][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-07.42.12:924][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-07.42.12:924][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-07.42.12:924][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-07.42.12:925][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-07.42.12:926][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-07.42.12:926][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-07.42.12:927][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-07.42.12:927][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-07.42.12:928][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-07.42.12:928][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-07.42.12:928][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-07.42.17:449][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-07.42.19:711][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-07.42.19:711][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-07.42.19:711][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-07.42.19:711][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-07.42.19:711][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-07.42.19:805][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-07.42.20:110][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-07.42.22:993][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T07:42:22.993Z using C
+[2026.12.23-07.42.22:993][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-07.42.22:994][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-07.42.23:003][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.23:423][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.34:762][578]LogAutomationController: Received FindWorkersResponseMessage from 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.34:762][578]LogAutomationController: Requesting test list from 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:348][579]LogAutomationController: Received RequestTestsReplyCompleteMessage from 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:382][579]LogAutomationController: 22704 tests available on 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:639][579]LogAutomationController: Sending StopTests to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:655][579]LogAutomationController: Sending StartTestSession to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:655][579]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-07.42.35:662][579]LogAutomationController: Sending RunTest AfterKill to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:663][579]LogAutomationController: Display: Test Started. Name={AfterKill} Path={ProjectProject01.Save.InterruptReader.AfterKill}
 [2026.12.23-07.42.35:700][581]LogAutomationController: Display: Test Completed. Result={Success} Name={AfterKill} Path={ProjectProject01.Save.InterruptReader.AfterKill}
+[2026.12.23-07.42.35:700][581]LogAutomationController: BeginEvents: ProjectProject01.Save.InterruptReader.AfterKill
+[2026.12.23-07.42.35:700][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1.sav' error. [log] 
+[2026.12.23-07.42.35:700][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Backup.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Pending.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: [SaveInterrupt] Recovered=288 Expected>=287 ValidGenerations=2 InvalidGenerations=0 Missing=4 Menu=Interrupt_288
+[2026.12.23-07.42.35:701][581]LogAutomationController: EndEvents: ProjectProject01.Save.InterruptReader.AfterKill
+[2026.12.23-07.42.35:704][581]LogAutomationController: Sending StopTestSession to 6958F91C41832035B193AE97E7D64B57
+# last 30 lines
+[2026.12.23-07.42.35:655][579]LogAutomationController: Sending StartTestSession to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:655][579]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-07.42.35:656][579]AutomationTestingLog: -----Test Run 3----
+[2026.12.23-07.42.35:662][579]LogAutomationController: Sending RunTest AfterKill to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:663][579]LogAutomationController: Display: Test Started. Name={AfterKill} Path={ProjectProject01.Save.InterruptReader.AfterKill}
+[2026.12.23-07.42.35:665][580]LogAutomationWorker: Received StopTests from AC198D9D4945FFF88111E5A232BE30A8
+[2026.12.23-07.42.35:665][580]LogAutomationWorker: Received StartTestSession from AC198D9D4945FFF88111E5A232BE30A8
+[2026.12.23-07.42.35:665][580]LogAutomationWorker: Received RunTests AfterKill from AC198D9D4945FFF88111E5A232BE30A8
+[2026.12.23-07.42.35:665][580]LogWindows: WindowsPlatformFeatures enabled
+[2026.12.23-07.42.35:665][580]LogStreaming: Warning: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1.sav' error.
+[2026.12.23-07.42.35:665][580]LogStreaming: Warning: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Backup.sav' error.
+[2026.12.23-07.42.35:665][580]LogStreaming: Warning: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Pending.sav' error.
+[2026.12.23-07.42.35:680][580]LogStreaming: Warning: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error.
+[2026.12.23-07.42.35:697][580]LogStreaming: Warning: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error.
+[2026.12.23-07.42.35:700][581]LogAutomationController: Display: Test Completed. Result={Success} Name={AfterKill} Path={ProjectProject01.Save.InterruptReader.AfterKill}
+[2026.12.23-07.42.35:700][581]LogAutomationController: BeginEvents: ProjectProject01.Save.InterruptReader.AfterKill
+[2026.12.23-07.42.35:700][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1.sav' error. [log] 
+[2026.12.23-07.42.35:700][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Backup.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Pending.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: Warning: LogStreaming: Failed to read file '../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/SaveGames/ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_Recent.sav' error. [log] 
+[2026.12.23-07.42.35:701][581]LogAutomationController: [SaveInterrupt] Recovered=288 Expected>=287 ValidGenerations=2 InvalidGenerations=0 Missing=4 Menu=Interrupt_288
+[2026.12.23-07.42.35:701][581]LogAutomationController: EndEvents: ProjectProject01.Save.InterruptReader.AfterKill
+[2026.12.23-07.42.35:704][581]LogAutomationController: Sending StopTestSession to 6958F91C41832035B193AE97E7D64B57
+[2026.12.23-07.42.35:704][582]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-07.42.35:705][582]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-07.42.35:705][582]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-07.42.35:705][582]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-07.42.35:705][582]LogCore: Engine exit requested (reason: Win RequestExit)
+
