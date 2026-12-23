@@ -413,6 +413,29 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		TMap<uint32, uint8> LastTier;
 		int32 TierChangeDir[4][4][4] = {};
 		int32 TierChangeOtherFloor[4][4] = {};
+		// 12-24 군집 원인 진단(측정 전용, 게임 코드는 그대로): 배회 · 시선 밖 마네킹 표본(RoamShare와 같은 대상)을 AI 상태로 나누고,
+		// 그중 무리(10m 안 자신 포함 3마리, 같은 층)에 든 표본 수를 센다. 상태(겹치면 앞 번호):
+		// 0 분산 판정에서 빠짐(수색 배정 중이거나 직접 보임) · 1 분산 지시 중 · 2 추격 단계에서 내려온 지 10초 이내 · 3 10초 넘음 · 4 판 시작부터 배회만 함.
+		// [상태][0 멈춤 · 1 움직임(초당 0.5m 초과)]
+		TMap<uint32, double> LastChaseTierAt;
+		int64 DiagAll[5][2] = {};
+		int64 DiagGrouped[5][2] = {};
+		// 무리에 든 표본의 플레이어까지 거리(2D): 15m 미만 · 15~30m · 30m 이상
+		int64 DiagGroupedDist[3] = {};
+		// AI 군집 판정(IsRoamingCrowded)은 분산 지시 중인 마네킹과 판정 제외 마네킹을 세지 않는다. 같은 3마리 · 10m 규칙으로
+		// AI 대상만 센 무리 시간과, 측정 기준으로는 무리인데 AI 대상만으로는 무리가 아닌 시간을 나눈다.
+		double AICrowdSec = 0.0;
+		double AIBlindCrowdSec = 0.0;
+		// 한 마네킹이 무리에 계속 든 구간의 길이: 2초 미만 · 2~5초 · 5~15초 · 15초 이상(개수와 합한 초)
+		TMap<uint32, double> GroupedSince;
+		int32 EpisodeCount[4] = {};
+		double EpisodeSec[4] = {};
+		void CloseEpisode(const double Seconds)
+		{
+			const int32 Bin = Seconds < 2.0 ? 0 : Seconds < 5.0 ? 1 : Seconds < 15.0 ? 2 : 3;
+			++EpisodeCount[Bin];
+			EpisodeSec[Bin] += Seconds;
+		}
 	};
 	const auto State = MakeShared<FState>();
 	State->WallStart = FPlatformTime::Seconds();
@@ -461,6 +484,29 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				TierMean(0), TierMean(1), TierMean(2), TierMean(3), State->DistributionAssignments,
 				State->RoamShareSamples > 0 ? State->RoamShareSum / State->RoamShareSamples : 0.0,
 				State->RoamGapSamples > 0 ? State->RoamGapSum / State->RoamGapSamples : 0.0);
+			if (bChase)
+			{
+				for (const TPair<uint32, double>& Open : State->GroupedSince) State->CloseEpisode(Now - Open.Value);
+				State->GroupedSince.Reset();
+				auto Pairs = [](const int64 (&Counts)[5][2])
+				{
+					FString Text;
+					for (int32 Class = 0; Class < 5; ++Class)
+					{
+						Text += FString::Printf(TEXT("%s%lld/%lld"), Class ? TEXT(",") : TEXT(""), Counts[Class][0], Counts[Class][1]);
+					}
+					return Text;
+				};
+				UE_LOG(LogTemp, Display,
+					TEXT("[SingleSim] CrowdDiag Run=%s Variant=%s Classes=Excluded,Assigned,Demoted10,DemotedOld,NeverChased Split=Stopped/Moving ")
+					TEXT("All=%s Grouped=%s GroupedPlayerDist=%lld/%lld/%lld AICrowd=%.1f AIBlindCrowd=%.1f RoamCrowd=%.1f ")
+					TEXT("EpisodeCount=%d/%d/%d/%d EpisodeSec=%.1f/%.1f/%.1f/%.1f"),
+					*Parameter, *ChaseVariant, *Pairs(State->DiagAll), *Pairs(State->DiagGrouped),
+					State->DiagGroupedDist[0], State->DiagGroupedDist[1], State->DiagGroupedDist[2],
+					State->AICrowdSec, State->AIBlindCrowdSec, State->RoamCrowdSec,
+					State->EpisodeCount[0], State->EpisodeCount[1], State->EpisodeCount[2], State->EpisodeCount[3],
+					State->EpisodeSec[0], State->EpisodeSec[1], State->EpisodeSec[2], State->EpisodeSec[3]);
+			}
 			{
 				// 5초 구간별 값을 쉼표로 잇는다. 표본이 없는 구간의 평균은 -1.
 				auto JoinSeries = [&State](auto GetValue)
@@ -867,6 +913,10 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			TArray<FVector> MovingAnywhere;
 			TArray<FVector> RoamingUnseen;
 			TArray<FVector> AnnulusRoamingUnseen;
+			TArray<uint8> RoamClass;
+			TArray<uint8> RoamMoving;
+			TArray<uint32> RoamIds;
+			TArray<FVector> AICrowdCandidates;
 			int32 AnnulusDirections[4] = {0, 0, 0, 0};
 			TArray<FVector> Searching;
 			int32 TierCount[4] = {0, 0, 0, 0};
@@ -917,6 +967,21 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				++TierCount[FMath::Clamp(static_cast<int32>(Tier), 0, 3)];
 				const bool bRoamingUnseen = Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer();
 				if (bRoamingUnseen) RoamingUnseen.Add(It->GetActorLocation());
+				{
+					const double WorldNow = World->GetTimeSeconds();
+					if (Tier != ETwoStageMannequinTier::Roaming) State->LastChaseTierAt.Add(It->GetUniqueID(), WorldNow);
+					if (bRoamingUnseen)
+					{
+						uint8 Class = 4;
+						if (It->HasActiveTertiaryAssignment(WorldNow) || It->GetPlayerObservation().bDirectlyVisible) Class = 0;
+						else if (It->HasActiveRoamingDistributionAssignment(WorldNow)) Class = 1;
+						else if (const double* ChaseAt = State->LastChaseTierAt.Find(It->GetUniqueID())) Class = WorldNow - *ChaseAt <= 10.0 ? 2 : 3;
+						RoamClass.Add(Class);
+						RoamMoving.Add(bMoving ? 1 : 0);
+						RoamIds.Add(It->GetUniqueID());
+						if (Class >= 2) AICrowdCandidates.Add(It->GetActorLocation());
+					}
+				}
 				if (Tier == ETwoStageMannequinTier::Tertiary) Searching.Add(It->GetActorLocation());
 				const bool bAssigned = It->HasActiveRoamingDistributionAssignment(World->GetTimeSeconds());
 				bool& bWasAssigned = State->LastDistributionAssigned.FindOrAdd(It->GetUniqueID());
@@ -982,6 +1047,34 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			};
 			const bool bRoamCrowd = HasGroupOfThree(RoamingUnseen);
 			if (bRoamCrowd) State->RoamCrowdSec += Dt;
+			{
+				const bool bAICrowd = HasGroupOfThree(AICrowdCandidates);
+				if (bAICrowd) State->AICrowdSec += Dt;
+				if (bRoamCrowd && !bAICrowd) State->AIBlindCrowdSec += Dt;
+				TSet<uint32> GroupedNow;
+				for (int32 A = 0; A < RoamingUnseen.Num(); ++A)
+				{
+					int32 Near = 0;
+					for (int32 B = 0; B < RoamingUnseen.Num(); ++B)
+					{
+						if (A == B || FMath::Abs(RoamingUnseen[A].Z - RoamingUnseen[B].Z) > SingleSim::FloorToleranceCm) continue;
+						Near += FVector::Dist2D(RoamingUnseen[A], RoamingUnseen[B]) < SingleSim::GroupRadiusCm ? 1 : 0;
+					}
+					++State->DiagAll[RoamClass[A]][RoamMoving[A]];
+					if (Near < 2) continue;
+					++State->DiagGrouped[RoamClass[A]][RoamMoving[A]];
+					const double PlayerMeters = FVector::Dist2D(RoamingUnseen[A], Here) / 100.0;
+					++State->DiagGroupedDist[PlayerMeters < 15.0 ? 0 : PlayerMeters < 30.0 ? 1 : 2];
+					GroupedNow.Add(RoamIds[A]);
+					if (!State->GroupedSince.Contains(RoamIds[A])) State->GroupedSince.Add(RoamIds[A], Now);
+				}
+				for (auto Episode = State->GroupedSince.CreateIterator(); Episode; ++Episode)
+				{
+					if (GroupedNow.Contains(Episode.Key())) continue;
+					State->CloseEpisode(Now - Episode.Value());
+					Episode.RemoveCurrent();
+				}
+			}
 			const SingleSim::FRoamingDispersionSample RoamSample = SingleSim::MeasureRoamingDispersion(RoamingUnseen);
 			const double SampleShare = RoamSample.GroupedShare;
 			const double SampleGap = RoamSample.NearestMeanMeters;
