@@ -1,0 +1,315 @@
+# first 30 lines
+﻿Log file open, 12/24/26 02:59:06
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=3304)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (252 of 252)
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-17.59.08:922][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-17.59.08:990][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-17.59.08:993][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-17.59.09:047][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-17.59.09:078][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-17.59.09:089][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-17.59.09:202][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-17.59.09:209][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-17.59.09:234][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-17.59.09:359][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-17.59.09:484][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-17.59.09:514][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-17.59.09:623][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-17.59.09:655][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-17.59.09:750][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-17.59.09:766][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-17.59.09:808][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-17.59.09:812][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-17.59.09:819][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-17.59.09:834][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-17.59.09:846][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-17.59.09:851][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ShutterBodyRelevancy-20261224/user-before-lag0-loss0-r1/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-17.59.13:704][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-17.59.16:107][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-17.59.16:109][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-17.59.16:112][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-17.59.16:116][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-17.59.16:120][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-17.59.16:214][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-17.59.16:471][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-17.59.19:338][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T17:59:19.334Z using C
+[2026.12.23-17.59.19:343][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-17.59.19:346][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-17.59.19:365][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-17.59.19:939][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:941][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:946][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:955][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:959][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:962][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:971][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:974][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:976][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:984][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:991][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.19:994][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.20:000][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.20:004][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.59.31:789][571]LogAutomationController: Received FindWorkersResponseMessage from AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.31:793][571]LogAutomationController: Requesting test list from AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:411][571]LogAutomationController: Received RequestTestsReplyCompleteMessage from AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:430][571]LogAutomationController: 22704 tests available on AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:763][571]LogAutomationController: Sending StopTests to AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:781][571]LogAutomationController: Sending StartTestSession to AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:785][571]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ShutterBodyRelevancy-20261224/user-before-lag0-loss0-r1/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ShutterBodyRelevancy-20261224/user-before-lag0-loss0-r1/Saved/Automation/Tmp/
+[2026.12.23-17.59.32:795][572]LogAutomationController: Sending RunTest ShutterReplication to AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-17.59.32:798][572]LogAutomationController: Display: Test Started. Name={ShutterReplication} Path={ProjectProject01.Editor.ShutterReplication}
+[2026.12.23-17.59.32:831][572]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-17.59.34:161][572]LogTemp: [Elevator] /Game/MyProject/Level/UEDPIE_0_MultiplayTest.MultiplayTest:PersistentLevel.ProjectProject01Elevator_1 phase=EProjectElevatorPhase::Locked time=0.00
+[2026.12.23-17.59.34:286][572]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.59.34:392][572]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.59.34:536][573]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.59.36:008][576]LogNet: NotifyAcceptedConnection: Name: MultiplayTest, TimeStamp: 12/24/26 02:59:35, [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:010][576]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:032][576]LogNet: NotifyAcceptedConnection: Name: MultiplayTest, TimeStamp: 12/24/26 02:59:35, [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:036][576]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:066][576]LogNet: NotifyAcceptedConnection: Name: MultiplayTest, TimeStamp: 12/24/26 02:59:35, [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:069][576]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:072][576]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:077][576]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.36:081][576]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.59.38:314][577]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.59.38:350][578]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.59.38:416][578]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.59.38:423][578]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.59.38:954][580]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.59.39:475][582]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.59.42:869][661]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-17.59.55:472][ 38]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-18.00.02:845][253]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-18.00.02:893][254]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-18.00.08:055][379]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-18.00.09:948][432]LogTemp: Warning: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_11 | Distance=685cm | Candidate=123.9 | EncounterBPM=123.9
+[2026.12.23-18.00.09:956][433]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_11 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.23-18.00.09:959][433]LogTemp: [Heartbeat] BPM=123.5 | DistanceFloor=111.8 | Encounter=123.5 | Active=1
+[2026.12.23-18.00.10:057][435]LogTemp: [Heartbeat] BPM=122.2 | DistanceFloor=111.8 | Encounter=122.2 | Active=1
+[2026.12.23-18.00.10:157][438]LogTemp: [Heartbeat] BPM=121.0 | DistanceFloor=111.8 | Encounter=121.0 | Active=1
+[2026.12.23-18.00.10:263][441]LogTemp: [Heartbeat] BPM=119.7 | DistanceFloor=111.8 | Encounter=119.7 | Active=1
+[2026.12.23-18.00.10:368][444]LogTemp: [Heartbeat] BPM=118.5 | DistanceFloor=111.8 | Encounter=118.5 | Active=1
+[2026.12.23-18.00.10:435][446]LogTemp: Warning: [Heartbeat] THUMP | BPM=121.0 | Interval=0.496s
+[2026.12.23-18.00.10:470][447]LogTemp: [Heartbeat] BPM=117.2 | DistanceFloor=111.8 | Encounter=117.2 | Active=1
+[2026.12.23-18.00.10:568][450]LogTemp: [Heartbeat] BPM=116.0 | DistanceFloor=111.8 | Encounter=116.0 | Active=1
+[2026.12.23-18.00.10:670][453]LogTemp: [Heartbeat] BPM=114.8 | DistanceFloor=111.8 | Encounter=114.8 | Active=1
+[2026.12.23-18.00.10:766][456]LogTemp: [Heartbeat] BPM=113.6 | DistanceFloor=111.8 | Encounter=113.6 | Active=1
+[2026.12.23-18.00.10:858][459]LogTemp: [Heartbeat] BPM=112.5 | DistanceFloor=111.8 | Encounter=112.5 | Active=1
+[2026.12.23-18.00.10:927][461]LogTemp: Warning: [Heartbeat] THUMP | BPM=116.1 | Interval=0.517s
+[2026.12.23-18.00.11:459][477]LogTemp: Warning: [Heartbeat] THUMP | BPM=113.0 | Interval=0.531s
+[2026.12.23-18.00.11:999][493]LogTemp: Warning: [Heartbeat] THUMP | BPM=112.1 | Interval=0.535s
+[2026.12.23-18.00.12:531][509]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.9 | Interval=0.536s
+[2026.12.23-18.00.13:094][526]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s
+[2026.12.23-18.00.13:596][542]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s
+[2026.12.23-18.00.14:131][562]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s
+[2026.12.23-18.00.14:390][568]LogNet: World NetDriver shutdown IpNetDriver_3 [GameNetDriver]
+[2026.12.23-18.00.14:396][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673, Channels: 114, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:398][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673
+[2026.12.23-18.00.14:419][568]LogNet: World NetDriver shutdown IpNetDriver_2 [GameNetDriver]
+[2026.12.23-18.00.14:435][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF, Channels: 113, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:441][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF
+[2026.12.23-18.00.14:460][568]LogNet: World NetDriver shutdown IpNetDriver_1 [GameNetDriver]
+[2026.12.23-18.00.14:465][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107, Channels: 101, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:467][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107
+[2026.12.23-18.00.14:503][568]LogNet: World NetDriver shutdown IpNetDriver_0 [GameNetDriver]
+[2026.12.23-18.00.14:524][568]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673
+[2026.12.23-18.00.14:527][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673, Channels: 114, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:535][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673
+[2026.12.23-18.00.14:538][568]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:65525 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:65525, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-C6C434C64074F08704364C9D70488673
+[2026.12.23-18.00.14:544][568]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF
+[2026.12.23-18.00.14:548][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF, Channels: 113, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:555][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF
+[2026.12.23-18.00.14:557][568]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:65524 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:65524, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-0FD78FF44DD6CBD6CD8E42B0F612BFEF
+[2026.12.23-18.00.14:563][568]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107
+[2026.12.23-18.00.14:566][568]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107, Channels: 101, Time: 2026.12.23-18.00.14
+[2026.12.23-18.00.14:573][568]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107
+[2026.12.23-18.00.14:576][568]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:65523 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:65523, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-29A2383D4FE15CD68238DC8C97C82107
+[2026.12.23-18.00.15:259][572]LogAutomationController: Display: Test Completed. Result={Success} Name={ShutterReplication} Path={ProjectProject01.Editor.ShutterReplication}
+[2026.12.23-18.00.15:262][572]LogAutomationController: BeginEvents: ProjectProject01.Editor.ShutterReplication
+[2026.12.23-18.00.15:265][573]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_166 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:268][574]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_167 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:271][574]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_168 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:273][574]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_169 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:275][575]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_170 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:278][575]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_171 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:281][575]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_172 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:283][576]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_173 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:286][576]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_174 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:288][576]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_175 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:291][577]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_176 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:293][577]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_177 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:296][577]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_203 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:299][578]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:301][578]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_205 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:304][578]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_206 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:306][579]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_207 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:309][579]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_208 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:312][579]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_209 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:315][579]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_210 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:318][580]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_211 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:320][580]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_212 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:323][580]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_213 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:325][580]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_214 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:328][581]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_215 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:331][581]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_241 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:333][582]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_242 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:336][582]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_243 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:339][582]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:342][583]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:344][583]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:346][583]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:349][584]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:351][584]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_249 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:355][584]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_250 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:356][584]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_251 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:360][585]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_252 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:362][585]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_281 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:365][585]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_282 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:367][586]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_283 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:370][586]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_284 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:372][586]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_285 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:375][587]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_286 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:378][587]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_287 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:380][587]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_288 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:383][588]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_289 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:386][588]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_290 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:388][588]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_291 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:390][589]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_292 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:393][589]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_305 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:396][589]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_306 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:400][590]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_307 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:402][590]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_308 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:404][590]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_309 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:407][590]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_310 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:409][591]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_311 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:412][591]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_312 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:414][591]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_313 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:417][592]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_314 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:419][592]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_315 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:422][592]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_316 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:425][593]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_317 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:427][593]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_318 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:430][593]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_319 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:432][594]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_320 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:435][594]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_321 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:437][594]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_322 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:439][594]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_323 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:442][595]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_324 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:445][595]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_325 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:447][595]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_326 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:450][596]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_327 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:452][596]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_328 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:455][596]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_329 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:457][597]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_337 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:460][597]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_338 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:462][597]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_339 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:465][597]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_340 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:467][598]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_341 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:470][598]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_342 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:472][598]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_343 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:475][599]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_344 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:477][599]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_345 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:480][599]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_346 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:482][600]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_347 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:485][600]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_348 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:487][600]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_349 is not on any route link; it stays raised. [log] 
+[2026.12.23-18.00.15:490][601]LogAutomationController: [ShutterRepl] Initial RelevantMismatches=0 RelevantPairs=219 FarPairs=528 FarMismatches=528
+[2026.12.23-18.00.15:493][601]LogAutomationController: [ShutterRepl] BodyOnly When=Initial MannequinClients=1 Pairs=21 Mismatches=21
+[2026.12.23-18.00.15:495][601]LogAutomationController: [ShutterRepl] WorkingShuttersRelevantToSomeClient=6
+[2026.12.23-18.00.15:498][601]LogAutomationController: [ShutterRepl] Toggle=0 Shutter=BP_FireShutter_C_116 Dir=Up RelevantClients=2 Ms: C1=32.9 C3=32.9
+[2026.12.23-18.00.15:500][602]LogAutomationController: [ShutterRepl] Toggle=1 Shutter=BP_FireShutter_C_130 Dir=Up RelevantClients=3 Ms: C1=46.6 C2=46.6 C3=46.6
+[2026.12.23-18.00.15:503][602]LogAutomationController: [ShutterRepl] Toggle=2 Shutter=BP_FireShutter_C_144 Dir=Up RelevantClients=2 Ms: C1=31.2 C2=31.2
+[2026.12.23-18.00.15:506][602]LogAutomationController: [ShutterRepl] Toggle=3 Shutter=BP_FireShutter_C_146 Dir=Up RelevantClients=1 Ms: C3=30.2
+[2026.12.23-18.00.15:509][603]LogAutomationController: [ShutterRepl] Toggle=4 Shutter=BP_FireShutter_C_148 Dir=Up RelevantClients=1 Ms: C3=31.7
+[2026.12.23-18.00.15:511][603]LogAutomationController: [ShutterRepl] Toggle=5 Shutter=BP_FireShutter_C_149 Dir=Up RelevantClients=1 Ms: C3=30.6
+[2026.12.23-18.00.15:514][603]LogAutomationController: [ShutterRepl] Toggle=6 Shutter=BP_FireShutter_C_116 Dir=Down RelevantClients=2 Ms: C1=28.1 C3=28.1
+[2026.12.23-18.00.15:516][604]LogAutomationController: [ShutterRepl] Toggle=7 Shutter=BP_FireShutter_C_130 Dir=Down RelevantClients=3 Ms: C1=40.2 C2=40.2 C3=40.2
+[2026.12.23-18.00.15:519][604]LogAutomationController: [ShutterRepl] Toggle=8 Shutter=BP_FireShutter_C_144 Dir=Down RelevantClients=2 Ms: C1=40.1 C2=40.1
+[2026.12.23-18.00.15:521][604]LogAutomationController: [ShutterRepl] Toggle=9 Shutter=BP_FireShutter_C_146 Dir=Down RelevantClients=1 Ms: C3=31.6
+[2026.12.23-18.00.15:523][605]LogAutomationController: [ShutterRepl] Toggle=10 Shutter=BP_FireShutter_C_148 Dir=Down RelevantClients=1 Ms: C3=30.3
+[2026.12.23-18.00.15:526][605]LogAutomationController: [ShutterRepl] Toggle=11 Shutter=BP_FireShutter_C_149 Dir=Down RelevantClients=1 Ms: C3=29.2
+[2026.12.23-18.00.15:529][605]LogAutomationController: [ShutterRepl] CatchUp=0 Shutter=BP_FireShutter_C_1 Client=2 RelevantAfterMove=1 Ms=200.0
+[2026.12.23-18.00.15:532][605]LogAutomationController: [ShutterRepl] CatchUp=1 Shutter=BP_FireShutter_C_138 Client=3 RelevantAfterMove=1 Ms=96.1
+[2026.12.23-18.00.15:534][606]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_11 | Distance=685cm | Candidate=123.9 | EncounterBPM=123.9 [log] 
+[2026.12.23-18.00.15:537][606]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=121.0 | Interval=0.496s [log] 
+[2026.12.23-18.00.15:539][606]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=116.1 | Interval=0.517s [log] 
+[2026.12.23-18.00.15:541][607]LogAutomationController: [ShutterRepl] CatchUp=2 Shutter=BP_FireShutter_C_159 Client=2 RelevantAfterMove=0 Ms=-1.0
+[2026.12.23-18.00.15:544][607]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=113.0 | Interval=0.531s [log] 
+[2026.12.23-18.00.15:547][607]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=112.1 | Interval=0.535s [log] 
+[2026.12.23-18.00.15:549][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.9 | Interval=0.536s [log] 
+[2026.12.23-18.00.15:552][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:554][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:557][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:558][609]LogAutomationController: [ShutterRepl] Done Toggles=12 NotSeenIn5s=0 Over1s=0 CatchUps=3 CatchUpNotSeenIn8s=0 MoveNotRelevant=1 FinalRelevantMismatches=0 RelevantPairs=213 FarPairs=534 FarMismatches=488
+[2026.12.23-18.00.15:561][609]LogAutomationController: [ShutterRepl] BodyOnly When=Final MannequinClients=1 Pairs=21 Mismatches=21
+[2026.12.23-18.00.15:564][609]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.23-18.00.15:566][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98690 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:569][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98645 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:571][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98629 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:574][611]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No multiplayer escape TriggerBox is tagged ProjectProject01Escape' 1 times.
+[2026.12.23-18.00.15:577][611]LogAutomationController: EndEvents: ProjectProject01.Editor.ShutterReplication
+[2026.12.23-18.00.15:580][611]LogAutomationController: Sending StopTestSession to AA50681648A7A44043948FB6BE012BC8
+# last 30 lines
+[2026.12.23-18.00.15:523][605]LogAutomationController: [ShutterRepl] Toggle=10 Shutter=BP_FireShutter_C_148 Dir=Down RelevantClients=1 Ms: C3=30.3
+[2026.12.23-18.00.15:526][605]LogAutomationController: [ShutterRepl] Toggle=11 Shutter=BP_FireShutter_C_149 Dir=Down RelevantClients=1 Ms: C3=29.2
+[2026.12.23-18.00.15:529][605]LogAutomationController: [ShutterRepl] CatchUp=0 Shutter=BP_FireShutter_C_1 Client=2 RelevantAfterMove=1 Ms=200.0
+[2026.12.23-18.00.15:532][605]LogAutomationController: [ShutterRepl] CatchUp=1 Shutter=BP_FireShutter_C_138 Client=3 RelevantAfterMove=1 Ms=96.1
+[2026.12.23-18.00.15:534][606]LogAutomationController: Warning: LogTemp: [Heartbeat] FIRST ENCOUNTER | Mannequin=BP_MannequinAICharacter_C_11 | Distance=685cm | Candidate=123.9 | EncounterBPM=123.9 [log] 
+[2026.12.23-18.00.15:537][606]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=121.0 | Interval=0.496s [log] 
+[2026.12.23-18.00.15:539][606]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=116.1 | Interval=0.517s [log] 
+[2026.12.23-18.00.15:541][607]LogAutomationController: [ShutterRepl] CatchUp=2 Shutter=BP_FireShutter_C_159 Client=2 RelevantAfterMove=0 Ms=-1.0
+[2026.12.23-18.00.15:544][607]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=113.0 | Interval=0.531s [log] 
+[2026.12.23-18.00.15:547][607]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=112.1 | Interval=0.535s [log] 
+[2026.12.23-18.00.15:549][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.9 | Interval=0.536s [log] 
+[2026.12.23-18.00.15:552][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:554][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:557][608]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.8 | Interval=0.537s [log] 
+[2026.12.23-18.00.15:558][609]LogAutomationController: [ShutterRepl] Done Toggles=12 NotSeenIn5s=0 Over1s=0 CatchUps=3 CatchUpNotSeenIn8s=0 MoveNotRelevant=1 FinalRelevantMismatches=0 RelevantPairs=213 FarPairs=534 FarMismatches=488
+[2026.12.23-18.00.15:561][609]LogAutomationController: [ShutterRepl] BodyOnly When=Final MannequinClients=1 Pairs=21 Mismatches=21
+[2026.12.23-18.00.15:564][609]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.23-18.00.15:566][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98690 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:569][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98645 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:571][610]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-98629 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-18.00.15:574][611]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No multiplayer escape TriggerBox is tagged ProjectProject01Escape' 1 times.
+[2026.12.23-18.00.15:577][611]LogAutomationController: EndEvents: ProjectProject01.Editor.ShutterReplication
+[2026.12.23-18.00.15:580][611]LogAutomationController: Sending StopTestSession to AA50681648A7A44043948FB6BE012BC8
+[2026.12.23-18.00.15:582][612]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-18.00.15:585][612]LogAutomationWorker: Received StopTestSession from 21469CF342813C76F45AE2B416282DB3
+[2026.12.23-18.00.15:590][613]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-18.00.15:592][613]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-18.00.15:595][613]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-18.00.15:598][613]LogCore: Engine exit requested (reason: Win RequestExit)
+
