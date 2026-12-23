@@ -2,6 +2,7 @@
 // Target: ProjectProject01Editor Win64 DebugGame, Unreal Engine 5.9
 
 #include "HelperRearGuardCharacter.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -503,6 +504,7 @@ void AHelperRearGuardCharacter::Tick(float DeltaTime)
 
 bool AHelperRearGuardCharacter::CanObserveActor(const AActor* TargetActor) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerObservation);
 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
 	DiagnosticWork.AddVisionCheck();
 	const float SightHalfAngleDegrees = GetEffectiveGuardSightHalfAngleDegrees();
@@ -757,6 +759,7 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 
 void AHelperRearGuardCharacter::UpdateGuardViewDirection()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerGuardView);
 	FVector UpdatedViewDirection;
 	if (CalculateGuardViewDirection(UpdatedViewDirection))
 	{
@@ -935,6 +938,7 @@ bool AHelperRearGuardCharacter::HasGuardedPlayerMovementInput() const
 
 void AHelperRearGuardCharacter::UpdateVisionRetreatState()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerRetreat);
 	// 단순 동행은 시선이 흔들려도 물러나지 않는다(반응형만의 판단).
 	if (!GuardedPlayer.IsValid() || PartnerMode == EHelperPartnerMode::SimpleFollow)
 	{

@@ -2,6 +2,7 @@
 
 
 #include "BTService_TwoStageMannequinChase.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -31,6 +32,7 @@ UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 
 void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MannChainDecision);
 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
 
 	AAIController* AIController = OwnerComp.GetAIOwner();
