@@ -504,6 +504,22 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			}
 			if (bChase)
 			{
+				for (int32 Index = 0; Index < State->RouteSections.Num(); ++Index)
+				{
+					const FState::FRouteSection& Section = State->RouteSections[Index];
+					const SingleSim::FAnnulusDispersion& Leg = Section.Annulus;
+					const FString Height = Section.PlayerBounds.IsValid
+						? FString::Printf(TEXT("%.0f/%.0f"), Section.PlayerBounds.Min.Z, Section.PlayerBounds.Max.Z)
+						: TEXT("none");
+					UE_LOG(LogTemp, Display,
+						TEXT("[SingleSim] RouteLeg Run=%s Map=%s Leg=%d TotalLegs=%d GoalZ=%.0f PlayerMinMaxZ=%s ")
+						TEXT("Samples=%d ShareSamples=%d GroupedShare=%.3f NearestM=%.3f Directions=%.2f/%.2f/%.2f/%.2f ")
+						TEXT("GapSamples=%d TierChanges=%d PressureSec=%.2f"),
+						*Parameter, *MapName, Index + 1, State->RouteSections.Num(), State->Route[Index].Z, *Height,
+						Leg.Samples, Leg.ShareSamples, Leg.MeanShare(), Leg.MeanGap(), Leg.MeanLocalCount(0),
+						Leg.MeanLocalCount(1), Leg.MeanLocalCount(2), Leg.MeanLocalCount(3),
+						Leg.GapSamples, Section.TierChanges, Section.PressureSeconds);
+				}
 				auto JoinAnnulus = [&State](auto GetValue)
 				{
 					FString Values;
@@ -529,22 +545,6 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.GapSamples; }),
 					Annulus.MeanTightShare(),
 					*JoinAnnulus([](const SingleSim::FAnnulusDispersion& Bucket) { return Bucket.MeanTightShare(); }));
-				for (int32 Index = 0; Index < State->RouteSections.Num(); ++Index)
-				{
-					const FState::FRouteSection& Section = State->RouteSections[Index];
-					const SingleSim::FAnnulusDispersion& Leg = Section.Annulus;
-					const FString Height = Section.PlayerBounds.IsValid
-						? FString::Printf(TEXT("%.0f/%.0f"), Section.PlayerBounds.Min.Z, Section.PlayerBounds.Max.Z)
-						: TEXT("none");
-					UE_LOG(LogTemp, Display,
-						TEXT("[SingleSim] RouteLeg Run=%s Map=%s Leg=%d TotalLegs=%d GoalZ=%.0f PlayerMinMaxZ=%s ")
-						TEXT("Samples=%d ShareSamples=%d GroupedShare=%.3f NearestM=%.3f Directions=%.2f/%.2f/%.2f/%.2f ")
-						TEXT("GapSamples=%d TierChanges=%d PressureSec=%.2f"),
-						*Parameter, *MapName, Index + 1, State->RouteSections.Num(), State->Route[Index].Z, *Height,
-						Leg.Samples, Leg.ShareSamples, Leg.MeanShare(), Leg.MeanGap(), Leg.MeanLocalCount(0),
-						Leg.MeanLocalCount(1), Leg.MeanLocalCount(2), Leg.MeanLocalCount(3),
-						Leg.GapSamples, Section.TierChanges, Section.PressureSeconds);
-				}
 				// 12-18 열 두 개(추격 참여 · 군집)를 더해 파일 이름을 바꿨다. 옛 파일(ChaseMetricsBot.csv)과 열이 섞이지 않게 한다.
 				SingleSim::AppendCsv(FPaths::ProjectSavedDir() / TEXT("PartnerMetrics/ChaseMetricsBotV2.csv"),
 					TEXT("Timestamp,Map,Variant,ControllerClass,Run,Waypoints,RouteLength,DurationSec,Result,Catches,FirstCatchSec,")
