@@ -422,6 +422,70 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	TOptional<FVector> ChosenLocation;
 	FNavPathSharedPtr ChosenPath;
 	
+
+	// 12-23 후보(-MannequinRoamingSpread, 측정용으로만 켠다). 연구 1에서 분산이 시작되는 처음 25초에 A*보다 무리가 많았다.
+	// 이 함수의 두 가지가 원인 후보다: 목적지끼리 7m만 띄우는데 무리 판정은 10m 안 3마리라 도착하면 다시 무리가 될 수 있고,
+	// 조건을 넘는 첫 후보를 바로 써서 다른 마네킹 바로 옆도 고른다. 후보는 목적지 간격을 무리 판정 거리 이상으로 두고,
+	// 조건을 넘는 후보 가운데 다른 마네킹 · 다른 예약 목적지에서 가장 먼 곳을 고른다. 범위(플레이어 주변)와 무리 판정은 그대로다.
+	static const bool bSpreadTargets = FParse::Param(FCommandLine::Get(), TEXT("MannequinRoamingSpread"));
+	if (bSpreadTargets)
+	{
+		const double SpreadSeparation = FMath::Max(Settings.MinimumSeparationDistance, Settings.CrowdDetectionRadius);
+		const double SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
+		// 같은 층의 다른 마네킹 현재 위치와 예약 목적지 가운데 가장 가까운 것까지의 수평 거리.
+		const auto Clearance = [this, &CurrentMannequin, SafeMaximumHeightDifference, CurrentTime](const FVector& Candidate)
+		{
+			double Nearest = TNumericLimits<double>::Max();
+			for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+			{
+				const AMannequinAICharacter* Other = MannequinPointer.Get();
+				if (!IsValid(Other) || Other == &CurrentMannequin) continue;
+				const FVector OtherLocation = Other->GetActorLocation();
+				if (FMath::Abs(Candidate.Z - OtherLocation.Z) <= SafeMaximumHeightDifference)
+					Nearest = FMath::Min(Nearest, FVector::Dist2D(Candidate, OtherLocation));
+				if (Other->HasActiveRoamingDistributionAssignment(CurrentTime))
+				{
+					const FVector& Target = Other->GetRoamingDistributionAssignment().TargetLocation;
+					if (FMath::Abs(Candidate.Z - Target.Z) <= SafeMaximumHeightDifference)
+						Nearest = FMath::Min(Nearest, FVector::Dist2D(Candidate, Target));
+				}
+			}
+			return Nearest;
+		};
+		struct FScoredCandidate { FVector Location; double Clearance; };
+		TArray<FScoredCandidate, TInlineAllocator<16>> Scored;
+		for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
+		{
+			const FVector RandomLocation(
+				DistributionCenter.X + FMath::FRandRange(-HalfExtentX, HalfExtentX),
+				DistributionCenter.Y + FMath::FRandRange(-HalfExtentY, HalfExtentY),
+				StartLocation.Z);
+			FNavLocation NavigationLocation;
+			if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData)) continue;
+			const FVector& CandidateLocation = NavigationLocation.Location;
+			if (FMath::Abs(CandidateLocation.X - DistributionCenter.X) > HalfExtentX ||
+				FMath::Abs(CandidateLocation.Y - DistributionCenter.Y) > HalfExtentY) continue;
+			if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime)) continue;
+			const double CandidateClearance = Clearance(CandidateLocation);
+			if (CandidateClearance < SpreadSeparation) continue;
+			Scored.Add({ CandidateLocation, CandidateClearance });
+		}
+		Scored.Sort([](const FScoredCandidate& A, const FScoredCandidate& B) { return A.Clearance > B.Clearance; });
+		for (const FScoredCandidate& Candidate : Scored)
+		{
+			FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, Candidate.Location);
+			PathQuery.SetAllowPartialPaths(false);
+			if (!NavigationSystem->TestPathSync(PathQuery)) continue;
+			FMannequinRoamingDistributionAssignment NewAssignment;
+			NewAssignment.TargetLocation = Candidate.Location;
+			NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
+			CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+			OutLocation = Candidate.Location;
+			return true;
+		}
+		return false;
+	}
+
 	// 12-24 stack: the loop below (#122) picks with break and assigns after it, so stop once pass 0 chose a target (as #153 alone did).
 	for (int32 Pass = 0; Pass < Passes && !ChosenLocation.IsSet(); ++Pass)
 	for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
