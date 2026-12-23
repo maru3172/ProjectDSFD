@@ -1,0 +1,139 @@
+{
+	"moduleName": "Engine",
+	"toolsets":
+	{
+		"engine.ConsoleSubsystem":
+		{
+			"toolsetClass": "/Script/Engine.ConsoleSubsystem",
+			"description": "Drive engine console operations: read and write console variables (CVars), enumerate exec commands, dispatch exec commands.",
+			"jsonSchema": "{\"name\":\"Engine.ConsoleSubsystem\",\"version\":\"1.0\",\"description\":\"Drive engine console operations: read and write console variables (CVars), enumerate exec commands, dispatch exec commands.\",\"tools\":[{\"description\":\"Sets the value of a console variable. The value is parsed according to\\nthe variable's declared type.\",\"name\":\"Engine.ConsoleSubsystem.SetCVarValue\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The name of the console variable.\"},\"value\":{\"type\":\"string\",\"description\":\"The new value as a string.\"}},\"required\":[\"name\",\"value\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}},{\"description\":\"Finds all console variables that contain a given name.\",\"name\":\"Engine.ConsoleSubsystem.SearchCVars\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The partial or full name to search for.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"A JSON dict with info about matching cvars.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Returns exec commands whose name contains the search string (case-insensitive).\",\"name\":\"Engine.ConsoleSubsystem.SearchConsoleCommands\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"Substring to match. Empty matches everything.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Map from command name to its help text (may be empty).\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Executes an arbitrary UE exec command. Output is written to the session log.\\nPython is refused: any command containing \\\"py\\\" as a whole word (the py command, including when wrapped by\\ndefer, redirecttofile, etc.) is rejected. Run Python with the Python scripting tool instead.\",\"name\":\"Engine.ConsoleSubsystem.RunConsoleCommand\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\",\"description\":\"The exec command line (as if typed at the console).\"}},\"required\":[\"command\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Log category names that received output. An empty string in the list represents uncategorized output.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"execute\"}},{\"description\":\"Reads the current value of a console variable as its canonical string\\nrepresentation (e.g. \\\"true\\\"/\\\"false\\\" for bools, \\\"1.5\\\" for floats).\",\"name\":\"Engine.ConsoleSubsystem.GetCVarValue\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The name of the console variable.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The current value as a string.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}]}",
+			"tools":
+			{
+				"setCVarValue":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Sets the value of a console variable. The value is parsed according to\\nthe variable's declared type.\",\"name\":\"Engine.ConsoleSubsystem.SetCVarValue\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The name of the console variable.\"},\"value\":{\"type\":\"string\",\"description\":\"The new value as a string.\"}},\"required\":[\"name\",\"value\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				},
+				"searchCVars":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Finds all console variables that contain a given name.\",\"name\":\"Engine.ConsoleSubsystem.SearchCVars\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The partial or full name to search for.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"A JSON dict with info about matching cvars.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"searchConsoleCommands":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Returns exec commands whose name contains the search string (case-insensitive).\",\"name\":\"Engine.ConsoleSubsystem.SearchConsoleCommands\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"Substring to match. Empty matches everything.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Map from command name to its help text (may be empty).\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"runConsoleCommand":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Executes an arbitrary UE exec command. Output is written to the session log.\\nPython is refused: any command containing \\\"py\\\" as a whole word (the py command, including when wrapped by\\ndefer, redirecttofile, etc.) is rejected. Run Python with the Python scripting tool instead.\",\"name\":\"Engine.ConsoleSubsystem.RunConsoleCommand\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\",\"description\":\"The exec command line (as if typed at the console).\"}},\"required\":[\"command\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Log category names that received output. An empty string in the list represents uncategorized output.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"execute\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Execute",
+					"bTakesInstanceArgument": false
+				},
+				"getCVarValue":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Reads the current value of a console variable as its canonical string\\nrepresentation (e.g. \\\"true\\\"/\\\"false\\\" for bools, \\\"1.5\\\" for floats).\",\"name\":\"Engine.ConsoleSubsystem.GetCVarValue\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"The name of the console variable.\"}},\"required\":[\"name\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The current value as a string.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				}
+			}
+		},
+		"engine.LogSubsystem":
+		{
+			"toolsetClass": "/Script/Engine.LogSubsystem",
+			"description": "Provides tools for reading the Unreal Engine output log and controlling\nlog category verbosity.",
+			"jsonSchema": "{\"name\":\"Engine.LogSubsystem\",\"version\":\"1.0\",\"description\":\"Provides tools for reading the Unreal Engine output log and controlling\\nlog category verbosity.\",\"tools\":[{\"description\":\"Sets the verbosity level for a log category.\",\"name\":\"Engine.LogSubsystem.SetVerbosity\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"The log category name, e.g. \\\"LogTemp\\\".\"},\"verbosity\":{\"type\":\"string\",\"description\":\"The verbosity level: one of \\\"NoLogging\\\", \\\"Fatal\\\", \\\"Error\\\", \\\"Warning\\\", \\\"Display\\\", \\\"Log\\\", \\\"Verbose\\\", or \\\"VeryVerbose\\\". Raises a script error if the category is not registered or the verbosity is above its compile-time maximum.\"}},\"required\":[\"logCategory\",\"verbosity\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}},{\"description\":\"Returns the current verbosity level for a log category.\",\"name\":\"Engine.LogSubsystem.GetVerbosity\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"The log category name, e.g. \\\"LogTemp\\\".\"}},\"required\":[\"logCategory\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The verbosity level as a string: one of \\\"NoLogging\\\", \\\"Fatal\\\", \\\"Error\\\", \\\"Warning\\\", \\\"Display\\\", \\\"Log\\\", \\\"Verbose\\\", or \\\"VeryVerbose\\\". Raises a script error if the category is not found.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Returns log entries from a log file. Reads the current session's log file by default,\\nbut can read other log files such as crash logs.\",\"name\":\"Engine.LogSubsystem.GetLogEntries\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"If non-empty, only returns entries from this log category (e.g. \\\"LogTemp\\\").\",\"default\":\"\"},\"pattern\":{\"type\":\"string\",\"description\":\"If non-empty, only returns entries whose text matches this regular expression.\",\"default\":\"\"},\"maxEntries\":{\"type\":\"integer\",\"description\":\"Maximum number of entries to return, taken from the end of the log. Pass 0 for no limit.\",\"default\":1000},\"logFilePath\":{\"type\":\"string\",\"description\":\"Path to the log file to read. An empty string reads the current session's log file.\",\"default\":\"\"},\"maxCharsPerEntry\":{\"type\":\"integer\",\"description\":\"Maximum length of a single entry, so that one very long line (such as a full plugin listing) cannot dominate the result. Longer entries are cut to this length and a short \\\"[truncated, N more chars]\\\" suffix is appended, so a returned entry can be slightly longer than this value. Pass 0 for no limit.\",\"default\":2000}},\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A list of matching log entries in chronological order.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}},{\"description\":\"Returns a sorted list of log categories.\",\"name\":\"Engine.LogSubsystem.GetLogCategories\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"filter\":{\"type\":\"string\",\"description\":\"If non-empty, only returns categories whose name contains this substring.\",\"default\":\"\"},\"logFilePath\":{\"type\":\"string\",\"description\":\"Path to a log file to parse. When empty, the current session's registered categories are used.\",\"default\":\"\"}},\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A sorted list of log category names, e.g. [\\\"LogBlueprint\\\", \\\"LogTemp\\\"].\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}]}",
+			"tools":
+			{
+				"setVerbosity":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Sets the verbosity level for a log category.\",\"name\":\"Engine.LogSubsystem.SetVerbosity\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"The log category name, e.g. \\\"LogTemp\\\".\"},\"verbosity\":{\"type\":\"string\",\"description\":\"The verbosity level: one of \\\"NoLogging\\\", \\\"Fatal\\\", \\\"Error\\\", \\\"Warning\\\", \\\"Display\\\", \\\"Log\\\", \\\"Verbose\\\", or \\\"VeryVerbose\\\". Raises a script error if the category is not registered or the verbosity is above its compile-time maximum.\"}},\"required\":[\"logCategory\",\"verbosity\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				},
+				"getVerbosity":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Returns the current verbosity level for a log category.\",\"name\":\"Engine.LogSubsystem.GetVerbosity\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"The log category name, e.g. \\\"LogTemp\\\".\"}},\"required\":[\"logCategory\"],\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"string\",\"description\":\"The verbosity level as a string: one of \\\"NoLogging\\\", \\\"Fatal\\\", \\\"Error\\\", \\\"Warning\\\", \\\"Display\\\", \\\"Log\\\", \\\"Verbose\\\", or \\\"VeryVerbose\\\". Raises a script error if the category is not found.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"getLogEntries":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Returns log entries from a log file. Reads the current session's log file by default,\\nbut can read other log files such as crash logs.\",\"name\":\"Engine.LogSubsystem.GetLogEntries\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"logCategory\":{\"type\":\"string\",\"description\":\"If non-empty, only returns entries from this log category (e.g. \\\"LogTemp\\\").\",\"default\":\"\"},\"pattern\":{\"type\":\"string\",\"description\":\"If non-empty, only returns entries whose text matches this regular expression.\",\"default\":\"\"},\"maxEntries\":{\"type\":\"integer\",\"description\":\"Maximum number of entries to return, taken from the end of the log. Pass 0 for no limit.\",\"default\":1000},\"logFilePath\":{\"type\":\"string\",\"description\":\"Path to the log file to read. An empty string reads the current session's log file.\",\"default\":\"\"},\"maxCharsPerEntry\":{\"type\":\"integer\",\"description\":\"Maximum length of a single entry, so that one very long line (such as a full plugin listing) cannot dominate the result. Longer entries are cut to this length and a short \\\"[truncated, N more chars]\\\" suffix is appended, so a returned entry can be slightly longer than this value. Pass 0 for no limit.\",\"default\":2000}},\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A list of matching log entries in chronological order.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [
+						"LogCategory",
+						"Pattern",
+						"LogFilePath"
+					],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				},
+				"getLogCategories":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Returns a sorted list of log categories.\",\"name\":\"Engine.LogSubsystem.GetLogCategories\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"filter\":{\"type\":\"string\",\"description\":\"If non-empty, only returns categories whose name contains this substring.\",\"default\":\"\"},\"logFilePath\":{\"type\":\"string\",\"description\":\"Path to a log file to parse. When empty, the current session's registered categories are used.\",\"default\":\"\"}},\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"A sorted list of log category names, e.g. [\\\"LogBlueprint\\\", \\\"LogTemp\\\"].\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"read\"}}",
+					"nullableParams": [
+						"Filter",
+						"LogFilePath"
+					],
+					"bRuntimeCallable": true,
+					"accessMode": "Read",
+					"bTakesInstanceArgument": false
+				}
+			}
+		},
+		"engine.WorldPartitionBlueprintLibrary":
+		{
+			"toolsetClass": "/Script/Engine.WorldPartitionBlueprintLibrary",
+			"description": "World Partition of the editor world for scripts: actor descriptors, actor loading and pinning, world bounds.",
+			"jsonSchema": "{\"name\":\"Engine.WorldPartitionBlueprintLibrary\",\"version\":\"1.0\",\"description\":\"World Partition of the editor world for scripts: actor descriptors, actor loading and pinning, world bounds.\",\"tools\":[{\"description\":\"Unpins the actors with these GUIDs whoever pinned them, the Outliner included, so editor streaming may unload them again.\\nRefused while play-in-editor runs.\",\"name\":\"Engine.WorldPartitionBlueprintLibrary.UnpinActors\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"inActorsToUnpin\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\"}}},\"required\":[\"inActorsToUnpin\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}},{\"description\":\"Pins the actors with these GUIDs (FActorDesc.Guid) so the editor world's World Partition keeps them loaded until UnpinActors.\\nRefused while play-in-editor runs. Raises once for every actor still unloaded afterwards.\",\"name\":\"Engine.WorldPartitionBlueprintLibrary.PinActors\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"inActorsToPin\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\"}}},\"required\":[\"inActorsToPin\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}}]}",
+			"tools":
+			{
+				"unpinActors":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Unpins the actors with these GUIDs whoever pinned them, the Outliner included, so editor streaming may unload them again.\\nRefused while play-in-editor runs.\",\"name\":\"Engine.WorldPartitionBlueprintLibrary.UnpinActors\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"inActorsToUnpin\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\"}}},\"required\":[\"inActorsToUnpin\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": false,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				},
+				"pinActors":
+				{
+					"worldContextParamName": "None",
+					"jsonSchema": "{\"description\":\"Pins the actors with these GUIDs (FActorDesc.Guid) so the editor world's World Partition keeps them loaded until UnpinActors.\\nRefused while play-in-editor runs. Raises once for every actor still unloaded afterwards.\",\"name\":\"Engine.WorldPartitionBlueprintLibrary.PinActors\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"inActorsToPin\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"pattern\":\"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$\"}}},\"required\":[\"inActorsToPin\"],\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"write\"}}",
+					"nullableParams": [],
+					"bRuntimeCallable": false,
+					"accessMode": "Write",
+					"bTakesInstanceArgument": false
+				}
+			}
+		}
+	}
+}
