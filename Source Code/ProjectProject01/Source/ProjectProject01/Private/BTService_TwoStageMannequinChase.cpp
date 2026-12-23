@@ -84,9 +84,14 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		return;
 	}
 
-	TArray<AActor*> AllMannequins;
-
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMannequinAICharacter::StaticClass(), AllMannequins);
+	// 마네킹 목록은 프레임마다 한 번만 만든다(같은 대상 · 같은 순서). 조정자가 없을 때만 직접 검색한다.
+	UMannequinTrackingCoordinator* FrameCoordinator = GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
+	TArray<AActor*> SearchedMannequins;
+	if (!IsValid(FrameCoordinator))
+	{
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMannequinAICharacter::StaticClass(), SearchedMannequins);
+	}
+	const TArray<AActor*>& AllMannequins = IsValid(FrameCoordinator) ? FrameCoordinator->GetMannequinActorsThisFrame() : SearchedMannequins;
 
 	const double CurrentTime = GetWorld()->GetTimeSeconds();
 	
