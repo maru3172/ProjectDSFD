@@ -19,6 +19,7 @@
 #include "HAL/FileManager.h"
 #include "Math/RandomStream.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -587,6 +588,45 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				World, State->Route.Num() > 0 ? State->Route.Last() : Start, Goal, Player);
 			State->RouteLength += LastLeg && LastLeg->IsValid() ? LastLeg->GetPathLength() : 0.0;
 			State->Route.Add(Goal);
+
+			// A repeated timing trial keeps a deterministic prefix of one authored cohort.
+			int32 RequestedMannequins = 0;
+			if (FParse::Value(FCommandLine::Get(), TEXT("SingleSimMannequinCount="), RequestedMannequins))
+			{
+				TArray<AMannequinAICharacter*> Cohort;
+				for (TActorIterator<AMannequinAICharacter> It(World); It; ++It) Cohort.Add(*It);
+				if (RequestedMannequins < 1 || RequestedMannequins > Cohort.Num())
+				{
+					AddError(FString::Printf(TEXT("Requested %d timing mannequins, but the map contains %d"),
+						RequestedMannequins, Cohort.Num()));
+					End();
+					return true;
+				}
+
+				Cohort.Sort([](const AMannequinAICharacter& A, const AMannequinAICharacter& B)
+				{
+					return A.GetFName().LexicalLess(B.GetFName());
+				});
+				FRandomStream CohortOrder(731);
+				for (int32 Index = Cohort.Num() - 1; Index > 0; --Index)
+					Cohort.Swap(Index, CohortOrder.RandRange(0, Index));
+
+				TArray<FString> KeptNames;
+				for (int32 Index = 0; Index < RequestedMannequins; ++Index) KeptNames.Add(Cohort[Index]->GetName());
+				for (int32 Index = RequestedMannequins; Index < Cohort.Num(); ++Index)
+				{
+					AMannequinAICharacter* Body = Cohort[Index];
+					if (AController* AI = Body->GetController()) AI->Destroy();
+					if (!Body->Destroy())
+					{
+						AddError(TEXT("Failed to remove a mannequin from the temporary PIE cohort"));
+						End();
+						return true;
+					}
+				}
+				UE_LOG(LogTemp, Display, TEXT("[SingleSim] TimingCohort Count=%d Original=%d Hash=%08x"),
+					RequestedMannequins, Cohort.Num(), FCrc::StrCrc32(*FString::Join(KeptNames, TEXT("|"))));
+			}
 
 			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형 A*(Basic) · TwoStage로 바꿔 끼운다.
 			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
