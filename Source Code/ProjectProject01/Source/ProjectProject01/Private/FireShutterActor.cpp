@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
 #include "NavModifierComponent.h"
+#include "MannequinAICharacter.h"
 #include "NavAreas/NavArea_Null.h"
 #include "ProjectShutterNavigation.h"
 
@@ -284,6 +285,17 @@ void AFireShutterActor::RefreshNavCut()
         SealNavModifier->RegisterComponent();
     }
     else if(SealNavModifier->AreaClass!=Area)SealNavModifier->SetAreaClass(Area);
+}
+bool AFireShutterActor::IsNetRelevantFor(const AActor* RealViewer,const AActor* ViewTarget,const FVector& SrcLocation)const
+{
+    if(Super::IsNetRelevantFor(RealViewer,ViewTarget,SrcLocation))return true;
+    // The mannequin player's camera can sit far from the body it plays through (12-23 ShutterReplication diagnostics: view point
+    // 161-173 m from shutters whose viewed body was 137-150 m away), so those shutters kept their map default look on its screen.
+    // Also send shutters within the normal cull distance of the viewed body. Survivor and single-player relevancy is unchanged.
+    const auto* Viewer=Cast<AMultiplayTestPlayerController>(RealViewer);
+    if(!Viewer||Viewer->GetWorld()!=GetWorld()||!Viewer->GetAuthenticatedRole().Equals(TEXT("Mannequin"),ESearchCase::IgnoreCase))return false;
+    const AActor* Body=Viewer->GetViewedMannequin();
+    return Body&&FVector::DistSquared(Body->GetActorLocation(),GetActorLocation())<=GetNetCullDistanceSquared();
 }
 bool AFireShutterActor::CanInteract_Implementation(APawn* Interactor)const
 {
