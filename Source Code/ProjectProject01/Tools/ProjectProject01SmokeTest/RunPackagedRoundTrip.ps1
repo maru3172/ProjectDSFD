@@ -4,7 +4,9 @@
 # packaged Development client runs ProjectProject01.Multiplayer.PackagedRoundTrip: sign in -> lobby -> one-click bot
 # match -> dedicated match in progress -> back to the lobby. Secrets are generated per run and never printed.
 # usage: pwsh -File RunPackagedRoundTrip.ps1 -ProjectRoot <project folder with built editor> -ClientExe <packaged ProjectDFSD.exe> -WorkDir <new folder>
-param([Parameter(Mandatory)][string]$ProjectRoot,[Parameter(Mandatory)][string]$ClientExe,[Parameter(Mandatory)][string]$WorkDir)
+#        [-Test PackagedSoak -TimeoutSec 900 -ExtraClientArgs '-ProjectPackagedSoakCycles=8']  (another ProjectProject01.Multiplayer.* client test)
+param([Parameter(Mandatory)][string]$ProjectRoot,[Parameter(Mandatory)][string]$ClientExe,[Parameter(Mandatory)][string]$WorkDir,
+    [string]$Test='PackagedRoundTrip',[int]$TimeoutSec=280,[string[]]$ExtraClientArgs=@())
 $ErrorActionPreference='Stop'
 $work=$WorkDir; New-Item -ItemType Directory -Force -Path $work | Out-Null
 $backend=Join-Path $ProjectRoot 'Tools/ProjectProject01Backend'
@@ -91,13 +93,13 @@ try {
 
     $log=Join-Path $work 'packaged-client.log'
     $clientArgs=@('-unattended','-windowed','-ResX=1280','-ResY=720','-d3d12','-nosound','-nosplash',
-        ('-UserDir="{0}"' -f (Join-Path $work 'client-user')),('-abslog="{0}"' -f $log),'-ProjectPackagedRoundTrip',
+        ('-UserDir="{0}"' -f (Join-Path $work 'client-user')),('-abslog="{0}"' -f $log),"-Project$Test",
         '-ProjectProject01Server=127.0.0.1','-LogCmds="LogHttp Verbose, LogProjectProject01Lobby Verbose"',  # the game's own launcher option -> http://127.0.0.1:5080 (-ini overrides do not reach these settings)
-        '-ExecCmds="Automation RunTests ProjectProject01.Multiplayer.PackagedRoundTrip"','-TestExit="Automation Test Queue Empty"')
-    Note 'Starting packaged Development client with the round-trip automation'
+        "-ExecCmds=`"Automation RunTests ProjectProject01.Multiplayer.$Test`"",'-TestExit="Automation Test Queue Empty"')+$ExtraClientArgs
+    Note "Starting packaged Development client with the $Test automation"
     $client=Start-Process -FilePath $ClientExe -ArgumentList $clientArgs -WorkingDirectory (Split-Path $ClientExe) -WindowStyle Hidden -PassThru
-    if(!$client.WaitForExit(280000)){Stop-Process -Id $client.Id; $client.WaitForExit();throw 'Packaged round-trip wall clock limit reached'}
-    $count=@(Select-String -LiteralPath $log -Pattern 'Test Completed. Result=\{Success\}.*PackagedRoundTrip').Count
+    if(!$client.WaitForExit($TimeoutSec*1000)){Stop-Process -Id $client.Id; $client.WaitForExit();throw 'Packaged client wall clock limit reached'}
+    $count=@(Select-String -LiteralPath $log -Pattern "Test Completed. Result=\{Success\}.*$Test").Count
     Note "Packaged round trip ended with exit $($client.ExitCode) and $count successes"
     if($client.ExitCode -ne 0 -or $count -ne 1){throw 'Inspect the preserved packaged and dedicated logs'}
 } finally {
