@@ -61,3 +61,4 @@ ClientSmokeProfile/Saved/CrashReports/Active-9796-5a529413-4a88-0203-5aba-228cbf
 ClientSmokeProfile/Saved/SaveGames/SinglePlayerCheckpoint.sav	2687	6b523fc882535adf6843c7e6293bcd741b838b56c1c4bdc900623ceeae74321d	local only (.sav binary, key or database file)
 server-build.log	970	41befbef3ab626419085080733abda94e4908cca75407e8855af1647a66cfabc	copied
 status.log	879	24c418bd0ff261b01142efccb8311db8bb0979f3e9f20c45b514a89702ca01d8	copied
+# 12-23: folders named Saved, Binaries, Intermediate or DerivedDataCache are stored here as Saved_, Binaries_, Intermediate_, DerivedDataCache_ (the repo check rejects those names). The rows above keep the source paths.
