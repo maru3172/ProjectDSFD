@@ -1,0 +1,611 @@
+# first 30 lines
+﻿Log file open, 12/24/26 02:44:36
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=16748)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (548 of 548)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+[2026.12.23-17.44.37:202][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-17.44.37:202][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-17.44.37:202][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-17.44.37:203][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-17.44.37:203][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-17.44.37:203][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-17.44.37:206][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-17.44.37:207][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-17.44.37:207][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-17.44.37:208][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-17.44.37:208][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-17.44.37:209][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-17.44.37:209][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-17.44.37:209][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-17.44.37:210][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-17.44.37:210][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-17.44.37:210][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-17.44.37:210][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-17.44.37:210][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-17.44.37:210][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-17.44.37:211][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-17.44.37:211][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/RescueWalkLog-20261224/user-MultiplayerRescue-lag0-loss0-r4/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-17.44.41:804][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-17.44.44:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-17.44.44:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-17.44.44:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-17.44.44:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-17.44.44:096][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-17.44.44:188][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-17.44.46:212][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-17.44.47:081][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T17:44:47.081Z using C
+[2026.12.23-17.44.47:081][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-17.44.47:081][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-17.44.47:090][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.47:473][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-17.44.58:281][575]LogAutomationController: Received FindWorkersResponseMessage from C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.58:281][575]LogAutomationController: Requesting test list from C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.58:795][576]LogAutomationController: Received RequestTestsReplyCompleteMessage from C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.58:815][576]LogAutomationController: 22704 tests available on C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.59:031][576]LogAutomationController: Sending StopTests to C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.59:048][576]LogAutomationController: Sending StartTestSession to C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.59:049][576]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/RescueWalkLog-20261224/user-MultiplayerRescue-lag0-loss0-r4/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/RescueWalkLog-20261224/user-MultiplayerRescue-lag0-loss0-r4/Saved/Automation/Tmp/
+[2026.12.23-17.44.59:055][576]LogAutomationController: Sending RunTest MultiplayerRescue to C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.44.59:056][577]LogAutomationController: Display: Test Started. Name={MultiplayerRescue} Path={ProjectProject01.Editor.MultiplayerRescue}
+[2026.12.23-17.44.59:073][577]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-17.44.59:281][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.44.59:301][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.44.59:319][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18379) [Sync]
+[2026.12.23-17.44.59:416][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 02:44:59, [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:416][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:417][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 02:44:59, [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:417][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:417][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 02:44:59, [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:417][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:419][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:420][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:420][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-17.44.59:805][582]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.44.59:809][582]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.44.59:873][583]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.44.59:882][583]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.44.59:933][584]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.23-17.44.59:956][584]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.44.59:979][584]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.45.00:037][585]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.23-17.45.00:788][641]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:789][641]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:789][641]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:789][641]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:789][641]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_9 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:789][641]LogTemp: [Heartbeat] BPM=97.0 | DistanceFloor=97.0 | Encounter=97.0 | Active=5
+[2026.12.23-17.45.00:842][643]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.00:895][645]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.00:895][645]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:945][647]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:970][648]LogTemp: [Heartbeat] BPM=98.0 | DistanceFloor=98.0 | Encounter=98.0 | Active=5
+[2026.12.23-17.45.00:996][649]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:996][649]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.00:996][649]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:996][649]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.00:996][649]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:048][651]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:121][654]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:121][654]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.01:170][656]LogTemp: [Heartbeat] BPM=99.1 | DistanceFloor=99.1 | Encounter=99.1 | Active=5
+[2026.12.23-17.45.01:195][657]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:323][662]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.01:375][664]LogTemp: [Heartbeat] BPM=100.2 | DistanceFloor=100.2 | Encounter=100.2 | Active=5
+[2026.12.23-17.45.01:523][670]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:600][673]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.01:600][673]LogTemp: [Heartbeat] BPM=101.2 | DistanceFloor=101.2 | Encounter=101.2 | Active=5
+[2026.12.23-17.45.01:651][675]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:780][680]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.01:780][680]LogTemp: Warning: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_C_8 | Distance=1497cm | Candidate=75.2 | EncounterBPM=101.9
+[2026.12.23-17.45.01:837][682]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.23-17.45.01:837][682]LogTemp: [Heartbeat] BPM=102.3 | DistanceFloor=102.3 | Encounter=102.3 | Active=4
+[2026.12.23-17.45.02:028][690]LogTemp: Display: [Rescue] Detained Bot=0
+[2026.12.23-17.45.02:137][694]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.23-17.45.02:137][694]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.23-17.45.02:137][694]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.23-17.45.02:137][694]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_9 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.23-17.45.02:205][697]LogTemp: [Heartbeat] BPM=101.1 | DistanceFloor=0.0 | Encounter=101.1 | Active=0
+[2026.12.23-17.45.02:301][701]LogTemp: [Heartbeat] BPM=100.0 | DistanceFloor=0.0 | Encounter=100.0 | Active=0
+[2026.12.23-17.45.02:392][705]LogTemp: [Heartbeat] BPM=98.9 | DistanceFloor=0.0 | Encounter=98.9 | Active=0
+[2026.12.23-17.45.02:488][709]LogTemp: [Heartbeat] BPM=97.7 | DistanceFloor=0.0 | Encounter=97.7 | Active=0
+[2026.12.23-17.45.02:579][713]LogTemp: [Heartbeat] BPM=96.6 | DistanceFloor=0.0 | Encounter=96.6 | Active=0
+[2026.12.23-17.45.02:674][717]LogTemp: [Heartbeat] BPM=95.5 | DistanceFloor=0.0 | Encounter=95.5 | Active=0
+[2026.12.23-17.45.02:765][721]LogTemp: [Heartbeat] BPM=94.4 | DistanceFloor=0.0 | Encounter=94.4 | Active=0
+[2026.12.23-17.45.02:860][725]LogTemp: [Heartbeat] BPM=93.3 | DistanceFloor=0.0 | Encounter=93.3 | Active=0
+[2026.12.23-17.45.02:954][729]LogTemp: [Heartbeat] BPM=92.1 | DistanceFloor=0.0 | Encounter=92.1 | Active=0
+[2026.12.23-17.45.03:048][733]LogTemp: [Heartbeat] BPM=91.0 | DistanceFloor=0.0 | Encounter=91.0 | Active=0
+[2026.12.23-17.45.03:134][737]LogTemp: [Heartbeat] BPM=90.0 | DistanceFloor=0.0 | Encounter=90.0 | Active=0
+[2026.12.23-17.45.03:220][741]LogTemp: [Heartbeat] BPM=88.9 | DistanceFloor=0.0 | Encounter=88.9 | Active=0
+[2026.12.23-17.45.03:232][742]LogTemp: Display: [Rescue] Alarm Count=1
+[2026.12.23-17.45.03:313][745]LogTemp: [Heartbeat] BPM=87.8 | DistanceFloor=0.0 | Encounter=87.8 | Active=0
+[2026.12.23-17.45.03:397][749]LogTemp: [Heartbeat] BPM=86.8 | DistanceFloor=0.0 | Encounter=86.8 | Active=0
+[2026.12.23-17.45.03:486][753]LogTemp: [Heartbeat] BPM=85.8 | DistanceFloor=0.0 | Encounter=85.8 | Active=0
+[2026.12.23-17.45.03:571][757]LogTemp: [Heartbeat] BPM=84.7 | DistanceFloor=0.0 | Encounter=84.7 | Active=0
+[2026.12.23-17.45.03:655][761]LogTemp: [Heartbeat] BPM=83.7 | DistanceFloor=0.0 | Encounter=83.7 | Active=0
+[2026.12.23-17.45.03:741][765]LogTemp: [Heartbeat] BPM=82.7 | DistanceFloor=0.0 | Encounter=82.7 | Active=0
+[2026.12.23-17.45.03:843][770]LogTemp: [Heartbeat] BPM=81.5 | DistanceFloor=0.0 | Encounter=81.5 | Active=0
+[2026.12.23-17.45.03:927][774]LogTemp: [Heartbeat] BPM=80.4 | DistanceFloor=0.0 | Encounter=80.4 | Active=0
+[2026.12.23-17.45.04:031][779]LogTemp: [Heartbeat] BPM=79.2 | DistanceFloor=0.0 | Encounter=79.2 | Active=0
+[2026.12.23-17.45.04:137][784]LogTemp: [Heartbeat] BPM=77.9 | DistanceFloor=0.0 | Encounter=77.9 | Active=0
+[2026.12.23-17.45.04:223][788]LogTemp: [Heartbeat] BPM=76.9 | DistanceFloor=0.0 | Encounter=76.9 | Active=0
+[2026.12.23-17.45.04:310][792]LogTemp: [Heartbeat] BPM=75.9 | DistanceFloor=0.0 | Encounter=75.9 | Active=0
+[2026.12.23-17.45.04:398][796]LogTemp: [Heartbeat] BPM=74.8 | DistanceFloor=0.0 | Encounter=74.8 | Active=0
+[2026.12.23-17.45.04:487][800]LogTemp: [Heartbeat] BPM=73.7 | DistanceFloor=0.0 | Encounter=73.7 | Active=0
+[2026.12.23-17.45.04:576][804]LogTemp: [Heartbeat] BPM=72.7 | DistanceFloor=0.0 | Encounter=72.7 | Active=0
+[2026.12.23-17.45.04:672][809]LogTemp: [Heartbeat] BPM=71.5 | DistanceFloor=0.0 | Encounter=71.5 | Active=0
+[2026.12.23-17.45.04:772][814]LogTemp: [Heartbeat] BPM=70.3 | DistanceFloor=0.0 | Encounter=70.3 | Active=0
+[2026.12.23-17.45.04:878][819]LogTemp: [Heartbeat] BPM=69.0 | DistanceFloor=0.0 | Encounter=69.0 | Active=0
+[2026.12.23-17.45.04:980][824]LogTemp: [Heartbeat] BPM=67.8 | DistanceFloor=0.0 | Encounter=67.8 | Active=0
+[2026.12.23-17.45.05:078][829]LogTemp: [Heartbeat] BPM=66.6 | DistanceFloor=0.0 | Encounter=66.6 | Active=0
+[2026.12.23-17.45.05:135][832]LogTemp: Warning: [Heartbeat][EncounterArmed] Mannequin=BP_MannequinAICharacter_C_8 | Unconfirmed=3.00s
+[2026.12.23-17.45.05:180][834]LogTemp: [Heartbeat] BPM=65.4 | DistanceFloor=0.0 | Encounter=65.4 | Active=0
+[2026.12.23-17.45.05:281][839]LogTemp: [Heartbeat] BPM=64.2 | DistanceFloor=0.0 | Encounter=64.2 | Active=0
+[2026.12.23-17.45.05:385][844]LogTemp: [Heartbeat] BPM=63.0 | DistanceFloor=0.0 | Encounter=63.0 | Active=0
+[2026.12.23-17.45.05:491][849]LogTemp: [Heartbeat] BPM=61.7 | DistanceFloor=0.0 | Encounter=61.7 | Active=0
+[2026.12.23-17.45.05:579][853]LogTemp: [Heartbeat] BPM=60.6 | DistanceFloor=0.0 | Encounter=60.6 | Active=0
+[2026.12.23-17.45.05:668][857]LogTemp: [Heartbeat] BPM=59.5 | DistanceFloor=0.0 | Encounter=59.5 | Active=0
+[2026.12.23-17.45.05:725][860]LogTemp: Display: [Rescue] Expired Dist=187
+[2026.12.23-17.45.05:726][860]LogTemp: Display: [Rescue] Alarm Count=2
+[2026.12.23-17.45.05:756][861]LogTemp: [Heartbeat] BPM=58.5 | DistanceFloor=0.0 | Encounter=58.5 | Active=0
+[2026.12.23-17.45.05:851][865]LogTemp: [Heartbeat] BPM=57.4 | DistanceFloor=0.0 | Encounter=57.4 | Active=0
+[2026.12.23-17.45.05:939][869]LogTemp: [Heartbeat] BPM=56.3 | DistanceFloor=0.0 | Encounter=56.3 | Active=0
+[2026.12.23-17.45.06:028][873]LogTemp: [Heartbeat] BPM=55.2 | DistanceFloor=0.0 | Encounter=55.2 | Active=0
+[2026.12.23-17.45.06:116][877]LogTemp: [Heartbeat] BPM=54.2 | DistanceFloor=0.0 | Encounter=54.2 | Active=0
+[2026.12.23-17.45.06:203][881]LogTemp: [Heartbeat] BPM=53.1 | DistanceFloor=0.0 | Encounter=53.1 | Active=0
+[2026.12.23-17.45.06:294][885]LogTemp: [Heartbeat] BPM=52.1 | DistanceFloor=0.0 | Encounter=52.1 | Active=0
+[2026.12.23-17.45.06:380][889]LogTemp: [Heartbeat] BPM=51.0 | DistanceFloor=0.0 | Encounter=51.0 | Active=0
+[2026.12.23-17.45.06:469][893]LogTemp: [Heartbeat] BPM=50.0 | DistanceFloor=0.0 | Encounter=50.0 | Active=0
+[2026.12.23-17.45.06:560][897]LogTemp: [Heartbeat] BPM=48.9 | DistanceFloor=0.0 | Encounter=48.9 | Active=0
+[2026.12.23-17.45.06:671][901]LogTemp: [Heartbeat] BPM=47.6 | DistanceFloor=0.0 | Encounter=47.6 | Active=0
+[2026.12.23-17.45.06:758][905]LogTemp: [Heartbeat] BPM=46.5 | DistanceFloor=0.0 | Encounter=46.5 | Active=0
+[2026.12.23-17.45.06:851][909]LogTemp: [Heartbeat] BPM=45.4 | DistanceFloor=0.0 | Encounter=45.4 | Active=0
+[2026.12.23-17.45.06:935][913]LogTemp: [Heartbeat] BPM=44.3 | DistanceFloor=0.0 | Encounter=44.3 | Active=0
+[2026.12.23-17.45.07:021][917]LogTemp: [Heartbeat] BPM=43.3 | DistanceFloor=0.0 | Encounter=43.3 | Active=0
+[2026.12.23-17.45.07:112][921]LogTemp: [Heartbeat] BPM=42.2 | DistanceFloor=0.0 | Encounter=42.2 | Active=0
+[2026.12.23-17.45.07:207][926]LogTemp: [Heartbeat] BPM=41.1 | DistanceFloor=0.0 | Encounter=41.1 | Active=0
+[2026.12.23-17.45.07:315][931]LogTemp: [Heartbeat] BPM=39.8 | DistanceFloor=0.0 | Encounter=39.8 | Active=0
+[2026.12.23-17.45.07:420][936]LogTemp: [Heartbeat] BPM=38.5 | DistanceFloor=0.0 | Encounter=38.5 | Active=0
+[2026.12.23-17.45.07:505][940]LogTemp: [Heartbeat] BPM=37.5 | DistanceFloor=0.0 | Encounter=37.5 | Active=0
+[2026.12.23-17.45.07:588][944]LogTemp: [Heartbeat] BPM=36.5 | DistanceFloor=0.0 | Encounter=36.5 | Active=0
+[2026.12.23-17.45.07:685][949]LogTemp: [Heartbeat] BPM=35.3 | DistanceFloor=0.0 | Encounter=35.3 | Active=0
+[2026.12.23-17.45.07:770][953]LogTemp: [Heartbeat] BPM=34.3 | DistanceFloor=0.0 | Encounter=34.3 | Active=0
+[2026.12.23-17.45.07:874][958]LogTemp: [Heartbeat] BPM=33.1 | DistanceFloor=0.0 | Encounter=33.1 | Active=0
+[2026.12.23-17.45.07:960][962]LogTemp: [Heartbeat] BPM=32.0 | DistanceFloor=0.0 | Encounter=32.0 | Active=0
+[2026.12.23-17.45.08:045][966]LogTemp: [Heartbeat] BPM=31.0 | DistanceFloor=0.0 | Encounter=31.0 | Active=0
+[2026.12.23-17.45.08:132][970]LogTemp: [Heartbeat] BPM=30.0 | DistanceFloor=0.0 | Encounter=30.0 | Active=0
+[2026.12.23-17.45.08:220][974]LogTemp: [Heartbeat] BPM=28.9 | DistanceFloor=0.0 | Encounter=28.9 | Active=0
+[2026.12.23-17.45.08:307][978]LogTemp: [Heartbeat] BPM=27.9 | DistanceFloor=0.0 | Encounter=27.9 | Active=0
+[2026.12.23-17.45.08:395][982]LogTemp: [Heartbeat] BPM=26.8 | DistanceFloor=0.0 | Encounter=26.8 | Active=0
+[2026.12.23-17.45.08:501][987]LogTemp: [Heartbeat] BPM=25.6 | DistanceFloor=0.0 | Encounter=25.6 | Active=0
+[2026.12.23-17.45.08:594][991]LogTemp: [Heartbeat] BPM=24.4 | DistanceFloor=0.0 | Encounter=24.4 | Active=0
+[2026.12.23-17.45.08:680][995]LogTemp: [Heartbeat] BPM=23.4 | DistanceFloor=0.0 | Encounter=23.4 | Active=0
+[2026.12.23-17.45.08:766][999]LogTemp: [Heartbeat] BPM=22.4 | DistanceFloor=0.0 | Encounter=22.4 | Active=0
+[2026.12.23-17.45.08:859][  3]LogTemp: [Heartbeat] BPM=21.3 | DistanceFloor=0.0 | Encounter=21.3 | Active=0
+[2026.12.23-17.45.08:942][  7]LogTemp: [Heartbeat] BPM=20.3 | DistanceFloor=0.0 | Encounter=20.3 | Active=0
+[2026.12.23-17.45.09:033][ 11]LogTemp: [Heartbeat] BPM=19.2 | DistanceFloor=0.0 | Encounter=19.2 | Active=0
+[2026.12.23-17.45.09:119][ 15]LogTemp: [Heartbeat] BPM=18.1 | DistanceFloor=0.0 | Encounter=18.1 | Active=0
+[2026.12.23-17.45.09:227][ 20]LogTemp: [Heartbeat] BPM=16.9 | DistanceFloor=0.0 | Encounter=16.9 | Active=0
+[2026.12.23-17.45.09:313][ 24]LogTemp: [Heartbeat] BPM=15.8 | DistanceFloor=0.0 | Encounter=15.8 | Active=0
+[2026.12.23-17.45.09:402][ 28]LogTemp: [Heartbeat] BPM=14.8 | DistanceFloor=0.0 | Encounter=14.8 | Active=0
+[2026.12.23-17.45.09:496][ 32]LogTemp: [Heartbeat] BPM=13.6 | DistanceFloor=0.0 | Encounter=13.6 | Active=0
+[2026.12.23-17.45.09:584][ 36]LogTemp: [Heartbeat] BPM=12.6 | DistanceFloor=0.0 | Encounter=12.6 | Active=0
+[2026.12.23-17.45.09:676][ 40]LogTemp: [Heartbeat] BPM=11.5 | DistanceFloor=0.0 | Encounter=11.5 | Active=0
+[2026.12.23-17.45.09:765][ 44]LogTemp: [Heartbeat] BPM=10.4 | DistanceFloor=0.0 | Encounter=10.4 | Active=0
+[2026.12.23-17.45.09:865][ 48]LogTemp: [Heartbeat] BPM=9.2 | DistanceFloor=0.0 | Encounter=9.2 | Active=0
+[2026.12.23-17.45.09:961][ 52]LogTemp: [Heartbeat] BPM=8.1 | DistanceFloor=0.0 | Encounter=8.1 | Active=0
+[2026.12.23-17.45.10:057][ 56]LogTemp: [Heartbeat] BPM=6.9 | DistanceFloor=0.0 | Encounter=6.9 | Active=0
+[2026.12.23-17.45.10:151][ 60]LogTemp: [Heartbeat] BPM=5.8 | DistanceFloor=0.0 | Encounter=5.8 | Active=0
+[2026.12.23-17.45.10:242][ 64]LogTemp: [Heartbeat] BPM=4.7 | DistanceFloor=0.0 | Encounter=4.7 | Active=0
+[2026.12.23-17.45.10:341][ 68]LogTemp: [Heartbeat] BPM=3.5 | DistanceFloor=0.0 | Encounter=3.5 | Active=0
+[2026.12.23-17.45.10:433][ 72]LogTemp: [Heartbeat] BPM=2.4 | DistanceFloor=0.0 | Encounter=2.4 | Active=0
+[2026.12.23-17.45.10:533][ 76]LogTemp: [Heartbeat] BPM=1.2 | DistanceFloor=0.0 | Encounter=1.2 | Active=0
+[2026.12.23-17.45.10:627][ 80]LogTemp: [Heartbeat] BPM=0.1 | DistanceFloor=0.0 | Encounter=0.1 | Active=0
+[2026.12.23-17.45.10:650][ 81]LogTemp: [Heartbeat] STOP | Base and encounter BPM reached zero
+[2026.12.23-17.45.11:988][135]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-17.45.12:036][137]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_1 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-17.45.12:620][160]LogTemp: [HeartbeatVFX] Material=/Game/MyProject/VFX/M_HeartbeatScreenVFX.M_HeartbeatScreenVFX -> Owner=BP_PlayerCharacter_C_0 Camera=Camera Active=1 PostProcessWeight=1.000
+[2026.12.23-17.45.22:361][586]LogTemp: Display: [Rescue] Freed
+[2026.12.23-17.45.24:040][653]LogTemp: Warning: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_C_7 | Distance=127cm | Candidate=157.4 | EncounterBPM=157.4
+[2026.12.23-17.45.24:041][653]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.23-17.45.24:041][653]LogTemp: [Heartbeat] BPM=157.0 | DistanceFloor=118.5 | Encounter=157.0 | Active=1
+[2026.12.23-17.45.24:140][657]LogTemp: [Heartbeat] BPM=155.8 | DistanceFloor=117.8 | Encounter=155.8 | Active=1
+[2026.12.23-17.45.24:242][661]LogTemp: [Heartbeat] BPM=154.6 | DistanceFloor=117.0 | Encounter=154.6 | Active=1
+[2026.12.23-17.45.24:346][665]LogTemp: [Heartbeat] BPM=153.4 | DistanceFloor=116.2 | Encounter=153.4 | Active=1
+[2026.12.23-17.45.24:421][668]LogTemp: Warning: [Heartbeat] THUMP | BPM=155.4 | Interval=0.386s
+[2026.12.23-17.45.24:446][669]LogTemp: [Heartbeat] BPM=152.2 | DistanceFloor=115.5 | Encounter=152.2 | Active=1
+[2026.12.23-17.45.24:545][673]LogTemp: [Heartbeat] BPM=151.0 | DistanceFloor=114.7 | Encounter=151.0 | Active=1
+[2026.12.23-17.45.24:651][677]LogTemp: [Heartbeat] BPM=149.7 | DistanceFloor=113.9 | Encounter=149.7 | Active=1
+[2026.12.23-17.45.24:752][681]LogTemp: [Heartbeat] BPM=148.5 | DistanceFloor=113.3 | Encounter=148.5 | Active=1
+[2026.12.23-17.45.24:800][683]LogTemp: Warning: [Heartbeat] THUMP | BPM=152.0 | Interval=0.395s
+[2026.12.23-17.45.24:852][685]LogTemp: [Heartbeat] BPM=147.3 | DistanceFloor=112.9 | Encounter=147.3 | Active=1
+[2026.12.23-17.45.24:951][689]LogTemp: [Heartbeat] BPM=146.1 | DistanceFloor=112.7 | Encounter=146.1 | Active=1
+[2026.12.23-17.45.25:045][693]LogTemp: [Heartbeat] BPM=145.0 | DistanceFloor=112.5 | Encounter=145.0 | Active=1
+[2026.12.23-17.45.25:138][697]LogTemp: [Heartbeat] BPM=143.8 | DistanceFloor=112.1 | Encounter=143.8 | Active=1
+[2026.12.23-17.45.25:205][700]LogTemp: Warning: [Heartbeat] THUMP | BPM=147.6 | Interval=0.406s
+[2026.12.23-17.45.25:230][701]LogTemp: [Heartbeat] BPM=142.7 | DistanceFloor=111.6 | Encounter=142.7 | Active=1
+[2026.12.23-17.45.25:325][705]LogTemp: [Heartbeat] BPM=141.6 | DistanceFloor=111.6 | Encounter=141.6 | Active=1
+[2026.12.23-17.45.25:413][709]LogTemp: [Heartbeat] BPM=140.5 | DistanceFloor=111.6 | Encounter=140.5 | Active=1
+[2026.12.23-17.45.25:501][713]LogTemp: [Heartbeat] BPM=139.5 | DistanceFloor=111.6 | Encounter=139.5 | Active=1
+[2026.12.23-17.45.25:588][717]LogTemp: [Heartbeat] BPM=138.4 | DistanceFloor=111.6 | Encounter=138.4 | Active=1
+[2026.12.23-17.45.25:632][719]LogTemp: Warning: [Heartbeat] THUMP | BPM=142.7 | Interval=0.420s
+[2026.12.23-17.45.25:675][721]LogTemp: [Heartbeat] BPM=137.4 | DistanceFloor=111.6 | Encounter=137.4 | Active=1
+[2026.12.23-17.45.25:762][725]LogTemp: [Heartbeat] BPM=136.3 | DistanceFloor=111.6 | Encounter=136.3 | Active=1
+[2026.12.23-17.45.25:846][729]LogTemp: [Heartbeat] BPM=135.3 | DistanceFloor=111.6 | Encounter=135.3 | Active=1
+[2026.12.23-17.45.25:933][733]LogTemp: [Heartbeat] BPM=134.3 | DistanceFloor=111.6 | Encounter=134.3 | Active=1
+[2026.12.23-17.45.26:019][737]LogTemp: [Heartbeat] BPM=133.2 | DistanceFloor=111.6 | Encounter=133.2 | Active=1
+[2026.12.23-17.45.26:060][739]LogTemp: Warning: [Heartbeat] THUMP | BPM=137.7 | Interval=0.436s
+[2026.12.23-17.45.26:124][742]LogTemp: [Heartbeat] BPM=132.0 | DistanceFloor=111.6 | Encounter=132.0 | Active=1
+[2026.12.23-17.45.26:208][746]LogTemp: [Heartbeat] BPM=131.0 | DistanceFloor=111.6 | Encounter=131.0 | Active=1
+[2026.12.23-17.45.26:295][750]LogTemp: [Heartbeat] BPM=129.9 | DistanceFloor=111.6 | Encounter=129.9 | Active=1
+[2026.12.23-17.45.26:398][755]LogTemp: [Heartbeat] BPM=128.7 | DistanceFloor=111.6 | Encounter=128.7 | Active=1
+[2026.12.23-17.45.26:502][760]LogTemp: [Heartbeat] BPM=127.5 | DistanceFloor=111.6 | Encounter=127.5 | Active=1
+[2026.12.23-17.45.26:524][761]LogTemp: Warning: [Heartbeat] THUMP | BPM=132.1 | Interval=0.454s
+[2026.12.23-17.45.26:590][764]LogTemp: [Heartbeat] BPM=126.4 | DistanceFloor=111.6 | Encounter=126.4 | Active=1
+[2026.12.23-17.45.26:680][768]LogTemp: [Heartbeat] BPM=125.3 | DistanceFloor=111.6 | Encounter=125.3 | Active=1
+[2026.12.23-17.45.26:766][772]LogTemp: [Heartbeat] BPM=124.3 | DistanceFloor=111.6 | Encounter=124.3 | Active=1
+[2026.12.23-17.45.26:853][776]LogTemp: [Heartbeat] BPM=123.3 | DistanceFloor=111.6 | Encounter=123.3 | Active=1
+[2026.12.23-17.45.26:940][780]LogTemp: [Heartbeat] BPM=122.2 | DistanceFloor=111.6 | Encounter=122.2 | Active=1
+[2026.12.23-17.45.26:982][782]LogTemp: Warning: [Heartbeat] THUMP | BPM=126.6 | Interval=0.474s
+[2026.12.23-17.45.27:025][784]LogTemp: [Heartbeat] BPM=121.2 | DistanceFloor=111.6 | Encounter=121.2 | Active=1
+[2026.12.23-17.45.27:123][789]LogTemp: [Heartbeat] BPM=120.0 | DistanceFloor=111.6 | Encounter=120.0 | Active=1
+[2026.12.23-17.45.27:221][794]LogTemp: [Heartbeat] BPM=118.8 | DistanceFloor=111.6 | Encounter=118.8 | Active=1
+[2026.12.23-17.45.27:318][799]LogTemp: [Heartbeat] BPM=117.6 | DistanceFloor=111.6 | Encounter=117.6 | Active=1
+[2026.12.23-17.45.27:417][804]LogTemp: [Heartbeat] BPM=116.5 | DistanceFloor=111.6 | Encounter=116.5 | Active=1
+[2026.12.23-17.45.27:486][807]LogTemp: Warning: [Heartbeat] THUMP | BPM=120.6 | Interval=0.497s
+[2026.12.23-17.45.27:509][808]LogTemp: [Heartbeat] BPM=115.4 | DistanceFloor=111.6 | Encounter=115.4 | Active=1
+[2026.12.23-17.45.27:606][812]LogTemp: [Heartbeat] BPM=114.2 | DistanceFloor=111.6 | Encounter=114.2 | Active=1
+[2026.12.23-17.45.27:694][816]LogTemp: [Heartbeat] BPM=113.1 | DistanceFloor=111.6 | Encounter=113.1 | Active=1
+[2026.12.23-17.45.27:798][821]LogTemp: [Heartbeat] BPM=111.9 | DistanceFloor=111.6 | Encounter=111.9 | Active=1
+[2026.12.23-17.45.28:006][831]LogTemp: Warning: [Heartbeat] THUMP | BPM=114.8 | Interval=0.523s
+[2026.12.23-17.45.28:543][858]LogTemp: Warning: [Heartbeat] THUMP | BPM=112.5 | Interval=0.533s
+[2026.12.23-17.45.29:075][884]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.9 | Interval=0.536s
+[2026.12.23-17.45.29:611][910]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.7 | Interval=0.537s
+[2026.12.23-17.45.30:149][936]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.537s
+[2026.12.23-17.45.30:694][963]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.31:228][988]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.31:770][ 14]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.32:307][ 40]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.32:839][ 64]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.33:375][ 89]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.33:919][114]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.34:456][140]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.34:991][166]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.35:541][193]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.36:066][220]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.36:597][247]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.37:144][275]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.37:671][302]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.38:223][331]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.38:751][360]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.39:286][389]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.39:831][419]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.40:359][448]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.40:906][474]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.41:447][503]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.41:977][530]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.42:511][559]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.43:055][588]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.43:584][617]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.44:122][646]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.44:667][677]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.45:198][707]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.45:749][738]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.46:279][768]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.46:820][799]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.47:360][828]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.47:896][856]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.48:424][887]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.48:969][918]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.49:511][948]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.50:040][977]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.50:576][  7]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.51:120][ 38]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.51:649][ 69]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.52:191][102]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.52:727][137]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.53:266][171]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.53:798][205]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.54:335][239]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.54:874][273]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.55:423][307]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.55:952][340]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.56:491][374]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.57:038][407]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.57:567][446]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.58:101][480]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.58:636][513]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.59:187][545]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.45.59:719][579]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.00:261][617]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.00:793][650]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.01:323][687]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.01:878][720]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.02:414][742]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.02:937][765]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.03:495][793]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.04:013][819]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.04:552][853]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.05:089][891]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.05:626][927]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.06:162][960]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.06:705][998]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.07:244][ 32]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.07:791][ 61]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.08:319][ 90]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.08:860][125]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.09:396][154]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.09:938][184]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.10:468][219]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.10:999][248]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.11:551][282]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.12:078][316]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.12:622][348]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.13:162][381]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.13:696][416]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.14:228][448]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.14:765][478]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.15:303][509]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.15:841][544]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.16:380][574]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.16:916][612]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.17:450][644]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.17:991][676]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.18:537][712]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.19:081][745]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s
+[2026.12.23-17.46.19:497][759]LogNet: World NetDriver shutdown IpNetDriver_3 [GameNetDriver]
+[2026.12.23-17.46.19:497][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:497][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489
+[2026.12.23-17.46.19:502][759]LogNet: World NetDriver shutdown IpNetDriver_2 [GameNetDriver]
+[2026.12.23-17.46.19:502][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:502][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0
+[2026.12.23-17.46.19:508][759]LogNet: World NetDriver shutdown IpNetDriver_1 [GameNetDriver]
+[2026.12.23-17.46.19:508][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:508][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18379, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC
+[2026.12.23-17.46.19:515][759]LogNet: World NetDriver shutdown IpNetDriver_0 [GameNetDriver]
+[2026.12.23-17.46.19:515][759]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489
+[2026.12.23-17.46.19:515][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:515][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489
+[2026.12.23-17.46.19:515][759]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:63585 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:63585, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-AC9923B14DAFE3318AB39699C8B50489
+[2026.12.23-17.46.19:516][759]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0
+[2026.12.23-17.46.19:516][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:516][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0
+[2026.12.23-17.46.19:516][759]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:63584 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:63584, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-42774A234D0FF017D59E2B80DE0339E0
+[2026.12.23-17.46.19:517][759]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC
+[2026.12.23-17.46.19:517][759]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC, Channels: 23, Time: 2026.12.23-17.46.19
+[2026.12.23-17.46.19:517][759]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC
+[2026.12.23-17.46.19:517][759]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:63583 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:63583, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-AE59E2834C4ED71F65299CAF677FB1BC
+[2026.12.23-17.46.19:676][759]LogAutomationController: Error: Test Completed. Result={Fail} Name={MultiplayerRescue} Path={ProjectProject01.Editor.MultiplayerRescue}
+[2026.12.23-17.46.19:676][759]LogAutomationController: BeginEvents: ProjectProject01.Editor.MultiplayerRescue
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogStreaming: FlushAsyncLoading(372): 1 QueuedPackages, 0 AsyncPackages [log] 
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogCsvProfiler: Metadata set : iris="0" [log] 
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.23-17.46.19:676][759]LogAutomationController: LogCsvProfiler: Metadata set : systemresolution.resx="640" [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogCsvProfiler: Metadata set : systemresolution.resy="480" [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: Warning: LogTemp: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_C_8 | Distance=1497cm | Candidate=75.2 | EncounterBPM=101.9 [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogTemp: [Rescue] Detained Bot=0 [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogTemp: [Rescue] Alarm Count=1 [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogSlate: Font face '../../Content/Slate/Fonts/Roboto-Bold.ttf' subface index 0 successfully added to font face map in Game thread. [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogSlate: Font face '../../Content/Slate/Fonts/Roboto-Regular.ttf' subface index 0 successfully added to font face map in Game thread. [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogSlate: Font face 'F:\Perforce\Releases\4.24\Engine\Content\Slate\Fonts\DroidSansFallback.ttf' subface index 0 successfully added to font face map in Game thread. [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: Warning: LogTemp: [Heartbeat][EncounterArmed] Mannequin=BP_MannequinAICharacter_C_8 | Unconfirmed=3.00s [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogTemp: [Rescue] Expired Dist=187 [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogTemp: [Rescue] Alarm Count=2 [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogStreaming: FlushAsyncLoading(374): 1 QueuedPackages, 0 AsyncPackages [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: LogTemp: [Rescue] Freed [log] 
+[2026.12.23-17.46.19:677][759]LogAutomationController: [RescueWalk] Reached Waypoint=0 WalkS=0.3 WaypointS=0.3 Server=V(X=3840.00, Y=555.82, Z=-349.85) Client=V(X=3840.00, Y=569.70, Z=-349.85) ServerSpeed=495 ClientSpeed=547 ServerMode=1 Near=-
+[2026.12.23-17.46.19:677][759]LogAutomationController: [RescueWalk] Reached Waypoint=1 WalkS=0.9 WaypointS=0.6 Server=V(X=3546.04, Y=588.27, Z=-349.85) Client=V(X=3531.84, Y=587.06, Z=-349.85) ServerSpeed=600 ClientSpeed=600 ServerMode=1 Near=BP_PlayerCharacter_C_1@156
+[2026.12.23-17.46.19:677][759]LogAutomationController: [RescueWalk] Reached Waypoint=2 WalkS=1.4 WaypointS=0.5 Server=V(X=3289.21, Y=573.91, Z=-349.85) Client=V(X=3272.99, Y=575.47, Z=-349.85) ServerSpeed=578 ClientSpeed=600 ServerMode=1 Near=BP_MannequinAICharacter_C_2@70 BP_PlayerCharacter_C_1@160
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_C_7 | Distance=127cm | Candidate=157.4 | EncounterBPM=157.4 [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=155.4 | Interval=0.386s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: [RescueWalk] Reached Waypoint=3 WalkS=2.3 WaypointS=0.9 Server=V(X=2754.56, Y=551.70, Z=-159.46) Client=V(X=2740.15, Y=550.88, Z=-154.03) ServerSpeed=600 ClientSpeed=600 ServerMode=1 Near=-
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=152.0 | Interval=0.395s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=147.6 | Interval=0.406s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=142.7 | Interval=0.420s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=137.7 | Interval=0.436s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=132.1 | Interval=0.454s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=126.6 | Interval=0.474s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=5.0 WaypointS=2.7 Server=V(X=2593.54, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.08, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_6@69
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=120.6 | Interval=0.497s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=114.8 | Interval=0.523s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=112.5 | Interval=0.533s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.9 | Interval=0.536s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.7 | Interval=0.537s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.537s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=10.0 WaypointS=7.7 Server=V(X=2593.54, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.08, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_6@69
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=15.0 WaypointS=12.7 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@115 BP_MannequinAICharacter_C_6@69
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:678][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=20.1 WaypointS=17.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@115 BP_MannequinAICharacter_C_6@69
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=25.1 WaypointS=22.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@115 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_8@141
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=30.1 WaypointS=27.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@147 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@90 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@96
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=35.1 WaypointS=32.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@147 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@90 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@161 BP_MannequinAICharacter_C_8@140 BP_MannequinAICharacter_C_9@96
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:679][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=40.1 WaypointS=37.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@139 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@71 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@130 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@105
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=45.1 WaypointS=42.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@131 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=50.1 WaypointS=47.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@132 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=55.1 WaypointS=52.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@132 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: [RescueWalk] Timeout Waypoint=4 WalkS=56.9 WaypointS=54.6 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@130 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:681][759]LogAutomationController: Error: Three-client rescue timed out at step 8 [C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Source\ProjectProject01Editor\Private\ProjectMultiplayerRescuePIETest.cpp(73)]
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73327 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73377 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73393 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: EndEvents: ProjectProject01.Editor.MultiplayerRescue
+[2026.12.23-17.46.19:681][759]LogAutomationController: Sending StopTestSession to C7A1514740F057B6D2097EA1309502E7
+# last 30 lines
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=50.1 WaypointS=47.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@132 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:680][759]LogAutomationController: [RescueWalk] Progress Waypoint=4 WalkS=55.1 WaypointS=52.8 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@132 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=111.6 | Interval=0.538s [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: [RescueWalk] Timeout Waypoint=4 WalkS=56.9 WaypointS=54.6 Server=V(X=2593.53, Y=588.09, Z=-98.98) Client=V(X=2593.52, Y=588.07, Z=-98.96) ServerSpeed=0 ClientSpeed=0 ServerMode=1 Near=BP_MannequinAICharacter_C_0@72 BP_MannequinAICharacter_C_1@130 BP_MannequinAICharacter_C_4@125 BP_MannequinAICharacter_C_5@70 BP_MannequinAICharacter_C_6@69 BP_MannequinAICharacter_C_7@110 BP_MannequinAICharacter_C_8@144 BP_MannequinAICharacter_C_9@136
+[2026.12.23-17.46.19:681][759]LogAutomationController: Error: Three-client rescue timed out at step 8 [C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Source\ProjectProject01Editor\Private\ProjectMultiplayerRescuePIETest.cpp(73)]
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73327 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73377 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73393 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.23-17.46.19:681][759]LogAutomationController: EndEvents: ProjectProject01.Editor.MultiplayerRescue
+[2026.12.23-17.46.19:681][759]LogAutomationController: Sending StopTestSession to C7A1514740F057B6D2097EA1309502E7
+[2026.12.23-17.46.19:682][759]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-17.46.19:682][760]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-17.46.19:683][760]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-17.46.19:683][760]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-17.46.19:683][760]LogCore: Engine exit requested (reason: Win RequestExit)
+
