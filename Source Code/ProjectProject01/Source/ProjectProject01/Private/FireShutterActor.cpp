@@ -292,8 +292,10 @@ bool AFireShutterActor::IsNetRelevantFor(const AActor* RealViewer,const AActor* 
     // The mannequin player's camera can sit far from the body it plays through (12-23 ShutterReplication diagnostics: view point
     // 161-173 m from shutters whose viewed body was 137-150 m away), so those shutters kept their map default look on its screen.
     // Also send shutters within the normal cull distance of the viewed body. Survivor and single-player relevancy is unchanged.
+    // 12-24: the viewer is anyone the server lets play through a mannequin body (the mannequin player, or an infected survivor).
+    // The first version also required the "Mannequin" login role, which PIE matches do not set, so it never applied there.
     const auto* Viewer=Cast<AMultiplayTestPlayerController>(RealViewer);
-    if(!Viewer||Viewer->GetWorld()!=GetWorld()||!Viewer->GetAuthenticatedRole().Equals(TEXT("Mannequin"),ESearchCase::IgnoreCase))return false;
+    if(!Viewer||Viewer->GetWorld()!=GetWorld())return false;
     const AActor* Body=Viewer->GetViewedMannequin();
     return Body&&FVector::DistSquared(Body->GetActorLocation(),GetActorLocation())<=GetNetCullDistanceSquared();
 }
