@@ -150,6 +150,11 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 
 	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
 
+	// 12-24 후보 2(-MannequinCrowdCountAssigned, 측정용으로만 켠다). 군집 원인 진단(2026-12-24_군집_원인_진단.md)에서
+	// 무리 시간의 다수가 이 판정에 잡히지 않았다. 분산 지시를 받은 마네킹을 세지 않으므로, 한 마리가 지시를 받으면
+	// 남은 둘은 2마리로 세어져 흩어지지 않는다. 후보는 지시 중인 이웃도 무리 수에 넣는다(지시를 새로 주는 대상은 그대로).
+	static const bool bCountAssignedNeighbours = FParse::Param(FCommandLine::Get(), TEXT("MannequinCrowdCountAssigned"));
+
 	// 현재 마네킹을 포함하여 군집 수를 계산한다.
 	int32 NearbyRoamingMannequinCount = 1;
 
@@ -169,7 +174,8 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 
 		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
 		const bool bHasReservation = Assignment.IsActive(CurrentTime);
-		if (!bCountReservedNeighbours && bHasReservation)
+		// 12-24 stack: #150 (-MannequinCrowdCountAssigned) also counts neighbours under a dispersal order.
+		if (!bCountReservedNeighbours && !bCountAssignedNeighbours && bHasReservation)
 		{
 			continue;
 		}
