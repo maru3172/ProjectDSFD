@@ -1,4 +1,35 @@
-[2026.12.20-10.02.22:403][183]LogAutomationCommandLine: Display: Found 15 automation tests based on 'ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run02+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run04+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run06+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run08+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run10+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run12+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run14+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run16+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run18+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run20+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run22+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run24+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run26+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run28+ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run30'
+# first 30 lines
+﻿Log file open, 12/20/26 19:01:43
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=22360)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 34524
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (266 of 266)
 [2026.12.20-10.02.22:452][184]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run02
 [2026.12.20-10.02.24:945][185]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
 [2026.12.20-10.03.22:574][413]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run02 Level=1 SurvivorLevel=3 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=230 Floor=0 Helper=Caught@0 Lead=Caught@0
@@ -265,3 +296,34 @@
 [2026.12.20-10.56.05:948][249]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
 [2026.12.20-10.56.05:974][250]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
 [2026.12.20-10.56.05:975][250]LogAutomationController: LogTemp: [BotSim] Run=Ladder.P1S3.Run30 Level=1 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=1 MatchSeconds=1800 Floor=2 Lead=Other@0 Helper=Caught@0 [log] 
+# last 30 lines
+[2026.12.20-10.56.05:974][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_110 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:974][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_137 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:974][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_138 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_139 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_140 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_141 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_142 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_151 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_152 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_153 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_179 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_180 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_181 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.507330 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_0', movement 'Walking' [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.507330 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_2', movement 'Walking' [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: LogTemp: [BotScript] Match=8F7A606C49A4806ABB09888A2DBDB8E6 Mannequin=Shadow Survivors=Split Bots=S3,M1,S3 Floor=2 Escaped=0 Caught=1 Seconds=1800 [log] 
+[2026.12.20-10.56.05:975][250]LogAutomationController: LogTemp: [BotSim] Run=Ladder.P1S3.Run30 Level=1 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=1 MatchSeconds=1800 Floor=2 Lead=Other@0 Helper=Caught@0 [log] 
+
