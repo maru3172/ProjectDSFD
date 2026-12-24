@@ -1216,6 +1216,43 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     const float PanicDrift=50.f*Panic*FMath::Sin(static_cast<float>(Now)*.7f+Quirks.Phase);
     auto SafeHeading=[&](const FVector& Wanted){return (B.Disciplined?U(ClearHeading(V(Here),V(Wanted),Views.GetData(),Views.Num(),1500.f+300.f*Level.Skill)):Wanted.GetSafeNormal2D()).RotateAngleAxis(PanicDrift,FVector::UpVector);};
     auto ThreatOf=[&](const AActor* Actor)->const FProjectMatchBotBrain::FSeenThreat*{return Actor?B.Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==Actor;}):nullptr;};
+    // 12-25 P1 contact diagnostics (measurement only, -BotNearDiag; draws no random numbers and changes nothing). Answers why
+    // survivor bots touch the frozen body they are watching: how much of the time this bot is disciplined (the base rate), and
+    // each time it comes within 2.5 m of a frozen body it knows, its state and the free width on both sides of that body.
+    static const bool bNearDiag=FParse::Param(FCommandLine::Get(),TEXT("BotNearDiag"));
+    if(bNearDiag)
+    {
+        static TMap<uint32,FVector2D> DiscTime;static TMap<uint32,double> DiscLogAt;static TMap<uint64,double> NearLast;
+        const uint32 SelfId=Pawn->GetUniqueID();
+        FVector2D& Acc=DiscTime.FindOrAdd(SelfId);Acc.Y+=Delta;if(B.Disciplined)Acc.X+=Delta;
+        double& LogAt=DiscLogAt.FindOrAdd(SelfId);
+        if(FMath::Abs(Now-LogAt)>=30.)
+        {
+            LogAt=Now;
+            UE_LOG(LogTemp,Display,TEXT("[BotNearDiag] Disc Survivor=%s Team=%d Level=%d DiscSec=%.1f TotalSec=%.1f"),*Spec.BotId.Left(8),
+                static_cast<int32>(Level.Team),Level.Level,Acc.X,Acc.Y);
+        }
+        for(const auto& Threat:B.Threats)
+        {
+            const auto* Body=Cast<AMannequinAICharacter>(Threat.Actor.Get());
+            if(!Body||!Body->IsFrozenBySurvivorVision())continue;
+            const FVector BodyAt=Body->GetActorLocation();const float Dist=FVector::Dist2D(Here,BodyAt);
+            if(Dist>250.f)continue;
+            double& Last=NearLast.FindOrAdd((static_cast<uint64>(SelfId)<<32)|Body->GetUniqueID());
+            if(FMath::Abs(Now-Last)<5.)continue;
+            Last=Now;
+            // Free width beside the body across the way the survivor moves (across the line to the body when standing), to the
+            // NavMesh edge, 3 m at most.
+            FVector Along=Pawn->GetVelocity().GetSafeNormal2D();if(Along.IsNearlyZero())Along=(BodyAt-Here).GetSafeNormal2D();
+            const FVector Side=FVector::CrossProduct(FVector::UpVector,Along).GetSafeNormal2D();
+            auto Clear=[&](const FVector& Dir){FVector Hit;return UNavigationSystemV1::NavigationRaycast(World,BodyAt,BodyAt+Dir*300.f,Hit)?FVector::Dist2D(BodyAt,Hit)/100.f:3.f;};
+            UE_LOG(LogTemp,Display,TEXT("[BotNearDiag] Near Survivor=%s Team=%d Level=%d Now=%.1f Match=%.0f Dist=%.2f Disciplined=%d Danger=%d Progress=%d Tactic=%d Tracked=%d Parked=%d Toward=%.2f Speed=%.0f LeftClear=%.2f RightClear=%.2f GoalDist=%.1f"),
+                *Spec.BotId.Left(8),static_cast<int32>(Level.Team),Level.Level,Now,GM->GetElapsedMatchSeconds(),Dist/100.f,B.Disciplined?1:0,Danger?1:0,Progress?1:0,
+                static_cast<int32>(Tactic),B.Target.Get()==Body?1:0,Body->GetMultiplayCommand()==EMultiplayMannequinCommand::HoldPosition?1:0,
+                FVector::DotProduct(Pawn->GetVelocity().GetSafeNormal2D(),(BodyAt-Here).GetSafeNormal2D()),Pawn->GetVelocity().Size2D(),
+                Clear(Side),Clear(-Side),FVector::Dist2D(Here,ObjectiveAt)/100.f);
+        }
+    }
 
     // Self-tuned main distance of a play; starts this run's trial variant if it has not begun yet.
     auto Reach=[&](Play Kind){Mine.Tuning.Begin(Kind,Level,FMath::FRand(),FMath::FRand());return Mine.Tuning.ReachScale(Kind);};
