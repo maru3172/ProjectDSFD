@@ -472,6 +472,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 	};
 
 	TArray<FVector> Points;
+	Points.Reserve(7 + UE_ARRAY_COUNT(BoneNames));
 	Points.Add(CapsuleCenter);
 	Points.Add(CapsuleCenter - Up);
 	Points.Add(CapsuleCenter + Up);
@@ -490,30 +491,55 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 
 	bool bInScreen = false;
 
-	FCollisionQueryParams BodyQueryParams;
-	{
-		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightBodyIgnoreList);
+	// 몸체 검사 전에 만들던 제외 목록을 람다로 교체
+	FCollisionQueryParams SightQueryParams;
+	bool bSightQueryReady = false;
 
-		BodyQueryParams.AddIgnoredActor(&Player);
+	auto PrepareSightQuery = [&]()
+	{
+		if (bSightQueryReady)
+		{
+			return;
+		}
+
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightIgnoreList);
+
+		SightQueryParams.AddIgnoredActor(&Player);
+
 		for (AActor* OtherMannequin : AllMannequins)
 		{
 			if (OtherMannequin != &CurrentMannequin)
 			{
-				BodyQueryParams.AddIgnoredActor(OtherMannequin);
+				SightQueryParams.AddIgnoredActor(OtherMannequin);
 			}
 		}
-	}
 
+		bSightQueryReady = true;
+	};
+
+	// PrepareSightQuery() 가 continue 뒤에 있어야 시야 밖의 개체에서 비용을 줄일 수 있다.
+	// 몸체 검사는 현재 마네킹을 직접 맞혀야 성공한다.
+	// 이 시점에 SightQueryParams.AddIgnoredActor(&CurrentMannequin) 을 넣으면 몸체 판정이 깨진다.
 	for (const FVector& Point : Points)
 	{
 		const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
+
 		if (CameraToPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToPoint) < ViewConeMinimumDot)
 		{
 			continue;
 		}
 
+		PrepareSightQuery();
+
 		FHitResult HitResult;
-		const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, CameraLocation, Point, ECC_GameTraceChannel1, BodyQueryParams);
+		const bool bHit = GetWorld()->LineTraceSingleByChannel(
+			HitResult,
+			CameraLocation,
+			Point,
+			ECC_GameTraceChannel1,
+			SightQueryParams
+		);
+
 		if (bHit && HitResult.GetActor() == &CurrentMannequin)
 		{
 			bInScreen = true;
@@ -524,6 +550,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 	if (!bInScreen)
 	{
 		TArray<FVector> GuardPoints;
+		GuardPoints.Reserve(26 + 4 * UE_ARRAY_COUNT(BoneNames));
 		const FVector GuardDirections[] =
 		{
 			Right, -Right, Forward, -Forward,
@@ -558,30 +585,36 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 			}
 		}
 
-		FCollisionQueryParams GuardQueryParams;
-		{
-			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightGuardIgnoreList);
-			GuardQueryParams.AddIgnoredActor(&Player);
-			GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
-			for (AActor* OtherMannequin : AllMannequins)
-			{
-				if (OtherMannequin != &CurrentMannequin)
-				{
-					GuardQueryParams.AddIgnoredActor(OtherMannequin);
-				}
-			}
-		}
+		bool bGuardQueryReady = false;
 
+		// 외곽 검사는 카메라에서 외곽 지점까지 장애물이 없으면 성공한다.
+		// 몸체 검사와 달리 자신도 무시해야 한다.
+		// 또 몸체 판정점은 전부 시야 밖이고 손 주변 외곽만 화면에 걸칠 수 있으므로, 외곽에서도 PrepareSightQuery() 를 호출한다.
 		for (const FVector& GuardPoint : GuardPoints)
 		{
 			const FVector CameraToGuardPoint = (GuardPoint - CameraLocation).GetSafeNormal();
+
 			if (CameraToGuardPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToGuardPoint) < ViewConeMinimumDot)
 			{
 				continue;
 			}
 
+			if (!bGuardQueryReady)
+			{
+				PrepareSightQuery();
+				SightQueryParams.AddIgnoredActor(&CurrentMannequin);
+				bGuardQueryReady = true;
+			}
+
 			FHitResult GuardHit;
-			const bool bGuardBlocked = GetWorld()->LineTraceSingleByChannel(GuardHit, CameraLocation, GuardPoint, ECC_GameTraceChannel1, GuardQueryParams);
+			const bool bGuardBlocked = GetWorld()->LineTraceSingleByChannel(
+				GuardHit,
+				CameraLocation,
+				GuardPoint,
+				ECC_GameTraceChannel1,
+				SightQueryParams
+			);
+
 			if (!bGuardBlocked)
 			{
 				bInScreen = true;
