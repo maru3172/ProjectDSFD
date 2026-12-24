@@ -485,8 +485,9 @@ struct Pattern
 // switches one of the five algorithms off to measure what it adds. 0 (the default, and every real match) keeps all on.
 // Shared: no pooling between bodies/allies, each body sees only what it published itself. Adapt: no habit reading
 // (Perceived() is empty). Utility: any legal tactic with equal chance. Steer: plain path direction, no separation/slowing.
-// Player (2026-12-19, "existing AI" baseline): the mannequin bot takes no part, so every body keeps the engine default AI
-// controller (behaviour tree + NavMesh A*); see UProjectMatchBots::TickMannequin. Walker: the survivor-side "existing A*"
+// Player (2026-12-19, "existing AI" baseline): the mannequin bot takes no part, so every body keeps its default AI controller.
+// In the multiplayer mode that controller runs no behaviour tree; the mode's server state machine moves the bodies (12-24:
+// not an engine default AI); see UProjectMatchBots::TickMannequin. Walker: a survivor stand-in once called "existing A*"
 // (the engine has no survivor AI): walk the NavMesh path to an exit, open shutters in the way, nothing else (TickSurvivor).
 enum class Ablate:int { Shared=1,Adapt=2,Utility=4,Steer=8,Player=16,Walker=32 };
 // One copy for the whole editor (12-19 fix): the bot simulation (editor module DLL) sets it and the bots (game module DLL)

@@ -31,7 +31,7 @@
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Partner   파트너: 반응형 vs 단순 동행
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase     마네킹 추격: 맵의 AI(연쇄형) vs 기본형
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase.Basic+ProjectProject01.Simulation.SingleCompare.Chase.TwoStage
-//                                                                           마네킹 추격: 기존 A*(BP_MannequinAIController) vs TwoStage(12-18)
+//                                                                           마네킹 추격: 기존 프로젝트 AI(BP_MannequinAIController) vs TwoStage(12-18)
 // 실행 인자
 //   -SingleSimMap=ShutterGeneratorTestLevel   맵(기본 LevelTest01)
 //   -SingleSimExitFrom=LevelTest01            그 맵의 탈출구를 같은 좌표로 이번 PIE 복사본에만 넣는다(저장된 맵은 그대로)
@@ -39,7 +39,7 @@
 //   -SingleSimLookBack                        봇이 "발소리"(안 보이는 곳에서 움직이는 15m 안 마네킹)를 들으면 1초 돌아본다
 //   -SingleSimDilation=4  -SingleSimLimit=600 시간 배속, 판당 게임 시간 상한(초)
 //   -SingleSimRuns=120                        조건마다 판 수(기본 30). 판 번호가 경로 시드라 1~30판은 이전 기록과 같은 경로다
-//   -SingleSimMannequinAI=TwoStage            파트너 판에서도 맵 마네킹의 AI를 TwoStage(또는 Basic = A*)로 바꿔 끼운다(12-18)
+//   -SingleSimMannequinAI=TwoStage            파트너 판에서도 맵 마네킹의 AI를 TwoStage(또는 Basic = 기존 프로젝트 AI, 12-24 정정: 엔진 기본 AI가 아님)로 바꿔 끼운다(12-18)
 // 기록: 파트너 판은 Saved/PartnerMetrics/PartnerMetricsBot.csv(파트너가 씀), 추격 판은 ChaseMetricsBot.csv. 로그에 "[SingleSim]".
 IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectProject01.Simulation.SingleCompare",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -227,7 +227,7 @@ void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArra
 	int32 Runs = 30;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimRuns="), Runs);
 	Runs = FMath::Clamp(Runs, 1, 999);
-	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage")})
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage"), TEXT("Chase.Engine")})
 	{
 		for (int32 Run = 1; Run <= Runs; ++Run)
 		{
@@ -251,9 +251,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	FString MannequinAI;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimMannequinAI="), MannequinAI);
 	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic")) || (!bChase && MannequinAI == TEXT("Basic"));
-	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 A*(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
+	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 프로젝트 AI(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
 	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage")) || (!bChase && MannequinAI == TEXT("TwoStage"));
-	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : TEXT("Chain");
+	// Chase.Engine (12-23): 엔진 부품만 쓴 기준 AI(AProjectEngineDefaultMannequinController). "Basic"은 엔진 기본 A*가 아니라 기존 프로젝트 AI다
+	// (시야 정지, 15m 밖 정지, 5 · 10 · 15m 규칙). 그동안 "A*"라고 부른 것을 바로잡으려고 이 조건을 더했다.
+	const bool bEngineChase = Parameter.StartsWith(TEXT("Chase.Engine")) || (!bChase && MannequinAI == TEXT("Engine"));
+	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : bEngineChase ? TEXT("Engine") : TEXT("Chain");
 	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
 	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
 	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
@@ -360,7 +363,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		TSet<uint32> Engaged;
 		double CrowdSec = 0.0;
 		// 진단(12-18, 본 측정 뒤 추가): TwoStage 단계별 군집. 분산 배회가 다루는 "배회(0차) · 시선 밖" 마네킹끼리의 군집과
-		// 수색(3차) 마네킹끼리의 군집을 나눈다. 단계별 평균 마리 수와 분산 배정이 새로 생긴 횟수도 센다. A*는 단계를 쓰지 않아 모두 0차로 읽힌다.
+		// 수색(3차) 마네킹끼리의 군집을 나눈다. 단계별 평균 마리 수와 분산 배정이 새로 생긴 횟수도 센다. 기존 프로젝트 AI(Basic)는 단계를 쓰지 않아 모두 0차로 읽힌다.
 		double RoamCrowdSec = 0.0;
 		double SearchCrowdSec = 0.0;
 		double TierSum[4] = {0.0, 0.0, 0.0, 0.0};
@@ -413,6 +416,35 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		TMap<uint32, uint8> LastTier;
 		int32 TierChangeDir[4][4][4] = {};
 		int32 TierChangeOtherFloor[4][4] = {};
+		// 12-24 군집 원인 진단(측정 전용, 게임 코드는 그대로): 배회 · 시선 밖 마네킹 표본(RoamShare와 같은 대상)을 AI 상태로 나누고,
+		// 그중 무리(10m 안 자신 포함 3마리, 같은 층)에 든 표본 수를 센다. 상태(겹치면 앞 번호):
+		// 0 분산 판정에서 빠짐(수색 배정 중이거나 직접 보임) · 1 분산 지시 중 · 2 추격 단계에서 내려온 지 10초 이내 · 3 10초 넘음 · 4 판 시작부터 배회만 함.
+		// [상태][0 멈춤 · 1 움직임(초당 0.5m 초과)]
+		TMap<uint32, double> LastChaseTierAt;
+		int64 DiagAll[5][2] = {};
+		int64 DiagGrouped[5][2] = {};
+		// 무리에 든 표본의 플레이어까지 거리(2D): 15m 미만 · 15~30m · 30m 이상
+		int64 DiagGroupedDist[3] = {};
+		// AI 군집 판정(IsRoamingCrowded)은 분산 지시 중인 마네킹과 판정 제외 마네킹을 세지 않는다. 같은 3마리 · 10m 규칙으로
+		// AI 대상만 센 무리 시간과, 측정 기준으로는 무리인데 AI 대상만으로는 무리가 아닌 시간을 나눈다.
+		double AICrowdSec = 0.0;
+		double AIBlindCrowdSec = 0.0;
+		// 한 마네킹이 무리에 계속 든 구간의 길이: 2초 미만 · 2~5초 · 5~15초 · 15초 이상(개수와 합한 초)
+		TMap<uint32, double> GroupedSince;
+		int32 EpisodeCount[4] = {};
+		double EpisodeSec[4] = {};
+		// 12-24 진단 2: 새 분산 지시마다 출발점 -> 목적지 방향을, 3초 안에 10m 안에서 출발한(같은 무리) 다른 지시와 비교한다.
+		// 방향 차이: 30° 미만 · 30 ~ 60° · 60 ~ 90° · 90° 이상(쌍 수). 같은 쪽으로 출발하는지 본다.
+		struct FRecentOrder { double At; FVector Start; FVector Heading; };
+		TArray<FRecentOrder> RecentOrders;
+		int32 OrderPairAngle[4] = {};
+		int32 OrdersWithTarget = 0;
+		void CloseEpisode(const double Seconds)
+		{
+			const int32 Bin = Seconds < 2.0 ? 0 : Seconds < 5.0 ? 1 : Seconds < 15.0 ? 2 : 3;
+			++EpisodeCount[Bin];
+			EpisodeSec[Bin] += Seconds;
+		}
 	};
 	const auto State = MakeShared<FState>();
 	State->WallStart = FPlatformTime::Seconds();
@@ -461,6 +493,30 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				TierMean(0), TierMean(1), TierMean(2), TierMean(3), State->DistributionAssignments,
 				State->RoamShareSamples > 0 ? State->RoamShareSum / State->RoamShareSamples : 0.0,
 				State->RoamGapSamples > 0 ? State->RoamGapSum / State->RoamGapSamples : 0.0);
+			if (bChase)
+			{
+				for (const TPair<uint32, double>& Open : State->GroupedSince) State->CloseEpisode(Now - Open.Value);
+				State->GroupedSince.Reset();
+				auto Pairs = [](const int64 (&Counts)[5][2])
+				{
+					FString Text;
+					for (int32 Class = 0; Class < 5; ++Class)
+					{
+						Text += FString::Printf(TEXT("%s%lld/%lld"), Class ? TEXT(",") : TEXT(""), Counts[Class][0], Counts[Class][1]);
+					}
+					return Text;
+				};
+				UE_LOG(LogTemp, Display,
+					TEXT("[SingleSim] CrowdDiag Run=%s Variant=%s Classes=Excluded,Assigned,Demoted10,DemotedOld,NeverChased Split=Stopped/Moving ")
+					TEXT("All=%s Grouped=%s GroupedPlayerDist=%lld/%lld/%lld AICrowd=%.1f AIBlindCrowd=%.1f RoamCrowd=%.1f ")
+					TEXT("EpisodeCount=%d/%d/%d/%d EpisodeSec=%.1f/%.1f/%.1f/%.1f Orders=%d OrderPairAngle=%d/%d/%d/%d"),
+					*Parameter, *ChaseVariant, *Pairs(State->DiagAll), *Pairs(State->DiagGrouped),
+					State->DiagGroupedDist[0], State->DiagGroupedDist[1], State->DiagGroupedDist[2],
+					State->AICrowdSec, State->AIBlindCrowdSec, State->RoamCrowdSec,
+					State->EpisodeCount[0], State->EpisodeCount[1], State->EpisodeCount[2], State->EpisodeCount[3],
+					State->EpisodeSec[0], State->EpisodeSec[1], State->EpisodeSec[2], State->EpisodeSec[3],
+					State->OrdersWithTarget, State->OrderPairAngle[0], State->OrderPairAngle[1], State->OrderPairAngle[2], State->OrderPairAngle[3]);
+			}
 			{
 				// 5초 구간별 값을 쉼표로 잇는다. 표본이 없는 구간의 평균은 -1.
 				auto JoinSeries = [&State](auto GetValue)
@@ -653,11 +709,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					RequestedMannequins, Cohort.Num(), FCrc::StrCrc32(*FString::Join(KeptNames, TEXT("|"))));
 			}
 
-			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형 A*(Basic) · TwoStage로 바꿔 끼운다.
+			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기존 프로젝트 AI(Basic) · TwoStage로 바꿔 끼운다.
 			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
 			TMap<FString, int32> ControllerCounts;
 			const TCHAR* SwapPath = bBasicChase ? TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C")
 				: bTwoStage ? TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAIController_TwoStage.BP_MannequinAIController_TwoStage_C")
+				: ChaseVariant == TEXT("Engine") ? TEXT("/Script/ProjectProject01.ProjectEngineDefaultMannequinController")
 				: nullptr;
 			UClass* BasicController = SwapPath ? LoadClass<AController>(nullptr, SwapPath) : nullptr;
 			if (SwapPath && !BasicController)
@@ -867,6 +924,10 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			TArray<FVector> MovingAnywhere;
 			TArray<FVector> RoamingUnseen;
 			TArray<FVector> AnnulusRoamingUnseen;
+			TArray<uint8> RoamClass;
+			TArray<uint8> RoamMoving;
+			TArray<uint32> RoamIds;
+			TArray<FVector> AICrowdCandidates;
 			int32 AnnulusDirections[4] = {0, 0, 0, 0};
 			TArray<FVector> Searching;
 			int32 TierCount[4] = {0, 0, 0, 0};
@@ -917,10 +978,43 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				++TierCount[FMath::Clamp(static_cast<int32>(Tier), 0, 3)];
 				const bool bRoamingUnseen = Tier == ETwoStageMannequinTier::Roaming && !It->IsObservedByPlayer();
 				if (bRoamingUnseen) RoamingUnseen.Add(It->GetActorLocation());
+				{
+					const double WorldNow = World->GetTimeSeconds();
+					if (Tier != ETwoStageMannequinTier::Roaming) State->LastChaseTierAt.Add(It->GetUniqueID(), WorldNow);
+					if (bRoamingUnseen)
+					{
+						uint8 Class = 4;
+						if (It->HasActiveTertiaryAssignment(WorldNow) || It->GetPlayerObservation().bDirectlyVisible) Class = 0;
+						else if (It->HasActiveRoamingDistributionAssignment(WorldNow)) Class = 1;
+						else if (const double* ChaseAt = State->LastChaseTierAt.Find(It->GetUniqueID())) Class = WorldNow - *ChaseAt <= 10.0 ? 2 : 3;
+						RoamClass.Add(Class);
+						RoamMoving.Add(bMoving ? 1 : 0);
+						RoamIds.Add(It->GetUniqueID());
+						if (Class >= 2) AICrowdCandidates.Add(It->GetActorLocation());
+					}
+				}
 				if (Tier == ETwoStageMannequinTier::Tertiary) Searching.Add(It->GetActorLocation());
 				const bool bAssigned = It->HasActiveRoamingDistributionAssignment(World->GetTimeSeconds());
 				bool& bWasAssigned = State->LastDistributionAssigned.FindOrAdd(It->GetUniqueID());
 				if (bAssigned && !bWasAssigned) ++State->DistributionAssignments;
+				if (bAssigned && !bWasAssigned)
+				{
+					const double OrderAt = World->GetTimeSeconds();
+					const FVector OrderStart = It->GetActorLocation();
+					const FVector OrderHeading = (It->GetRoamingDistributionAssignment().TargetLocation - OrderStart).GetSafeNormal2D();
+					if (!OrderHeading.IsNearlyZero())
+					{
+						++State->OrdersWithTarget;
+						State->RecentOrders.RemoveAll([OrderAt](const FState::FRecentOrder& Old) { return OrderAt - Old.At > 3.0; });
+						for (const FState::FRecentOrder& Old : State->RecentOrders)
+						{
+							if (FVector::Dist2D(Old.Start, OrderStart) >= SingleSim::GroupRadiusCm || FMath::Abs(Old.Start.Z - OrderStart.Z) > SingleSim::FloorToleranceCm) continue;
+							const double Angle = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Old.Heading, OrderHeading), -1.0, 1.0)));
+							++State->OrderPairAngle[Angle < 30.0 ? 0 : Angle < 60.0 ? 1 : Angle < 90.0 ? 2 : 3];
+						}
+						State->RecentOrders.Add({OrderAt, OrderStart, OrderHeading});
+					}
+				}
 				bWasAssigned = bAssigned;
 				const FVector Offset = It->GetActorLocation() - Here;
 				if (FMath::Abs(Offset.Z) > 300.0) continue;
@@ -982,6 +1076,34 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 			};
 			const bool bRoamCrowd = HasGroupOfThree(RoamingUnseen);
 			if (bRoamCrowd) State->RoamCrowdSec += Dt;
+			{
+				const bool bAICrowd = HasGroupOfThree(AICrowdCandidates);
+				if (bAICrowd) State->AICrowdSec += Dt;
+				if (bRoamCrowd && !bAICrowd) State->AIBlindCrowdSec += Dt;
+				TSet<uint32> GroupedNow;
+				for (int32 A = 0; A < RoamingUnseen.Num(); ++A)
+				{
+					int32 Near = 0;
+					for (int32 B = 0; B < RoamingUnseen.Num(); ++B)
+					{
+						if (A == B || FMath::Abs(RoamingUnseen[A].Z - RoamingUnseen[B].Z) > SingleSim::FloorToleranceCm) continue;
+						Near += FVector::Dist2D(RoamingUnseen[A], RoamingUnseen[B]) < SingleSim::GroupRadiusCm ? 1 : 0;
+					}
+					++State->DiagAll[RoamClass[A]][RoamMoving[A]];
+					if (Near < 2) continue;
+					++State->DiagGrouped[RoamClass[A]][RoamMoving[A]];
+					const double PlayerMeters = FVector::Dist2D(RoamingUnseen[A], Here) / 100.0;
+					++State->DiagGroupedDist[PlayerMeters < 15.0 ? 0 : PlayerMeters < 30.0 ? 1 : 2];
+					GroupedNow.Add(RoamIds[A]);
+					if (!State->GroupedSince.Contains(RoamIds[A])) State->GroupedSince.Add(RoamIds[A], Now);
+				}
+				for (auto Episode = State->GroupedSince.CreateIterator(); Episode; ++Episode)
+				{
+					if (GroupedNow.Contains(Episode.Key())) continue;
+					State->CloseEpisode(Now - Episode.Value());
+					Episode.RemoveCurrent();
+				}
+			}
 			const SingleSim::FRoamingDispersionSample RoamSample = SingleSim::MeasureRoamingDispersion(RoamingUnseen);
 			const double SampleShare = RoamSample.GroupedShare;
 			const double SampleGap = RoamSample.NearestMeanMeters;
