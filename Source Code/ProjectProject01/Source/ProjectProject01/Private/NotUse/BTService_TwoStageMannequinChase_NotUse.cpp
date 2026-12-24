@@ -491,12 +491,16 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 	bool bInScreen = false;
 
 	FCollisionQueryParams BodyQueryParams;
-	BodyQueryParams.AddIgnoredActor(&Player);
-	for (AActor* OtherMannequin : AllMannequins)
 	{
-		if (OtherMannequin != &CurrentMannequin)
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightBodyIgnoreList);
+
+		BodyQueryParams.AddIgnoredActor(&Player);
+		for (AActor* OtherMannequin : AllMannequins)
 		{
-			BodyQueryParams.AddIgnoredActor(OtherMannequin);
+			if (OtherMannequin != &CurrentMannequin)
+			{
+				BodyQueryParams.AddIgnoredActor(OtherMannequin);
+			}
 		}
 	}
 
@@ -555,13 +559,16 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 		}
 
 		FCollisionQueryParams GuardQueryParams;
-		GuardQueryParams.AddIgnoredActor(&Player);
-		GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
-		for (AActor* OtherMannequin : AllMannequins)
 		{
-			if (OtherMannequin != &CurrentMannequin)
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightGuardIgnoreList);
+			GuardQueryParams.AddIgnoredActor(&Player);
+			GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
+			for (AActor* OtherMannequin : AllMannequins)
 			{
-				GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				if (OtherMannequin != &CurrentMannequin)
+				{
+					GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				}
 			}
 		}
 
@@ -655,14 +662,17 @@ bool UBTService_TwoStageMannequinChase::CanMannequinSeePlayer(const AMannequinAI
 	FCollisionQueryParams QueryParams;
 	
 	// 현재 마네킹은 충돌을 무시하도록 한다.
-	QueryParams.AddIgnoredActor(&CurrentMannequin);
-	
-	// 다른 마네킹은 시야 장애물로 처리하지 않는다.
-	for (AActor* OtherMannequin : AllMannequins)
 	{
-		if (OtherMannequin != &CurrentMannequin)
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_SightReverseIgnoreList);
+		QueryParams.AddIgnoredActor(&CurrentMannequin);
+
+		// 다른 마네킹은 시야 장애물로 처리하지 않는다.
+		for (AActor* OtherMannequin : AllMannequins)
 		{
-			QueryParams.AddIgnoredActor(OtherMannequin);
+			if (OtherMannequin != &CurrentMannequin)
+			{
+				QueryParams.AddIgnoredActor(OtherMannequin);
+			}
 		}
 	}
 	

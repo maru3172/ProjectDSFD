@@ -1,6 +1,9 @@
 ﻿#if 0 // NotUse: TwoStage reference copy only.
 include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 
+#include "ProfilingDebugging/CountersTrace.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
@@ -14,6 +17,12 @@ include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+// 완료된 배정 ID 를 확인하고 실제로 처리한 건수를 센다.
+TRACE_DECLARE_INT_COUNTER(
+	ProjectAI_SearchResultsProcessed,
+	TEXT("ProjectAI/SearchResultsProcessed")
+);
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -130,6 +139,8 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
 	double CurrentTime, bool bCountReservedNeighbours) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCrowd);
+	
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
 	if (!Settings.bEnabled)
@@ -209,6 +220,8 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 
 bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCandidate);
+	
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
 	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
@@ -438,7 +451,16 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		
 		if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
 		{
-			continue;
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+
+			if (!NavigationSystem->ProjectPointToNavigation(
+				RandomLocation,
+				NavigationLocation,
+				NavigationProjectionExtent,
+				NavigationData))
+			{
+				continue;
+			}
 		}
 		
 		const FVector& CandidateLocation = NavigationLocation.Location;
@@ -467,16 +489,25 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		PathQuery.SetAllowPartialPaths(false);
 		if (!bAvoidReservedCorridors)
 		{
-			if (!NavigationSystem->TestPathSync(PathQuery))
 			{
-				continue;
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingTestPath);
+
+				if (!NavigationSystem->TestPathSync(PathQuery))
+				{
+					continue;
+				}
 			}
 
 			ChosenLocation = CandidateLocation;
 			break;
 		}
-
-		const FPathFindingResult PathResult = NavigationSystem->FindPathSync(PathQuery);
+		
+		// 경로 검색에 걸린 시간과 아래에서 경로 겹침을 비교하는 시간을 구분 가능하다.
+		const FPathFindingResult PathResult = [&]()
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingFindPath);
+			return NavigationSystem->FindPathSync(PathQuery);
+		}();
 		if (!PathResult.IsSuccessful() || !PathResult.Path.IsValid() || !PathResult.Path->IsValid() || PathResult.Path->IsPartial())
 		{
 			continue;
@@ -1190,12 +1221,16 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 	int32 MaximumSearchExpansionLevel
 	)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_TertiaryResultCall);
+	
 	UWorld* World = GetWorld();
 	if (!IsValid(World))
 	{
 		return;
 	}
 
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_TertiaryResultScan);
+	
 	const double CurrentTime = World->GetTimeSeconds();
 	const double SafeMatchToleranceSquared = FMath::Square(
 		static_cast<double>(FMath::Max(0.0f, SearchLocationMatchTolerance))
@@ -1224,6 +1259,8 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 		{
 			continue;
 		}
+		
+		TRACE_COUNTER_INCREMENT(ProjectAI_SearchResultsProcessed);
 
 		if (SearchState.Result == EMannequinTertiarySearchResult::PlayerFound)
 		{

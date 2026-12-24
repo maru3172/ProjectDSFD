@@ -556,12 +556,15 @@ bool AHelperRearGuardCharacter::HasClearLineTo(const AActor* TargetActor) const
 	QueryParams.AddIgnoredActor(GuardedPlayer.Get());
 
 	// 마네킹마다 매 틱 호출되므로 임시 배열 없이 순회한다. 무시 대상은 이전과 같다.
-	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 	{
-		AMannequinAICharacter* OtherMannequin = *It;
-		if (IsValid(OtherMannequin) && OtherMannequin != TargetActor)
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerIgnoreList);
+		for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 		{
-			QueryParams.AddIgnoredActor(OtherMannequin);
+			AMannequinAICharacter* OtherMannequin = *It;
+			if (IsValid(OtherMannequin) && OtherMannequin != TargetActor)
+			{
+				QueryParams.AddIgnoredActor(OtherMannequin);
+			}
 		}
 	}
 
