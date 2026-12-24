@@ -5,6 +5,7 @@
 #include "ProjectProject01TutorialEditorLibrary.h"
 #include "HelperRearGuardCharacter.h"
 #include "MannequinAICharacter.h"
+#include "MannequinTrackingCoordinator.h"
 #include "PlayerCharacter.h"
 #include "Components/BoxComponent.h"
 #include "Editor.h"
@@ -414,6 +415,9 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		double PrimaryDirSec[4] = {0.0, 0.0, 0.0, 0.0};
 		// 12-19 사용자 요청: 단계 전환 12가지(From → To)마다 플레이어 로컬 방향(앞 · 오른쪽 · 뒤 · 왼쪽)별 횟수와, 그중 다른 층이던 횟수.
 		TMap<uint32, uint8> LastTier;
+		// 12-24 complexity tool: largest bytes held by the chain chase coordinator and the partner during the game, and bodies.
+		SIZE_T MaxCoordinatorBytes = 0, MaxPartnerBytes = 0;
+		int32 SpaceBodies = 0;
 		int32 TierChangeDir[4][4][4] = {};
 		int32 TierChangeOtherFloor[4][4] = {};
 		// 12-24 군집 원인 진단(측정 전용, 게임 코드는 그대로): 배회 · 시선 밖 마네킹 표본(RoamShare와 같은 대상)을 AI 상태로 나누고,
@@ -517,6 +521,9 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					State->EpisodeSec[0], State->EpisodeSec[1], State->EpisodeSec[2], State->EpisodeSec[3],
 					State->OrdersWithTarget, State->OrderPairAngle[0], State->OrderPairAngle[1], State->OrderPairAngle[2], State->OrderPairAngle[3]);
 			}
+			UE_LOG(LogTemp, Display, TEXT("[SingleSim] Space Run=%s Variant=%s Bodies=%d CoordinatorBytes=%llu PartnerBytes=%llu"),
+				*Parameter, bChase ? *ChaseVariant : TEXT("Partner"), State->SpaceBodies,
+				static_cast<unsigned long long>(State->MaxCoordinatorBytes), static_cast<unsigned long long>(State->MaxPartnerBytes));
 			{
 				// 5초 구간별 값을 쉼표로 잇는다. 표본이 없는 구간의 평균은 -1.
 				auto JoinSeries = [&State](auto GetValue)
@@ -948,6 +955,15 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 				if (Angle >= -135.0 && Angle < -45.0) return 3;
 				return 2;
 			};
+			if (const UMannequinTrackingCoordinator* SpaceCoordinator = World->GetSubsystem<UMannequinTrackingCoordinator>())
+				State->MaxCoordinatorBytes = FMath::Max(State->MaxCoordinatorBytes, SpaceCoordinator->GetDebugAllocatedSize());
+			for (TActorIterator<AHelperRearGuardCharacter> SpacePartner(World); SpacePartner; ++SpacePartner)
+				State->MaxPartnerBytes = FMath::Max(State->MaxPartnerBytes, SpacePartner->GetDebugAllocatedSize());
+			{
+				int32 SpaceBodyCount = 0;
+				for (TActorIterator<AMannequinAICharacter> SpaceBody(World); SpaceBody; ++SpaceBody) ++SpaceBodyCount;
+				State->SpaceBodies = FMath::Max(State->SpaceBodies, SpaceBodyCount);
+			}
 			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
 			{
 				const bool bMoving = It->GetVelocity().SizeSquared2D() > FMath::Square(50.0);

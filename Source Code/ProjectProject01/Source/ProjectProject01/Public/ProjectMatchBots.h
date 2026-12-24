@@ -181,6 +181,10 @@ public:
     void AcceptStandIns(const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,const TMap<FString,FString>& Owners);
 private:
     class AMultiplayTestGameMode* Mode()const;
+public:
+    /** 12-24 complexity tool (measurement only). */
+    SIZE_T GetDebugAllocatedSize() const;
+private:
     bool SpawnParticipants();
     class AMultiplayTestPlayerController* SpawnOne(const FProjectMatchBotSpec& Spec,bool Arrival);
     void TickSurvivor(class AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta);

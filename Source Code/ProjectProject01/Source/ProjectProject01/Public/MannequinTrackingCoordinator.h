@@ -134,6 +134,9 @@ public:
 		float AssignmentTargetChangeTolerance
 		);
 
+	/** 12-24 complexity tool (measurement only): bytes held by this coordinator's containers, nested arrays included. */
+	SIZE_T GetDebugAllocatedSize() const;
+
 private:
 	// 등록된 모든 마네킹의 3 차 탐색 배정을 제거한다.
 	void ClearTertiaryAssignments();

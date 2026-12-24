@@ -1,4 +1,5 @@
 #include "ProjectMatchBots.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "FireShutterActor.h"
 #include "MannequinReactiveLight.h"
 #include "MultiplayTestGameMode.h"
@@ -1017,6 +1018,7 @@ void UProjectMatchBots::TrackRelief(double Now)
 
 void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_BotSurvivorTick); // 12-24 complexity tool
     using namespace ProjectBots;
     auto* Pawn=Cast<AProjectMatchBotCharacter>(PC->GetPawn());if(!Pawn)return;
     LogSurvivorCaught(PC,Spec,Pawn);
@@ -1867,6 +1869,7 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
 
 void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const FProjectMatchBotSpec& Spec,float Delta)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_BotMannequinTick); // 12-24 complexity tool
     using namespace ProjectBots;
     auto* GM=Mode();auto* World=GM->GetWorld();const double Now=World->GetTimeSeconds();TArray<AMannequinAICharacter*> Bodies;
     // Ablation 6 (measurement only, -BotSimAblate=Player): the bot plays no part. A body it may hold goes back to its default
@@ -2904,3 +2907,11 @@ int& ProjectBots::ParkOverride(){static int Value=-1;return Value;}
 bool& ProjectBots::HumanTeamOverride(){static bool Value=false;return Value;}
 bool& ProjectBots::ReferenceStandIns(){static bool Value=false;return Value;}
 int& ProjectBots::SoloDiagnostic(){static int Value=0;return Value;}
+
+SIZE_T UProjectMatchBots::GetDebugAllocatedSize() const
+{
+    // 12-24 complexity tool (measurement only): the bots' per-body memory and learning, nested arrays included.
+    SIZE_T Bytes=Brains.GetAllocatedSize()+Objectives.GetAllocatedSize()+SurvivorHabits.GetAllocatedSize()+Experience.GetAllocatedSize();
+    for(const auto& Entry:Brains)Bytes+=Entry.Value.Path.GetAllocatedSize()+Entry.Value.FlickerSpots.GetAllocatedSize()+Entry.Value.Threats.GetAllocatedSize();
+    return Bytes;
+}

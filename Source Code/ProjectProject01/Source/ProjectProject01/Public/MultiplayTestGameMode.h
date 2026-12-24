@@ -308,6 +308,10 @@ private:
 	TMap<TWeakObjectPtr<ACharacter>,TPair<uint8,uint8>> LoadingMovementModes;
 	bool ContinueLastSeenSearch(class AMannequinAICharacter* Mannequin, class AAIController* Controller, double Now);
 	TMap<TWeakObjectPtr<class AMannequinAICharacter>, FMultiplayMannequinSearchState> MultiplayerSearchStates;
+public:
+	/** 12-24 complexity tool (measurement only): bytes held by the containers the multiplayer mannequin AI keeps per body. */
+	SIZE_T GetMannequinAIDebugAllocatedSize() const;
+private:
 	UPROPERTY(EditDefaultsOnly, Category="Multiplayer|Mannequin AI|Search", meta=(ClampMin="1.0",Units="s"))
 	float MultiplayerSearchTimeoutSeconds = 10.0f;
 	UPROPERTY(EditDefaultsOnly, Category="Multiplayer|Mannequin AI|Search", meta=(ClampMin="0.1",Units="s"))
