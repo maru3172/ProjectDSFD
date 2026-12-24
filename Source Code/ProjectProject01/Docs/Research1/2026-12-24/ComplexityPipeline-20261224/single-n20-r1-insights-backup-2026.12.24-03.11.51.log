@@ -1,0 +1,346 @@
+﻿Log file open, 12/24/26 12:11:45
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogCore: UTS: Unreal Trace Server launched successfully
+LogModuleManager: InternalLoadLibrary: 'PakFile' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-PakFile.dll')
+LogModuleManager: InternalLoadLibrary: 'RSA' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-RSA.dll')
+LogInit: Running DelayedAutoRegister Phase FileSystemReady
+LogInit: Running DelayedAutoRegister Phase TaskGraphSystemReady
+LogStats: Stats thread started at 0.161298
+LogInit: Running DelayedAutoRegister Phase StatSystemReady
+LogModuleManager: InternalLoadLibrary: 'CoreUObject' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-CoreUObject.dll')
+LogICUInternationalization: ICU TimeZone Detection - Raw Offset: +9:00, Platform Override: ''
+LogInit: Session CrashGUID >====================================================
+         Session CrashGUID >   UECC-Windows-2BCCD6DF4460092D799AC1974028EBB3
+         Session CrashGUID >====================================================
+LogConfig: No local boot hotfix file found at: [../../../Engine/Programs/UnrealInsights/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]
+LogInit: Running DelayedAutoRegister Phase IniSystemReady
+LogPluginManager: Mounting Engine plugin AudioInsights
+LogPluginManager: Mounting Engine plugin AudioModulationInsights
+LogPluginManager: Mounting Engine plugin ChaosInsights
+LogPluginManager: Mounting Engine plugin IoStoreInsights
+LogPluginManager: Mounting Engine plugin MassInsights
+LogPluginManager: Mounting Engine plugin RenderGraphInsights
+LogPluginManager: Mounting Engine plugin RenderTraceInsights
+LogPluginManager: Mounting Engine plugin WorldStreamingInsights
+LogPluginManager: Mounting Engine plugin XCodeSourceCodeAccess
+LogPluginManager: Mounting Engine plugin VisualStudioSourceCodeAccess
+LogPluginManager: Mounting Engine plugin MessagingInsights
+LogPluginManager: Mounting Engine plugin TcpMessaging
+LogPluginManager: Mounting Engine plugin UdpMessaging
+LogPluginManager: Mounting Engine plugin NiagaraInsights
+LogPluginManager: Mounting Engine plugin SlateInsights
+LogPluginManager: Mounting Engine plugin GameplayInsights
+LogPluginManager: Mounting Engine plugin HttpInsights
+LogPluginManager: Mounting Engine plugin AudioWidgets
+LogPluginManager: Mounting Engine plugin NetworkPredictionInsights
+LogInit: Running DelayedAutoRegister Phase EarliestPossiblePluginsLoaded
+LogInit: ExecutableName: UnrealInsights.exe
+LogInit: Build: ++UE5+Release-5.9-CL-61469031
+LogInit: Platform=WindowsEditor
+LogInit: MachineId=509c75b1448010f55345c5a09a7cd295
+LogInit: DeviceId=
+LogInit: Engine Version: 5.9.0-61469031+++UE5+Release-5.9
+LogInit: Compatible Engine Version: 5.9.0-61469031+++UE5+Release-5.9
+LogInit: Net CL: 61469031
+LogInit: OS: Windows 11 (26H2) [10.0.26300.10251] (), CPU: AMD Ryzen 7 8845HS w/ Radeon 780M Graphics, GPU: NVIDIA GeForce RTX 4060 Laptop GPU
+LogInit: CPU Model ID: 19752, microcode revision: a705206
+LogInit: Compiled (64-bit): Dec  9 2026 01:10:34
+LogInit: Architecture: x64
+LogInit: Compiled with Visual C++: 19.50.35740.00
+LogInit: Build Configuration: Development
+LogInit: Branch Name: ++UE5+Release-5.9
+LogInit: Command Line: -OpenTraceFile="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Research1\ComplexityPipeline-20261224\single-n20-r1.utrace" -ABSLOG="C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Saved\Research1\ComplexityPipeline-20261224\single-n20-r1-insights.log" -AutoQuit -NoUI -ExecOnAnalysisCompleteCmd="TimingInsights.ExportTimingEvents C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ComplexityPipeline-20261224/single-n20-r1.csv -columns=ThreadName,TimerName,StartTime,EndTime,Duration,Depth -threads=GameThread -timers=ProjectAI_*" -Messaging
+LogInit: Base Directory: C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/
+LogInit: Allocator: Mimalloc
+LogInit: Installed Engine Build: 1
+LogInit: This binary is optimized with LTO: no, PGO: no, instrumented for PGO data collection: no
+LogDevObjectVersion: Number of dev versions registered: 35
+LogDevObjectVersion:   Dev-Blueprints (B0D832E4-1F89-4F0D-ACCF-7EB736FD4AA2): 10
+LogDevObjectVersion:   Dev-Build (E1C64328-A22C-4D53-A36C-8E866417BD8C): 0
+LogDevObjectVersion:   Dev-Core (375EC13C-06E4-48FB-B500-84F0262A717E): 4
+LogDevObjectVersion:   Dev-Editor (E4B068ED-F494-42E9-A231-DA0B2E46BB41): 40
+LogDevObjectVersion:   Dev-Framework (CFFC743F-43B0-4480-9391-14DF171D2073): 37
+LogDevObjectVersion:   Dev-Mobile (B02B49B5-BB20-44E9-A304-32B752E40360): 3
+LogDevObjectVersion:   Dev-Networking (A4E4105C-59A1-49B5-A7C5-40C4547EDFEE): 0
+LogDevObjectVersion:   Dev-Online (39C831C9-5AE6-47DC-9A44-9C173E1C8E7C): 0
+LogDevObjectVersion:   Dev-Physics (78F01B33-EBEA-4F98-B9B4-84EACCB95AA2): 20
+LogDevObjectVersion:   Dev-Platform (6631380F-2D4D-43E0-8009-CF276956A95A): 0
+LogDevObjectVersion:   Dev-Rendering (12F88B9F-8875-4AFC-A67C-D90C383ABD29): 49
+LogDevObjectVersion:   Dev-Sequencer (7B5AE74C-D270-4C10-A958-57980B212A5A): 13
+LogDevObjectVersion:   Dev-VR (D7296918-1DD6-4BDD-9DE2-64A83CC13884): 3
+LogDevObjectVersion:   Dev-LoadTimes (C2A15278-BFE7-4AFE-6C17-90FF531DF755): 1
+LogDevObjectVersion:   Private-Geometry (6EACA3D4-40EC-4CC1-B786-8BED09428FC5): 3
+LogDevObjectVersion:   Dev-AnimPhys (29E575DD-E0A3-4627-9D10-D276232CDCEA): 17
+LogDevObjectVersion:   Dev-Anim (AF43A65D-7FD3-4947-9873-3E8ED9C1BB05): 15
+LogDevObjectVersion:   Dev-ReflectionCapture (6B266CEC-1EC7-4B8F-A30B-E4D90942FC07): 1
+LogDevObjectVersion:   Dev-Automation (0DF73D61-A23F-47EA-B727-89E90C41499A): 1
+LogDevObjectVersion:   FortniteMain (601D1886-AC64-4F84-AA16-D3DE0DEAC7D6): 273
+LogDevObjectVersion:   FortniteValkyrie (8DBC2C5B-54A7-43E0-A768-FCBB7DA29060): 8
+LogDevObjectVersion:   FortniteSeason (5B4C06B7-2463-4AF8-805B-BF70CDF5D0DD): 15
+LogDevObjectVersion:   FortniteRelease (E7086368-6B23-4C58-8439-1B7016265E91): 21
+LogDevObjectVersion:   Dev-Enterprise (9DFFBCD6-494F-0158-E221-12823C92A888): 11
+LogDevObjectVersion:   Dev-Niagara (F2AED0AC-9AFE-416F-8664-AA7FFA26D6FC): 1
+LogDevObjectVersion:   Dev-Destruction (174F1F0B-B4C6-45A5-B13F-2EE8D0FB917D): 10
+LogDevObjectVersion:   Dev-Physics-Ext (35F94A83-E258-406C-A318-09F59610247C): 41
+LogDevObjectVersion:   Dev-PhysicsMaterial-Chaos (B68FC16E-8B1B-42E2-B453-215C058844FE): 1
+LogDevObjectVersion:   Dev-CineCamera (B2E18506-4273-CFC2-A54E-F4BB758BBA07): 1
+LogDevObjectVersion:   Dev-VirtualProduction (64F58936-FD1B-42BA-BA96-7289D5D0FA4E): 1
+LogDevObjectVersion:   UE5-Main (697DD581-E64F-41AB-AA4A-51ECBEB7B628): 127
+LogDevObjectVersion:   UE5-Release (D89B5E42-24BD-4D46-8412-ACA8DF641779): 68
+LogDevObjectVersion:   UE5-SpecialProject (59DA5D52-1232-4948-B878-597870B8E98B): 9
+LogDevObjectVersion:   Dev-MediaFramework (6F0ED827-A609-4895-9C91-998D90180EA4): 2
+LogDevObjectVersion:   Dev-NaniteResearch (30D58BE3-95EA-4282-A6E3-B159D8EBB06A): 1
+LogInit: Presizing for max 100000 objects, including 0 objects not considered by GC.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogInit: Object subsystem initialized
+LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+LogConfig: CVar [[p.chaos.AllowCreatePhysxBodies:1]] deferred - dummy variable created
+[2026.12.24-03.11.45:644][  0]LogConfig: CVar [[fx.SkipVectorVMBackendOptimizations:1]] deferred - dummy variable created
+[2026.12.24-03.11.45:644][  0]LogConfig: Applying CVar settings from Section [Startup_Windows] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.24-03.11.45:644][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.24-03.11.45:644][  0]LogConfig: CVar [[r.PSOPrecache.KeepInMemoryForActiveMaterials:1]] deferred - dummy variable created
+[2026.12.24-03.11.45:645][  0]LogInit: Computer: maru3172
+[2026.12.24-03.11.45:645][  0]LogInit: User: maru3
+[2026.12.24-03.11.45:645][  0]LogInit: CPU Page size=4096, Cores=8
+[2026.12.24-03.11.45:645][  0]LogInit: High frequency timer resolution =10.000000 MHz
+[2026.12.24-03.11.45:645][  0]LogInit: Gaming Handheld Device: 0
+[2026.12.24-03.11.45:669][  0]LogMemory: Process is running as part of a Windows Job with separate resource limits
+[2026.12.24-03.11.45:670][  0]LogMemory: Memory total: Physical=31.3GB (32GB approx) Virtual=37.0GB
+[2026.12.24-03.11.45:670][  0]LogMemory: Platform Memory Stats for WindowsEditor
+[2026.12.24-03.11.45:670][  0]LogMemory: Process Physical Memory: 76.05 MB used, 76.05 MB peak
+[2026.12.24-03.11.45:670][  0]LogMemory: Process Virtual Memory: 126.83 MB used, 126.83 MB peak
+[2026.12.24-03.11.45:670][  0]LogMemory: Physical Memory: 18388.24 MB used,  13657.88 MB free, 32046.12 MB total
+[2026.12.24-03.11.45:670][  0]LogMemory: Virtual Memory: 29267.81 MB used,  8666.31 MB free, 37934.12 MB total
+[2026.12.24-03.11.45:670][  0]LogInit: Using OS detected language (ko-KR).
+[2026.12.24-03.11.45:670][  0]LogInit: Using OS detected locale (ko-KR).
+[2026.12.24-03.11.45:671][  0]LogTextLocalizationManager: No specific localization for 'ko-KR' exists, so 'ko' will be used for the language.
+[2026.12.24-03.11.45:825][  0]LogInit: Using OS detected language (ko-KR).
+[2026.12.24-03.11.45:825][  0]LogInit: Using OS detected locale (ko-KR).
+[2026.12.24-03.11.45:825][  0]LogTextLocalizationManager: No localization for 'ko-KR' exists, so 'en' will be used for the language.
+[2026.12.24-03.11.45:825][  0]LogTextLocalizationManager: No localization for 'ko-KR' exists, so 'en' will be used for the locale.
+[2026.12.24-03.11.45:976][  0]LogUObjectArray: 1123 objects as part of root set at end of initial load.
+[2026.12.24-03.11.45:976][  0]LogUObjectArray: CloseDisregardForGC: 0/0 objects in disregard for GC pool
+[2026.12.24-03.11.45:977][  0]LogPackageLocalizationCache: Processed 5 localized package path(s) for 1 prioritized culture(s) in 0.000484 seconds
+[2026.12.24-03.11.45:977][  0]LogModuleManager: StartProcessingNewlyLoadedObjects
+[2026.12.24-03.11.45:977][  0]LogSlate: Using FreeType 2.14.1
+[2026.12.24-03.11.45:978][  0]LogSlate: SlateFontServices - WITH_FREETYPE: 1, WITH_HARFBUZZ: 1
+[2026.12.24-03.11.46:024][  0]LogWindowsTouchpad: Display: CacheForceMaxTouchpadSensitivityMode SetMaxTouchpadSensitivity
+[2026.12.24-03.11.46:025][  0]LogInputDeviceRegistry: RegisterDevice: DeviceId=0 InputDeviceName=WindowsApplication HardwareDeviceIdentifier=KBM (changed=true)
+[2026.12.24-03.11.46:037][  0]LogModuleManager: InternalLoadLibrary: 'Settings' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-Settings.dll')
+[2026.12.24-03.11.46:039][  0]LogModuleManager: InternalLoadLibrary: 'InputCore' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-InputCore.dll')
+[2026.12.24-03.11.46:040][  0]LogSlate: New Slate User Created. Platform User Id 0, User Index 0, Is Virtual User: 0
+[2026.12.24-03.11.46:040][  0]LogSlate: Slate User Registered.  User Index 0, Is Virtual User: 0
+[2026.12.24-03.11.46:040][  0]LogGenericApplication: Input pipeline initialized (game-thread consumer registered; proxy created idle).
+[2026.12.24-03.11.46:087][  0]LogStandaloneRenderer: D3D11 adapters settings:
+[2026.12.24-03.11.46:087][  0]LogStandaloneRenderer: D3D11 adapters:
+[2026.12.24-03.11.46:088][  0]LogStandaloneRenderer: Testing D3D11 adapter: 0. Description: 'NVIDIA GeForce RTX 4060 Laptop GPU'. VendorId: 10de. DeviceId: 28e0.
+[2026.12.24-03.11.46:504][  0]LogStandaloneRenderer:   0. 'NVIDIA GeForce RTX 4060 Laptop GPU'. Feature level: 11_1
+[2026.12.24-03.11.46:504][  0]LogStandaloneRenderer: Testing D3D11 adapter: 1. Description: 'AMD Radeon 780M Graphics'. VendorId: 1002. DeviceId: 1900.
+[2026.12.24-03.11.46:623][  0]LogStandaloneRenderer:   1. 'AMD Radeon 780M Graphics'. Feature level: 11_1
+[2026.12.24-03.11.46:623][  0]LogStandaloneRenderer: Testing D3D11 adapter: 2. Description: 'Microsoft Basic Render Driver'. VendorId: 1414. DeviceId: 008c.
+[2026.12.24-03.11.46:629][  0]LogStandaloneRenderer:   2. 'Microsoft Basic Render Driver'. Feature level: 11_1
+[2026.12.24-03.11.46:629][  0]LogStandaloneRenderer:   Skip adapter.
+[2026.12.24-03.11.46:629][  0]LogStandaloneRenderer: Selected D3D11 Description: 'NVIDIA GeForce RTX 4060 Laptop GPU'. VendorId: 10de. DeviceId: 28e0.
+[2026.12.24-03.11.46:944][  0]LogModuleManager: InternalLoadLibrary: 'ImageWrapper' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-ImageWrapper.dll')
+[2026.12.24-03.11.46:965][  0]LogSlateD3D: Warning: Could not load file for Slate resource: [../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_24x.png] '../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_24x.png'
+[2026.12.24-03.11.46:965][  0]LogSlateD3D: Warning: Could not load file for Slate resource: [../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_128x.png] '../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_128x.png'
+[2026.12.24-03.11.46:965][  0]LogSlateD3D: Warning: Could not load file for Slate resource: [../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_128x.png] '../../../Engine/Platforms/VisionOS/Content/Editor/Slate/Launcher/Platform_VisionOS_128x.png'
+[2026.12.24-03.11.47:064][  0]LogModuleManager: InternalLoadLibrary: 'TraceInsightsCore' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-TraceInsightsCore.dll')
+[2026.12.24-03.11.47:092][  0]LogModuleManager: InternalLoadLibrary: 'TraceInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-TraceInsights.dll')
+[2026.12.24-03.11.47:096][  0]LogModuleManager: InternalLoadLibrary: 'TraceServices' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-TraceServices.dll')
+[2026.12.24-03.11.47:096][  0]LogModuleManager: InternalLoadLibrary: 'TraceAnalysis' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-TraceAnalysis.dll')
+[2026.12.24-03.11.47:104][  0]LogModuleManager: InternalLoadLibrary: 'MessageLog' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-MessageLog.dll')
+[2026.12.24-03.11.47:108][  0]LogTimingProfiler: Initialize
+[2026.12.24-03.11.47:108][  0]LogTimingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:108][  0]LogLoadingProfiler: Initialize
+[2026.12.24-03.11.47:109][  0]LogLoadingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:109][  0]LogNetworkingProfiler: Initialize
+[2026.12.24-03.11.47:109][  0]LogNetworkingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:109][  0]LogMemoryProfiler: Initialize
+[2026.12.24-03.11.47:109][  0]LogMemoryProfiler: OnSessionChanged
+[2026.12.24-03.11.47:109][  0]LogObjectProfiler: Initialize
+[2026.12.24-03.11.47:109][  0]LogObjectProfiler: OnSessionChanged
+[2026.12.24-03.11.47:109][  0]LogModuleManager: InternalLoadLibrary: 'SourceCodeAccess' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-SourceCodeAccess.dll')
+[2026.12.24-03.11.47:111][  0]LogModuleManager: InternalLoadLibrary: 'TcpMessaging' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Messaging/TcpMessaging/Binaries/Win64/UnrealInsights-TcpMessaging.dll')
+[2026.12.24-03.11.47:115][  0]LogModuleManager: InternalLoadLibrary: 'Networking' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-Networking.dll')
+[2026.12.24-03.11.47:115][  0]LogModuleManager: InternalLoadLibrary: 'Sockets' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-Sockets.dll')
+[2026.12.24-03.11.47:115][  0]LogInit: WinSock: version 1.1 (2.2), MaxSocks=32767, MaxUdp=65467
+[2026.12.24-03.11.47:115][  0]LogTcpMessaging: Initializing TcpMessaging bridge
+[2026.12.24-03.11.47:116][  0]LogModuleManager: InternalLoadLibrary: 'Messaging' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-Messaging.dll')
+[2026.12.24-03.11.47:118][  0]LogModuleManager: InternalLoadLibrary: 'UdpMessaging' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Messaging/UdpMessaging/Binaries/Win64/UnrealInsights-UdpMessaging.dll')
+[2026.12.24-03.11.47:120][  0]LogUdpMessaging: Initializing bridge on interface 0.0.0.0:0 to multicast group 230.0.0.1:6666.
+[2026.12.24-03.11.47:120][  0]LogUdpMessaging: Display: Unicast socket bound to '0.0.0.0:51589'.
+[2026.12.24-03.11.47:131][  0]LogUdpMessaging: Display: Added local interface '192.168.219.104' to multicast group '230.0.0.1:6666'
+[2026.12.24-03.11.47:132][  0]LogUdpMessaging: Display: Added local interface '127.0.0.1' to multicast group '230.0.0.1:6666'
+[2026.12.24-03.11.47:132][  0]LogUdpMessaging: Display: Using asynchronous task graph for message deserialization.
+[2026.12.24-03.11.47:135][  0]LogModuleManager: InternalLoadLibrary: 'AudioInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/AudioInsights/Binaries/Win64/UnrealInsights-AudioInsights.dll')
+[2026.12.24-03.11.47:163][  0]LogModuleManager: InternalLoadLibrary: 'SessionServices' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-SessionServices.dll')
+[2026.12.24-03.11.47:168][  0]LogModuleManager: InternalLoadLibrary: 'AudioModulationInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/AudioModulationInsights/Binaries/Win64/UnrealInsights-AudioModulationInsights.dll')
+[2026.12.24-03.11.47:170][  0]LogModuleManager: InternalLoadLibrary: 'ChaosInsightsAnalysis' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/ChaosInsights/Binaries/Win64/UnrealInsights-ChaosInsightsAnalysis.dll')
+[2026.12.24-03.11.47:172][  0]LogModuleManager: InternalLoadLibrary: 'ChaosInsightsUI' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/ChaosInsights/Binaries/Win64/UnrealInsights-ChaosInsightsUI.dll')
+[2026.12.24-03.11.47:173][  0]LogModuleManager: InternalLoadLibrary: 'IoStoreInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/IoStoreInsights/Binaries/Win64/UnrealInsights-IoStoreInsights.dll')
+[2026.12.24-03.11.47:176][  0]LogModuleManager: InternalLoadLibrary: 'MassInsightsUI' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/MassInsights/Binaries/Win64/UnrealInsights-MassInsightsUI.dll')
+[2026.12.24-03.11.47:178][  0]LogModuleManager: InternalLoadLibrary: 'MassDeveloper' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-MassDeveloper.dll')
+[2026.12.24-03.11.47:179][  0]LogModuleManager: InternalLoadLibrary: 'RenderGraphInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/RenderGraphInsights/Binaries/Win64/UnrealInsights-RenderGraphInsights.dll')
+[2026.12.24-03.11.47:180][  0]LogModuleManager: InternalLoadLibrary: 'RenderTraceInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/RenderTraceInsights/Binaries/Win64/UnrealInsights-RenderTraceInsights.dll')
+[2026.12.24-03.11.47:181][  0]LogModuleManager: InternalLoadLibrary: 'WorldStreamingInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/WorldStreamingInsights/Binaries/Win64/UnrealInsights-WorldStreamingInsights.dll')
+[2026.12.24-03.11.47:184][  0]LogModuleManager: InternalLoadLibrary: 'VisualStudioSourceCodeAccess' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Developer/VisualStudioSourceCodeAccess/Binaries/Win64/UnrealInsights-VisualStudioSourceCodeAccess.dll')
+[2026.12.24-03.11.47:192][  0]LogModuleManager: InternalLoadLibrary: 'UdpMessagingInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Messaging/MessagingInsights/Binaries/Win64/UnrealInsights-UdpMessagingInsights.dll')
+[2026.12.24-03.11.47:193][  0]LogModuleManager: InternalLoadLibrary: 'NiagaraInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/FX/NiagaraInsights/Binaries/Win64/UnrealInsights-NiagaraInsights.dll')
+[2026.12.24-03.11.47:194][  0]LogModuleManager: InternalLoadLibrary: 'SlateInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Slate/SlateInsights/Binaries/Win64/UnrealInsights-SlateInsights.dll')
+[2026.12.24-03.11.47:196][  0]LogModuleManager: InternalLoadLibrary: 'GameplayInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Animation/GameplayInsights/Binaries/Win64/UnrealInsights-GameplayInsights.dll')
+[2026.12.24-03.11.47:199][  0]LogModuleManager: InternalLoadLibrary: 'HttpInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Experimental/HttpInsights/Binaries/Win64/UnrealInsights-HttpInsights.dll')
+[2026.12.24-03.11.47:201][  0]LogModuleManager: InternalLoadLibrary: 'AudioWidgetsCore' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Runtime/AudioWidgets/Binaries/Win64/UnrealInsights-AudioWidgetsCore.dll')
+[2026.12.24-03.11.47:201][  0]LogModuleManager: InternalLoadLibrary: 'NetworkPredictionInsights' ('C:/Program Files/Epic Games/UE_5.9/Engine/Plugins/Runtime/NetworkPredictionInsights/Binaries/Win64/UnrealInsights-NetworkPredictionInsights.dll')
+[2026.12.24-03.11.47:203][  0]LogModuleManager: InternalLoadLibrary: 'WorkspaceMenuStructure' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealInsights-WorkspaceMenuStructure.dll')
+[2026.12.24-03.11.47:205][  0]LogInit: Setting process to per monitor DPI aware
+[2026.12.24-03.11.47:251][  0]LogObjectProfiler: OnSessionChanged
+[2026.12.24-03.11.47:251][  0]LogMemoryProfiler: OnSessionChanged
+[2026.12.24-03.11.47:251][  0]LogNetworkingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:251][  0]LogLoadingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:251][  0]LogTimingProfiler: OnSessionChanged
+[2026.12.24-03.11.47:251][  0]LogInit: Display: Insights slate application initialized successfully.
+[2026.12.24-03.11.47:252][  0]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.24-03.11.47:265][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:266][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.47:267][  0]LogTraceServices: Error: [MemAlloc] Invalid Tag on Thread 2 (Tracker=0)!
+[2026.12.24-03.11.48:965][  6]LogTraceServices: [Regions] Analysis completed (0 timers, 0 categories, 0 timing regions, 0 lanes).
+[2026.12.24-03.11.48:965][  6]LogTraceServices: [Logs] Analysis completed (17 messages, 13 specs, 1036 categories).
+[2026.12.24-03.11.48:966][  6]LogTraceServices: [ZenLog] Analysis completed (0 messages, 0 flushed from pending queue).
+[2026.12.24-03.11.48:966][  6]LogRenderTrace: Warning: Analysis ended with 1 pending RHI command lists, force-closing them.
+[2026.12.24-03.11.48:966][  6]LogTraceServices: [MemTags] Analysis completed (0 trackers, 1 tag sets, 0 tags).
+[2026.12.24-03.11.48:966][  6]LogTraceServices: [Meta] Analysis completed (4103 events, 0 alloc events, 0 allocs, 0 bytes).
+[2026.12.24-03.11.48:966][  6]LogTraceServices: Error: [MemAlloc] TagTracker errors: 24923
+[2026.12.24-03.11.48:966][  6]LogTraceServices: [LoadTime] Analysis completed (0 threads, 0 active async packages, 0 active requests + 0 fake requests, 0 active linkers, 0 active batches, 0 exports, 15 classes).
+[2026.12.24-03.11.48:990][  6]LogTraceServices: [StackSampling] max stack size: 0 frames
+[2026.12.24-03.11.48:990][  6]LogTraceServices: [StackSampling] Analysis completed (0 timers, 0 timelines, 0 threads, 0 stack samples, 0 stack frames).
+[2026.12.24-03.11.48:990][  6]LogTraceServices: [CpuProfiler] Analysis completed (38 threads, 5483 timers, 6104 spec ids, 6338879 scopes, 33333267 bytes, 5.3 bytes/scope).
+[2026.12.24-03.11.48:990][  6]LogTraceServices: [Verse] Analysis completed (0 timers, 0 samples; max stack size = 0).
+[2026.12.24-03.11.49:002][  7]TraceInsights: Analysis has completed in 1.77s (30.3X speed; session duration: 53.46s).
+[2026.12.24-03.11.49:002][  7]Executing commands on analysis completed...
+[2026.12.24-03.11.49:002][  7]TimingInsights.ExportTimingEvents C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ComplexityPipeline-20261224/single-n20-r1.csv -columns=ThreadName,TimerName,StartTime,EndTime,Duration,Depth -threads=GameThread -timers=ProjectAI_*
+[2026.12.24-03.11.49:002][  7]  Filename: "C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source"
+[2026.12.24-03.11.49:002][  7]  Token: Code/ProjectProject01/Saved/Research1/ComplexityPipeline-20261224/single-n20-r1.csv
+[2026.12.24-03.11.49:002][  7]Warning: Unknown Cmd Param: Code/ProjectProject01/Saved/Research1/ComplexityPipeline-20261224/single-n20-r1.csv
+[2026.12.24-03.11.49:002][  7]  Token: -columns=ThreadName,TimerName,StartTime,EndTime,Duration,Depth
+[2026.12.24-03.11.49:002][  7]  Token: -threads=GameThread
+[2026.12.24-03.11.49:002][  7]  Token: -timers=ProjectAI_*
+[2026.12.24-03.11.49:563][  7]TraceInsights: Exported 82174 timing events to file in 0.560s ("C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source").
+[2026.12.24-03.11.49:563][  7]Commands executed in 0.561s.
+[2026.12.24-03.11.49:563][  7]LogCore: Engine exit requested (reason: Application is closing because it was started with the AutoQuit parameter and session analysis is complete.)
+[2026.12.24-03.11.49:601][  8]LogSlate: Slate User Destroyed.  User Index 0, Is Virtual User: 0
+[2026.12.24-03.11.49:601][  8]LogExit: Preparing to exit.
+[2026.12.24-03.11.50:138][  8]LogExit: Object subsystem successfully closed.
+[2026.12.24-03.11.51:118][  8]LogObjectProfiler: Shutdown
+[2026.12.24-03.11.51:119][  8]LogMemoryProfiler: Shutdown
+[2026.12.24-03.11.51:119][  8]LogNetworkingProfiler: Shutdown
+[2026.12.24-03.11.51:119][  8]LogLoadingProfiler: Shutdown
+[2026.12.24-03.11.51:119][  8]LogTimingProfiler: Shutdown
+[2026.12.24-03.11.51:120][  8]LogAnalysisCache: Display: Closing analysis cache, 0.00 MiB read, 0.00 MiB written.
+[2026.12.24-03.11.51:137][  8]LogPakFile: Destroying PakPlatformFile
+[2026.12.24-03.11.51:140][  8]LogExit: Exiting.
+[2026.12.24-03.11.51:144][  8]Log file closed, 12/24/26 12:11:51
