@@ -129,7 +129,9 @@ struct Difficulty
         // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
         // S[2] .045 -> .35, S[3] .57 -> .8: S3 92.5% / S4 76.7% vs 60 / 45 (mannequin wins). 11-22 runs moved S4 about 4-5 points per .1,
         // so +.3 aims at about -12 to -15 each; the rest comes from MapFamiliarity and speed below. Still rising (0 < .038 < .35 < .8 < 1).
-        static constexpr float S[]={0.f,.038f,.35f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        // 2026-12-24 F3 (one knob per cell): S[1] .038 -> .25, S[2] .35 -> .6 (S2 91.7% / S3 75.0% vs 75 / 60). F2 moved S3 -17.5 for
+        // +.305 skill (with familiarity and exit notice), so about -8 per .15 on the new conditions: +.21 aims at -12 to -17, +.25 at -15.
+        static constexpr float S[]={0.f,.25f,.6f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         // 2026-12-18 retune (120-game verdicts vs single targets M/P 80/65/50/35/20): M2[0] .05 -> .056 (M1 84.2% vs 80: .01 moved M1
         // about 6.7 points on 12-10), M1[0] .015 -> .028 (P1 85.0% vs 80: about 4 points per .01 at level 1), M1[1] .2 -> .15 (P2 53.3%
         // vs 65: the solo parked bodies are already at 9, skill is the knob left; about 2.5 points per .01 between levels 1 and 4),
@@ -139,7 +141,9 @@ struct Difficulty
         // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
         // M1[0] .028 -> 0, M1[1] .15 -> .08: P1 52.5% / P2 52.5% vs 80 / 65. The solo parked bodies are already 9 at levels 1-4 and P1-P4 sat
         // flat near 52%, so skill and the solo attack interval (SoloAttackScale) are the knobs left; both move only the P line.
-        static constexpr float M2[]={.056f,.1f,.36f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
+        // 2026-12-24 F3: M2[1] .1 -> .14 with the level-2 endgame body back at 7 (the F1 state, 70.0% over 120 games, vs 65): no slope on the
+        // new conditions; F2 showed continuous knobs move a half to a fifth of the old slopes, so .04 for about -5.
+        static constexpr float M2[]={.056f,.14f,.36f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -1144,7 +1148,8 @@ inline float MapFamiliarity(const Difficulty& D)
 {
     // Survivor bot row levels 2-4 .25/.2/.65 -> .45/.55/.8 (2026-12-23 F2, S2-S4 mannequin wins 94.2/92.5/76.7% vs 75/60/45; about 2-4
     // points per .1 on 12-11/12-18 runs). The row rises again (.1 < .45 < .55 < .8 < .95); level 5 stays below the 98% unit-test cap.
-    static constexpr float F[TeamCount][5]={{.1f,.45f,.55f,.8f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+    // 2026-12-24 F3: survivor bot level 1 .1 -> .35 (S1 100% vs 90; shutter delay did not move S1, half the old .1 = 2-4 points slope).
+    static constexpr float F[TeamCount][5]={{.35f,.45f,.55f,.8f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
         {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
     return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
 }
@@ -1262,7 +1267,9 @@ inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static conste
 // 2026-12-23 F2 (M2-M5 survivor wins 70.0/64.2/55.0/25.0% vs 65/50/35/20, fewer parked bodies -> fewer survivor wins): E[1] 7 -> 6
 // (about -8 per body, 11-22 N2d), P[2] 9 -> 8 and E[2] 6 -> 4 (-14 needed; one endgame body alone did not move M3 on 12-18), P[3] 9 -> 7
 // and E[3] 5 -> 3 (about -5 per body at level 4, -20 needed), E[4] 4 -> 3 (-5 needed). Still non-increasing with level.
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,6},E[]={9,6,4,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// 2026-12-24 F3: E[1] 6 -> 7 (M2 48.3% vs 65, back to the F1 body; skill above does the rest), E[2] 4 -> 5 (M3 41.7% vs 50: F2 moved
+// M3 -22.5 for three bodies, about 7.5 each), P[4] 6 -> 5 (M5 40.0% vs 20: E[4] cannot rise above E[3] = 3, and one body is 7.5-21.7).
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,5},E[]={9,7,5,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
@@ -1284,7 +1291,9 @@ inline float AttackIntervalBase(const Difficulty& D)
 inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1.6f,1.25f,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
-inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// 2026-12-24 F3: level 4 1 -> .5 (P4 21.7% vs 35). The helper is caught in most P4 games, so the endgame push runs for most of the match;
+// levels 1-3 have none. Size unknown, so half.
+inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,.5f,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 
 // Stalemate: no survivor has got closer to an exit and nobody was caught or got out for this long. Then both
 // sides break it: survivors drop deliberate holds and move, the mannequin settles on one body and sends the
