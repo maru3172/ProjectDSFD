@@ -450,19 +450,16 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		
 		FNavLocation NavigationLocation;
 		
-		if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
 		{
-			{
-				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
 
-				if (!NavigationSystem->ProjectPointToNavigation(
-					RandomLocation,
-					NavigationLocation,
-					NavigationProjectionExtent,
-					NavigationData))
-				{
-					continue;
-				}
+			if (!NavigationSystem->ProjectPointToNavigation(
+				RandomLocation,
+				NavigationLocation,
+				NavigationProjectionExtent,
+				NavigationData))
+			{
+				continue;
 			}
 		}
 		
