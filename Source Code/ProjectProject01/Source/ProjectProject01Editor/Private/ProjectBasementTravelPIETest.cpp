@@ -245,6 +245,7 @@ bool FProjectBasementRescueTripPIETest::RunTest(const FString&)
 		double BestTargetDistance = 0., ProgressAt = 0., DetourUntil = 0.;
 		FVector Detour = FVector::ZeroVector;
 		bool bWalkDone = false;
+		int32 Attempts = 0, AlarmsSeen = 0;
 	};
 	const auto State = MakeShared<FState>();
 	const double Deadline = FPlatformTime::Seconds() + 240.;
@@ -371,6 +372,7 @@ bool FProjectBasementRescueTripPIETest::RunTest(const FString&)
 		}
 		case 4: // start the attempt
 			PressF();
+			++State->Attempts;
 			++State->Step;
 			return false;
 		case 5: // finish it on time (the same timing as the MultiplayerRescue test's successful attempt)
@@ -382,6 +384,16 @@ bool FProjectBasementRescueTripPIETest::RunTest(const FString&)
 			return false;
 		case 6: // released, alive, can walk; the rescuer goes to wait on the 1F link at the ramp top
 		{
+			if (State->Station.IsValid() && State->Station->GetDetainedSurvivor() && !State->Station->IsAttemptInProgress()
+				&& State->Station->GetAlarmCount() > State->AlarmsSeen)
+			{
+				State->AlarmsSeen = State->Station->GetAlarmCount();
+				AddInfo(FString::Printf(TEXT("[BasementTrip] rescue attempt %d was mistimed (alarm %d); trying again"), State->Attempts, State->AlarmsSeen));
+				if (State->Attempts >= 3) { AddError(TEXT("Three rescue attempts in a row were mistimed")); End(); return true; }
+				State->NextAt = Now + 1.;
+				State->Step = 4;
+				return false;
+			}
 			APlayerCharacter* Walker = ClientPawnOf(State->CaptiveId);
 			if (!State->Station.IsValid() || !State->Captive.IsValid() || State->Station->GetDetainedSurvivor() || State->Captive->IsAwaitingMultiplayerRescue() || !Walker) return false;
 			auto* PC = Cast<AMultiplayTestPlayerController>(Walker->GetController());
@@ -392,7 +404,7 @@ bool FProjectBasementRescueTripPIETest::RunTest(const FString&)
 			if (!Link) { AddError(TEXT("B1 has no BasementLinkAuto trigger")); End(); return true; }
 			TestTrue(TEXT("B1: the link at the ramp top leads to 1F"), BasementTravel::DestinationOf(*Link).Contains(BasementTravel::FirstFloorMap));
 			if (State->Rescuer.IsValid()) State->Rescuer->TeleportTo(Link->GetActorLocation(), State->Rescuer->GetActorRotation());
-			AddInfo(FString::Printf(TEXT("[BasementTrip] rescued; rescuer waits on %s at %s"), *Link->GetName(), *Link->GetActorLocation().ToCompactString()));
+			AddInfo(FString::Printf(TEXT("[BasementTrip] rescued on attempt %d; rescuer waits on %s at %s"), State->Attempts, *Link->GetName(), *Link->GetActorLocation().ToCompactString()));
 			State->WalkingClient = Walker;
 			State->LegStartedAt = State->ProgressAt = Now;
 			State->BestTargetDistance = TNumericLimits<double>::Max();
