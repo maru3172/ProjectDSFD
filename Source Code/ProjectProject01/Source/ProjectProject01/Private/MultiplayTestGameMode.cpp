@@ -1789,7 +1789,13 @@ void AMultiplayTestGameMode::HandleSeamlessTravelPlayer(AController*& Controller
 	{
 		RequestedMannequinControllers.Add(MultiplayController);
 		MannequinController = MultiplayController;
-		AssignRandomInitialMannequinView(MultiplayController);
+		// 12-24 (BasementRoundTrip, 250 ms lag): when the server finishes seamless travel after its clients, this runs before
+		// BeginPlay has spawned the floor's mannequins, so there was no body to choose and an error was logged. Choose it only
+		// once the floor is ready, like PostLogin does; BeginPlay assigns a body to any mannequin player still without one.
+		if (bServerWorldInitialized)
+		{
+			AssignRandomInitialMannequinView(MultiplayController);
+		}
 	}
 
 	RegisterMatchPlayer(MultiplayController);
