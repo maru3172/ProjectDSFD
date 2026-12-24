@@ -1,4 +1,5 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿#if 0 // NotUse: TwoStage reference copy only.
+/ Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "BTService_TwoStageMannequinChase.h"
@@ -15,7 +16,7 @@
 
 #include "HelperRearGuardCharacter.h"
 #include "MannequinAICharacter.h"
-#include "../Public/MannequinTrackingCoordinator_NotUse.h"
+#include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 #include "PlayerCharacter.h"
 
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
@@ -903,3 +904,4 @@ void UBTService_TwoStageMannequinChase::ResetTrackingLocationStabilization()
 	bHasStabilizedTrackingLocation = false;
 	StabilizedTrackingEvidence = EMannequinTrackingEvidence::None;
 }
+#endif // NotUse

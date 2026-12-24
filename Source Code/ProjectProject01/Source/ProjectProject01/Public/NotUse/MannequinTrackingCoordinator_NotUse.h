@@ -1,4 +1,5 @@
-#pragma once
+﻿#if 0 // NotUse: TwoStage reference copy only.
+pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
@@ -247,3 +248,5 @@ private:
 	// 3 차 탐색 마네킹을 마지막으로 선정하고 배정한 월드 시각
 	double LastTertiaryAssignmentRefreshTime = -1.0;
 };
+
+#endif // NotUse
