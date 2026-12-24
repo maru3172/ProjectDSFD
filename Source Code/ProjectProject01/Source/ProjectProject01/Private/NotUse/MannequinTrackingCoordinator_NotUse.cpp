@@ -49,6 +49,7 @@ void UMannequinTrackingCoordinator::Deinitialize()
 	ActorSpawnedHandle.Reset();
 	FrameMannequinActors.Reset();
 	RegisteredMannequinKeys.Reset();
+	bHasPendingTertiarySearchResults = false;
 	Super::Deinitialize();
 }
 
@@ -75,6 +76,11 @@ void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Man
 	{
 		RegisteredMannequinKeys.Add(FObjectKey(&Mannequin));
 		RegisteredMannequins.Add(MannequinPointer);
+		
+		if (Mannequin.GetTertiarySearchState().HasCompletedAssignment(Mannequin.GetTertiaryAssignment().AssignmentId))
+		{
+			NotifyTertiarySearchCompleted();
+		}
 
 		// 새 마네킹이 추가된 프레임에는 중앙 정보와 2 차 단서 그룹을 다시 계산한다.
 		LastRefreshTime = -1.0;
@@ -1228,6 +1234,14 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 	{
 		return;
 	}
+	
+	if (!bHasPendingTertiarySearchResults)
+	{
+		return;
+	}
+
+	// 순회 중 새 완료 알림이 오면 다음 호출에서 처리한다.
+	bHasPendingTertiarySearchResults = false;
 
 	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_TertiaryResultScan);
 	
