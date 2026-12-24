@@ -1,0 +1,41 @@
+diff --git a/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectShutterAreaGenerator.cpp b/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectShutterAreaGenerator.cpp
+index fd57913..b13c9f1 100644
+--- a/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectShutterAreaGenerator.cpp	
++++ b/Source Code/ProjectProject01/Source/ProjectProject01/Private/ProjectShutterAreaGenerator.cpp	
+@@ -10,6 +10,9 @@
+ #include "EngineUtils.h"
+ #include "FireShutterActor.h"
+ #include "Misc/Crc.h"
++#include "Misc/CommandLine.h"
++#include "Misc/Parse.h"
++#include "NavMesh/RecastNavMesh.h"
+ #include "NavigationData.h"
+ #include "NavigationSystem.h"
+ #include "ProjectProject01SaveSubsystem.h"
+@@ -91,9 +94,26 @@ void AProjectShutterAreaGenerator::BeginPlay()
+ 	{
+ 		if (ANavigationData* NavData = Navigation->GetDefaultNavDataInstance(FNavigationSystem::Create))
+ 		{
++			const bool bProbeNavigation = FParse::Param(FCommandLine::Get(), TEXT("SingleShutterNavProbe"));
++			const ARecastNavMesh* Recast = bProbeNavigation ? Cast<ARecastNavMesh>(NavData) : nullptr;
++			if (Recast)
++			{
++				TArray<FNavTileRef> Tiles;
++				Recast->GetAllNavMeshTiles(Tiles);
++				UE_LOG(LogTemp, Display, TEXT("[ShutterNavProbe] Before seed=%d tiles=%d octree=%d hasBounds=%d activeOnly=%d runtimeMode=%d"),
++					Seed, Tiles.Num(), Navigation->GetNavOctree() != nullptr, Navigation->IsThereAnywhereToBuildNavigation(),
++					Navigation->IsActiveTilesGenerationEnabled(), static_cast<int32>(NavData->GetRuntimeGenerationMode()));
++			}
+ 			NavData->MarkRequiresInitialRebuild();
+ 			NavData->RebuildAll();
+ 			NavData->EnsureBuildCompletion();
++			if (Recast)
++			{
++				TArray<FNavTileRef> Tiles;
++				Recast->GetAllNavMeshTiles(Tiles);
++				UE_LOG(LogTemp, Display, TEXT("[ShutterNavProbe] After seed=%d tiles=%d octree=%d updatedTotal=%llu"),
++					Seed, Tiles.Num(), Navigation->GetNavOctree() != nullptr, Recast->GetTotalUpdatedTilesCount());
++			}
+ 		}
+ 	}
+ 	UE_LOG(LogTemp, Log, TEXT("Single-player shutter layout: session seed=%d, areas=%d"), Seed, Generators.Num());

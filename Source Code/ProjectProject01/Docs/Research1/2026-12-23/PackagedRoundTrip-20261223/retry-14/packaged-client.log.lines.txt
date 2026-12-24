@@ -1,0 +1,260 @@
+# first 30 lines
+﻿Log file open, 12/23/26 15:08:41
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogCore: Display: UTS: The Unreal Trace Server binary is not available ('../../../Engine/Binaries/Win64/UnrealTraceServer.exe')
+LogTrace: Initializing trace...
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" ProjectDFSD -unattended -windowed -ResX=1280 -ResY=720 -d3d12 -nosound -nosplash -UserDir="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedRoundTrip-20261223\retry-14\client-user" -abslog="C:\DSFD\ProjectDSFD\Source Code\ProjectProject01\Saved\Research1\PackagedRoundTrip-20261223\retry-14\packaged-client.log" -ProjectPackagedRoundTrip -ProjectProject01Server=127.0.0.1 -LogCmds="LogHttp Verbose, LogProjectProject01Lobby Verbose" -ExecCmds="Automation RunTests ProjectProject01.Multiplayer.PackagedRoundTrip" -TestExit="Automation Test Queue Empty"""
+LogCsvProfiler: Display: Metadata set : loginid="509c75b1448010f55345c5a09a7cd295"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogPakFile: Initializing PakPlatformFile
+# result lines (197 of 197)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-06.08.42:043][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-06.08.42:043][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-06.08.42:043][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-06.08.42:044][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-06.08.42:044][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-06.08.42:068][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-06.08.42:068][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-06.08.42:069][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-06.08.42:070][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-06.08.42:070][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-06.08.42:071][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-06.08.42:071][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-06.08.42:071][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-06.08.42:072][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-06.08.42:072][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-06.08.42:072][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-06.08.42:733][  0]LogInit: Selected Device Profile: [Windows]
+[2026.12.23-06.08.42:733][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-06.08.42:733][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-06.08.43:083][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.23-06.08.43:581][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00007FF33C844400)
+[2026.12.23-06.08.43:581][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00007FF33C8446C0)
+[2026.12.23-06.08.43:582][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x00007FF33C844980)
+[2026.12.23-06.08.44:567][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-06.08.45:596][  2]RHIResources: Name: SkinCacheTangents - Type: Buffer - Size: 0.743179321 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:596][  2]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:596][  2]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.557388306 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: SkinCachePositions - Type: Buffer - Size: 0.557388306 MB - Flags: Resident | UAV - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.527450562 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.526351929 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.499420166 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.350906372 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.227737427 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD1]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.226821899 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD1]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: TexCoordRHIBuffer - Type: Buffer - Size: 0.185806274 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: TexCoordRHIBuffer - Type: Buffer - Size: 0.175460815 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.170806885 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD1]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.170120239 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD1]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.154495239 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD1]
+[2026.12.23-06.08.45:597][  2]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.154495239 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD1]
+[2026.12.23-06.08.50:615][577]LogAutomationController: Received FindWorkersResponseMessage from CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:615][577]LogAutomationController: Requesting test list from CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:650][578]LogAutomationController: Received RequestTestsReplyCompleteMessage from CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:654][578]LogAutomationController: 2052 tests available on CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:677][578]LogAutomationController: Sending StopTests to CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:679][578]LogAutomationController: Sending StartTestSession to CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:679][578]LogAutomationController: Display: Clearing C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/PackagedRoundTrip-20261223/retry-14/client-user/Saved/Automation/Logs/ and C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/Research1/PackagedRoundTrip-20261223/retry-14/client-user/Saved/Automation/Tmp/
+[2026.12.23-06.08.50:682][578]LogAutomationController: Sending RunTest BotMatchAndLobby to CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.08.50:682][578]LogAutomationController: Display: Test Started. Name={BotMatchAndLobby} Path={ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby}
+[2026.12.23-06.08.50:940][598]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:941][598]LogHttp: Verbose: 00007FF07C886210 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:942][598]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:943][598]LogHttp: Verbose: 00007FF07C866000 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:944][598]LogHttp: Verbose: 00007FF07C866DA0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:944][598]LogHttp: Verbose: 00007FF07C867470 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:984][601]LogHttp: Verbose: 00007FF07C866DA0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.50:989][602]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:180][625]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:427][655]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:427][655]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:452][658]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:469][660]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.51:890][710]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.52:891][830]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.53:890][950]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.54:892][ 70]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.55:428][135]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.55:892][190]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.56:217][229]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.56:297][239]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.56:892][310]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.57:892][430]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.57:892][430]LogHttp: Verbose: 00007FF07C877210 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.58:890][549]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.08.59:890][669]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.00:435][735]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.00:891][789]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.01:891][909]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.02:891][ 29]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.03:891][149]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.04:884][268]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.05:438][335]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.05:884][388]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.06:885][508]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.07:885][628]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.07:886][628]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.08:885][748]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.09:885][868]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.10:438][935]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.10:885][988]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.11:886][108]LogHttp: Verbose: 00007FF07C8778E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.12:886][228]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.13:887][348]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.14:886][468]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.15:441][535]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.15:886][588]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.16:887][708]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.17:887][828]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.17:887][828]LogHttp: Verbose: 00007FF07C8868E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.17:909][830]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.17:981][839]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:17821) [Sync]
+[2026.12.23-06.09.17:988][840]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.18:055][848]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:17821, Name: IpConnection_2147480986, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_2147481049, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.23-06.09.18:194][864]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.18:337][865]LogHttp: Verbose: 00007FF07C885470 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.18:786][866]LogHttp: Verbose: 00007FF07C885B40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.18:787][866]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T06:09:18.787Z using C
+[2026.12.23-06.09.18:788][866]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-06.09.18:788][866]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891bqcyLY1oeqQQ3yNaHLunHiG5, ProductId=972ccc2fb54a4121ad7f33b595144f3f, SandboxId=04077b4c35d24156a22bf62a8401554e, DeploymentId=8fc294c603da4475b78a93d710508256, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-06.09.18:796][866]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-06.09.18:796][866]LogEOSSDK: LogEOSRTC: [Core] Initializing LibRTC...
+[2026.12.23-06.09.18:888][866]LogHttp: Verbose: 00007FF07C929000 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.18:893][866]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_2147480897
+[2026.12.23-06.09.19:007][866]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_2147480811
+[2026.12.23-06.09.19:056][866]LogHttp: Verbose: 00007FF07C929000 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.19:099][869]LogHttp: Verbose: 00007FF07C92E8E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.20:276][975]LogHttp: Verbose: 00007FF07C877210 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.20:454][992]LogHttp: Verbose: 00007FF07C92E8E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateSending. AudioStatus=[AudioEnabled] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateReceiving. Target=[Global] State=[Enabled] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputDevice. DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputDevice Completion. Result=[EOS_Success] DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputVolume. Volume=[50.000000] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdatedParticipantState ParticipantId=[[PUID]000...9fa] subscribed=[No] volume=[50.000000]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutput. DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutput Completion. Result=[EOS_Success] DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutputVolume. Volume=[50.000000] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCAudio UpdatedParticipantState ParticipantId=[Global] volume=[50.000000]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCRoom JoinRoom. Tag=[RtcApi] MsUrlRequested=[wss://signaling-service-prod.use1.live.rtcp.on.epicgames.com/ws?ms=wss://10.0.162.80:8443/d7ce915f-6672-49b0-8d66-8ac80b3cd0e4&p=972ccc2fb54a4121ad7f33b595144f3f&t=MTAuMC4xNjIuODB8Mjk5NjY4OTA.TOn74eHl_bShz1mRn8FG7ubddtH4I_kE25Np8ND2tQE] LocalParticipantId=[[PUID]000...9fa] Features=[Audio] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:024][ 45]LogEOSSDK: LogEOSRTC: RTCRoom JoinRoom audio settings. Aec(HW)=[Disabled] Aec(SW)=[Enabled] Ns=[Enabled] Agc=[Enabled] Hpf=[Disabled] VolumeMode=[PreApm(PreApm)] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.21:747][113]LogEOSSDK: LogEOSRTC: [MediaService] Control channel connected
+[2026.12.23-06.09.22:066][143]LogEOSSDK: LogEOSRTC: [Rtcp] PeerConnection AGC mode=[AGC1] TargetLevelDbFs=[default] CompressionGainDb=[default]
+[2026.12.23-06.09.22:066][144]LogEOSSDK: LogEOSRTC: [Rtcp] PeerConnection has been created
+[2026.12.23-06.09.22:066][144]LogEOSSDK: LogEOSRTC: [Rtcp] PeerConnection audio settings. Aec=[Enabled] Ns=[Enabled] Agc=[Enabled]
+[2026.12.23-06.09.22:749][208]LogEOSSDK: LogEOSRTC: [Core] Starting recording is successful
+[2026.12.23-06.09.22:749][208]LogEOSSDK: LogEOSRTC: [Core] Connection to the conference succeeded.
+[2026.12.23-06.09.22:749][208]LogEOSVoiceChat: [00007FEFBC94F560] OnJoinRoom ChannelName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7] Result=[Success] RoomOptions=[]
+[2026.12.23-06.09.22:749][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputDevice. DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:749][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputVolume. Volume=[50.000000] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:749][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdatedParticipantState ParticipantId=[[PUID]000...9fa] subscribed=[No] volume=[50.000000]
+[2026.12.23-06.09.22:750][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutput. DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:750][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutputVolume. Volume=[50.000000] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:750][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdatedParticipantState ParticipantId=[Global] volume=[50.000000]
+[2026.12.23-06.09.22:750][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateSending. AudioStatus=[AudioDisabled] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:750][208]LogEOSSDK: LogEOSRTC: RTCAudio UpdateSending. AudioStatus=[AudioDisabled] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:750][208]LogHttp: Verbose: 00007FF07C929000 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.22:750][209]LogEOSSDK: LogEOSRTC: RTCRoom Conference signaling connection has been established. LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:760][209]LogEOSSDK: LogEOSRTC: RTCAudio UpdateInputDevice Completion. Result=[EOS_Success] DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.22:760][209]LogEOSSDK: LogEOSRTC: RTCAudio UpdateOutput Completion. Result=[EOS_Success] DeviceId=[{default_device}] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.23:785][308]LogHttp: Verbose: 00007FF07C92E8E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:158][343]LogHttp: Verbose: 00007FF07C9476D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:158][344]LogHttp: Verbose: 00007FF07C947DA0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:187][345]LogNet: World NetDriver shutdown IpNetDriver_2147481049 [GameNetDriver]
+[2026.12.23-06.09.24:188][345]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:17821, Name: IpConnection_2147480986, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2147481049, IsServer: NO, PC: MultiplayTestPlayerController_2147480905, Owner: MultiplayTestPlayerController_2147480905, UniqueId: NULL:maru3172-509C75B1448010F55345C5A09A7CD295, Channels: 59, Time: 2026.12.23-06.09.24
+[2026.12.23-06.09.24:188][345]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:17821, Name: IpConnection_2147480986, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2147481049, IsServer: NO, PC: MultiplayTestPlayerController_2147480905, Owner: MultiplayTestPlayerController_2147480905, UniqueId: NULL:maru3172-509C75B1448010F55345C5A09A7CD295
+[2026.12.23-06.09.24:189][345]LogEOSSDK: LogEOSRTC: RTCRoom LeaveRoom. LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.24:189][345]LogEOSSDK: LogEOSRTC: [Core] Conference close has been requested.
+[2026.12.23-06.09.24:273][345]LogHttp: Verbose: 00007FF07C8AE6D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:273][345]LogHttp: Verbose: 00007FF07C8AEDA0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:274][345]LogHttp: Verbose: 00007FF07C8AF470 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:275][345]LogHttp: Verbose: 00007FF07C8AFB40 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:276][345]LogHttp: Verbose: 00007FF07C8B08E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:276][345]LogHttp: Verbose: 00007FF07C8B1000 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:294][345]LogHttp: Verbose: 00007FF07C8B08E0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:316][346]LogEOSSDK: LogEOSRTC: RTCRoom Conference End. ResultCode=[EOS_Success] Details=[Successful Disconnect] LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.24:316][346]LogEOSSDK: LogEOSRTC: RTCRoom Close. LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.24:316][346]LogEOSVoiceChat: [00007FEFBC94F560] OnChannelDisconnected ChannelName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7] Result=[Success]
+[2026.12.23-06.09.24:316][346]LogEOSVoiceChat: [00007FEFBC94F560] OnLeaveRoom ChannelName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7] Result=[Success]
+[2026.12.23-06.09.24:316][346]LogEOSSDK: LogEOSRTC: RTCRoom Close. LocalUserId=[[PUID]000...9fa] RoomName=[pp01-survivors-81c300f24e5a46969e36fcae721cd9f7]
+[2026.12.23-06.09.24:339][350]LogHttp: Verbose: 00007FF07C93E6D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:813][407]LogHttp: Verbose: 00007FF07C93E6D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:814][407]LogHttp: Verbose: 00007FF07C9416D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.24:838][410]LogHttp: Verbose: 00007FF07C9416D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.25:193][452]LogHttp: Verbose: 00007FF07C9416D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.25:454][483]LogHttp: Verbose: 00007FF07C9416D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.26:193][572]LogHttp: Verbose: 00007FF07C9416D0 Request Header Authorization:[REDACTED]
+[2026.12.23-06.09.27:176][690]LogAutomationController: Display: Test Completed. Result={Success} Name={BotMatchAndLobby} Path={ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby}
+[2026.12.23-06.09.27:176][690]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Authenticated lobby entered
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioInputDevicesCount is deprecated. Use EOS_RTCAudio_QueryInputDevicesInformation with EOS_RTCAudio_GetInputDevicesCount instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioInputDeviceByIndex is deprecated. Use EOS_RTCAudio_QueryInputDevicesInformation with EOS_RTCAudio_CopyInputDeviceInformationByIndex instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioOutputDevicesCount is deprecated. Use EOS_RTCAudio_QueryOutputDevicesInformation with EOS_RTCAudio_GetOutputDevicesCount instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioOutputDeviceByIndex is deprecated. Use EOS_RTCAudio_QueryOutputDevicesInformation with EOS_RTCAudio_CopyOutputDeviceInformationByIndex instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Dedicated connection admitted; authoritative match is in progress
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSConnect: EOS_Connect_Login succeeded but EOS_Connect_AddNotifyAuthExpiration has not been registered. The game should register this handler to be notified before the auth token expires. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_SetAudioInputSettings is deprecated. Use EOS_RTCAudio_SetInputDeviceSettings instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_SetAudioOutputSettings is deprecated. Use EOS_RTCAudio_SetOutputDeviceSettings instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Room=5118bef4-892b-45dc-ae1d-240779faf080 Bot=1
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Lobby returned 8.021s after the match became active
+[2026.12.23-06.09.27:176][690]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby
+[2026.12.23-06.09.27:181][690]LogAutomationController: Sending StopTestSession to CEE07BFB42FBE3F55AACAC91580BBAE7
+# last 30 lines
+[2026.12.23-06.09.26:193][572]LogHttp: Verbose: Started http request in thread (00007FF07C9416D0). Waited in queue for (0.00s) Running threaded requests (1) Rate limited threaded requests (0)
+[2026.12.23-06.09.26:199][573]LogHttp: Verbose: 00007FF07C9416D0: ReceiveResponseBodyCallback: 220 bytes out of 0 received. (SizeInBlocks=1, BlockSizeInBytes=220, TotalBytesRead=0, Response->GetContentLength()=0, SizeToDownload=220 (<-this will get returned from the callback))
+[2026.12.23-06.09.26:199][573]LogHttp: Verbose: Request 00007FF07C9416D0 (easy handle:00007FF2BC929550) has completed (code:0) and has been marked as such
+[2026.12.23-06.09.26:199][573]LogHttp: Verbose: Threaded request (00007FF07C9416D0) completed. Running threaded requests (0)
+[2026.12.23-06.09.26:205][573]LogHttp: Verbose: 00007FF07C9416D0 GET http://127.0.0.1:5080/api/rooms completed with code 200 after 0.01s
+[2026.12.23-06.09.26:205][573]LogHttp: Verbose: 00007FF07C9416D0 Response Header Content-Type:application/json; charset=utf-8
+[2026.12.23-06.09.26:205][573]LogHttp: Verbose: 00007FF07C9416D0 Response Header Date:Wed, 23 Dec 2026 06:09:25 GMT
+[2026.12.23-06.09.26:205][573]LogHttp: Verbose: 00007FF07C9416D0 Response Header Server:Kestrel
+[2026.12.23-06.09.26:205][573]LogHttp: Verbose: 00007FF07C9416D0 Response Header Transfer-Encoding:chunked
+[2026.12.23-06.09.27:176][690]LogAutomationController: Display: Test Completed. Result={Success} Name={BotMatchAndLobby} Path={ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby}
+[2026.12.23-06.09.27:176][690]LogAutomationController: BeginEvents: ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Authenticated lobby entered
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioInputDevicesCount is deprecated. Use EOS_RTCAudio_QueryInputDevicesInformation with EOS_RTCAudio_GetInputDevicesCount instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioInputDeviceByIndex is deprecated. Use EOS_RTCAudio_QueryInputDevicesInformation with EOS_RTCAudio_CopyInputDeviceInformationByIndex instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioOutputDevicesCount is deprecated. Use EOS_RTCAudio_QueryOutputDevicesInformation with EOS_RTCAudio_GetOutputDevicesCount instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_GetAudioOutputDeviceByIndex is deprecated. Use EOS_RTCAudio_QueryOutputDevicesInformation with EOS_RTCAudio_CopyOutputDeviceInformationByIndex instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Dedicated connection admitted; authoritative match is in progress
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSConnect: EOS_Connect_Login succeeded but EOS_Connect_AddNotifyAuthExpiration has not been registered. The game should register this handler to be notified before the auth token expires. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_SetAudioInputSettings is deprecated. Use EOS_RTCAudio_SetInputDeviceSettings instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: Warning: LogEOSSDK: LogEOSRTC: EOS_RTCAudio_SetAudioOutputSettings is deprecated. Use EOS_RTCAudio_SetOutputDeviceSettings instead. [log] 
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Room=5118bef4-892b-45dc-ae1d-240779faf080 Bot=1
+[2026.12.23-06.09.27:176][690]LogAutomationController: [PackagedRoundTrip] Lobby returned 8.021s after the match became active
+[2026.12.23-06.09.27:176][690]LogAutomationController: EndEvents: ProjectProject01.Multiplayer.PackagedRoundTrip.BotMatchAndLobby
+[2026.12.23-06.09.27:181][690]LogAutomationController: Sending StopTestSession to CEE07BFB42FBE3F55AACAC91580BBAE7
+[2026.12.23-06.09.27:181][690]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-06.09.27:181][691]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-06.09.27:181][691]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-06.09.27:181][691]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-06.09.27:181][691]LogCore: Engine exit requested (reason: Win RequestExit)
+

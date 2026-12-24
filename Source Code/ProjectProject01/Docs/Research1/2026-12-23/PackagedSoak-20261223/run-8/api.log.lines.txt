@@ -1,0 +1,69 @@
+# first 30 lines
+info: GameServerDemandManager[0]
+      백엔드 시작 복구: 소유권을 잃은 진행/준비 경기 정리, 대기방 보존
+info: ProjectProject01Backend[0]
+      ProjectProject01 authentication schema is ready.
+info: EosVoiceTokenService[0]
+      EOS trusted voice token service is ready.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\maru3\AppData\Local\Temp\ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1\Source Code\ProjectProject01\Tools\ProjectProject01Backend
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/health - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/health - 200 - application/json;+charset=utf-8 608.7513ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 PUT http://127.0.0.1:5080/api/admin/game-server-demand - application/json 370
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 PUT http://127.0.0.1:5080/api/admin/game-server-demand - 200 - application/json;+charset=utf-8 37.5299ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:5080/api/auth/register - application/json 105
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:5080/api/auth/register - 201 - application/json;+charset=utf-8 180.4952ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/api/service/status - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/api/service/status - 200 - application/json;+charset=utf-8 14.9879ms
+# result lines (6 of 6)
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.000093s] TickIntervalThreshold=[40ms] MaxTickInterval=[74ms] MaxExecutionTime=[1ms] TicksCount=[625] ExpectedTicksCount=[625]
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.014913s] TickIntervalThreshold=[40ms] MaxTickInterval=[190ms] MaxExecutionTime=[1ms] TicksCount=[626] ExpectedTicksCount=[626]
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.005036s] TickIntervalThreshold=[40ms] MaxTickInterval=[123ms] MaxExecutionTime=[1ms] TicksCount=[628] ExpectedTicksCount=[628]
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.010917s] TickIntervalThreshold=[40ms] MaxTickInterval=[45ms] MaxExecutionTime=[1ms] TicksCount=[634] ExpectedTicksCount=[634]
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.000904s] TickIntervalThreshold=[40ms] MaxTickInterval=[74ms] MaxExecutionTime=[2ms] TicksCount=[631] ExpectedTicksCount=[631]
+      EOS SDK [LogEOSRTC] TickTracker Ticks have been delayed. TimePeriod=[10.003126s] TickIntervalThreshold=[40ms] MaxTickInterval=[54ms] MaxExecutionTime=[2ms] TicksCount=[631] ExpectedTicksCount=[631]
+# last 30 lines
+      Request starting HTTP/1.1 POST http://127.0.0.1:5080/api/social/action - application/json;+charset=utf-8 106
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/api/social - application/json;+charset=utf-8 -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:5080/api/social/action - 200 - application/json;+charset=utf-8 5.4288ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/api/social - 200 - application/json;+charset=utf-8 8.2569ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - 200 - application/json;+charset=utf-8 4.6189ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:5080/api/auth/heartbeat - application/x-www-form-urlencoded 0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:5080/api/auth/heartbeat - 200 - application/json;+charset=utf-8 9.7809ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - 200 - application/json;+charset=utf-8 5.2319ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - - -
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:5080/api/rooms - 200 - application/json;+charset=utf-8 6.3286ms
+info: GameServerDemandManager[0]
+      경기 세션 정리: 방 67325cd1-c12c-45ee-8fd0-2f5c4ead5706, UDP 17821
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 PUT http://127.0.0.1:5080/api/admin/game-server-demand - application/json 17
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 PUT http://127.0.0.1:5080/api/admin/game-server-demand - 200 - application/json;+charset=utf-8 19.9398ms
+

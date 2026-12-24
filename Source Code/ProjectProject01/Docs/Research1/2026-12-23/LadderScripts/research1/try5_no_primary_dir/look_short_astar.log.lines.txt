@@ -1,0 +1,67 @@
+# first 30 lines
+﻿Log file open, 12/19/26 22:08:13
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=34220)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Warning: UTS: Unreal Trace Server process returned an error (0x000020b7)
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (4 of 4)
+[2026.12.19-13.08.58:879][354]LogAutomationController: Display: Test Completed. Result={Success} Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01}
+[2026.12.19-13.09.04:212][646]LogAutomationController: Display: Test Completed. Result={Success} Name={Run02} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run02}
+[2026.12.19-13.09.09:507][948]LogAutomationController: Display: Test Completed. Result={Success} Name={Run03} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run03}
+[2026.12.19-13.09.14:858][253]LogAutomationController: Display: Test Completed. Result={Success} Name={Run04} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run04}
+# last 30 lines
+[2026.12.19-13.09.19:089][496]LogTemp: [Heartbeat] BPM=100.9 | DistanceFloor=100.6 | Encounter=100.9 | Active=1
+[2026.12.19-13.09.19:135][499]LogTemp: [Heartbeat] BPM=101.9 | DistanceFloor=101.9 | Encounter=101.9 | Active=1
+[2026.12.19-13.09.19:148][500]LogTemp: Warning: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | Distance=1479cm | Candidate=76.3 | EncounterBPM=101.9
+[2026.12.19-13.09.19:148][500]LogMannequinAI: [BP_MannequinAICharacter_TwoStage_C_5] Region changed: Between ranges - Outer roaming area
+[2026.12.19-13.09.19:180][502]LogTemp: [Heartbeat] BPM=103.1 | DistanceFloor=103.1 | Encounter=103.1 | Active=1
+[2026.12.19-13.09.19:180][502]LogTemp: Warning: [Heartbeat] THUMP | BPM=103.1 | Interval=0.582s
+[2026.12.19-13.09.19:224][505]LogTemp: [Heartbeat] BPM=104.3 | DistanceFloor=104.3 | Encounter=104.3 | Active=1
+[2026.12.19-13.09.19:270][508]LogTemp: Warning: [Heartbeat][EncounterArmed] Mannequin=BP_MannequinAICharacter_TwoStage_C_7 | Unconfirmed=3.04s
+[2026.12.19-13.09.19:270][508]LogTemp: [Heartbeat] BPM=105.4 | DistanceFloor=105.4 | Encounter=105.4 | Active=1
+[2026.12.19-13.09.19:324][512]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | BaseVisible=false | EncounterVisible=false | ClearSight=true
+[2026.12.19-13.09.19:324][512]LogTemp: Warning: [Heartbeat] THUMP | BPM=106.2 | Interval=0.565s
+[2026.12.19-13.09.19:326][512]LogMannequinAI: [BP_MannequinAICharacter_TwoStage_C_2] Region changed: Between ranges - Direct chase sector
+[2026.12.19-13.09.19:351][514]LogTemp: [Heartbeat] BPM=104.4 | DistanceFloor=0.0 | Encounter=104.4 | Active=0
+[2026.12.19-13.09.19:383][516]LogTemp: [Heartbeat] BPM=102.9 | DistanceFloor=0.0 | Encounter=102.9 | Active=0
+[2026.12.19-13.09.19:408][518]LogTemp: [Heartbeat] BPM=101.6 | DistanceFloor=0.0 | Encounter=101.6 | Active=0
+[2026.12.19-13.09.19:409][518]LogMannequinAI: [BP_MannequinAICharacter_TwoStage_C_5] Region changed: Between ranges - Direct chase sector
+[2026.12.19-13.09.19:439][520]LogTemp: [Heartbeat] BPM=100.2 | DistanceFloor=0.0 | Encounter=100.2 | Active=0
+[2026.12.19-13.09.19:469][522]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.19-13.09.19:469][522]LogTemp: [Heartbeat] BPM=109.3 | DistanceFloor=109.3 | Encounter=109.3 | Active=1
+[2026.12.19-13.09.19:469][522]LogTemp: Warning: [Heartbeat] THUMP | BPM=109.3 | Interval=0.549s
+[2026.12.19-13.09.19:490][523]LogMannequinAI: [BP_MannequinAICharacter_TwoStage_C_2] Region changed: Between ranges - Outer roaming area
+[2026.12.19-13.09.19:571][528]LogTemp: [Heartbeat] BPM=110.4 | DistanceFloor=110.4 | Encounter=110.4 | Active=1
+[2026.12.19-13.09.19:593][529]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | BaseVisible=false | EncounterVisible=false | ClearSight=false
+[2026.12.19-13.09.19:609][530]LogTemp: [Heartbeat] BPM=108.6 | DistanceFloor=0.0 | Encounter=108.6 | Active=0
+[2026.12.19-13.09.19:609][530]LogTemp: Warning: [Heartbeat] THUMP | BPM=109.9 | Interval=0.546s
+[2026.12.19-13.09.19:644][532]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | BaseVisible=true | EncounterVisible=true | ClearSight=true
+[2026.12.19-13.09.19:644][532]LogTemp: [Heartbeat] BPM=110.9 | DistanceFloor=110.9 | Encounter=110.9 | Active=1
+[2026.12.19-13.09.19:730][537]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_TwoStage_C_5 | BaseVisible=false | EncounterVisible=false | ClearSight=true
+[2026.12.19-13.09.19:730][537]LogTemp: Warning: [Heartbeat] THUMP | BPM=111.3 | Interval=0.539s
+

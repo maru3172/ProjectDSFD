@@ -1,0 +1,81 @@
+# first 30 lines
+﻿Log file open, 12/19/26 22:00:50
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=13556)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Warning: UTS: Unreal Trace Server process returned an error (0x000020b7)
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (18 of 18)
+[2026.12.19-13.01.37:223][373]LogAutomationController: Display: Test Completed. Result={Success} Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run01}
+[2026.12.19-13.01.42:571][669]LogAutomationController: Display: Test Completed. Result={Success} Name={Run02} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run02}
+[2026.12.19-13.01.47:927][963]LogAutomationController: Display: Test Completed. Result={Success} Name={Run03} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run03}
+[2026.12.19-13.01.53:394][267]LogAutomationController: Display: Test Completed. Result={Success} Name={Run04} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run04}
+[2026.12.19-13.01.58:773][564]LogAutomationController: Display: Test Completed. Result={Success} Name={Run05} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run05}
+[2026.12.19-13.02.04:110][871]LogAutomationController: Display: Test Completed. Result={Success} Name={Run06} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run06}
+[2026.12.19-13.02.09:411][167]LogAutomationController: Display: Test Completed. Result={Success} Name={Run07} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run07}
+[2026.12.19-13.02.14:757][458]LogAutomationController: Display: Test Completed. Result={Success} Name={Run08} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run08}
+[2026.12.19-13.02.20:077][765]LogAutomationController: Display: Test Completed. Result={Success} Name={Run09} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run09}
+[2026.12.19-13.02.25:419][ 96]LogAutomationController: Display: Test Completed. Result={Success} Name={Run10} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run10}
+[2026.12.19-13.02.30:821][394]LogAutomationController: Display: Test Completed. Result={Success} Name={Run100} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run100}
+[2026.12.19-13.02.36:229][695]LogAutomationController: Display: Test Completed. Result={Success} Name={Run101} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run101}
+[2026.12.19-13.02.41:585][  3]LogAutomationController: Display: Test Completed. Result={Success} Name={Run102} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run102}
+[2026.12.19-13.02.46:908][312]LogAutomationController: Display: Test Completed. Result={Success} Name={Run103} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run103}
+[2026.12.19-13.02.52:269][620]LogAutomationController: Display: Test Completed. Result={Success} Name={Run104} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run104}
+[2026.12.19-13.02.57:620][921]LogAutomationController: Display: Test Completed. Result={Success} Name={Run105} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run105}
+[2026.12.19-13.03.02:991][229]LogAutomationController: Display: Test Completed. Result={Success} Name={Run106} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run106}
+[2026.12.19-13.03.08:550][508]LogAutomationController: Display: Test Completed. Result={Success} Name={Run107} Path={ProjectProject01.Simulation.SingleCompare.Chase.Basic.Run107}
+# last 30 lines
+[2026.12.19-13.03.08:888][509]LogAudioMixerWasapi: FAudioMixerWasapiRenderStream::InitializeHardware DefaultDevicePeriod: 480 requesting buffer size: 1920
+[2026.12.19-13.03.08:905][509]LogAudioMixerWasapi: Display: FAudioMixerWasapiRenderStream::InitializeHardware audio mixer requested num channels: 2, Wasapi render stream hardware supports num channels: 2
+[2026.12.19-13.03.08:905][509]LogAudioMixerWasapi: Display: FAudioMixerWasapiRenderStream::InitializeHardware succeeded with sample rate: 48000, buffer period: 1024
+[2026.12.19-13.03.08:905][509]LogAudioMixer: Display: FAudioMixerWasapi initialized: SampleRate=48000 NumChannels=2 NumDirectOutChannels=0 bIsAggregateDevice=0 StreamParams.Num()=1
+[2026.12.19-13.03.08:905][509]LogAudioMixer: Display: Using Audio Hardware Device 스피커(Realtek(R) Audio)
+[2026.12.19-13.03.08:906][509]LogAudioMixer: Display: Initializing Sound Submixes...
+[2026.12.19-13.03.08:906][509]LogAudioMixer: Display: Creating Master Submix 'MasterSubmixDefault'
+[2026.12.19-13.03.08:906][509]LogAudioMixer: Display: Creating Master Submix 'MasterReverbSubmixDefault'
+[2026.12.19-13.03.08:906][509]LogAudioMixer: Display: Output buffers initialized: Frames=1024, Channels=2, Samples=2048, InstanceID=20
+[2026.12.19-13.03.08:914][509]LogAudioMixer: Display: Starting AudioMixerPlatformInterface::RunInternal(), InstanceID=20
+[2026.12.19-13.03.08:926][509]LogAudio: Display: Audio device 20 render mode: Realtime
+[2026.12.19-13.03.08:926][509]LogInit: FAudioDevice initialized with ID 20.
+[2026.12.19-13.03.08:926][509]LogAudio: Display: Audio Device (ID: 20) registered with world 'ShutterGeneratorTestLevel'.
+[2026.12.19-13.03.08:926][509]LogAudioMixer: Initializing Audio Bus Subsystem for audio device with ID 20
+[2026.12.19-13.03.08:927][509]LogUIActionRouter: Display: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase)
+[2026.12.19-13.03.08:931][509]LogSlate: Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+[2026.12.19-13.03.08:932][509]LogLoad: Game class is 'BP_ProjectPracticeGameModeBase_C'
+[2026.12.19-13.03.09:022][509]LogWorld: Bringing World /Game/MyProject/Level/UEDPIE_0_ShutterGeneratorTestLevel.ShutterGeneratorTestLevel up for play (max tick rate 120) at 2026.12.19-22.03.09
+[2026.12.19-13.03.09:046][509]LogWorld: Bringing up level for play took: 0.113821
+[2026.12.19-13.03.09:055][509]LogOnline: OSS: Created online subsystem instance for: :Context_19
+[2026.12.19-13.03.09:056][509]LogEnhancedInput: Enhanced Input local player subsystem has initialized the user settings!
+[2026.12.19-13.03.09:061][509]LogProjectProject01Tuning: Heartbeat tuning applied to BP_PlayerCharacter_C_0.
+[2026.12.19-13.03.09:062][509]LogViewport: Display: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture
+[2026.12.19-13.03.09:062][509]LogViewport: Display: Viewport MouseCaptureMode Changed, CapturePermanently_IncludingInitialMouseDown -> CapturePermanently
+[2026.12.19-13.03.09:064][509]LogTemp: Single-player match bound 1 escape trigger(s) tagged ProjectProject01Escape.
+[2026.12.19-13.03.09:074][509]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.19-13.03.09:074][509]LogProjectProject01Tuning: Heartbeat tuning applied to BP_PlayerCharacter_C_0.
+[2026.12.19-13.03.09:079][509]PIE: 서버가 로그인했습니다.
+[2026.12.19-13.03.09:085][509]PIE: 에디터에서 플레이 총 시작 시간 0.511초입니다.
+

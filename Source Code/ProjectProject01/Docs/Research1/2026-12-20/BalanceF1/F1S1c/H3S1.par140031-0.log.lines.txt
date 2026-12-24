@@ -1,0 +1,298 @@
+# first 30 lines
+﻿Log file open, 12/21/26 14:00:32
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=19524)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (235 of 235)
+[2026.12.21-05.01.06:504][185]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run01
+[2026.12.21-05.01.08:655][186]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.01.20:867][903]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run01 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=48 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.01.20:867][903]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Survivor MoveSec=73.5 ClumpSec=0.0 Reacquires=11 ReacquireSec=48.1 TacticChanges=8 TacticKinds=2 TacticEntropy=0.954 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=490.8 CpuCalls=1432 CpuUsPerCall=342.7 Tactics=0:5,8:3
+[2026.12.21-05.01.20:867][903]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Mannequin MoveSec=7.0 ClumpSec=0.0 Reacquires=3 ReacquireSec=10.1 TacticChanges=17 TacticKinds=5 TacticEntropy=1.902 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=187.1 CpuCalls=716 CpuUsPerCall=261.3 Tactics=0:7,9:6,1:2,2:1,8:1
+[2026.12.21-05.01.20:867][903]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run01 WallSec=13.3 GameSec=48 Frames=718 FrameMs=18.58
+[2026.12.21-05.01.21:186][905]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run01} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run01}
+[2026.12.21-05.01.21:186][905]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run01 [log] 
+[2026.12.21-05.01.21:188][905]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.01.21:188][905]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.01.21:188][905]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.01.21:190][906]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run01 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=48 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.01.21:190][906]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Survivor MoveSec=73.5 ClumpSec=0.0 Reacquires=11 ReacquireSec=48.1 TacticChanges=8 TacticKinds=2 TacticEntropy=0.954 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=490.8 CpuCalls=1432 CpuUsPerCall=342.7 Tactics=0:5,8:3 [log] 
+[2026.12.21-05.01.21:190][906]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Mannequin MoveSec=7.0 ClumpSec=0.0 Reacquires=3 ReacquireSec=10.1 TacticChanges=17 TacticKinds=5 TacticEntropy=1.902 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=187.1 CpuCalls=716 CpuUsPerCall=261.3 Tactics=0:7,9:6,1:2,2:1,8:1 [log] 
+[2026.12.21-05.01.21:190][906]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run01 WallSec=13.3 GameSec=48 Frames=718 FrameMs=18.58 [log] 
+[2026.12.21-05.01.21:206][906]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run03
+[2026.12.21-05.01.22:272][907]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.03.01:845][971]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run03 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=398 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.03.01:845][971]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Survivor MoveSec=392.3 ClumpSec=0.0 Reacquires=28 ReacquireSec=427.1 TacticChanges=18 TacticKinds=3 TacticEntropy=1.436 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2920.2 CpuCalls=14128 CpuUsPerCall=206.7 Tactics=0:10,8:4,7:4
+[2026.12.21-05.03.01:845][971]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Mannequin MoveSec=146.9 ClumpSec=9.6 Reacquires=18 ReacquireSec=706.0 TacticChanges=99 TacticKinds=5 TacticEntropy=1.845 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2091.9 CpuCalls=7064 CpuUsPerCall=296.1 Tactics=0:37,9:27,1:29,2:5,3:1
+[2026.12.21-05.03.01:845][971]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run03 WallSec=100.2 GameSec=398 Frames=7065 FrameMs=14.18
+[2026.12.21-05.03.02:191][973]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run03} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run03}
+[2026.12.21-05.03.02:191][973]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run03 [log] 
+[2026.12.21-05.03.02:195][973]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.03.02:195][973]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.03.02:195][974]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.03.02:197][974]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run03 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=398 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.03.02:197][974]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Survivor MoveSec=392.3 ClumpSec=0.0 Reacquires=28 ReacquireSec=427.1 TacticChanges=18 TacticKinds=3 TacticEntropy=1.436 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2920.2 CpuCalls=14128 CpuUsPerCall=206.7 Tactics=0:10,8:4,7:4 [log] 
+[2026.12.21-05.03.02:197][974]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Mannequin MoveSec=146.9 ClumpSec=9.6 Reacquires=18 ReacquireSec=706.0 TacticChanges=99 TacticKinds=5 TacticEntropy=1.845 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2091.9 CpuCalls=7064 CpuUsPerCall=296.1 Tactics=0:37,9:27,1:29,2:5,3:1 [log] 
+[2026.12.21-05.03.02:197][974]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run03 WallSec=100.2 GameSec=398 Frames=7065 FrameMs=14.18 [log] 
+[2026.12.21-05.03.02:205][974]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run05
+[2026.12.21-05.03.03:235][975]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.03.32:114][ 21]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.03.38:724][460]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run05 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=139 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.03.38:724][460]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run05 Side=Survivor MoveSec=147.6 ClumpSec=0.0 Reacquires=7 ReacquireSec=67.6 TacticChanges=5 TacticKinds=2 TacticEntropy=0.722 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=966.6 CpuCalls=4970 CpuUsPerCall=194.5 Tactics=0:4,7:1
+[2026.12.21-05.03.38:724][460]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run05 Side=Mannequin MoveSec=33.2 ClumpSec=0.1 Reacquires=1 ReacquireSec=42.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.871 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=607.7 CpuCalls=2485 CpuUsPerCall=244.6 Tactics=0:15,9:8,3:2,1:6,2:1
+[2026.12.21-05.03.38:724][460]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run05 WallSec=36.0 GameSec=139 Frames=2486 FrameMs=14.49
+[2026.12.21-05.03.39:055][462]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run05} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run05}
+[2026.12.21-05.03.39:056][462]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run05 [log] 
+[2026.12.21-05.03.39:061][463]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.03.39:062][463]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.03.39:062][463]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.03.39:062][463]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.03.39:064][463]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run05 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=139 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.03.39:064][463]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run05 Side=Survivor MoveSec=147.6 ClumpSec=0.0 Reacquires=7 ReacquireSec=67.6 TacticChanges=5 TacticKinds=2 TacticEntropy=0.722 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=966.6 CpuCalls=4970 CpuUsPerCall=194.5 Tactics=0:4,7:1 [log] 
+[2026.12.21-05.03.39:064][463]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run05 Side=Mannequin MoveSec=33.2 ClumpSec=0.1 Reacquires=1 ReacquireSec=42.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.871 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=607.7 CpuCalls=2485 CpuUsPerCall=244.6 Tactics=0:15,9:8,3:2,1:6,2:1 [log] 
+[2026.12.21-05.03.39:064][463]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run05 WallSec=36.0 GameSec=139 Frames=2486 FrameMs=14.49 [log] 
+[2026.12.21-05.03.39:070][463]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run07
+[2026.12.21-05.03.39:923][464]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.03.54:075][575]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run07 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=57 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.03.54:075][575]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run07 Side=Survivor MoveSec=43.4 ClumpSec=0.0 Reacquires=3 ReacquireSec=33.2 TacticChanges=8 TacticKinds=3 TacticEntropy=1.299 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=432.5 CpuCalls=2222 CpuUsPerCall=194.6 Tactics=0:5,8:2,7:1
+[2026.12.21-05.03.54:075][575]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run07 Side=Mannequin MoveSec=17.6 ClumpSec=2.4 Reacquires=1 ReacquireSec=38.0 TacticChanges=21 TacticKinds=4 TacticEntropy=1.819 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=297.7 CpuCalls=1111 CpuUsPerCall=267.9 Tactics=0:4,3:2,1:6,9:9
+[2026.12.21-05.03.54:075][575]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run07 WallSec=14.5 GameSec=57 Frames=1112 FrameMs=13.06
+[2026.12.21-05.03.54:390][577]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run07} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run07}
+[2026.12.21-05.03.54:390][577]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run07 [log] 
+[2026.12.21-05.03.54:394][578]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.03.54:394][578]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.03.54:394][578]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.03.54:395][578]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run07 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=57 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.03.54:395][578]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run07 Side=Survivor MoveSec=43.4 ClumpSec=0.0 Reacquires=3 ReacquireSec=33.2 TacticChanges=8 TacticKinds=3 TacticEntropy=1.299 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=432.5 CpuCalls=2222 CpuUsPerCall=194.6 Tactics=0:5,8:2,7:1 [log] 
+[2026.12.21-05.03.54:395][578]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run07 Side=Mannequin MoveSec=17.6 ClumpSec=2.4 Reacquires=1 ReacquireSec=38.0 TacticChanges=21 TacticKinds=4 TacticEntropy=1.819 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=297.7 CpuCalls=1111 CpuUsPerCall=267.9 Tactics=0:4,3:2,1:6,9:9 [log] 
+[2026.12.21-05.03.54:395][578]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run07 WallSec=14.5 GameSec=57 Frames=1112 FrameMs=13.06 [log] 
+[2026.12.21-05.03.54:403][578]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run09
+[2026.12.21-05.03.55:352][579]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.03.59:393][847]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run09 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=16 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.03.59:393][847]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run09 Side=Survivor MoveSec=20.7 ClumpSec=0.0 Reacquires=2 ReacquireSec=4.7 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=130.9 CpuCalls=536 CpuUsPerCall=244.2 Tactics=0:2
+[2026.12.21-05.03.59:393][847]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run09 Side=Mannequin MoveSec=2.2 ClumpSec=0.0 Reacquires=1 ReacquireSec=4.2 TacticChanges=13 TacticKinds=4 TacticEntropy=1.573 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=51.0 CpuCalls=268 CpuUsPerCall=190.5 Tactics=0:7,9:4,2:1,1:1
+[2026.12.21-05.03.59:393][847]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run09 WallSec=4.5 GameSec=16 Frames=269 FrameMs=16.72
+[2026.12.21-05.03.59:720][849]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run09} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run09}
+[2026.12.21-05.03.59:720][849]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run09 [log] 
+[2026.12.21-05.03.59:723][849]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.03.59:723][850]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.03.59:724][850]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.03.59:724][850]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run09 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=16 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.03.59:724][850]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run09 Side=Survivor MoveSec=20.7 ClumpSec=0.0 Reacquires=2 ReacquireSec=4.7 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=130.9 CpuCalls=536 CpuUsPerCall=244.2 Tactics=0:2 [log] 
+[2026.12.21-05.03.59:724][850]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run09 Side=Mannequin MoveSec=2.2 ClumpSec=0.0 Reacquires=1 ReacquireSec=4.2 TacticChanges=13 TacticKinds=4 TacticEntropy=1.573 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=51.0 CpuCalls=268 CpuUsPerCall=190.5 Tactics=0:7,9:4,2:1,1:1 [log] 
+[2026.12.21-05.03.59:724][850]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run09 WallSec=4.5 GameSec=16 Frames=269 FrameMs=16.72 [log] 
+[2026.12.21-05.03.59:733][850]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run11
+[2026.12.21-05.04.00:636][851]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.05.47:478][615]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run11 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=427 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.05.47:478][615]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run11 Side=Survivor MoveSec=345.2 ClumpSec=0.0 Reacquires=19 ReacquireSec=191.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.941 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3785.4 CpuCalls=17528 CpuUsPerCall=216.0 Tactics=0:16,8:5,2:3,3:2,7:6
+[2026.12.21-05.05.47:478][615]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run11 Side=Mannequin MoveSec=64.9 ClumpSec=1.0 Reacquires=6 ReacquireSec=172.9 TacticChanges=54 TacticKinds=5 TacticEntropy=1.676 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1678.9 CpuCalls=8764 CpuUsPerCall=191.6 Tactics=0:23,9:21,3:1,1:8,2:1
+[2026.12.21-05.05.47:478][615]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run11 WallSec=107.3 GameSec=427 Frames=8765 FrameMs=12.24
+[2026.12.21-05.05.47:782][617]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run11} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run11}
+[2026.12.21-05.05.47:782][617]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run11 [log] 
+[2026.12.21-05.05.47:785][617]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.05.47:785][617]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.05.47:785][617]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.05.47:788][618]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run11 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=427 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.05.47:788][618]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run11 Side=Survivor MoveSec=345.2 ClumpSec=0.0 Reacquires=19 ReacquireSec=191.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.941 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3785.4 CpuCalls=17528 CpuUsPerCall=216.0 Tactics=0:16,8:5,2:3,3:2,7:6 [log] 
+[2026.12.21-05.05.47:788][618]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run11 Side=Mannequin MoveSec=64.9 ClumpSec=1.0 Reacquires=6 ReacquireSec=172.9 TacticChanges=54 TacticKinds=5 TacticEntropy=1.676 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1678.9 CpuCalls=8764 CpuUsPerCall=191.6 Tactics=0:23,9:21,3:1,1:8,2:1 [log] 
+[2026.12.21-05.05.47:789][618]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run11 WallSec=107.3 GameSec=427 Frames=8765 FrameMs=12.24 [log] 
+[2026.12.21-05.05.47:796][618]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run13
+[2026.12.21-05.05.48:734][619]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.06.09:613][169]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run13 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=83 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.06.09:613][169]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run13 Side=Survivor MoveSec=98.0 ClumpSec=0.0 Reacquires=16 ReacquireSec=80.1 TacticChanges=14 TacticKinds=5 TacticEntropy=1.832 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=735.9 CpuCalls=3100 CpuUsPerCall=237.4 Tactics=0:7,3:1,8:4,2:1,7:1
+[2026.12.21-05.06.09:613][169]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run13 Side=Mannequin MoveSec=32.9 ClumpSec=2.5 Reacquires=4 ReacquireSec=97.4 TacticChanges=37 TacticKinds=5 TacticEntropy=1.848 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=439.0 CpuCalls=1550 CpuUsPerCall=283.2 Tactics=0:7,2:1,1:17,3:2,9:10
+[2026.12.21-05.06.09:613][169]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run13 WallSec=21.3 GameSec=83 Frames=1551 FrameMs=13.75
+[2026.12.21-05.06.09:934][171]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run13} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run13}
+[2026.12.21-05.06.09:934][171]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run13 [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run13 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=83 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run13 Side=Survivor MoveSec=98.0 ClumpSec=0.0 Reacquires=16 ReacquireSec=80.1 TacticChanges=14 TacticKinds=5 TacticEntropy=1.832 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=735.9 CpuCalls=3100 CpuUsPerCall=237.4 Tactics=0:7,3:1,8:4,2:1,7:1 [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run13 Side=Mannequin MoveSec=32.9 ClumpSec=2.5 Reacquires=4 ReacquireSec=97.4 TacticChanges=37 TacticKinds=5 TacticEntropy=1.848 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=439.0 CpuCalls=1550 CpuUsPerCall=283.2 Tactics=0:7,2:1,1:17,3:2,9:10 [log] 
+[2026.12.21-05.06.09:939][172]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run13 WallSec=21.3 GameSec=83 Frames=1551 FrameMs=13.75 [log] 
+[2026.12.21-05.06.09:947][172]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run15
+[2026.12.21-05.06.10:990][173]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.06.14:283][404]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run15 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=13 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.06.14:283][404]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run15 Side=Survivor MoveSec=17.7 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=98.1 CpuCalls=462 CpuUsPerCall=212.3 Tactics=0:2
+[2026.12.21-05.06.14:283][404]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run15 Side=Mannequin MoveSec=1.9 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=2 TacticEntropy=1.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=49.3 CpuCalls=231 CpuUsPerCall=213.6 Tactics=0:1,9:1
+[2026.12.21-05.06.14:283][404]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run15 WallSec=3.8 GameSec=13 Frames=232 FrameMs=16.56
+[2026.12.21-05.06.14:600][406]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run15} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run15}
+[2026.12.21-05.06.14:600][406]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run15 [log] 
+[2026.12.21-05.06.14:605][406]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.06.14:605][406]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.06.14:605][407]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.06.14:605][407]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run15 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=13 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.06.14:605][407]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run15 Side=Survivor MoveSec=17.7 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=98.1 CpuCalls=462 CpuUsPerCall=212.3 Tactics=0:2 [log] 
+[2026.12.21-05.06.14:605][407]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run15 Side=Mannequin MoveSec=1.9 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=2 TacticEntropy=1.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=49.3 CpuCalls=231 CpuUsPerCall=213.6 Tactics=0:1,9:1 [log] 
+[2026.12.21-05.06.14:605][407]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run15 WallSec=3.8 GameSec=13 Frames=232 FrameMs=16.56 [log] 
+[2026.12.21-05.06.14:614][407]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run17
+[2026.12.21-05.06.15:518][408]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.08.31:881][414]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.08.40:371][964]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run17 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=577 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.08.40:371][964]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run17 Side=Survivor MoveSec=426.7 ClumpSec=0.0 Reacquires=35 ReacquireSec=493.8 TacticChanges=39 TacticKinds=4 TacticEntropy=1.482 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3626.0 CpuCalls=23112 CpuUsPerCall=156.9 Tactics=0:21,7:13,8:4,2:1
+[2026.12.21-05.08.40:371][964]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run17 Side=Mannequin MoveSec=121.2 ClumpSec=1.3 Reacquires=10 ReacquireSec=545.0 TacticChanges=60 TacticKinds=5 TacticEntropy=1.893 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2712.3 CpuCalls=11556 CpuUsPerCall=234.7 Tactics=0:23,1:19,3:4,9:13,5:1
+[2026.12.21-05.08.40:371][964]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run17 WallSec=145.3 GameSec=577 Frames=11557 FrameMs=12.57
+[2026.12.21-05.08.40:711][966]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run17} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run17}
+[2026.12.21-05.08.40:711][966]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run17 [log] 
+[2026.12.21-05.08.40:716][967]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.08.40:716][967]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.08.40:716][967]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.08.40:719][967]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.08.40:721][967]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run17 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=577 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.08.40:721][967]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run17 Side=Survivor MoveSec=426.7 ClumpSec=0.0 Reacquires=35 ReacquireSec=493.8 TacticChanges=39 TacticKinds=4 TacticEntropy=1.482 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3626.0 CpuCalls=23112 CpuUsPerCall=156.9 Tactics=0:21,7:13,8:4,2:1 [log] 
+[2026.12.21-05.08.40:721][967]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run17 Side=Mannequin MoveSec=121.2 ClumpSec=1.3 Reacquires=10 ReacquireSec=545.0 TacticChanges=60 TacticKinds=5 TacticEntropy=1.893 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2712.3 CpuCalls=11556 CpuUsPerCall=234.7 Tactics=0:23,1:19,3:4,9:13,5:1 [log] 
+[2026.12.21-05.08.40:721][967]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run17 WallSec=145.3 GameSec=577 Frames=11557 FrameMs=12.57 [log] 
+[2026.12.21-05.08.40:727][967]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run19
+[2026.12.21-05.08.41:731][968]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.08.47:163][249]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.08.48:989][343]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run19 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=26 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.08.48:989][343]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run19 Side=Survivor MoveSec=31.3 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=3 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=164.3 CpuCalls=750 CpuUsPerCall=219.1 Tactics=0:3
+[2026.12.21-05.08.48:989][343]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run19 Side=Mannequin MoveSec=0.0 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=8 TacticKinds=3 TacticEntropy=1.299 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=46.7 CpuCalls=375 CpuUsPerCall=124.6 Tactics=0:5,9:2,1:1
+[2026.12.21-05.08.48:989][343]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run19 WallSec=7.8 GameSec=26 Frames=376 FrameMs=20.68
+[2026.12.21-05.08.49:301][345]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run19} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run19}
+[2026.12.21-05.08.49:301][345]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run19 [log] 
+[2026.12.21-05.08.49:306][346]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.08.49:306][346]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.08.49:306][346]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.08.49:307][346]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.08.49:309][346]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run19 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=26 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.08.49:309][346]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run19 Side=Survivor MoveSec=31.3 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=3 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=164.3 CpuCalls=750 CpuUsPerCall=219.1 Tactics=0:3 [log] 
+[2026.12.21-05.08.49:309][346]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run19 Side=Mannequin MoveSec=0.0 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=8 TacticKinds=3 TacticEntropy=1.299 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=46.7 CpuCalls=375 CpuUsPerCall=124.6 Tactics=0:5,9:2,1:1 [log] 
+[2026.12.21-05.08.49:309][346]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run19 WallSec=7.8 GameSec=26 Frames=376 FrameMs=20.68 [log] 
+[2026.12.21-05.08.49:315][346]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run21
+[2026.12.21-05.08.50:244][347]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.09.01:758][259]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run21 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=46 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.09.01:758][259]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run21 Side=Survivor MoveSec=33.9 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=388.0 CpuCalls=1824 CpuUsPerCall=212.7 Tactics=0:2
+[2026.12.21-05.09.01:758][259]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run21 Side=Mannequin MoveSec=14.3 ClumpSec=2.8 Reacquires=2 ReacquireSec=38.8 TacticChanges=17 TacticKinds=5 TacticEntropy=2.095 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=182.7 CpuCalls=912 CpuUsPerCall=200.3 Tactics=0:3,9:5,1:6,2:2,3:1
+[2026.12.21-05.09.01:758][259]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run21 WallSec=12.0 GameSec=46 Frames=913 FrameMs=13.09
+[2026.12.21-05.09.02:072][261]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run21} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run21}
+[2026.12.21-05.09.02:072][261]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run21 [log] 
+[2026.12.21-05.09.02:076][262]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.09.02:076][262]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.09.02:076][262]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.09.02:077][262]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run21 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=46 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.09.02:077][262]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run21 Side=Survivor MoveSec=33.9 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=388.0 CpuCalls=1824 CpuUsPerCall=212.7 Tactics=0:2 [log] 
+[2026.12.21-05.09.02:077][262]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run21 Side=Mannequin MoveSec=14.3 ClumpSec=2.8 Reacquires=2 ReacquireSec=38.8 TacticChanges=17 TacticKinds=5 TacticEntropy=2.095 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=182.7 CpuCalls=912 CpuUsPerCall=200.3 Tactics=0:3,9:5,1:6,2:2,3:1 [log] 
+[2026.12.21-05.09.02:077][262]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run21 WallSec=12.0 GameSec=46 Frames=913 FrameMs=13.09 [log] 
+[2026.12.21-05.09.02:086][262]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run23
+[2026.12.21-05.09.03:219][263]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.09.58:438][413]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.10.09:496][123]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run23 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=262 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.10.09:496][123]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run23 Side=Survivor MoveSec=221.3 ClumpSec=3.4 Reacquires=12 ReacquireSec=147.8 TacticChanges=19 TacticKinds=4 TacticEntropy=1.574 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1864.9 CpuCalls=9720 CpuUsPerCall=191.9 Tactics=0:11,8:1,7:4,3:3
+[2026.12.21-05.10.09:496][123]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run23 Side=Mannequin MoveSec=71.4 ClumpSec=15.6 Reacquires=6 ReacquireSec=65.1 TacticChanges=75 TacticKinds=5 TacticEntropy=1.929 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1029.2 CpuCalls=4860 CpuUsPerCall=211.8 Tactics=0:26,9:24,1:19,3:3,2:3
+[2026.12.21-05.10.09:496][123]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run23 WallSec=66.9 GameSec=262 Frames=4861 FrameMs=13.77
+[2026.12.21-05.10.09:831][125]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run23} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run23}
+[2026.12.21-05.10.09:831][125]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run23 [log] 
+[2026.12.21-05.10.09:834][125]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.10.09:834][125]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.10.09:834][125]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.10.09:836][126]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.10.09:837][126]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run23 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=262 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.10.09:837][126]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run23 Side=Survivor MoveSec=221.3 ClumpSec=3.4 Reacquires=12 ReacquireSec=147.8 TacticChanges=19 TacticKinds=4 TacticEntropy=1.574 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1864.9 CpuCalls=9720 CpuUsPerCall=191.9 Tactics=0:11,8:1,7:4,3:3 [log] 
+[2026.12.21-05.10.09:837][126]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run23 Side=Mannequin MoveSec=71.4 ClumpSec=15.6 Reacquires=6 ReacquireSec=65.1 TacticChanges=75 TacticKinds=5 TacticEntropy=1.929 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1029.2 CpuCalls=4860 CpuUsPerCall=211.8 Tactics=0:26,9:24,1:19,3:3,2:3 [log] 
+[2026.12.21-05.10.09:837][126]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run23 WallSec=66.9 GameSec=262 Frames=4861 FrameMs=13.77 [log] 
+[2026.12.21-05.10.09:844][126]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run25
+[2026.12.21-05.10.10:906][127]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.10.34:894][804]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run25 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=96 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.10.34:894][804]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run25 Side=Survivor MoveSec=86.5 ClumpSec=0.0 Reacquires=4 ReacquireSec=69.8 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=559.6 CpuCalls=3354 CpuUsPerCall=166.8 Tactics=0:2
+[2026.12.21-05.10.34:894][804]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run25 Side=Mannequin MoveSec=29.2 ClumpSec=0.4 Reacquires=1 ReacquireSec=1.6 TacticChanges=33 TacticKinds=3 TacticEntropy=1.374 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=440.7 CpuCalls=1677 CpuUsPerCall=262.8 Tactics=0:18,9:11,1:4
+[2026.12.21-05.10.34:894][804]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run25 WallSec=24.6 GameSec=96 Frames=1678 FrameMs=14.64
+[2026.12.21-05.10.35:219][806]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run25} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run25}
+[2026.12.21-05.10.35:219][806]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run25 [log] 
+[2026.12.21-05.10.35:223][807]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.10.35:223][807]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.10.35:224][807]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.10.35:225][807]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run25 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=96 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.10.35:225][807]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run25 Side=Survivor MoveSec=86.5 ClumpSec=0.0 Reacquires=4 ReacquireSec=69.8 TacticChanges=2 TacticKinds=1 TacticEntropy=0.000 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=559.6 CpuCalls=3354 CpuUsPerCall=166.8 Tactics=0:2 [log] 
+[2026.12.21-05.10.35:225][807]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run25 Side=Mannequin MoveSec=29.2 ClumpSec=0.4 Reacquires=1 ReacquireSec=1.6 TacticChanges=33 TacticKinds=3 TacticEntropy=1.374 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=440.7 CpuCalls=1677 CpuUsPerCall=262.8 Tactics=0:18,9:11,1:4 [log] 
+[2026.12.21-05.10.35:225][807]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run25 WallSec=24.6 GameSec=96 Frames=1678 FrameMs=14.64 [log] 
+[2026.12.21-05.10.35:233][807]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run27
+[2026.12.21-05.10.36:249][808]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.10.51:077][790]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run27 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=59 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.10.51:077][790]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run27 Side=Survivor MoveSec=59.2 ClumpSec=0.0 Reacquires=1 ReacquireSec=3.8 TacticChanges=4 TacticKinds=2 TacticEntropy=0.811 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=354.8 CpuCalls=1964 CpuUsPerCall=180.6 Tactics=0:3,8:1
+[2026.12.21-05.10.51:078][790]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run27 Side=Mannequin MoveSec=16.6 ClumpSec=0.4 Reacquires=1 ReacquireSec=2.1 TacticChanges=16 TacticKinds=3 TacticEntropy=1.329 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=280.9 CpuCalls=982 CpuUsPerCall=286.1 Tactics=0:10,9:3,1:3
+[2026.12.21-05.10.51:078][790]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run27 WallSec=15.4 GameSec=59 Frames=983 FrameMs=15.62
+[2026.12.21-05.10.51:403][792]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run27} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run27}
+[2026.12.21-05.10.51:403][792]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run27 [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run27 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=59 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run27 Side=Survivor MoveSec=59.2 ClumpSec=0.0 Reacquires=1 ReacquireSec=3.8 TacticChanges=4 TacticKinds=2 TacticEntropy=0.811 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=354.8 CpuCalls=1964 CpuUsPerCall=180.6 Tactics=0:3,8:1 [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run27 Side=Mannequin MoveSec=16.6 ClumpSec=0.4 Reacquires=1 ReacquireSec=2.1 TacticChanges=16 TacticKinds=3 TacticEntropy=1.329 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=280.9 CpuCalls=982 CpuUsPerCall=286.1 Tactics=0:10,9:3,1:3 [log] 
+[2026.12.21-05.10.51:408][792]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run27 WallSec=15.4 GameSec=59 Frames=983 FrameMs=15.62 [log] 
+[2026.12.21-05.10.51:421][793]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run29
+[2026.12.21-05.10.52:478][794]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.11.18:828][682]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-05.11.36:903][910]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run29 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=174 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-05.11.36:903][910]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Survivor MoveSec=153.7 ClumpSec=0.0 Reacquires=2 ReacquireSec=10.8 TacticChanges=15 TacticKinds=2 TacticEntropy=0.971 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1006.0 CpuCalls=6232 CpuUsPerCall=161.4 Tactics=0:9,7:6
+[2026.12.21-05.11.36:903][910]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Mannequin MoveSec=23.9 ClumpSec=0.3 Reacquires=1 ReacquireSec=8.8 TacticChanges=26 TacticKinds=3 TacticEntropy=1.140 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=670.4 CpuCalls=3116 CpuUsPerCall=215.2 Tactics=0:18,1:2,9:6
+[2026.12.21-05.11.36:903][910]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run29 WallSec=45.0 GameSec=174 Frames=3117 FrameMs=14.43
+[2026.12.21-05.11.37:222][912]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run29} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run29}
+[2026.12.21-05.11.37:222][912]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run29 [log] 
+[2026.12.21-05.11.37:226][912]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-05.11.37:226][912]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-05.11.37:226][912]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.11.37:227][912]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run29 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=174 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Survivor MoveSec=153.7 ClumpSec=0.0 Reacquires=2 ReacquireSec=10.8 TacticChanges=15 TacticKinds=2 TacticEntropy=0.971 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1006.0 CpuCalls=6232 CpuUsPerCall=161.4 Tactics=0:9,7:6 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Mannequin MoveSec=23.9 ClumpSec=0.3 Reacquires=1 ReacquireSec=8.8 TacticChanges=26 TacticKinds=3 TacticEntropy=1.140 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=670.4 CpuCalls=3116 CpuUsPerCall=215.2 Tactics=0:18,1:2,9:6 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run29 WallSec=45.0 GameSec=174 Frames=3117 FrameMs=14.43 [log] 
+# last 30 lines
+[2026.12.21-05.11.37:228][912]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.319297 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_6', movement 'Walking' [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.319297 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_7', movement 'Walking' [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.319297 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_8', movement 'Walking' [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.319297 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_9', movement 'Walking' [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_295 (corridor) [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9AC0309E Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_285 (corridor) [log] 
+[2026.12.21-05.11.37:228][912]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9AC0309E Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9AC0309E Chaser=0 Stranded=0 Threats=4 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: Warning: LogTemp: Player ProjectMatchBotCharacter_0 reached game over after being caught by mannequin BP_MannequinAICharacter_C_6. [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [CatchBy] Activity=EMultiplayMannequinActivity::Chasing Command=EMultiplayMannequinCommand::Patrol Frozen=0 Viewed=0 CatcherSpeed=579 VictimSpeed=0 Victim= Second=174 PartnerDistance=-1 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotCaught] Survivor=9AC0309E Seconds=172 CatcherDist=0.7 CatcherPlayer=0 CatcherKnown=1 CatcherSeenAgo=1.4 CatcherInFront=-0.66 BodiesWithin5m=1 Threats=1 Disciplined=0 LookingAway=0 WatchFor=-1.0 TrackedIsCatcher=1 TrackedFrozen=0 TrackedDist=0.7 TacticFor=255 PartnerDist=-1.0 PartnerOut=-1 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotScript] Match=87FCEB19431388BBA0E8B0934211BCA4 Mannequin=Blitz Survivors=Split Bots=S1,M3,S1 Floor=1 Escaped=0 Caught=2 Seconds=174 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run29 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=174 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Survivor MoveSec=153.7 ClumpSec=0.0 Reacquires=2 ReacquireSec=10.8 TacticChanges=15 TacticKinds=2 TacticEntropy=0.971 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1006.0 CpuCalls=6232 CpuUsPerCall=161.4 Tactics=0:9,7:6 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run29 Side=Mannequin MoveSec=23.9 ClumpSec=0.3 Reacquires=1 ReacquireSec=8.8 TacticChanges=26 TacticKinds=3 TacticEntropy=1.140 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=670.4 CpuCalls=3116 CpuUsPerCall=215.2 Tactics=0:18,1:2,9:6 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run29 WallSec=45.0 GameSec=174 Frames=3117 FrameMs=14.43 [log] 
+[2026.12.21-05.11.37:228][913]LogAutomationController: LogUdpMessaging: FUdpMessageProcessor::UpdateKnownNodes: Removing Node 0B45A2C14CA2F4C6BB6F67A2AF132135 (127.0.0.1:50329) [log] 
+[2026.12.21-05.11.37:229][913]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.21-05.11.37:229][913]LogAutomationController: LogAudioMixer: FAudioMixerWasapi::StopAudioStream() InstanceID=16, StreamState=4 [log] 
+[2026.12.21-05.11.37:229][913]LogAutomationController: LogAudioMixerWasapi: FWasapiServiceWatcher stopped. [log] 
+[2026.12.21-05.11.37:229][913]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_15 [log] 
+[2026.12.21-05.11.37:229][913]LogAutomationController: EndEvents: ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run29
+[2026.12.21-05.11.37:229][913]LogAutomationController: Sending StopTestSession to 20F6A6B549829D297FA4A7B1B3396DF1
+[2026.12.21-05.11.37:236][913]LogAutomationWorker: Received StopTestSession from 0B0E1120471E29A0F4FACCB0DD8C8830
+[2026.12.21-05.11.37:237][913]LogAutomationCommandLine: Shutting down. ExitCode=-1 GIsCriticalError=0
+[2026.12.21-05.11.37:237][913]LogAutomationCommandLine: Display: **** TEST COMPLETE. EXIT CODE: -1 ****
+[2026.12.21-05.11.37:237][913]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 255, <NoCallSiteInfo>)
+[2026.12.21-05.11.37:237][913]LogCore: Engine exit requested (reason: Win RequestExit)
+

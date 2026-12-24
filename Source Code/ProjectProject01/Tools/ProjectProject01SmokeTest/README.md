@@ -22,3 +22,18 @@ dotnet run --project .\Tools\ProjectProject01SmokeTest\ProjectProject01SmokeTest
 
 이 테스트는 네트워크/백엔드의 최소 정상 흐름을 빠르게 확인하는 용도입니다. 실제 캐릭터 이동,
 충돌, 애니메이션과 사람이 수행하는 붙잡기·구출 입력은 PIE/패키지 멀티플레이 테스트로 별도 확인합니다.
+
+## 패키지 클라이언트 왕복 검사 (`RunPackagedRoundTrip.ps1`)
+
+위 스모크 테스트와 달리 **실제 패키지 클라이언트**가 로그인 → 로비 → 봇전 버튼(생존자 · 3단계) → 전용 서버 경기 진행 → 로비 복귀까지 수행한다.
+설치판 UE는 전용 서버 타깃을 빌드하지 못하므로, 백엔드의 에디터 전용 서버 모드(`UnrealEditor-Cmd -server`)로 서버를 띄운다.
+
+```powershell
+pwsh -File .ToolsProjectProject01SmokeTestRunPackagedRoundTrip.ps1 -ProjectRoot <에디터가 빌드된 프로젝트 폴더> -ClientExe <패키지의 ProjectDFSD.exe> -WorkDir <새 출력 폴더>
+```
+
+- 클라이언트는 `ProjectProject01.Multiplayer.PackagedRoundTrip` 테스트가 들어간 Win64 Development 패키지여야 한다.
+- 일회용 MySQL은 `127.0.0.1:23307`, 백엔드는 `127.0.0.1:5080`, 게임 포트는 17821이다. 시작 전에 포트가 쓰이고 있으면 멈춘다.
+- 계정 · 키 · 비밀값은 실행마다 새로 만들고 출력하지 않는다. 기존 DB와 운영 서버는 건드리지 않는다. 끝나면 이 실행의 프로세스를 모두 끈다.
+- 클라이언트의 백엔드 주소는 게임의 실행 인자 `-ProjectProject01Server=127.0.0.1`로 맞춘다(설정 파일 `-ini` 덮어쓰기는 이 설정에 닿지 않는다).
+- 혼자 하는 봇전의 방은 그 한 판만을 위해 있어서, 경기에서 나오면 방이 닫히는 것이 정상이다. 테스트는 이를 확인한다.

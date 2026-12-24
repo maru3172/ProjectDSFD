@@ -1,0 +1,152 @@
+# first 30 lines
+﻿Log file open, 12/23/26 09:28:12
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=28872)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (89 of 89)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-00.28.16:222][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-00.28.16:222][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-00.28.16:222][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-00.28.16:223][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-00.28.16:223][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-00.28.16:223][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-00.28.16:227][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-00.28.16:227][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-00.28.16:227][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-00.28.16:228][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-00.28.16:229][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-00.28.16:229][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-00.28.16:229][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-00.28.16:229][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-00.28.16:230][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-00.28.16:230][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-00.28.16:230][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-00.28.16:230][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-00.28.16:230][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-00.28.16:230][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-00.28.16:231][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-00.28.16:231][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-00.28.43:410][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-00.28.46:862][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-00.28.46:863][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-00.28.46:863][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-00.28.46:863][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-00.28.46:863][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-00.28.46:986][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-00.28.47:733][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-00.28.50:799][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T00:28:50.798Z using C
+[2026.12.23-00.28.50:799][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-00.28.50:799][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-00.28.50:810][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.51:347][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-00.28.58:108][  0]LogAutomationController: Ignoring very large delta of 16915974.03 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.23-00.29.01:235][  0]LogAutomationController: Ignoring very large delta of 3.13 seconds in calls to FAutomationControllerManager::Tick() and not penalizing unresponsive tests
+[2026.12.23-00.29.07:259][574]LogAutomationController: Received FindWorkersResponseMessage from 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.07:260][574]LogAutomationController: Requesting test list from 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:146][575]LogAutomationController: Received RequestTestsReplyCompleteMessage from 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:179][575]LogAutomationController: 22703 tests available on 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:465][575]LogAutomationController: Sending StopTests to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:488][575]LogAutomationController: Sending StartTestSession to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:488][575]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-00.29.09:496][575]LogAutomationController: Sending RunTest OcclusionBlockers to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:496][576]LogAutomationController: Display: Test Started. Name={OcclusionBlockers} Path={ProjectProject01.Audio.OcclusionBlockers}
+[2026.12.23-00.29.09:522][577]LogAutomationController: Display: Test Completed. Result={Success} Name={OcclusionBlockers} Path={ProjectProject01.Audio.OcclusionBlockers}
+[2026.12.23-00.29.09:522][577]LogAutomationController: BeginEvents: ProjectProject01.Audio.OcclusionBlockers
+[2026.12.23-00.29.09:522][577]LogAutomationController: EndEvents: ProjectProject01.Audio.OcclusionBlockers
+[2026.12.23-00.29.09:524][577]LogAutomationController: Sending RunTest RoomSurfaceOcclusion to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:524][578]LogAutomationController: Display: Test Started. Name={RoomSurfaceOcclusion} Path={ProjectProject01.Audio.RoomSurfaceOcclusion}
+[2026.12.23-00.29.09:572][580]LogAutomationController: Display: Test Completed. Result={Success} Name={RoomSurfaceOcclusion} Path={ProjectProject01.Audio.RoomSurfaceOcclusion}
+[2026.12.23-00.29.09:572][580]LogAutomationController: BeginEvents: ProjectProject01.Audio.RoomSurfaceOcclusion
+[2026.12.23-00.29.09:572][580]LogAutomationController: EndEvents: ProjectProject01.Audio.RoomSurfaceOcclusion
+[2026.12.23-00.29.09:574][580]LogAutomationController: Sending RunTest SpatialOcclusion to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:574][581]LogAutomationController: Display: Test Started. Name={SpatialOcclusion} Path={ProjectProject01.Audio.SpatialOcclusion}
+[2026.12.23-00.29.09:585][582]LogAutomationController: Display: Test Completed. Result={Success} Name={SpatialOcclusion} Path={ProjectProject01.Audio.SpatialOcclusion}
+[2026.12.23-00.29.09:585][582]LogAutomationController: BeginEvents: ProjectProject01.Audio.SpatialOcclusion
+[2026.12.23-00.29.09:585][582]LogAutomationController: EndEvents: ProjectProject01.Audio.SpatialOcclusion
+[2026.12.23-00.29.09:587][582]LogAutomationController: Sending RunTest CacheMemoryCounters to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:587][582]LogAutomationController: Display: Test Started. Name={CacheMemoryCounters} Path={ProjectProject01.Diagnostics.CacheMemoryCounters}
+[2026.12.23-00.29.09:761][585]LogAutomationController: Display: Test Completed. Result={Success} Name={CacheMemoryCounters} Path={ProjectProject01.Diagnostics.CacheMemoryCounters}
+[2026.12.23-00.29.09:761][585]LogAutomationController: BeginEvents: ProjectProject01.Diagnostics.CacheMemoryCounters
+[2026.12.23-00.29.09:761][585]LogAutomationController: Real allocator: supported=0 used=0 OS-held=0 retained=0 bytes
+[2026.12.23-00.29.09:761][585]LogAutomationController: Collector schema fixture: ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Diagnostics/CacheMemoryQA-8E6458944A3E408D54D1979C23115CC0/Standalone_PIE-1_P-1/Performance.csv
+[2026.12.23-00.29.09:761][585]LogAutomationController: EndEvents: ProjectProject01.Diagnostics.CacheMemoryCounters
+[2026.12.23-00.29.09:763][585]LogAutomationController: Sending RunTest GCMeasurement to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:763][586]LogAutomationController: Display: Test Started. Name={GCMeasurement} Path={ProjectProject01.Diagnostics.GCMeasurement}
+[2026.12.23-00.29.09:948][588]LogAutomationController: Display: Test Completed. Result={Success} Name={GCMeasurement} Path={ProjectProject01.Diagnostics.GCMeasurement}
+[2026.12.23-00.29.09:948][588]LogAutomationController: BeginEvents: ProjectProject01.Diagnostics.GCMeasurement
+[2026.12.23-00.29.09:948][588]LogAutomationController: EndEvents: ProjectProject01.Diagnostics.GCMeasurement
+[2026.12.23-00.29.09:950][588]LogAutomationController: Sending RunTest ShutterLayoutOnMaps to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:950][589]LogAutomationController: Display: Test Started. Name={ShutterLayoutOnMaps} Path={ProjectProject01.Editor.ShutterLayoutOnMaps}
+# last 30 lines
+[2026.12.23-00.29.09:948][588]LogAutomationController: EndEvents: ProjectProject01.Diagnostics.GCMeasurement
+[2026.12.23-00.29.09:950][588]LogAutomationController: Sending RunTest ShutterLayoutOnMaps to 1E8E40A64AA8B23F467307B940C8CF93
+[2026.12.23-00.29.09:950][589]LogAutomationController: Display: Test Started. Name={ShutterLayoutOnMaps} Path={ProjectProject01.Editor.ShutterLayoutOnMaps}
+[2026.12.23-00.29.09:952][589]LogAutomationWorker: Received RunTests ShutterLayoutOnMaps from 7469CE594EE41B6434586B825D0118AA
+[2026.12.23-00.29.09:994][589]LogWorld: UWorld::CleanupWorld for TitleLevel, bSessionEnded=true, bCleanupResources=true
+[2026.12.23-00.29.09:994][589]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.23-00.29.10:073][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.31ms
+[2026.12.23-00.29.10:075][589]LogStreaming: Display: FlushAsyncLoading(372): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.23-00.29.10:567][589]LogChaosDD: Creating Chaos Debug Draw Scene for world MultiplayTest
+[2026.12.23-00.29.10:643][589]LogEditorServer: Finished looking for orphan Actors (0.000 secs)
+[2026.12.23-00.29.10:711][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.28ms
+[2026.12.23-00.29.10:728][589]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.23-00.29.10:728][589]MapCheck: 맵 체크 완료: 오류 0 회, 경고 0 회, 소요 시간 0.342ms.
+[2026.12.23-00.30.45:304][589]LogWorld: UWorld::CleanupWorld for MultiplayTest, bSessionEnded=true, bCleanupResources=true
+[2026.12.23-00.30.45:305][589]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.23-00.30.45:386][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.60ms
+[2026.12.23-00.30.45:724][589]LogChaosDD: Creating Chaos Debug Draw Scene for world MultiplayTest1
+[2026.12.23-00.30.45:797][589]LogEditorServer: Finished looking for orphan Actors (0.000 secs)
+[2026.12.23-00.30.45:875][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.55ms
+[2026.12.23-00.30.45:894][589]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.23-00.30.45:894][589]MapCheck: 맵 체크 완료: 오류 0 회, 경고 0 회, 소요 시간 0.362ms.
+[2026.12.23-00.33.24:772][589]LogWorld: UWorld::CleanupWorld for MultiplayTest1, bSessionEnded=true, bCleanupResources=true
+[2026.12.23-00.33.24:774][589]LogSlate: InvalidateAllWidgets triggered.  All widgets were invalidated
+[2026.12.23-00.33.24:859][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.73ms
+[2026.12.23-00.33.25:247][589]LogChaosDD: Creating Chaos Debug Draw Scene for world MultiplayTest2
+[2026.12.23-00.33.25:322][589]LogEditorServer: Finished looking for orphan Actors (0.000 secs)
+[2026.12.23-00.33.25:396][589]LogUObjectHash: Compacting FUObjectHashTables data took   1.38ms
+[2026.12.23-00.33.25:413][589]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.23-00.33.25:413][589]MapCheck: 맵 체크 완료: 오류 0 회, 경고 0 회, 소요 시간 0.395ms.
+

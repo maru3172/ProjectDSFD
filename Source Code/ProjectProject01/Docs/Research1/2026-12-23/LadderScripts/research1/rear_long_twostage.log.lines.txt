@@ -1,0 +1,203 @@
+# first 30 lines
+﻿Log file open, 12/19/26 23:14:17
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=19240)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Warning: UTS: Unreal Trace Server process returned an error (0x000020b7)
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (140 of 140)
+[2026.12.19-14.15.13:003][557]LogAutomationController: Display: Test Completed. Result={Success} Name={Run01} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run01}
+[2026.12.19-14.15.27:038][ 88]LogAutomationController: Display: Test Completed. Result={Success} Name={Run02} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run02}
+[2026.12.19-14.15.39:576][572]LogAutomationController: Display: Test Completed. Result={Success} Name={Run03} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run03}
+[2026.12.19-14.15.53:022][101]LogAutomationController: Display: Test Completed. Result={Success} Name={Run04} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run04}
+[2026.12.19-14.16.04:220][520]LogAutomationController: Display: Test Completed. Result={Success} Name={Run05} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run05}
+[2026.12.19-14.16.18:900][ 82]LogAutomationController: Display: Test Completed. Result={Success} Name={Run06} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run06}
+[2026.12.19-14.16.35:888][715]LogAutomationController: Display: Test Completed. Result={Success} Name={Run07} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run07}
+[2026.12.19-14.16.47:588][163]LogAutomationController: Display: Test Completed. Result={Success} Name={Run08} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run08}
+[2026.12.19-14.16.59:459][453]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run09} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run09}
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: === Handled ensure: === [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice:  [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: Ensure condition failed: OwningSynthComponent.IsValid()  [File:D:\build\++UE5\Sync\Engine\Source\Runtime\AudioMixer\Private\Components\SynthComponent.cpp] [Line: 40]  [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice:  [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: Stack:  [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa80e1ef12 UnrealEditor-AudioMixer.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa80d82ec7 UnrealEditor-AudioMixer.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa80dc2dd1 UnrealEditor-AudioMixer.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa80d9aa9c UnrealEditor-AudioMixer.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa80dbf733 UnrealEditor-AudioMixer.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:467][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffaaf2269be UnrealEditor-AudioMixerCore.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffaaf227db7 UnrealEditor-AudioMixerCore.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffaaf227ccf UnrealEditor-AudioMixerCore.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa109aaa78 UnrealEditor-Core.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffa109a3825 UnrealEditor-Core.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffabd81dda7 KERNEL32.DLL!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice: [Callstack] 0x00007ffabe839c6c ntdll.dll!UnknownFunction [] [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogOutputDevice:  [log] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: EnsureFailed: Ensure condition failed: OwningSynthComponent.IsValid()  [File:D:\build\++UE5\Sync\Engine\Source\Runtime\AudioMixer\Private\Components\SynthComponent.cpp] [Line: 40] 
+[2026.12.19-14.16.59:468][454]LogAutomationController: Error: LogRHI: Breadcrumbs 'RDGExecute_RenderThread'
+[2026.12.19-14.17.13:083][958]LogAutomationController: Display: Test Completed. Result={Success} Name={Run10} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run10}
+[2026.12.19-14.17.28:979][522]LogAutomationController: Display: Test Completed. Result={Success} Name={Run100} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run100}
+[2026.12.19-14.17.42:562][853]LogAutomationController: Display: Test Completed. Result={Success} Name={Run101} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run101}
+[2026.12.19-14.17.54:991][264]LogAutomationController: Display: Test Completed. Result={Success} Name={Run102} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run102}
+[2026.12.19-14.18.06:568][665]LogAutomationController: Display: Test Completed. Result={Success} Name={Run103} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run103}
+[2026.12.19-14.20.37:899][618]LogAutomationController: Display: Test Completed. Result={Success} Name={Run104} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run104}
+[2026.12.19-14.20.49:591][ 40]LogAutomationController: Display: Test Completed. Result={Success} Name={Run105} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run105}
+[2026.12.19-14.23.20:908][589]LogAutomationController: Display: Test Completed. Result={Success} Name={Run106} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run106}
+[2026.12.19-14.23.34:548][107]LogAutomationController: Display: Test Completed. Result={Success} Name={Run107} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run107}
+[2026.12.19-14.23.55:027][891]LogAutomationController: Display: Test Completed. Result={Success} Name={Run108} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run108}
+[2026.12.19-14.24.06:056][264]LogAutomationController: Display: Test Completed. Result={Success} Name={Run109} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run109}
+[2026.12.19-14.24.15:659][595]LogAutomationController: Display: Test Completed. Result={Success} Name={Run11} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run11}
+[2026.12.19-14.24.29:475][111]LogAutomationController: Display: Test Completed. Result={Success} Name={Run110} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run110}
+[2026.12.19-14.24.42:597][590]LogAutomationController: Display: Test Completed. Result={Success} Name={Run111} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run111}
+[2026.12.19-14.24.55:143][ 54]LogAutomationController: Display: Test Completed. Result={Success} Name={Run112} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run112}
+[2026.12.19-14.25.08:690][561]LogAutomationController: Display: Test Completed. Result={Success} Name={Run113} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run113}
+[2026.12.19-14.25.20:840][ 18]LogAutomationController: Display: Test Completed. Result={Success} Name={Run114} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run114}
+[2026.12.19-14.25.37:493][677]LogAutomationController: Display: Test Completed. Result={Success} Name={Run115} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run115}
+[2026.12.19-14.25.49:107][ 99]LogAutomationController: Display: Test Completed. Result={Success} Name={Run116} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run116}
+[2026.12.19-14.26.02:691][616]LogAutomationController: Display: Test Completed. Result={Success} Name={Run117} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run117}
+[2026.12.19-14.28.34:010][946]LogAutomationController: Display: Test Completed. Result={Success} Name={Run118} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run118}
+[2026.12.19-14.28.42:499][225]LogAutomationController: Display: Test Completed. Result={Success} Name={Run119} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run119}
+[2026.12.19-14.28.53:847][622]LogAutomationController: Display: Test Completed. Result={Success} Name={Run12} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run12}
+[2026.12.19-14.29.07:665][174]LogAutomationController: Display: Test Completed. Result={Success} Name={Run120} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run120}
+[2026.12.19-14.29.14:604][419]LogAutomationController: Display: Test Completed. Result={Success} Name={Run13} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run13}
+[2026.12.19-14.29.27:650][883]LogAutomationController: Display: Test Completed. Result={Success} Name={Run14} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run14}
+[2026.12.19-14.29.45:108][518]LogAutomationController: Display: Test Completed. Result={Success} Name={Run15} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run15}
+[2026.12.19-14.29.58:752][996]LogAutomationController: Display: Test Completed. Result={Success} Name={Run16} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run16}
+[2026.12.19-14.30.09:656][348]LogAutomationController: Display: Test Completed. Result={Success} Name={Run17} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run17}
+[2026.12.19-14.30.24:189][864]LogAutomationController: Display: Test Completed. Result={Success} Name={Run18} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run18}
+[2026.12.19-14.30.38:155][391]LogAutomationController: Display: Test Completed. Result={Success} Name={Run19} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run19}
+[2026.12.19-14.30.50:803][876]LogAutomationController: Display: Test Completed. Result={Success} Name={Run20} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run20}
+[2026.12.19-14.31.05:151][432]LogAutomationController: Display: Test Completed. Result={Success} Name={Run21} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run21}
+[2026.12.19-14.31.17:997][886]LogAutomationController: Display: Test Completed. Result={Success} Name={Run22} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run22}
+[2026.12.19-14.31.36:301][575]LogAutomationController: Display: Test Completed. Result={Success} Name={Run23} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run23}
+[2026.12.19-14.31.48:930][ 64]LogAutomationController: Display: Test Completed. Result={Success} Name={Run24} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run24}
+[2026.12.19-14.32.00:318][480]LogAutomationController: Display: Test Completed. Result={Success} Name={Run25} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run25}
+[2026.12.19-14.32.11:658][908]LogAutomationController: Display: Test Completed. Result={Success} Name={Run26} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run26}
+[2026.12.19-14.32.18:387][172]LogAutomationController: Display: Test Completed. Result={Success} Name={Run27} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run27}
+[2026.12.19-14.34.49:682][309]LogAutomationController: Display: Test Completed. Result={Success} Name={Run28} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run28}
+[2026.12.19-14.34.56:910][583]LogAutomationController: Display: Test Completed. Result={Success} Name={Run29} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run29}
+[2026.12.19-14.37.28:213][805]LogAutomationController: Display: Test Completed. Result={Success} Name={Run30} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run30}
+[2026.12.19-14.37.38:699][208]LogAutomationController: Display: Test Completed. Result={Success} Name={Run31} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run31}
+[2026.12.19-14.40.10:059][606]LogAutomationController: Display: Test Completed. Result={Success} Name={Run32} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run32}
+[2026.12.19-14.40.30:796][381]LogAutomationController: Display: Test Completed. Result={Success} Name={Run33} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run33}
+[2026.12.19-14.40.48:555][  9]LogAutomationController: Display: Test Completed. Result={Success} Name={Run34} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run34}
+[2026.12.19-14.41.00:886][433]LogAutomationController: Display: Test Completed. Result={Success} Name={Run35} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run35}
+[2026.12.19-14.41.15:559][985]LogAutomationController: Display: Test Completed. Result={Success} Name={Run36} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run36}
+[2026.12.19-14.41.26:201][382]LogAutomationController: Display: Test Completed. Result={Success} Name={Run37} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run37}
+[2026.12.19-14.41.45:237][126]LogAutomationController: Display: Test Completed. Result={Success} Name={Run38} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run38}
+[2026.12.19-14.41.58:878][670]LogAutomationController: Display: Test Completed. Result={Success} Name={Run39} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run39}
+[2026.12.19-14.42.12:025][163]LogAutomationController: Display: Test Completed. Result={Success} Name={Run40} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run40}
+[2026.12.19-14.42.26:631][767]LogAutomationController: Display: Test Completed. Result={Success} Name={Run41} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run41}
+[2026.12.19-14.42.39:509][258]LogAutomationController: Display: Test Completed. Result={Success} Name={Run42} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run42}
+[2026.12.19-14.45.03:015][194]LogAutomationController: Display: Test Completed. Result={Success} Name={Run43} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run43}
+[2026.12.19-14.45.09:161][381]LogAutomationController: Display: Test Completed. Result={Success} Name={Run44} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run44}
+[2026.12.19-14.45.22:043][846]LogAutomationController: Display: Test Completed. Result={Success} Name={Run45} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run45}
+[2026.12.19-14.45.36:114][389]LogAutomationController: Display: Test Completed. Result={Success} Name={Run46} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run46}
+[2026.12.19-14.45.48:217][852]LogAutomationController: Display: Test Completed. Result={Success} Name={Run47} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run47}
+[2026.12.19-14.46.00:978][344]LogAutomationController: Display: Test Completed. Result={Success} Name={Run48} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run48}
+[2026.12.19-14.46.13:788][803]LogAutomationController: Display: Test Completed. Result={Success} Name={Run49} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run49}
+[2026.12.19-14.46.27:120][287]LogAutomationController: Display: Test Completed. Result={Success} Name={Run50} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run50}
+[2026.12.19-14.46.37:677][643]LogAutomationController: Display: Test Completed. Result={Success} Name={Run51} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run51}
+[2026.12.19-14.46.50:199][ 73]LogAutomationController: Display: Test Completed. Result={Success} Name={Run52} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run52}
+[2026.12.19-14.46.58:651][345]LogAutomationController: Display: Test Completed. Result={Success} Name={Run53} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run53}
+[2026.12.19-14.47.15:524][944]LogAutomationController: Display: Test Completed. Result={Success} Name={Run54} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run54}
+[2026.12.19-14.47.28:105][381]LogAutomationController: Display: Test Completed. Result={Success} Name={Run55} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run55}
+[2026.12.19-14.47.41:968][872]LogAutomationController: Display: Test Completed. Result={Success} Name={Run56} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run56}
+[2026.12.19-14.47.57:420][421]LogAutomationController: Display: Test Completed. Result={Success} Name={Run57} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run57}
+[2026.12.19-14.48.10:490][878]LogAutomationController: Display: Test Completed. Result={Success} Name={Run58} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run58}
+[2026.12.19-14.50.41:762][424]LogAutomationController: Display: Test Completed. Result={Success} Name={Run59} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run59}
+[2026.12.19-14.50.57:809][128]LogAutomationController: Display: Test Completed. Result={Success} Name={Run60} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run60}
+[2026.12.19-14.51.11:699][734]LogAutomationController: Display: Test Completed. Result={Success} Name={Run61} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run61}
+[2026.12.19-14.51.21:610][160]LogAutomationController: Display: Test Completed. Result={Success} Name={Run62} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run62}
+[2026.12.19-14.53.09:379][435]LogAutomationController: Display: Test Completed. Result={Success} Name={Run63} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run63}
+[2026.12.19-14.53.17:744][801]LogAutomationController: Display: Test Completed. Result={Success} Name={Run64} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run64}
+[2026.12.19-14.53.34:484][539]LogAutomationController: Display: Test Completed. Result={Success} Name={Run65} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run65}
+[2026.12.19-14.53.48:517][154]LogAutomationController: Display: Test Completed. Result={Success} Name={Run66} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run66}
+[2026.12.19-14.54.05:353][900]LogAutomationController: Display: Test Completed. Result={Success} Name={Run67} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run67}
+[2026.12.19-14.54.21:055][582]LogAutomationController: Display: Test Completed. Result={Success} Name={Run68} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run68}
+[2026.12.19-14.54.32:953][ 92]LogAutomationController: Display: Test Completed. Result={Success} Name={Run69} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run69}
+[2026.12.19-14.54.46:386][692]LogAutomationController: Display: Test Completed. Result={Success} Name={Run70} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run70}
+[2026.12.19-14.54.57:992][198]LogAutomationController: Display: Test Completed. Result={Success} Name={Run71} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run71}
+[2026.12.19-14.55.10:126][740]LogAutomationController: Display: Test Completed. Result={Success} Name={Run72} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run72}
+[2026.12.19-14.56.36:407][209]LogAutomationController: Display: Test Completed. Result={Success} Name={Run73} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run73}
+[2026.12.19-14.56.49:914][830]LogAutomationController: Display: Test Completed. Result={Success} Name={Run74} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run74}
+[2026.12.19-14.57.02:443][393]LogAutomationController: Display: Test Completed. Result={Success} Name={Run75} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run75}
+[2026.12.19-14.59.33:710][570]LogAutomationController: Display: Test Completed. Result={Success} Name={Run76} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run76}
+[2026.12.19-14.59.48:052][195]LogAutomationController: Display: Test Completed. Result={Success} Name={Run77} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run77}
+[2026.12.19-14.59.59:925][722]LogAutomationController: Display: Test Completed. Result={Success} Name={Run78} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run78}
+[2026.12.19-15.00.16:072][399]LogAutomationController: Display: Test Completed. Result={Success} Name={Run79} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run79}
+[2026.12.19-15.00.29:754][983]LogAutomationController: Display: Test Completed. Result={Success} Name={Run80} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run80}
+[2026.12.19-15.00.50:739][930]LogAutomationController: Display: Test Completed. Result={Success} Name={Run81} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run81}
+[2026.12.19-15.01.07:062][664]LogAutomationController: Display: Test Completed. Result={Success} Name={Run82} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run82}
+[2026.12.19-15.03.38:359][ 13]LogAutomationController: Display: Test Completed. Result={Success} Name={Run83} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run83}
+[2026.12.19-15.06.09:636][171]LogAutomationController: Display: Test Completed. Result={Success} Name={Run84} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run84}
+[2026.12.19-15.06.23:559][769]LogAutomationController: Display: Test Completed. Result={Success} Name={Run85} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run85}
+[2026.12.19-15.06.38:605][421]LogAutomationController: Display: Test Completed. Result={Success} Name={Run86} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run86}
+[2026.12.19-15.06.51:629][980]LogAutomationController: Display: Test Completed. Result={Success} Name={Run87} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run87}
+[2026.12.19-15.07.07:670][669]LogAutomationController: Display: Test Completed. Result={Success} Name={Run88} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run88}
+[2026.12.19-15.07.19:580][174]LogAutomationController: Display: Test Completed. Result={Success} Name={Run89} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run89}
+[2026.12.19-15.09.50:850][577]LogAutomationController: Display: Test Completed. Result={Success} Name={Run90} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run90}
+[2026.12.19-15.10.06:919][236]LogAutomationController: Display: Test Completed. Result={Success} Name={Run91} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run91}
+[2026.12.19-15.10.19:249][768]LogAutomationController: Display: Test Completed. Result={Success} Name={Run92} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run92}
+[2026.12.19-15.10.29:438][196]LogAutomationController: Display: Test Completed. Result={Success} Name={Run93} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run93}
+[2026.12.19-15.10.44:255][826]LogAutomationController: Display: Test Completed. Result={Success} Name={Run94} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run94}
+[2026.12.19-15.10.59:927][496]LogAutomationController: Display: Test Completed. Result={Success} Name={Run95} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run95}
+[2026.12.19-15.11.10:308][945]LogAutomationController: Display: Test Completed. Result={Success} Name={Run96} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run96}
+[2026.12.19-15.11.22:274][460]LogAutomationController: Display: Test Completed. Result={Success} Name={Run97} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run97}
+[2026.12.19-15.11.32:348][898]LogAutomationController: Display: Test Completed. Result={Success} Name={Run98} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run98}
+[2026.12.19-15.11.44:309][410]LogAutomationController: Display: Test Completed. Result={Success} Name={Run99} Path={ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run99}
+# last 30 lines
+[2026.12.19-15.11.44:309][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=101.3 | Interval=0.592s [log] 
+[2026.12.19-15.11.44:309][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=101.8 | Interval=0.589s [log] 
+[2026.12.19-15.11.44:309][410]LogAutomationController: Warning: LogTemp: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_TwoStage_C_18 | Distance=1477cm | Candidate=76.4 | EncounterBPM=101.8 [log] 
+[2026.12.19-15.11.44:309][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=105.2 | Interval=0.570s [log] 
+[2026.12.19-15.11.44:309][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=103.3 | Interval=0.581s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=96.3 | Interval=0.623s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=88.8 | Interval=0.675s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=79.5 | Interval=0.755s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=84.0 | Interval=0.714s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat][EncounterArmed] Mannequin=BP_MannequinAICharacter_TwoStage_C_18 | Unconfirmed=3.07s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=50.2 | Interval=1.196s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=37.5 | Interval=1.598s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=61.6 | Interval=0.974s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=105.7 | Interval=0.568s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=103.2 | Interval=0.582s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] REDISCOVERED | Mannequin=BP_MannequinAICharacter_TwoStage_C_2 | Distance=1482cm | Candidate=76.1 | EncounterBPM=101.6 [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=106.0 | Interval=0.566s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=109.6 | Interval=0.547s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=113.6 | Interval=0.528s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=116.6 | Interval=0.515s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=113.5 | Interval=0.528s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: Warning: LogTemp: [Heartbeat] THUMP | BPM=107.7 | Interval=0.557s [log] 
+[2026.12.19-15.11.44:310][410]LogAutomationController: EndEvents: ProjectProject01.Simulation.SingleCompare.Chase.TwoStage.Run99
+[2026.12.19-15.11.44:320][410]LogAutomationController: Sending StopTestSession to 10C9EDB9405FFF8343079C8153B52997
+[2026.12.19-15.11.44:332][411]LogAutomationWorker: Received StopTestSession from DE1B3BD54213285101CDDB81EAE0505D
+[2026.12.19-15.11.44:333][411]LogAutomationCommandLine: Shutting down. ExitCode=-1 GIsCriticalError=0
+[2026.12.19-15.11.44:333][411]LogAutomationCommandLine: Display: **** TEST COMPLETE. EXIT CODE: -1 ****
+[2026.12.19-15.11.44:333][411]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 255, <NoCallSiteInfo>)
+[2026.12.19-15.11.44:333][411]LogCore: Engine exit requested (reason: Win RequestExit)
+

@@ -1,0 +1,202 @@
+# first 30 lines
+﻿Log file open, 12/23/26 16:41:42
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=28592)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (139 of 139)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.23-07.41.43:585][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-07.41.43:586][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-07.41.43:586][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-07.41.43:586][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-07.41.43:587][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-07.41.43:587][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-07.41.43:591][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-07.41.43:591][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-07.41.43:591][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-07.41.43:592][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-07.41.43:593][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-07.41.43:593][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-07.41.43:594][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-07.41.43:594][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-07.41.43:595][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-07.41.43:595][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-07.41.43:595][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-07.41.43:595][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-07.41.43:595][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-07.41.43:595][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-07.41.43:596][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-07.41.43:596][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-07.41.48:288][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-07.41.50:518][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.23-07.41.50:520][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.23-07.41.50:520][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.23-07.41.50:520][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.23-07.41.50:520][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.23-07.41.50:624][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-07.41.52:914][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-07.41.53:791][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-23T07:41:53.791Z using C
+[2026.12.23-07.41.53:792][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.23-07.41.53:792][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.23-07.41.53:801][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.41.54:239][  0]LogAutomationTest: Error: Condition failed
+[2026.12.23-07.42.05:814][577]LogAutomationController: Received FindWorkersResponseMessage from BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.05:815][577]LogAutomationController: Requesting test list from BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:393][578]LogAutomationController: Received RequestTestsReplyCompleteMessage from BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:430][578]LogAutomationController: 22704 tests available on BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:707][578]LogAutomationController: Sending StopTests to BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:723][578]LogAutomationController: Sending StartTestSession to BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:724][578]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-07.42.06:730][578]LogAutomationController: Sending RunTest UntilKilled to BE747A84426FD9225B3ACB88B54A773F
+[2026.12.23-07.42.06:730][579]LogAutomationController: Display: Test Started. Name={UntilKilled} Path={ProjectProject01.Save.InterruptWriter.UntilKilled}
+[2026.12.23-07.42.06:802][583]LogTemp: Display: [SaveInterrupt] Committed=209 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.06:851][586]LogTemp: Display: [SaveInterrupt] Committed=210 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.06:896][589]LogTemp: Display: [SaveInterrupt] Committed=211 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.06:943][592]LogTemp: Display: [SaveInterrupt] Committed=212 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.06:989][595]LogTemp: Display: [SaveInterrupt] Committed=213 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:039][598]LogTemp: Display: [SaveInterrupt] Committed=214 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:086][601]LogTemp: Display: [SaveInterrupt] Committed=215 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:135][604]LogTemp: Display: [SaveInterrupt] Committed=216 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:182][607]LogTemp: Display: [SaveInterrupt] Committed=217 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:229][610]LogTemp: Display: [SaveInterrupt] Committed=218 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:288][612]LogTemp: Display: [SaveInterrupt] Committed=219 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:333][615]LogTemp: Display: [SaveInterrupt] Committed=220 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:379][618]LogTemp: Display: [SaveInterrupt] Committed=221 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:426][621]LogTemp: Display: [SaveInterrupt] Committed=222 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:506][628]LogTemp: Display: [SaveInterrupt] Committed=223 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:554][631]LogTemp: Display: [SaveInterrupt] Committed=224 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:601][634]LogTemp: Display: [SaveInterrupt] Committed=225 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:645][637]LogTemp: Display: [SaveInterrupt] Committed=226 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:692][640]LogTemp: Display: [SaveInterrupt] Committed=227 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:745][643]LogTemp: Display: [SaveInterrupt] Committed=228 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:802][646]LogTemp: Display: [SaveInterrupt] Committed=229 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:846][649]LogTemp: Display: [SaveInterrupt] Committed=230 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:889][652]LogTemp: Display: [SaveInterrupt] Committed=231 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.07:934][655]LogTemp: Display: [SaveInterrupt] Committed=232 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.07:978][658]LogTemp: Display: [SaveInterrupt] Committed=233 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:024][661]LogTemp: Display: [SaveInterrupt] Committed=234 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:069][664]LogTemp: Display: [SaveInterrupt] Committed=235 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:112][667]LogTemp: Display: [SaveInterrupt] Committed=236 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:156][670]LogTemp: Display: [SaveInterrupt] Committed=237 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:202][673]LogTemp: Display: [SaveInterrupt] Committed=238 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:251][676]LogTemp: Display: [SaveInterrupt] Committed=239 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:294][679]LogTemp: Display: [SaveInterrupt] Committed=240 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:340][682]LogTemp: Display: [SaveInterrupt] Committed=241 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:383][685]LogTemp: Display: [SaveInterrupt] Committed=242 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:428][688]LogTemp: Display: [SaveInterrupt] Committed=243 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:474][691]LogTemp: Display: [SaveInterrupt] Committed=244 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:518][694]LogTemp: Display: [SaveInterrupt] Committed=245 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:563][697]LogTemp: Display: [SaveInterrupt] Committed=246 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:608][700]LogTemp: Display: [SaveInterrupt] Committed=247 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:655][703]LogTemp: Display: [SaveInterrupt] Committed=248 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:703][706]LogTemp: Display: [SaveInterrupt] Committed=249 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:749][709]LogTemp: Display: [SaveInterrupt] Committed=250 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:827][712]LogTemp: Display: [SaveInterrupt] Committed=251 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:873][715]LogTemp: Display: [SaveInterrupt] Committed=252 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.08:921][718]LogTemp: Display: [SaveInterrupt] Committed=253 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.08:965][721]LogTemp: Display: [SaveInterrupt] Committed=254 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:010][724]LogTemp: Display: [SaveInterrupt] Committed=255 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:054][727]LogTemp: Display: [SaveInterrupt] Committed=256 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:100][730]LogTemp: Display: [SaveInterrupt] Committed=257 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:147][733]LogTemp: Display: [SaveInterrupt] Committed=258 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:192][736]LogTemp: Display: [SaveInterrupt] Committed=259 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:237][739]LogTemp: Display: [SaveInterrupt] Committed=260 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:283][742]LogTemp: Display: [SaveInterrupt] Committed=261 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:329][745]LogTemp: Display: [SaveInterrupt] Committed=262 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:374][748]LogTemp: Display: [SaveInterrupt] Committed=263 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:420][751]LogTemp: Display: [SaveInterrupt] Committed=264 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:465][754]LogTemp: Display: [SaveInterrupt] Committed=265 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:511][757]LogTemp: Display: [SaveInterrupt] Committed=266 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:555][760]LogTemp: Display: [SaveInterrupt] Committed=267 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:597][763]LogTemp: Display: [SaveInterrupt] Committed=268 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:641][766]LogTemp: Display: [SaveInterrupt] Committed=269 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:685][769]LogTemp: Display: [SaveInterrupt] Committed=270 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:729][772]LogTemp: Display: [SaveInterrupt] Committed=271 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:773][775]LogTemp: Display: [SaveInterrupt] Committed=272 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:818][778]LogTemp: Display: [SaveInterrupt] Committed=273 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:863][781]LogTemp: Display: [SaveInterrupt] Committed=274 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:908][784]LogTemp: Display: [SaveInterrupt] Committed=275 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:954][787]LogTemp: Display: [SaveInterrupt] Committed=276 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:998][790]LogTemp: Display: [SaveInterrupt] Committed=277 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:046][793]LogTemp: Display: [SaveInterrupt] Committed=278 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:090][796]LogTemp: Display: [SaveInterrupt] Committed=279 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:136][799]LogTemp: Display: [SaveInterrupt] Committed=280 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:212][802]LogTemp: Display: [SaveInterrupt] Committed=281 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:264][805]LogTemp: Display: [SaveInterrupt] Committed=282 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:309][808]LogTemp: Display: [SaveInterrupt] Committed=283 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:352][811]LogTemp: Display: [SaveInterrupt] Committed=284 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:397][814]LogTemp: Display: [SaveInterrupt] Committed=285 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:441][817]LogTemp: Display: [SaveInterrupt] Committed=286 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:485][820]LogTemp: Display: [SaveInterrupt] Committed=287 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+# last 30 lines
+[2026.12.23-07.42.09:192][736]LogTemp: Display: [SaveInterrupt] Committed=259 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:237][739]LogTemp: Display: [SaveInterrupt] Committed=260 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:283][742]LogTemp: Display: [SaveInterrupt] Committed=261 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:329][745]LogTemp: Display: [SaveInterrupt] Committed=262 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:374][748]LogTemp: Display: [SaveInterrupt] Committed=263 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:420][751]LogTemp: Display: [SaveInterrupt] Committed=264 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:465][754]LogTemp: Display: [SaveInterrupt] Committed=265 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:511][757]LogTemp: Display: [SaveInterrupt] Committed=266 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:555][760]LogTemp: Display: [SaveInterrupt] Committed=267 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:597][763]LogTemp: Display: [SaveInterrupt] Committed=268 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:641][766]LogTemp: Display: [SaveInterrupt] Committed=269 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:685][769]LogTemp: Display: [SaveInterrupt] Committed=270 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:729][772]LogTemp: Display: [SaveInterrupt] Committed=271 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:773][775]LogTemp: Display: [SaveInterrupt] Committed=272 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:818][778]LogTemp: Display: [SaveInterrupt] Committed=273 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:863][781]LogTemp: Display: [SaveInterrupt] Committed=274 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:908][784]LogTemp: Display: [SaveInterrupt] Committed=275 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.09:954][787]LogTemp: Display: [SaveInterrupt] Committed=276 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.09:998][790]LogTemp: Display: [SaveInterrupt] Committed=277 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:046][793]LogTemp: Display: [SaveInterrupt] Committed=278 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:090][796]LogTemp: Display: [SaveInterrupt] Committed=279 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:136][799]LogTemp: Display: [SaveInterrupt] Committed=280 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:212][802]LogTemp: Display: [SaveInterrupt] Committed=281 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:264][805]LogTemp: Display: [SaveInterrupt] Committed=282 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:309][808]LogTemp: Display: [SaveInterrupt] Committed=283 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:352][811]LogTemp: Display: [SaveInterrupt] Committed=284 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:397][814]LogTemp: Display: [SaveInterrupt] Committed=285 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+[2026.12.23-07.42.10:441][817]LogTemp: Display: [SaveInterrupt] Committed=286 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationB
+[2026.12.23-07.42.10:485][820]LogTemp: Display: [SaveInterrupt] Committed=287 Slot=ReviewCheckpoint_dbd5f56de67746f7aaead1656f973925_1_GenerationA
+

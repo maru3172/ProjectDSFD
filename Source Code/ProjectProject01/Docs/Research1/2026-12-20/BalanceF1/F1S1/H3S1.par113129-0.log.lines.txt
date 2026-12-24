@@ -1,0 +1,97 @@
+# first 30 lines
+﻿Log file open, 12/21/26 11:31:30
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=22760)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (34 of 34)
+[2026.12.21-02.32.06:250][163]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run01
+[2026.12.21-02.32.09:047][164]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.32.59:884][951]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.33.04:587][117]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run01 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=218 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-02.33.04:588][117]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Survivor MoveSec=209.2 ClumpSec=0.4 Reacquires=6 ReacquireSec=74.5 TacticChanges=22 TacticKinds=4 TacticEntropy=1.583 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1551.0 CpuCalls=5904 CpuUsPerCall=262.7 Tactics=0:12,8:3,3:1,7:6
+[2026.12.21-02.33.04:588][117]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Mannequin MoveSec=37.2 ClumpSec=5.4 Reacquires=2 ReacquireSec=131.5 TacticChanges=44 TacticKinds=5 TacticEntropy=1.754 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=974.1 CpuCalls=2952 CpuUsPerCall=330.0 Tactics=0:16,9:18,1:8,2:1,5:1
+[2026.12.21-02.33.04:588][117]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run01 WallSec=57.1 GameSec=218 Frames=2954 FrameMs=19.32
+[2026.12.21-02.33.04:943][119]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run01} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run01}
+[2026.12.21-02.33.04:943][119]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run01 [log] 
+[2026.12.21-02.33.04:950][120]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-02.33.04:950][120]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-02.33.04:952][120]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.04:957][120]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.04:962][120]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run01 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=218 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-02.33.04:962][120]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Survivor MoveSec=209.2 ClumpSec=0.4 Reacquires=6 ReacquireSec=74.5 TacticChanges=22 TacticKinds=4 TacticEntropy=1.583 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1551.0 CpuCalls=5904 CpuUsPerCall=262.7 Tactics=0:12,8:3,3:1,7:6 [log] 
+[2026.12.21-02.33.04:962][120]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run01 Side=Mannequin MoveSec=37.2 ClumpSec=5.4 Reacquires=2 ReacquireSec=131.5 TacticChanges=44 TacticKinds=5 TacticEntropy=1.754 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=974.1 CpuCalls=2952 CpuUsPerCall=330.0 Tactics=0:16,9:18,1:8,2:1,5:1 [log] 
+[2026.12.21-02.33.04:962][120]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run01 WallSec=57.1 GameSec=218 Frames=2954 FrameMs=19.32 [log] 
+[2026.12.21-02.33.04:962][120]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run03
+[2026.12.21-02.33.06:215][121]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.33.30:414][449]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run03 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=97 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-02.33.30:414][449]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Survivor MoveSec=137.2 ClumpSec=0.0 Reacquires=14 ReacquireSec=105.9 TacticChanges=8 TacticKinds=4 TacticEntropy=1.549 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=813.6 CpuCalls=2656 CpuUsPerCall=306.3 Tactics=0:5,8:1,3:1,7:1
+[2026.12.21-02.33.30:414][449]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Mannequin MoveSec=30.3 ClumpSec=3.0 Reacquires=8 ReacquireSec=105.5 TacticChanges=50 TacticKinds=5 TacticEntropy=1.677 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=495.7 CpuCalls=1328 CpuUsPerCall=373.3 Tactics=0:23,9:19,2:2,1:5,3:1
+[2026.12.21-02.33.30:414][449]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run03 WallSec=24.8 GameSec=97 Frames=1329 FrameMs=18.69
+[2026.12.21-02.33.30:763][451]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run03} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run03}
+[2026.12.21-02.33.30:763][451]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run03 [log] 
+[2026.12.21-02.33.30:775][452]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-02.33.30:775][452]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-02.33.30:775][452]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.30:776][452]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run03 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=97 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-02.33.30:776][452]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Survivor MoveSec=137.2 ClumpSec=0.0 Reacquires=14 ReacquireSec=105.9 TacticChanges=8 TacticKinds=4 TacticEntropy=1.549 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=813.6 CpuCalls=2656 CpuUsPerCall=306.3 Tactics=0:5,8:1,3:1,7:1 [log] 
+[2026.12.21-02.33.30:776][452]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run03 Side=Mannequin MoveSec=30.3 ClumpSec=3.0 Reacquires=8 ReacquireSec=105.5 TacticChanges=50 TacticKinds=5 TacticEntropy=1.677 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=495.7 CpuCalls=1328 CpuUsPerCall=373.3 Tactics=0:23,9:19,2:2,1:5,3:1 [log] 
+[2026.12.21-02.33.30:776][452]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run03 WallSec=24.8 GameSec=97 Frames=1329 FrameMs=18.69 [log] 
+[2026.12.21-02.33.30:778][452]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run05
+[2026.12.21-02.33.32:011][453]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+# last 30 lines
+[2026.12.21-02.35.23:181][122]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.23:693][164]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=26m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-6882.98, Y=1751.51, Z=10.00) OnNav=1
+[2026.12.21-02.35.25:691][320]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.26:202][360]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=3m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-4960.00, Y=100.00, Z=90.00) OnNav=1
+[2026.12.21-02.35.28:199][516]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.28:717][555]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=29m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-5579.08, Y=2628.53, Z=10.00) OnNav=1
+[2026.12.21-02.35.30:711][715]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.31:218][756]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=20m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-6994.22, Y=-775.44) OnNav=1
+[2026.12.21-02.35.33:212][918]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.33:726][960]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=3m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-4960.00, Y=100.00, Z=90.00) OnNav=1
+[2026.12.21-02.35.35:714][118]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.36:244][158]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=32m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-6025.77, Y=2863.73, Z=10.00) OnNav=1
+[2026.12.21-02.35.38:226][319]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.38:746][360]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=32m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-3932.57, Y=2808.00, Z=10.00) OnNav=1
+[2026.12.21-02.35.39:586][428]LogTemp: [ElevatorInteraction] Rejected: target=ProjectProject01Elevator_1 owner=ProjectMatchBotCharacter_0 phase=EProjectElevatorPhase::Open reason=ButtonOrMatchNotReady
+[2026.12.21-02.35.40:732][520]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.41:249][562]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=3m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-4960.00, Y=100.00, Z=90.00) OnNav=1
+[2026.12.21-02.35.43:244][724]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.43:755][766]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=12m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-5725.81, Y=830.79, Z=10.00) OnNav=1
+[2026.12.21-02.35.45:753][919]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.46:259][960]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=28m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-6912.99, Y=1938.47, Z=10.00) OnNav=1
+[2026.12.21-02.35.48:264][121]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.48:769][161]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=3m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-4960.00, Y=100.00, Z=90.00) OnNav=1
+[2026.12.21-02.35.50:766][316]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.51:281][357]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=26m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-3396.91, Y=1788.78, Z=10.00) OnNav=1
+[2026.12.21-02.35.53:279][514]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.53:792][553]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=32m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-5051.57, Y=3004.08, Z=10.00) OnNav=1
+[2026.12.21-02.35.55:782][707]LogTemp: Display: [BotStall] Mannequin=2366E735 L3 Plan=Shadow Bodies=10 Frozen=10 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.21-02.35.56:296][745]LogTemp: Display: [BotStall] Survivor=4A6DFF5D L1 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=3m Exit=ProjectProject01Elevator_1 Plays=0 Stamina=1.00 At=V(X=-5069.69, Y=-178.66, Z=90.15) GoalAt=V(X=-4960.00, Y=100.00, Z=90.00) OnNav=1
+

@@ -1,0 +1,112 @@
+# first 30 lines
+﻿Log file open, 12/21/26 11:31:50
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=10872)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 36500
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (49 of 49)
+[2026.12.21-02.32.28:336][189]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run02
+[2026.12.21-02.32.30:781][190]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.33.13:429][307]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.33.25:065][870]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run02 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=212 Floor=1 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-02.33.25:066][870]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run02 Side=Survivor MoveSec=225.5 ClumpSec=0.0 Reacquires=9 ReacquireSec=126.6 TacticChanges=13 TacticKinds=4 TacticEntropy=1.489 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1589.5 CpuCalls=5324 CpuUsPerCall=298.5 Tactics=0:8,2:1,8:1,7:3
+[2026.12.21-02.33.25:066][870]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run02 Side=Mannequin MoveSec=31.1 ClumpSec=0.1 Reacquires=2 ReacquireSec=124.2 TacticChanges=32 TacticKinds=3 TacticEntropy=1.452 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=817.4 CpuCalls=2662 CpuUsPerCall=307.1 Tactics=0:17,9:9,1:6
+[2026.12.21-02.33.25:066][870]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run02 WallSec=55.5 GameSec=212 Frames=2681 FrameMs=20.68
+[2026.12.21-02.33.25:434][872]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run02} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run02}
+[2026.12.21-02.33.25:435][872]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run02 [log] 
+[2026.12.21-02.33.25:444][873]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-02.33.25:444][873]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-02.33.25:444][873]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.25:448][873]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.25:452][873]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run02 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=212 Floor=1 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-02.33.25:452][873]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run02 Side=Survivor MoveSec=225.5 ClumpSec=0.0 Reacquires=9 ReacquireSec=126.6 TacticChanges=13 TacticKinds=4 TacticEntropy=1.489 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1589.5 CpuCalls=5324 CpuUsPerCall=298.5 Tactics=0:8,2:1,8:1,7:3 [log] 
+[2026.12.21-02.33.25:452][873]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run02 Side=Mannequin MoveSec=31.1 ClumpSec=0.1 Reacquires=2 ReacquireSec=124.2 TacticChanges=32 TacticKinds=3 TacticEntropy=1.452 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=817.4 CpuCalls=2662 CpuUsPerCall=307.1 Tactics=0:17,9:9,1:6 [log] 
+[2026.12.21-02.33.25:452][873]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run02 WallSec=55.5 GameSec=212 Frames=2681 FrameMs=20.68 [log] 
+[2026.12.21-02.33.25:453][873]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run04
+[2026.12.21-02.33.26:657][874]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.33.42:978][955]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run04 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=65 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-02.33.42:978][955]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run04 Side=Survivor MoveSec=59.1 ClumpSec=0.0 Reacquires=7 ReacquireSec=47.2 TacticChanges=6 TacticKinds=3 TacticEntropy=1.252 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=423.2 CpuCalls=2162 CpuUsPerCall=195.7 Tactics=0:4,3:1,7:1
+[2026.12.21-02.33.42:978][955]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run04 Side=Mannequin MoveSec=24.0 ClumpSec=1.5 Reacquires=2 ReacquireSec=20.0 TacticChanges=20 TacticKinds=5 TacticEntropy=2.064 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=380.5 CpuCalls=1081 CpuUsPerCall=352.0 Tactics=0:7,9:6,1:4,2:1,3:2
+[2026.12.21-02.33.42:978][955]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run04 WallSec=17.0 GameSec=65 Frames=1082 FrameMs=15.67
+[2026.12.21-02.33.43:335][957]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run04} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run04}
+[2026.12.21-02.33.43:335][957]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run04 [log] 
+[2026.12.21-02.33.43:342][958]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-02.33.43:342][958]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-02.33.43:342][958]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.33.43:344][958]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run04 Level=3 SurvivorLevel=1 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=65 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-02.33.43:344][958]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run04 Side=Survivor MoveSec=59.1 ClumpSec=0.0 Reacquires=7 ReacquireSec=47.2 TacticChanges=6 TacticKinds=3 TacticEntropy=1.252 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=423.2 CpuCalls=2162 CpuUsPerCall=195.7 Tactics=0:4,3:1,7:1 [log] 
+[2026.12.21-02.33.43:344][958]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run04 Side=Mannequin MoveSec=24.0 ClumpSec=1.5 Reacquires=2 ReacquireSec=20.0 TacticChanges=20 TacticKinds=5 TacticEntropy=2.064 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=380.5 CpuCalls=1081 CpuUsPerCall=352.0 Tactics=0:7,9:6,1:4,2:1,3:2 [log] 
+[2026.12.21-02.33.43:344][958]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run04 WallSec=17.0 GameSec=65 Frames=1082 FrameMs=15.67 [log] 
+[2026.12.21-02.33.43:349][958]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run06
+[2026.12.21-02.33.44:665][959]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.21-02.34.17:586][458]LogTemp: Display: [BotSim] Run=Ladder.H3S1.Run06 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=132 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.21-02.34.17:586][458]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run06 Side=Survivor MoveSec=161.0 ClumpSec=0.0 Reacquires=13 ReacquireSec=123.1 TacticChanges=13 TacticKinds=4 TacticEntropy=1.669 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1179.5 CpuCalls=4998 CpuUsPerCall=236.0 Tactics=0:7,8:3,2:1,7:2
+[2026.12.21-02.34.17:586][458]LogTemp: Display: [BotSim] Behaviour Run=Ladder.H3S1.Run06 Side=Mannequin MoveSec=7.7 ClumpSec=1.3 Reacquires=0 ReacquireSec=0.0 TacticChanges=38 TacticKinds=4 TacticEntropy=1.520 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=563.4 CpuCalls=2499 CpuUsPerCall=225.5 Tactics=0:15,9:18,1:4,2:1
+[2026.12.21-02.34.17:586][458]LogTemp: Display: [BotSim] Cost Run=Ladder.H3S1.Run06 WallSec=33.7 GameSec=132 Frames=2500 FrameMs=13.47
+[2026.12.21-02.34.17:923][460]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run06} Path={ProjectProject01.Simulation.BotMatch.Ladder.H3S1.Run06}
+[2026.12.21-02.34.17:923][460]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run06 [log] 
+[2026.12.21-02.34.17:934][461]LogAutomationController: Error: LogEnhancedInput: [RemoveTagsFromInputMode] Null player input, unable to remove tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' from the input mode [log] 
+[2026.12.21-02.34.17:934][461]LogAutomationController: Error: LogEnhancedInput: [AppendTagsToInputMode] Null player input, unable to append tags '(GameplayTags=((TagName="InputMode.Game"),(TagName="InputMode.Menu")))' to the input mode [log] 
+[2026.12.21-02.34.17:934][461]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.21-02.34.17:937][461]LogAutomationController: LogTemp: [BotSim] Run=Ladder.H3S1.Run06 Level=3 SurvivorLevel=1 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=132 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.21-02.34.17:937][461]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run06 Side=Survivor MoveSec=161.0 ClumpSec=0.0 Reacquires=13 ReacquireSec=123.1 TacticChanges=13 TacticKinds=4 TacticEntropy=1.669 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1179.5 CpuCalls=4998 CpuUsPerCall=236.0 Tactics=0:7,8:3,2:1,7:2 [log] 
+[2026.12.21-02.34.17:937][461]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.H3S1.Run06 Side=Mannequin MoveSec=7.7 ClumpSec=1.3 Reacquires=0 ReacquireSec=0.0 TacticChanges=38 TacticKinds=4 TacticEntropy=1.520 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=563.4 CpuCalls=2499 CpuUsPerCall=225.5 Tactics=0:15,9:18,1:4,2:1 [log] 
+[2026.12.21-02.34.17:938][461]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.H3S1.Run06 WallSec=33.7 GameSec=132 Frames=2500 FrameMs=13.47 [log] 
+[2026.12.21-02.34.17:938][461]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.H3S1.Run08
+[2026.12.21-02.34.18:957][462]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=0 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+# last 30 lines
+[2026.12.21-02.35.54:325][707]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.21-02.35.54:339][708]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 3 (BP_MannequinAICharacter_C_3) while its AI remains active.
+[2026.12.21-02.35.54:353][709]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.21-02.35.54:367][710]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 5 (BP_MannequinAICharacter_C_5) while its AI remains active.
+[2026.12.21-02.35.54:380][711]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 7 (BP_MannequinAICharacter_C_7) while its AI remains active.
+[2026.12.21-02.35.54:394][712]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 0 (BP_MannequinAICharacter_C_0) while its AI remains active.
+[2026.12.21-02.35.54:408][713]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.21-02.35.54:423][714]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 0 (BP_MannequinAICharacter_C_0) while its AI remains active.
+[2026.12.21-02.35.54:436][715]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.21-02.35.54:449][716]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 3 (BP_MannequinAICharacter_C_3) while its AI remains active.
+[2026.12.21-02.35.54:461][717]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.21-02.35.54:473][718]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 4 (BP_MannequinAICharacter_C_4) while its AI remains active.
+[2026.12.21-02.35.54:487][719]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 0 (BP_MannequinAICharacter_C_0) while its AI remains active.
+[2026.12.21-02.35.54:501][720]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 5 (BP_MannequinAICharacter_C_5) while its AI remains active.
+[2026.12.21-02.35.54:513][721]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 8 (BP_MannequinAICharacter_C_8) while its AI remains active.
+[2026.12.21-02.35.54:526][722]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 7 (BP_MannequinAICharacter_C_7) while its AI remains active.
+[2026.12.21-02.35.54:539][723]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 0 (BP_MannequinAICharacter_C_0) while its AI remains active.
+[2026.12.21-02.35.54:552][724]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.21-02.35.54:563][725]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 3 (BP_MannequinAICharacter_C_3) while its AI remains active.
+[2026.12.21-02.35.54:575][726]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 9 (BP_MannequinAICharacter_C_9) while its AI remains active.
+[2026.12.21-02.35.54:588][727]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 8 (BP_MannequinAICharacter_C_8) while its AI remains active.
+[2026.12.21-02.35.54:602][728]LogProjectProject01Multiplayer: MultiplayTestPlayerController_2 now views mannequin slot 1 (BP_MannequinAICharacter_C_1) while its AI remains active.
+[2026.12.21-02.35.54:734][737]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.21-02.35.55:312][782]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.21-02.35.55:732][814]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.21-02.35.55:759][816]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.21-02.35.55:821][821]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.21-02.35.55:848][823]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.21-02.35.56:106][843]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+

@@ -2,6 +2,7 @@
 
 
 #include "BTService_MannequinAI.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -195,6 +196,7 @@ void UBTService_MannequinAI::SetActiveRangeRegion(
 
 void UBTService_MannequinAI::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MannBasicDecision);
 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
 	FProjectProject01DiagnosticWorkScope DiagnosticWork(GetWorld());
 	DiagnosticWork.AddVisionCheck();

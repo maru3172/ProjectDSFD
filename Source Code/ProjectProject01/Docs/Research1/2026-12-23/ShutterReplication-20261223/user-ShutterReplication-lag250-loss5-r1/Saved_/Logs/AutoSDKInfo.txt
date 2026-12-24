@@ -1,0 +1,66 @@
+[00:00:00.710] Setting temp directory to 'C:\Users\maru3\AppData\Local\Temp\UnrealBuildTool\e7ca92f1'
+[00:00:00.742]     Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+[00:00:00.800] Unable to find valid SDK(s) for Android:
+[00:00:00.800]   Found Sdk Version, MinRequired=r27c, MaxRequired=r29.
+[00:00:00.800]   Found AutoSdk Version, Required=r27c.
+[00:00:00.802]         Registering build platform: Android - buildable: False
+[00:00:00.811]     Registering build platform: UnrealBuildTool.IOSPlatformFactory
+[00:00:00.846] Unable to find valid SDK(s) for IOS:
+[00:00:00.846]   Found Sdk Version, MinRequired=1100.0.0.0, MaxRequired=8999.0.
+[00:00:00.846]   Found AutoSdk Version, Required=26.1.1.
+[00:00:00.846]         Registering build platform: IOS - buildable: False
+[00:00:00.847]     Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+[00:00:00.855] Unable to find valid SDK(s) for Linux:
+[00:00:00.855]   Found Sdk Version, Required=v26_clang-20.1.8-rockylinux8.
+[00:00:00.855]   Found AutoSdk Version, Required=v26_clang-20.1.8-rockylinux8.
+[00:00:00.855]         Registering build platform: Linux - buildable: False
+[00:00:00.855]         Registering build platform: LinuxArm64 - buildable: False
+[00:00:00.856]     Registering build platform: UnrealBuildTool.MacPlatformFactory
+[00:00:00.860] Unable to find valid SDK(s) for Mac:
+[00:00:00.860]   Found Sdk Version, MinRequired=1100.0.0.0, MaxRequired=8999.0.
+[00:00:00.860]   Found AutoSdk Version, Required=26.1.1.
+[00:00:00.860]         Registering build platform: Mac - buildable: False
+[00:00:00.860]     Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+[00:00:00.864] Unable to find valid SDK(s) for TVOS:
+[00:00:00.864]   Found Sdk Version, MinRequired=1100.0.0.0, MaxRequired=8999.0.
+[00:00:00.864]   Found AutoSdk Version, Required=26.1.1.
+[00:00:00.864]         Registering build platform: TVOS - buildable: False
+[00:00:00.864]     Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+[00:00:00.881] Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (1)
+[00:00:00.881] Found Windows 10 SDK root at C:\Program Files (x86)\Windows Kits\10 (2)
+[00:00:00.883] Found Windows 10 SDK version 10.0.22621.0 at C:\Program Files (x86)\Windows Kits\10
+[00:00:00.883] Found Universal CRT version 10.0.22621.0 at C:\Program Files (x86)\Windows Kits\10
+[00:00:00.883] Found Windows 10 SDK version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+[00:00:00.883] Found Universal CRT version 10.0.26100.0 at C:\Program Files (x86)\Windows Kits\10
+[00:00:00.899] Win64 Installed SDK(s): MinVersion_Sdk=10.0.22621.0, MaxVersion_Sdk=10.9.99999.0, CurrentVersion_Sdk=10.0.26100.0, Version_AutoSdk=10.0.26100.0, CurrentVersion_AutoSdk=
+[00:00:00.899]         Registering build platform: Win64 - buildable: True
+[00:00:00.899]     Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+[00:00:00.900]         Registering build platform: VisionOS - buildable: False
+[00:00:00.900]     Registering build platform: UnrealBuildTool.WasmPlatformFactory
+[00:00:00.907]         Registering build platform: Wasm - buildable: False
+[00:00:00.918] ##PlatformValidate: Win64 VALID 10.0.26100.0
+[00:00:00.918] ##PlatformValidate: Mac INVALID 26.1.1
+[00:00:00.919] ##PlatformValidate: IOS INVALID 26.1.1
+[00:00:00.919] ##PlatformValidate: Android INVALID r27c
+[00:00:00.919] ##PlatformValidate: Linux INVALID v26_clang-20.1.8-rockylinux8
+[00:00:00.919] ##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+[00:00:00.919] ##PlatformValidate: TVOS INVALID 26.1.1
+[00:00:00.919] ##PlatformValidate: VisionOS INVALID <UNKNOWN>
+[00:00:00.920] ##PlatformValidate: Wasm INVALID <UNKNOWN>
+[00:00:00.920] Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+[00:00:00.920] Unable to find required SDK version 'MainVersion' for platform VisionOS. Check your SDK.json files
+[00:00:00.920] Unable to find required SDK version 'MainVersion' for platform Wasm. Check your SDK.json files
+[00:00:00.932] WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+[00:00:00.932] 
+[00:00:00.932] Result: Succeeded
+[00:00:00.939] 
+[00:00:00.939] Timeline:
+[00:00:00.941] [  0.516]  +0.596 UnrealBuildTool
+[00:00:00.943]    0.516          [  0.520]  +0.567 Main
+[00:00:00.943]    0.516             0.520          [  0.608]  +0.144 XmlConfig.ReadConfigFiles()
+[00:00:00.943]    0.516             0.520          [  0.787]  +0.086 AddTelemetry
+[00:00:00.943]    0.516             0.520          [  0.889]  +0.001 SingleInstanceMutex.Acquire()
+[00:00:00.943]    0.516             0.520          [  0.891]  +0.196 RegisterPlatforms
+[00:00:00.943]    0.516             0.520             0.891          [  0.891]  +0.196 UEBuildPlatform.RegisterPlatforms()
+[00:00:00.943]    0.516          [  1.098]  +0.003 FileMetadataPrefetch.Stop()
+[00:00:00.943]    0.516          [  1.101]  +0.008 TelemetryService.FlushEvents

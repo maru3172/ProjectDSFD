@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "UObject/ObjectKey.h"
 
 #include "MannequinTrackingTypes.h"
 
@@ -15,6 +16,9 @@ class PROJECTPROJECT01_API UMannequinTrackingCoordinator : public UWorldSubsyste
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
 	// 중앙 관리 대상에 마네킹을 등록한다.
 	void RegisterMannequin(
 		AMannequinAICharacter& Mannequin
@@ -22,6 +26,11 @@ public:
 
 	// 제거되었거나 유효하지 않은 마네킹을 목록에서 정리한다.
 	void RemoveInvalidMannequins();
+
+	// 이번 프레임의 마네킹 액터 목록(UGameplayStatics::GetAllActorsOfClass와 같은 대상 · 같은 순서).
+	// 추격 서비스가 마네킹마다 매 프레임 액터 검색을 되풀이하던 O(N²)를 프레임당 한 번(O(N))으로 줄인다.
+	// 프레임 중간에 마네킹이 새로 생기면 다음 호출에서 다시 만든다.
+	const TArray<AActor*>& GetMannequinActorsThisFrame();
 
 	// 지정한 역할에 해당하는 마네킹들을 반환한다.
 	void GetMannequinsByTier(
@@ -138,7 +147,8 @@ private:
 	// 현재 마네킹 주변에 기준 수 이상의 0 차 마네킹이 있는지 검사한다.
 	bool IsRoamingCrowded(
 		const AMannequinAICharacter& CurrentMannequin,
-		double CurrentTime
+		double CurrentTime,
+		bool bCountReservedNeighbours
 		) const;
 	
 	// 분산 후보가 다른 마네킹이나 예약 목적지와 충분히 떨어져 있는지 검사한다.
@@ -177,6 +187,15 @@ private:
 	// 중앙 추적 관리에 등록된 마네킹 목록
 	UPROPERTY(Transient)
 	TArray<TWeakObjectPtr<AMannequinAICharacter>> RegisteredMannequins;
+
+	// RegisteredMannequins와 같은 내용을 담은 조회용 키 집합(등록 확인 O(N) → O(1)).
+	TSet<FObjectKey> RegisteredMannequinKeys;
+
+	// GetMannequinActorsThisFrame의 프레임 캐시.
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AActor>> FrameMannequinActors;
+	uint64 FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
+	FDelegateHandle ActorSpawnedHandle;
 
 	// 현재 직접 관측 중인 마네킹 중 가장 최신 정보
 	UPROPERTY(Transient)

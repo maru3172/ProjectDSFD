@@ -1,0 +1,63 @@
+# first 30 lines
+﻿Log file open, 12/19/26 22:06:08
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=8012)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: Warning: UTS: Unreal Trace Server process returned an error (0x000020b7)
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (0 of 0)
+# last 30 lines
+[2026.12.19-13.06.29:357][  0]LogModuleManager: InternalLoadLibrary: 'LogVisualizer' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-LogVisualizer.dll')
+[2026.12.19-13.06.29:364][  0]LogModuleManager: InternalLoadLibrary: 'WidgetRegistration' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-WidgetRegistration.dll')
+[2026.12.19-13.06.29:365][  0]LogModuleManager: InternalLoadLibrary: 'ClothPainter' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ClothPainter.dll')
+[2026.12.19-13.06.29:366][  0]LogModuleManager: InternalLoadLibrary: 'ViewportInteraction' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ViewportInteraction.dll')
+[2026.12.19-13.06.29:388][  0]LogModuleManager: InternalLoadLibrary: 'ViewportSnapping' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-ViewportSnapping.dll')
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.DirtyFilesChangelistValidator
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.EditorValidator_ActionUtility
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.EditorValidator_Localization
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.EditorValidator_Material
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.PackageFileValidator
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.TestChangelistValidator
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/DataValidation.WorldPartitionChangelistValidator
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/InputBlueprintNodes.EnhancedInputUserWidgetValidator
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/MutableValidation.AssetValidator_CustomizableObjects
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/MutableValidation.AssetValidator_ReferencedCustomizableObjects
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/AssetReferenceRestrictions.AssetValidator_AssetReferenceRestrictions
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/AssetReferenceRestrictions.EditorValidator_PluginAssetReferences
+[2026.12.19-13.06.29:518][  0]LogContentValidation: Adding native validator /Script/GameFeaturesEditor.IllegalPluginDependenciesValidator
+[2026.12.19-13.06.29:556][  0]LogModuleManager: InternalLoadLibrary: 'MeshPaint' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-MeshPaint.dll')
+[2026.12.19-13.06.29:560][  0]LogModelContextProtocol: Registered FEngineAnalytics proxy as the default MCP analytics provider.
+[2026.12.19-13.06.29:562][  0]LogModuleManager: InternalLoadLibrary: 'HTTPServer' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-HTTPServer.dll')
+[2026.12.19-13.06.29:562][  0]LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:8000
+[2026.12.19-13.06.29:562][  0]LogModelContextProtocol: Error: MCP server listener could not start on port 8000. See the preceding HTTPServer error for the reason. Set a different port in Editor Preferences -> Plugins -> Model Context Protocol, or pass -ModelContextProtocolPort=N.
+[2026.12.19-13.06.29:562][  0]LogModuleManager: InternalLoadLibrary: 'StatusBar' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-StatusBar.dll')
+[2026.12.19-13.06.29:564][  0]LogModuleManager: InternalLoadLibrary: 'PlacementMode' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-PlacementMode.dll')
+[2026.12.19-13.06.29:598][  0]LogModuleManager: InternalLoadLibrary: 'SessionServices' ('C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-SessionServices.dll')
+[2026.12.19-13.06.29:602][  0]LogPython: Python enabled via CVar 'Engine.Python.IsEnabledByDefault'
+[2026.12.19-13.06.29:602][  0]LogPython: Using Python 3.13.17
+[2026.12.19-13.06.29:753][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+

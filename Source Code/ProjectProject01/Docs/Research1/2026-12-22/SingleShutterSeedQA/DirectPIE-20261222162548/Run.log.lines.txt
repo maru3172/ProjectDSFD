@@ -1,0 +1,140 @@
+# first 30 lines
+﻿Log file open, 12/22/26 16:25:49
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=22220)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (77 of 77)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+[2026.12.22-07.25.50:725][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.22-07.25.50:730][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.22-07.25.50:730][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.22-07.25.50:734][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.22-07.25.50:736][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.22-07.25.50:737][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.22-07.25.50:748][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.22-07.25.50:749][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.22-07.25.50:751][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.22-07.25.50:762][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.22-07.25.50:771][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.22-07.25.50:773][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.22-07.25.50:780][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.22-07.25.50:781][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.22-07.25.50:788][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.22-07.25.50:789][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.22-07.25.50:790][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.22-07.25.50:790][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.22-07.25.50:790][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.22-07.25.50:791][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.22-07.25.50:792][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.22-07.25.50:792][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/SingleShutterSeedQA/DirectPIE-20261222162548/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.22-07.25.52:607][  0]LogWindows:     resolution: 1280x800, work area: (0, 0) -> (1280, 752), device: '\\.\DISPLAY6' [PRIMARY]
+[2026.12.22-07.25.53:028][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002438EC10C00)
+[2026.12.22-07.25.53:028][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002438EC10EC0)
+[2026.12.22-07.25.53:029][  0]LogD3D12RHI: [GPUBreadCrumb] Successfully setup breadcrumb resource for DiagnosticBuffer (Queue: 0x000002438EC11180)
+[2026.12.22-07.25.58:797][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.22-07.26.01:289][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-07.26.01:289][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-07.26.01:289][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-07.26.01:289][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-07.26.01:289][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-07.26.01:377][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.22-07.26.04:208][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.22-07.26.04:596][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-22T07:26:04.596Z using C
+[2026.12.22-07.26.04:597][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.22-07.26.04:597][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.22-07.26.04:606][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.22-07.26.05:032][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:032][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:032][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:032][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:033][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:033][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:034][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:034][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:034][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:034][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:034][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:035][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:035][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.05:035][  0]LogAutomationTest: Error: Condition failed
+[2026.12.22-07.26.12:725][  1]RHIResources: Name: EditorShaderBall - Type: Buffer - Size: 1.754638672 MB - Flags: Resident | RTAS - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.26.12:727][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.743179321 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.26.12:728][  1]RHIResources: Name: FSkinWeightDataVertexBuffer - Type: Buffer - Size: 0.701797485 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.26.12:728][  1]RHIResources: Name: TransformGizmoFreeRotation - Type: Buffer - Size: 0.668090820 MB - Flags: Resident | RTAS - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.26.12:729][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.557388306 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.26.12:729][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.527450562 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.26.12:729][  1]RHIResources: Name: FPositionVertexBuffer - Type: Buffer - Size: 0.526351929 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.26.12:729][  1]RHIResources: Name: FRawStaticIndexBuffer16 - Type: Buffer - Size: 0.499420166 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple.SKM_Quinn_Simple [LOD0]
+[2026.12.22-07.26.12:738][  1]RHIResources: Name: TransformGizmoFreeRotation_VB - Type: Buffer - Size: 0.372070312 MB - Flags: Resident - Owner: /Engine/VREditor/TransformGizmo/TransformGizmoFreeRotation.TransformGizmoFreeRotation [LOD0]
+[2026.12.22-07.26.12:739][  1]RHIResources: Name: TangentsRHIBuffer - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple [LOD0]
+[2026.12.22-07.26.12:739][  1]RHIResources: Name: EditorShaderBall_TC - Type: Buffer - Size: 0.371597290 MB - Flags: Resident - Owner: /Engine/EditorMeshes/EditorShaderBall.EditorShaderBall [LOD0]
+[2026.12.22-07.26.12:873][  1]LogPython: [ShutterSeedPIE] starting fresh session 1
+[2026.12.22-07.26.13:098][  2]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.22-07.26.13:476][  2]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.22-07.26.21:832][  8]LogPython: [ShutterSeedPIE] starting fresh session 2
+[2026.12.22-07.26.22:170][  9]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.22-07.26.28:538][ 39]LogPython: [ShutterSeedPIE] both fresh PIE sessions completed
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-07.26.32:645][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-07.26.32:645][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FPerformanceMetricsExtension] ...
+# last 30 lines
+[2026.12.22-07.26.32:527][ 40]LogDevice: Display: [Device_FX] Shutdown drained 3 native tasks (expected on fast exit)
+[2026.12.22-07.26.32:527][ 40]LogDevice: Display: [Device_Mem] Shutdown drained 3 native tasks (expected on fast exit)
+[2026.12.22-07.26.32:527][ 40]LogDevice: Display: [Device_MemCM] Shutdown drained 3 native tasks (expected on fast exit)
+[2026.12.22-07.26.32:527][ 40]LogDevice: Display: [Device_Disk] Shutdown drained 3 native tasks (expected on fast exit)
+[2026.12.22-07.26.32:528][ 40]LogDevice: Display: [Device_Null] Shutdown drained 3 native tasks (expected on fast exit)
+[2026.12.22-07.26.32:528][ 40]LogTextureGraphEngine: Destroying the TextureGraphEngine!
+[2026.12.22-07.26.32:528][ 40]LogHttpServerModule: Stopping all listeners...
+[2026.12.22-07.26.32:529][ 40]LogHttpListener: HttpListener stopping listening on Port 8000
+[2026.12.22-07.26.32:529][ 40]LogHttpServerModule: All listeners stopped
+[2026.12.22-07.26.32:599][ 40]LogModelContextProtocol: Tool search enabled: registered 4 meta-tools (0 toolsets discoverable via list_toolsets)
+[2026.12.22-07.26.32:636][ 40]LogObjectProfiler: Shutdown
+[2026.12.22-07.26.32:637][ 40]LogMemoryProfiler: Shutdown
+[2026.12.22-07.26.32:637][ 40]LogNetworkingProfiler: Shutdown
+[2026.12.22-07.26.32:638][ 40]LogLoadingProfiler: Shutdown
+[2026.12.22-07.26.32:638][ 40]LogTimingProfiler: Shutdown
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.22-07.26.32:644][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.22-07.26.32:645][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.22-07.26.32:645][ 40]LogChaosVDEditor: [FChaosVDExtensionsManager::UnRegisterExtension] UnRegistering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.22-07.26.32:966][ 40]LogChaosDD: Chaos Debug Draw Shutdown
+[2026.12.22-07.26.32:980][ 40]RenderDocPlugin: plugin has been unloaded.
+[2026.12.22-07.26.33:551][ 40]LogEOSShared: FEOSSDKManager::Shutdown EOS_Shutdown Result=[EOS_Success]
+[2026.12.22-07.26.33:551][ 40]LogNFORDenoise: NFORDenoise function shutting down
+[2026.12.22-07.26.33:551][ 40]LogXGEController: Cleaning working directory: C:/Users/maru3/AppData/Local/Temp/UnrealXGEWorkingDir/
+[2026.12.22-07.26.33:556][ 40]LogPakFile: Destroying PakPlatformFile
+[2026.12.22-07.26.34:077][ 40]LogD3D12RHI: ~FD3D12DynamicRHI
+[2026.12.22-07.26.34:143][ 40]LogExit: Exiting.
+[2026.12.22-07.26.34:156][ 40]Log file closed, 12/22/26 16:26:34
+

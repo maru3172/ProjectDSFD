@@ -1,0 +1,159 @@
+# first 30 lines
+﻿Log file open, 12/23/26 17:38:42
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=26392)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (96 of 96)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+[2026.12.23-08.38.43:094][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.23-08.38.43:094][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.23-08.38.43:094][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.23-08.38.43:096][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.23-08.38.43:096][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.23-08.38.43:096][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.23-08.38.43:124][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.23-08.38.43:124][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.23-08.38.43:124][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.23-08.38.43:125][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.23-08.38.43:126][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.23-08.38.43:126][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.23-08.38.43:127][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.23-08.38.43:127][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.23-08.38.43:128][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.23-08.38.43:128][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.23-08.38.43:128][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.23-08.38.48:629][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.23-08.38.50:563][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.23-08.38.52:192][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.23-08.38.54:489][  0]LogProjectProject01Multiplayer: Error: No multiplayer escape TriggerBox is tagged ProjectProject01Escape. Survivor escape cannot finish the match or open the result UI.
+[2026.12.23-08.38.54:490][  0]LogTemp: [Elevator] /Game/MyProject/Level/MultiplayTest.MultiplayTest:PersistentLevel.ProjectProject01Elevator_1 phase=EProjectElevatorPhase::Locked time=0.00
+[2026.12.23-08.39.00:517][303]LogAutomationController: Received FindWorkersResponseMessage from 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:517][303]LogAutomationController: Requesting test list from 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:584][304]LogAutomationController: Received RequestTestsReplyCompleteMessage from 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:590][304]LogAutomationController: 5037 tests available on 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:639][304]LogAutomationController: Sending StopTests to 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:642][304]LogAutomationController: Sending StartTestSession to 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:642][304]LogAutomationController: Display: Clearing ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Logs/ and ../../../../../../Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Automation/Tmp/
+[2026.12.23-08.39.00:644][304]LogAutomationController: Sending RunTest LowerAndRaise to 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.00:644][304]LogAutomationController: Display: Test Started. Name={LowerAndRaise} Path={ProjectProject01.Navigation.ShutterNavLatency.LowerAndRaise}
+[2026.12.23-08.39.27:511][915]LogAutomationController: Error: Test Completed. Result={Fail} Name={LowerAndRaise} Path={ProjectProject01.Navigation.ShutterNavLatency.LowerAndRaise}
+[2026.12.23-08.39.27:511][915]LogAutomationController: BeginEvents: ProjectProject01.Navigation.ShutterNavLatency.LowerAndRaise
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] RuntimeGeneration=1 NetMode=0
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] LayoutShutters=44 Candidates=24
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Cases=8
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=0 Dir=Lower AreaMs=33.8 AreaFrames=2 QueryMs=33.8 QueryFrames=2 InvalidMs=31.4 UpdateMs=31.7 UpdateEvent=RePathed LenOpen=495 LenBefore=495 LenAfter=2403 ObservedAfter=2403
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=0 Dir=Raise AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=495 LenBefore=2403 LenAfter=495 ObservedAfter=495
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=1 Dir=Lower AreaMs=32.6 AreaFrames=2 QueryMs=32.6 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=495 LenBefore=495 LenAfter=2403 ObservedAfter=2403
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=1 Dir=Raise AreaMs=32.6 AreaFrames=2 QueryMs=32.6 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=495 LenBefore=2403 LenAfter=495 ObservedAfter=495
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=2 Dir=Lower AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=495 LenBefore=495 LenAfter=2403 ObservedAfter=2403
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=0 Shutter=BP_FireShutter_C_1 Rep=2 Dir=Raise AreaMs=32.6 AreaFrames=2 QueryMs=32.6 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=495 LenBefore=2403 LenAfter=495 ObservedAfter=495
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=0 Dir=Lower AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2918 ObservedAfter=2918
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=0 Dir=Raise AreaMs=32.5 AreaFrames=2 QueryMs=32.5 QueryFrames=2 InvalidMs=30.5 UpdateMs=30.8 UpdateEvent=RePathed LenOpen=500 LenBefore=2918 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=1 Dir=Lower AreaMs=32.5 AreaFrames=2 QueryMs=32.5 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.8 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2918 ObservedAfter=2918
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=1 Dir=Raise AreaMs=32.3 AreaFrames=2 QueryMs=32.3 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=500 LenBefore=2918 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=2 Dir=Lower AreaMs=33.1 AreaFrames=2 QueryMs=33.1 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2918 ObservedAfter=2918
+[2026.12.23-08.39.27:511][915]LogAutomationController: [ShutterNav] Case=1 Shutter=BP_FireShutter_C_116 Rep=2 Dir=Raise AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=2918 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=0 Dir=Lower AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=494 LenBefore=494 LenAfter=629 ObservedAfter=629
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=0 Dir=Raise AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.3 UpdateEvent=RePathed LenOpen=494 LenBefore=629 LenAfter=494 ObservedAfter=494
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=1 Dir=Lower AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.3 UpdateEvent=RePathed LenOpen=494 LenBefore=494 LenAfter=629 ObservedAfter=629
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=1 Dir=Raise AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=494 LenBefore=629 LenAfter=494 ObservedAfter=494
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=2 Dir=Lower AreaMs=33.8 AreaFrames=2 QueryMs=33.8 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.3 UpdateEvent=RePathed LenOpen=494 LenBefore=494 LenAfter=629 ObservedAfter=629
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=2 Shutter=BP_FireShutter_C_121 Rep=2 Dir=Raise AreaMs=33.5 AreaFrames=2 QueryMs=33.5 QueryFrames=2 InvalidMs=31.5 UpdateMs=31.8 UpdateEvent=RePathed LenOpen=494 LenBefore=629 LenAfter=494 ObservedAfter=494
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=0 Dir=Lower AreaMs=34.1 AreaFrames=2 QueryMs=34.1 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=496 LenBefore=496 LenAfter=632 ObservedAfter=632
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=0 Dir=Raise AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=496 LenBefore=632 LenAfter=496 ObservedAfter=496
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=1 Dir=Lower AreaMs=33.7 AreaFrames=2 QueryMs=33.7 QueryFrames=2 InvalidMs=31.5 UpdateMs=31.8 UpdateEvent=RePathed LenOpen=496 LenBefore=496 LenAfter=632 ObservedAfter=632
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=1 Dir=Raise AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=496 LenBefore=632 LenAfter=496 ObservedAfter=496
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=2 Dir=Lower AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.6 UpdateMs=31.9 UpdateEvent=RePathed LenOpen=496 LenBefore=496 LenAfter=632 ObservedAfter=632
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=3 Shutter=BP_FireShutter_C_122 Rep=2 Dir=Raise AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=496 LenBefore=632 LenAfter=496 ObservedAfter=496
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=0 Dir=Lower AreaMs=32.5 AreaFrames=2 QueryMs=32.5 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2937 ObservedAfter=2937
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=0 Dir=Raise AreaMs=32.4 AreaFrames=2 QueryMs=32.4 QueryFrames=2 InvalidMs=30.5 UpdateMs=30.8 UpdateEvent=RePathed LenOpen=500 LenBefore=2937 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=1 Dir=Lower AreaMs=31.8 AreaFrames=2 QueryMs=31.8 QueryFrames=2 InvalidMs=30.0 UpdateMs=30.3 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2937 ObservedAfter=2937
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=1 Dir=Raise AreaMs=31.7 AreaFrames=2 QueryMs=31.7 QueryFrames=2 InvalidMs=29.8 UpdateMs=30.2 UpdateEvent=RePathed LenOpen=500 LenBefore=2937 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=2 Dir=Lower AreaMs=32.4 AreaFrames=2 QueryMs=32.4 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=2937 ObservedAfter=2937
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=2 Dir=Raise AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=2937 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=0 Dir=Lower AreaMs=33.1 AreaFrames=2 QueryMs=33.1 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=0 Dir=Raise AreaMs=33.5 AreaFrames=2 QueryMs=33.5 QueryFrames=2 InvalidMs=31.2 UpdateMs=31.5 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=1 Dir=Lower AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=1 Dir=Raise AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=31.2 UpdateMs=31.5 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=2 Dir=Lower AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=2 Dir=Raise AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.3 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=0 Dir=Lower AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=0 Dir=Raise AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=1 Dir=Lower AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=1 Dir=Raise AreaMs=32.6 AreaFrames=2 QueryMs=32.6 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=2 Dir=Lower AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=2 Dir=Raise AreaMs=31.9 AreaFrames=2 QueryMs=31.9 QueryFrames=2 InvalidMs=30.1 UpdateMs=30.4 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=0 Dir=Lower AreaMs=32.5 AreaFrames=2 QueryMs=32.5 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=0 Dir=Raise AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.3 UpdateMs=31.7 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=1 Dir=Lower AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=1 Dir=Raise AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.3 UpdateMs=31.6 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=2 Dir=Lower AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=2 Dir=Raise AreaMs=32.4 AreaFrames=2 QueryMs=32.4 QueryFrames=2 InvalidMs=30.7 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Done Measured=48 NotChangedIn8s=0 AvgFrameMs=16.67
+[2026.12.23-08.39.27:512][916]LogAutomationController: Error: Expected suppressed ('Warning') level log message or higher matching 'No multiplayer escape TriggerBox is tagged' did not occur.
+[2026.12.23-08.39.27:512][916]LogAutomationController: EndEvents: ProjectProject01.Navigation.ShutterNavLatency.LowerAndRaise
+[2026.12.23-08.39.27:512][916]LogAutomationController: Sending StopTestSession to 2FE4EBE64915EEE20E6EC983D2AE3C06
+# last 30 lines
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=4 Shutter=BP_FireShutter_C_129 Rep=2 Dir=Raise AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=2937 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=0 Dir=Lower AreaMs=33.1 AreaFrames=2 QueryMs=33.1 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=0 Dir=Raise AreaMs=33.5 AreaFrames=2 QueryMs=33.5 QueryFrames=2 InvalidMs=31.2 UpdateMs=31.5 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=1 Dir=Lower AreaMs=32.8 AreaFrames=2 QueryMs=32.8 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=1 Dir=Raise AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=31.2 UpdateMs=31.5 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=2 Dir=Lower AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.1 UpdateMs=31.4 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=608 ObservedAfter=608
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=5 Shutter=BP_FireShutter_C_137 Rep=2 Dir=Raise AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.3 UpdateEvent=RePathed LenOpen=500 LenBefore=608 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][915]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=0 Dir=Lower AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=31.0 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=0 Dir=Raise AreaMs=32.9 AreaFrames=2 QueryMs=32.9 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=1 Dir=Lower AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=1 Dir=Raise AreaMs=32.6 AreaFrames=2 QueryMs=32.6 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.0 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=2 Dir=Lower AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=30.7 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=500 LenBefore=500 LenAfter=670 ObservedAfter=670
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=6 Shutter=BP_FireShutter_C_138 Rep=2 Dir=Raise AreaMs=31.9 AreaFrames=2 QueryMs=31.9 QueryFrames=2 InvalidMs=30.1 UpdateMs=30.4 UpdateEvent=RePathed LenOpen=500 LenBefore=670 LenAfter=500 ObservedAfter=500
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=0 Dir=Lower AreaMs=32.5 AreaFrames=2 QueryMs=32.5 QueryFrames=2 InvalidMs=30.6 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=0 Dir=Raise AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.3 UpdateMs=31.7 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=1 Dir=Lower AreaMs=33.0 AreaFrames=2 QueryMs=33.0 QueryFrames=2 InvalidMs=30.8 UpdateMs=31.1 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=1 Dir=Raise AreaMs=33.3 AreaFrames=2 QueryMs=33.3 QueryFrames=2 InvalidMs=31.3 UpdateMs=31.6 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=2 Dir=Lower AreaMs=32.7 AreaFrames=2 QueryMs=32.7 QueryFrames=2 InvalidMs=30.9 UpdateMs=31.2 UpdateEvent=RePathed LenOpen=427 LenBefore=427 LenAfter=565 ObservedAfter=565
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Case=7 Shutter=BP_FireShutter_C_139 Rep=2 Dir=Raise AreaMs=32.4 AreaFrames=2 QueryMs=32.4 QueryFrames=2 InvalidMs=30.7 UpdateMs=30.9 UpdateEvent=RePathed LenOpen=427 LenBefore=565 LenAfter=427 ObservedAfter=427
+[2026.12.23-08.39.27:512][916]LogAutomationController: [ShutterNav] Done Measured=48 NotChangedIn8s=0 AvgFrameMs=16.67
+[2026.12.23-08.39.27:512][916]LogAutomationController: Error: Expected suppressed ('Warning') level log message or higher matching 'No multiplayer escape TriggerBox is tagged' did not occur.
+[2026.12.23-08.39.27:512][916]LogAutomationController: EndEvents: ProjectProject01.Navigation.ShutterNavLatency.LowerAndRaise
+[2026.12.23-08.39.27:512][916]LogAutomationController: Sending StopTestSession to 2FE4EBE64915EEE20E6EC983D2AE3C06
+[2026.12.23-08.39.27:513][916]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.23-08.39.27:515][917]LogAutomationWorker: Received StopTestSession from 93CBABA44668F3F3CA0321B8114EE2E6
+[2026.12.23-08.39.27:515][917]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.23-08.39.27:515][917]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-08.39.27:515][917]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.23-08.39.27:515][917]LogCore: Engine exit requested (reason: Win RequestExit)
+
