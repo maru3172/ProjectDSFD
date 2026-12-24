@@ -1,5 +1,5 @@
 ﻿#if 0 // NotUse: TwoStage reference copy only.
-pragma once
+#pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"

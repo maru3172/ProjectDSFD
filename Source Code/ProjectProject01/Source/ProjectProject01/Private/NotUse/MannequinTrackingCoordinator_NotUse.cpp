@@ -1,5 +1,5 @@
 ﻿#if 0 // NotUse: TwoStage reference copy only.
-include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
+#include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 
 #include "ProfilingDebugging/CountersTrace.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
@@ -452,15 +452,17 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		
 		if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
 		{
-			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
-
-			if (!NavigationSystem->ProjectPointToNavigation(
-				RandomLocation,
-				NavigationLocation,
-				NavigationProjectionExtent,
-				NavigationData))
 			{
-				continue;
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+
+				if (!NavigationSystem->ProjectPointToNavigation(
+					RandomLocation,
+					NavigationLocation,
+					NavigationProjectionExtent,
+					NavigationData))
+				{
+					continue;
+				}
 			}
 		}
 		
