@@ -147,7 +147,8 @@ private:
 	// 현재 마네킹 주변에 기준 수 이상의 0 차 마네킹이 있는지 검사한다.
 	bool IsRoamingCrowded(
 		const AMannequinAICharacter& CurrentMannequin,
-		double CurrentTime
+		double CurrentTime,
+		bool bCountReservedNeighbours
 		) const;
 	
 	// 분산 후보가 다른 마네킹이나 예약 목적지와 충분히 떨어져 있는지 검사한다.

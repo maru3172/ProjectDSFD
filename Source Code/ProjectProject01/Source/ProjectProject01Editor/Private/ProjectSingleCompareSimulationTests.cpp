@@ -31,7 +31,7 @@
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Partner   파트너: 반응형 vs 단순 동행
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase     마네킹 추격: 맵의 AI(연쇄형) vs 기본형
 //   Automation RunTests ProjectProject01.Simulation.SingleCompare.Chase.Basic+ProjectProject01.Simulation.SingleCompare.Chase.TwoStage
-//                                                                           마네킹 추격: 기존 A*(BP_MannequinAIController) vs TwoStage(12-18)
+//                                                                           마네킹 추격: 기존 프로젝트 AI(BP_MannequinAIController) vs TwoStage(12-18)
 // 실행 인자
 //   -SingleSimMap=ShutterGeneratorTestLevel   맵(기본 LevelTest01)
 //   -SingleSimExitFrom=LevelTest01            그 맵의 탈출구를 같은 좌표로 이번 PIE 복사본에만 넣는다(저장된 맵은 그대로)
@@ -39,7 +39,7 @@
 //   -SingleSimLookBack                        봇이 "발소리"(안 보이는 곳에서 움직이는 15m 안 마네킹)를 들으면 1초 돌아본다
 //   -SingleSimDilation=4  -SingleSimLimit=600 시간 배속, 판당 게임 시간 상한(초)
 //   -SingleSimRuns=120                        조건마다 판 수(기본 30). 판 번호가 경로 시드라 1~30판은 이전 기록과 같은 경로다
-//   -SingleSimMannequinAI=TwoStage            파트너 판에서도 맵 마네킹의 AI를 TwoStage(또는 Basic = A*)로 바꿔 끼운다(12-18)
+//   -SingleSimMannequinAI=TwoStage            파트너 판에서도 맵 마네킹의 AI를 TwoStage(또는 Basic = 기존 프로젝트 AI, 12-24 정정: 엔진 기본 AI가 아님)로 바꿔 끼운다(12-18)
 // 기록: 파트너 판은 Saved/PartnerMetrics/PartnerMetricsBot.csv(파트너가 씀), 추격 판은 ChaseMetricsBot.csv. 로그에 "[SingleSim]".
 IMPLEMENT_COMPLEX_AUTOMATION_TEST(FProjectSingleCompareSimulationTest, "ProjectProject01.Simulation.SingleCompare",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -227,7 +227,7 @@ void FProjectSingleCompareSimulationTest::GetTests(TArray<FString>& Names, TArra
 	int32 Runs = 30;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimRuns="), Runs);
 	Runs = FMath::Clamp(Runs, 1, 999);
-	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage")})
+	for (const TCHAR* Group : {TEXT("Partner.Reactive"), TEXT("Partner.RearOnly"), TEXT("Partner.Simple"), TEXT("Chase.Chain"), TEXT("Chase.Basic"), TEXT("Chase.TwoStage"), TEXT("Chase.Engine")})
 	{
 		for (int32 Run = 1; Run <= Runs; ++Run)
 		{
@@ -251,9 +251,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 	FString MannequinAI;
 	FParse::Value(FCommandLine::Get(), TEXT("SingleSimMannequinAI="), MannequinAI);
 	const bool bBasicChase = Parameter.StartsWith(TEXT("Chase.Basic")) || (!bChase && MannequinAI == TEXT("Basic"));
-	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 A*(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
+	// Chase.TwoStage: 백경철 님의 연쇄형 추격(BP_MannequinAIController_TwoStage)을 기존 프로젝트 AI(Chase.Basic)와 같은 몸 · 배치에서 비교한다.
 	const bool bTwoStage = Parameter.StartsWith(TEXT("Chase.TwoStage")) || (!bChase && MannequinAI == TEXT("TwoStage"));
-	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : TEXT("Chain");
+	// Chase.Engine (12-23): 엔진 부품만 쓴 기준 AI(AProjectEngineDefaultMannequinController). "Basic"은 엔진 기본 A*가 아니라 기존 프로젝트 AI다
+	// (시야 정지, 15m 밖 정지, 5 · 10 · 15m 규칙). 그동안 "A*"라고 부른 것을 바로잡으려고 이 조건을 더했다.
+	const bool bEngineChase = Parameter.StartsWith(TEXT("Chase.Engine")) || (!bChase && MannequinAI == TEXT("Engine"));
+	const FString ChaseVariant = bBasicChase ? TEXT("Basic") : bTwoStage ? TEXT("TwoStage") : bEngineChase ? TEXT("Engine") : TEXT("Chain");
 	// Partner.RearOnly: 12-17 개선 전 반응형(자기 뒤쪽 180도만 봄)과 비교한다.
 	const bool bRearOnly = Parameter.StartsWith(TEXT("Partner.RearOnly"));
 	const EHelperPartnerMode Mode = Parameter.StartsWith(TEXT("Partner.Simple"))
@@ -360,7 +363,7 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 		TSet<uint32> Engaged;
 		double CrowdSec = 0.0;
 		// 진단(12-18, 본 측정 뒤 추가): TwoStage 단계별 군집. 분산 배회가 다루는 "배회(0차) · 시선 밖" 마네킹끼리의 군집과
-		// 수색(3차) 마네킹끼리의 군집을 나눈다. 단계별 평균 마리 수와 분산 배정이 새로 생긴 횟수도 센다. A*는 단계를 쓰지 않아 모두 0차로 읽힌다.
+		// 수색(3차) 마네킹끼리의 군집을 나눈다. 단계별 평균 마리 수와 분산 배정이 새로 생긴 횟수도 센다. 기존 프로젝트 AI(Basic)는 단계를 쓰지 않아 모두 0차로 읽힌다.
 		double RoamCrowdSec = 0.0;
 		double SearchCrowdSec = 0.0;
 		double TierSum[4] = {0.0, 0.0, 0.0, 0.0};
@@ -706,11 +709,12 @@ bool FProjectSingleCompareSimulationTest::RunTest(const FString& Parameter)
 					RequestedMannequins, Cohort.Num(), FCrc::StrCrc32(*FString::Join(KeptNames, TEXT("|"))));
 			}
 
-			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기본형 A*(Basic) · TwoStage로 바꿔 끼운다.
+			// 추격 비교: 맵에 놓인 마네킹의 AI 컨트롤러를 그대로 두거나(Chain) 기존 프로젝트 AI(Basic) · TwoStage로 바꿔 끼운다.
 			// 마네킹 몸 · 배치 · 마네킹 코드는 그대로이고, 이번 PIE 월드에서만 바꾼다.
 			TMap<FString, int32> ControllerCounts;
 			const TCHAR* SwapPath = bBasicChase ? TEXT("/Game/MyProject/BP_MannequinAIController.BP_MannequinAIController_C")
 				: bTwoStage ? TEXT("/Game/MyProject/ChaseLogicTest/BP_MannequinAIController_TwoStage.BP_MannequinAIController_TwoStage_C")
+				: ChaseVariant == TEXT("Engine") ? TEXT("/Script/ProjectProject01.ProjectEngineDefaultMannequinController")
 				: nullptr;
 			UClass* BasicController = SwapPath ? LoadClass<AController>(nullptr, SwapPath) : nullptr;
 			if (SwapPath && !BasicController)

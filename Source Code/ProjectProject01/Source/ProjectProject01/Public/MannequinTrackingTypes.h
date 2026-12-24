@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AI/Navigation/NavigationTypes.h"
 #include "MannequinTrackingTypes.generated.h"
 
 class AMannequinAICharacter;
@@ -158,6 +159,8 @@ struct FMannequinRoamingDistributionAssignment
 	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
 	FVector TargetLocation = FVector::ZeroVector;
 	
+	FNavPathSharedPtr ReservedPath;
+
 	// 분산 목적지를 더 이상 사용할 수 없는 월드 시각
 	UPROPERTY(VisibleAnywhere, Category = "AI|Roaming Distribution")
 	double ExpirationTime = -1.0;
