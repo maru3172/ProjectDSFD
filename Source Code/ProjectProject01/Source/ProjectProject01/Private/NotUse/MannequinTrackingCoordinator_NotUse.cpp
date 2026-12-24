@@ -1,4 +1,5 @@
-#include "../Public/MannequinTrackingCoordinator_NotUse.h"
+﻿#if 0 // NotUse: TwoStage reference copy only.
+include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -1978,3 +1979,5 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 
 	return !bBlocked;
 }
+
+#endif // NotUse

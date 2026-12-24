@@ -1,4 +1,5 @@
-﻿// File: Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp
+﻿#if 0 // NotUse: TwoStage reference copy only.
+// File: Source/ProjectProject01/Private/HelperRearGuardCharacter.cpp
 // Target: ProjectProject01Editor Win64 DebugGame, Unreal Engine 5.9
 
 #include "HelperRearGuardCharacter.h"
@@ -1341,3 +1342,5 @@ void AHelperRearGuardCharacter::DrawGuardDebug() const
 	}
 #endif
 }
+
+#endif // NotUse

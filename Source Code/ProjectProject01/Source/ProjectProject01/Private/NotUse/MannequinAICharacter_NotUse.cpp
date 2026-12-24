@@ -1,4 +1,5 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿#if 0 // NotUse: TwoStage reference copy only.
+/ Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "MannequinAICharacter.h"
@@ -1040,3 +1041,5 @@ void AMannequinAICharacter::OnRep_AffixBeam()
 	AffixBeamLight->SetAttenuationRadius(AffixBeamRadius);
 	AffixBeamLight->SetVisibility(true);
 }
+
+#endif // NotUse
