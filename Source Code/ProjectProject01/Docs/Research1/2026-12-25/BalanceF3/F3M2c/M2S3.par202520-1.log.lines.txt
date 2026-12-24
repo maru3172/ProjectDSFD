@@ -1,0 +1,203 @@
+# first 30 lines
+﻿Log file open, 12/24/26 20:25:42
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=11044)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 39380
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (140 of 140)
+[2026.12.24-11.26.19:326][179]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run02
+[2026.12.24-11.26.21:951][180]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.27.14:122][912]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.27.27:862][571]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.27.55:204][119]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run02 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=363 Floor=2 Lead=Caught@0 Lead=Escaped@263
+[2026.12.24-11.27.55:204][119]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run02 Side=Survivor MoveSec=376.4 ClumpSec=0.0 Reacquires=35 ReacquireSec=146.2 TacticChanges=90 TacticKinds=6 TacticEntropy=2.177 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3199.3 CpuCalls=9842 CpuUsPerCall=325.1 Tactics=0:40,7:15,8:16,2:4,3:5,6:10
+[2026.12.24-11.27.55:204][119]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run02 Side=Mannequin MoveSec=57.5 ClumpSec=0.8 Reacquires=6 ReacquireSec=63.6 TacticChanges=80 TacticKinds=3 TacticEntropy=1.377 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1137.1 CpuCalls=4921 CpuUsPerCall=231.1 Tactics=0:47,9:20,1:13
+[2026.12.24-11.27.55:204][119]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run02 WallSec=94.6 GameSec=363 Frames=4940 FrameMs=19.15
+[2026.12.24-11.27.55:634][121]LogAutomationController: Display: Test Completed. Result={Success} Name={Run02} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run02}
+[2026.12.24-11.27.55:646][122]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run04
+[2026.12.24-11.27.56:771][123]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.28.23:890][ 83]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.29.22:571][388]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.29.43:127][938]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run04 Level=2 SurvivorLevel=3 Mannequin=Blitz Survivors=Split Result=BothEscaped Escaped=2 Caught=0 MatchSeconds=417 Floor=2 Lead=Escaped@417 Lead=Escaped@376
+[2026.12.24-11.29.43:127][938]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run04 Side=Survivor MoveSec=374.6 ClumpSec=0.9 Reacquires=32 ReacquireSec=203.4 TacticChanges=142 TacticKinds=6 TacticEntropy=2.290 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3412.9 CpuCalls=15628 CpuUsPerCall=218.4 Tactics=0:52,6:19,8:30,3:11,7:25,2:5
+[2026.12.24-11.29.43:127][938]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run04 Side=Mannequin MoveSec=27.3 ClumpSec=0.4 Reacquires=0 ReacquireSec=0.0 TacticChanges=73 TacticKinds=5 TacticEntropy=1.351 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1150.0 CpuCalls=7814 CpuUsPerCall=147.2 Tactics=0:45,9:22,1:4,3:1,2:1
+[2026.12.24-11.29.43:127][939]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run04 WallSec=107.0 GameSec=417 Frames=7816 FrameMs=13.68
+[2026.12.24-11.29.43:484][940]LogAutomationController: Display: Test Completed. Result={Success} Name={Run04} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run04}
+[2026.12.24-11.29.43:497][941]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run06
+[2026.12.24-11.29.44:647][942]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.30.59:217][957]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.31.46:590][473]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.32.44:214][ 72]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run06 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=711 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.32.44:214][ 72]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run06 Side=Survivor MoveSec=620.2 ClumpSec=0.0 Reacquires=37 ReacquireSec=398.3 TacticChanges=169 TacticKinds=6 TacticEntropy=2.314 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=5672.5 CpuCalls=28260 CpuUsPerCall=200.7 Tactics=0:53,6:15,8:53,3:12,2:15,7:21
+[2026.12.24-11.32.44:214][ 72]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run06 Side=Mannequin MoveSec=87.1 ClumpSec=0.0 Reacquires=6 ReacquireSec=163.3 TacticChanges=101 TacticKinds=4 TacticEntropy=1.421 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2131.8 CpuCalls=14130 CpuUsPerCall=150.9 Tactics=0:53,9:38,1:8,5:2
+[2026.12.24-11.32.44:215][ 72]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run06 WallSec=180.2 GameSec=711 Frames=14131 FrameMs=12.75
+[2026.12.24-11.32.44:581][ 75]LogAutomationController: Display: Test Completed. Result={Success} Name={Run06} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run06}
+[2026.12.24-11.32.44:594][ 76]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run08
+[2026.12.24-11.32.45:835][ 77]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.33.01:151][177]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.33.23:420][738]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.34.03:025][821]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run08 Level=2 SurvivorLevel=3 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=300 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.34.03:025][821]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run08 Side=Survivor MoveSec=243.7 ClumpSec=0.0 Reacquires=11 ReacquireSec=113.4 TacticChanges=55 TacticKinds=6 TacticEntropy=2.227 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2249.2 CpuCalls=11488 CpuUsPerCall=195.8 Tactics=0:23,6:3,7:10,8:10,2:6,3:3
+[2026.12.24-11.34.03:025][821]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run08 Side=Mannequin MoveSec=53.6 ClumpSec=0.2 Reacquires=7 ReacquireSec=90.0 TacticChanges=71 TacticKinds=4 TacticEntropy=1.552 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=969.1 CpuCalls=5744 CpuUsPerCall=168.7 Tactics=0:41,9:11,1:16,3:3
+[2026.12.24-11.34.03:025][821]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run08 WallSec=77.9 GameSec=300 Frames=5745 FrameMs=13.56
+[2026.12.24-11.34.03:417][823]LogAutomationController: Display: Test Completed. Result={Success} Name={Run08} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run08}
+[2026.12.24-11.34.03:430][824]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run10
+[2026.12.24-11.34.04:677][825]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.35.07:911][715]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.35.18:726][423]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.35.23:980][783]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run10 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=310 Floor=2 Lead=Caught@0 Lead=Escaped@310
+[2026.12.24-11.35.23:980][783]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run10 Side=Survivor MoveSec=305.3 ClumpSec=0.0 Reacquires=23 ReacquireSec=213.6 TacticChanges=107 TacticKinds=6 TacticEntropy=2.427 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2575.0 CpuCalls=11914 CpuUsPerCall=216.1 Tactics=0:34,7:17,8:23,3:13,6:12,2:8
+[2026.12.24-11.35.23:980][783]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run10 Side=Mannequin MoveSec=38.1 ClumpSec=1.4 Reacquires=1 ReacquireSec=40.6 TacticChanges=50 TacticKinds=3 TacticEntropy=1.153 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1142.5 CpuCalls=5957 CpuUsPerCall=191.8 Tactics=0:33,9:14,1:3
+[2026.12.24-11.35.23:981][783]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run10 WallSec=80.0 GameSec=310 Frames=5959 FrameMs=13.42
+[2026.12.24-11.35.24:365][785]LogAutomationController: Display: Test Completed. Result={Success} Name={Run10} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run10}
+[2026.12.24-11.35.24:382][786]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run12
+[2026.12.24-11.35.25:435][787]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.35.34:444][408]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.35.59:445][213]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.36.04:630][577]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run12 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=149 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.36.04:630][577]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run12 Side=Survivor MoveSec=102.7 ClumpSec=0.0 Reacquires=6 ReacquireSec=14.6 TacticChanges=25 TacticKinds=5 TacticEntropy=1.829 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=896.5 CpuCalls=5580 CpuUsPerCall=160.7 Tactics=0:13,8:6,2:3,3:2,7:1
+[2026.12.24-11.36.04:630][577]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run12 Side=Mannequin MoveSec=29.5 ClumpSec=0.0 Reacquires=1 ReacquireSec=6.1 TacticChanges=29 TacticKinds=5 TacticEntropy=1.571 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=661.8 CpuCalls=2790 CpuUsPerCall=237.2 Tactics=0:18,9:6,3:1,2:1,1:3
+[2026.12.24-11.36.04:630][577]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run12 WallSec=39.7 GameSec=149 Frames=2791 FrameMs=14.22
+[2026.12.24-11.36.05:010][580]LogAutomationController: Display: Test Completed. Result={Success} Name={Run12} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run12}
+[2026.12.24-11.36.05:025][581]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run14
+[2026.12.24-11.36.06:189][582]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.36.21:927][856]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run14 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=63 Floor=0 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.36.21:927][856]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run14 Side=Survivor MoveSec=51.1 ClumpSec=0.0 Reacquires=3 ReacquireSec=9.5 TacticChanges=37 TacticKinds=5 TacticEntropy=2.203 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=511.0 CpuCalls=2548 CpuUsPerCall=200.6 Tactics=0:11,6:5,8:11,2:6,3:4
+[2026.12.24-11.36.21:927][856]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run14 Side=Mannequin MoveSec=16.1 ClumpSec=0.0 Reacquires=2 ReacquireSec=24.8 TacticChanges=14 TacticKinds=4 TacticEntropy=1.689 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=313.7 CpuCalls=1274 CpuUsPerCall=246.2 Tactics=0:7,9:2,1:4,3:1
+[2026.12.24-11.36.21:927][856]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run14 WallSec=16.3 GameSec=63 Frames=1275 FrameMs=12.81
+[2026.12.24-11.36.22:269][859]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run14} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run14}
+[2026.12.24-11.36.22:269][859]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run14 [log] 
+[2026.12.24-11.36.22:277][860]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.24-11.36.22:279][860]LogAutomationController: LogTemp: [BotSim] Run=Ladder.M2S3.Run14 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=63 Floor=0 Lead=Caught@0 Lead=Caught@0 [log] 
+[2026.12.24-11.36.22:279][860]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M2S3.Run14 Side=Survivor MoveSec=51.1 ClumpSec=0.0 Reacquires=3 ReacquireSec=9.5 TacticChanges=37 TacticKinds=5 TacticEntropy=2.203 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=511.0 CpuCalls=2548 CpuUsPerCall=200.6 Tactics=0:11,6:5,8:11,2:6,3:4 [log] 
+[2026.12.24-11.36.22:279][860]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M2S3.Run14 Side=Mannequin MoveSec=16.1 ClumpSec=0.0 Reacquires=2 ReacquireSec=24.8 TacticChanges=14 TacticKinds=4 TacticEntropy=1.689 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=313.7 CpuCalls=1274 CpuUsPerCall=246.2 Tactics=0:7,9:2,1:4,3:1 [log] 
+[2026.12.24-11.36.22:279][860]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.M2S3.Run14 WallSec=16.3 GameSec=63 Frames=1275 FrameMs=12.81 [log] 
+[2026.12.24-11.36.22:280][860]LogAutomationController: Error: Expected suppressed ('Error') level log message or higher matching 'No valid mannequin control slot' did not occur.
+[2026.12.24-11.36.22:282][860]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run16
+[2026.12.24-11.36.23:293][861]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.36.46:735][635]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.37.13:719][592]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.38.48:280][838]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run16 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=572 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.38.48:280][838]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run16 Side=Survivor MoveSec=725.6 ClumpSec=3.3 Reacquires=76 ReacquireSec=506.6 TacticChanges=260 TacticKinds=6 TacticEntropy=2.332 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=5673.9 CpuCalls=21954 CpuUsPerCall=258.4 Tactics=0:82,8:71,2:13,6:34,3:19,7:41
+[2026.12.24-11.38.48:280][838]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run16 Side=Mannequin MoveSec=128.1 ClumpSec=3.2 Reacquires=14 ReacquireSec=847.8 TacticChanges=157 TacticKinds=5 TacticEntropy=1.664 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1717.8 CpuCalls=10977 CpuUsPerCall=156.5 Tactics=0:72,9:54,1:26,2:2,3:3
+[2026.12.24-11.38.48:280][838]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run16 WallSec=145.5 GameSec=572 Frames=10978 FrameMs=13.25
+[2026.12.24-11.38.48:732][841]LogAutomationController: Display: Test Completed. Result={Success} Name={Run16} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run16}
+[2026.12.24-11.38.48:744][842]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run18
+[2026.12.24-11.38.49:919][843]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.38.58:660][429]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.39.13:644][437]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.39.36:799][182]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run18 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Together Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=179 Floor=2 Lead=Escaped@99 Lead=Caught@0
+[2026.12.24-11.39.36:799][182]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run18 Side=Survivor MoveSec=177.7 ClumpSec=0.0 Reacquires=4 ReacquireSec=6.9 TacticChanges=24 TacticKinds=4 TacticEntropy=1.414 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1257.3 CpuCalls=6678 CpuUsPerCall=188.3 Tactics=0:15,6:6,7:1,8:2
+[2026.12.24-11.39.36:799][182]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run18 Side=Mannequin MoveSec=21.6 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=48 TacticKinds=4 TacticEntropy=1.233 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=507.4 CpuCalls=3339 CpuUsPerCall=152.0 Tactics=0:31,9:14,6:1,1:2
+[2026.12.24-11.39.36:799][182]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run18 WallSec=47.5 GameSec=179 Frames=3340 FrameMs=14.22
+[2026.12.24-11.39.37:134][184]LogAutomationController: Display: Test Completed. Result={Success} Name={Run18} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run18}
+[2026.12.24-11.39.37:151][185]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run20
+[2026.12.24-11.39.38:212][186]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.40.07:529][438]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.40.38:602][696]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.41.04:410][698]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run20 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=337 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.41.04:411][698]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run20 Side=Survivor MoveSec=270.3 ClumpSec=12.8 Reacquires=16 ReacquireSec=145.3 TacticChanges=99 TacticKinds=6 TacticEntropy=2.168 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2609.4 CpuCalls=13024 CpuUsPerCall=200.4 Tactics=0:35,6:4,8:27,2:7,3:4,7:22
+[2026.12.24-11.41.04:411][698]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run20 Side=Mannequin MoveSec=37.8 ClumpSec=0.8 Reacquires=2 ReacquireSec=31.0 TacticChanges=61 TacticKinds=4 TacticEntropy=1.350 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=870.5 CpuCalls=6512 CpuUsPerCall=133.7 Tactics=0:37,9:18,1:5,2:1
+[2026.12.24-11.41.04:411][698]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run20 WallSec=86.7 GameSec=337 Frames=6513 FrameMs=13.32
+[2026.12.24-11.41.04:793][700]LogAutomationController: Display: Test Completed. Result={Success} Name={Run20} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run20}
+[2026.12.24-11.41.04:807][701]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run22
+[2026.12.24-11.41.05:867][702]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.41.44:272][806]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.42.13:423][898]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.42.41:420][924]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run22 Level=2 SurvivorLevel=3 Mannequin=Blitz Survivors=Together Result=BothEscaped Escaped=2 Caught=0 MatchSeconds=373 Floor=2 Lead=Escaped@373 Lead=Escaped@348
+[2026.12.24-11.42.41:420][924]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run22 Side=Survivor MoveSec=379.6 ClumpSec=0.0 Reacquires=17 ReacquireSec=80.4 TacticChanges=86 TacticKinds=6 TacticEntropy=2.192 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3239.3 CpuCalls=14442 CpuUsPerCall=224.3 Tactics=0:35,6:20,8:14,3:5,2:3,7:9
+[2026.12.24-11.42.41:420][924]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run22 Side=Mannequin MoveSec=27.6 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=56 TacticKinds=4 TacticEntropy=1.309 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=837.7 CpuCalls=7221 CpuUsPerCall=116.0 Tactics=0:33,9:19,1:3,3:1
+[2026.12.24-11.42.41:420][924]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run22 WallSec=96.1 GameSec=373 Frames=7223 FrameMs=13.30
+[2026.12.24-11.42.41:796][926]LogAutomationController: Display: Test Completed. Result={Success} Name={Run22} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run22}
+[2026.12.24-11.42.41:811][927]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run24
+[2026.12.24-11.42.42:866][928]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.42.53:098][674]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.43.08:761][699]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.43.18:959][450]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run24 Level=2 SurvivorLevel=3 Mannequin=Blitz Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=137 Floor=2 Lead=Escaped@137 Lead=Caught@0
+[2026.12.24-11.43.18:959][450]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run24 Side=Survivor MoveSec=136.8 ClumpSec=0.0 Reacquires=8 ReacquireSec=20.4 TacticChanges=16 TacticKinds=3 TacticEntropy=1.329 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1049.9 CpuCalls=5042 CpuUsPerCall=208.2 Tactics=0:10,8:3,6:3
+[2026.12.24-11.43.18:959][450]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run24 Side=Mannequin MoveSec=3.6 ClumpSec=0.0 Reacquires=1 ReacquireSec=9.0 TacticChanges=31 TacticKinds=4 TacticEntropy=1.205 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=327.0 CpuCalls=2521 CpuUsPerCall=129.7 Tactics=0:21,9:8,1:1,3:1
+[2026.12.24-11.43.18:959][450]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run24 WallSec=36.6 GameSec=137 Frames=2523 FrameMs=14.52
+[2026.12.24-11.43.19:293][452]LogAutomationController: Display: Test Completed. Result={Success} Name={Run24} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run24}
+[2026.12.24-11.43.19:306][453]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run26
+[2026.12.24-11.43.20:602][454]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.43.24:517][675]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.43.36:330][442]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.43.40:536][726]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run26 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=BothEscaped Escaped=2 Caught=0 MatchSeconds=72 Floor=2 Lead=Escaped@72 Lead=Escaped@64
+[2026.12.24-11.43.40:536][726]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run26 Side=Survivor MoveSec=69.7 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=12 TacticKinds=3 TacticEntropy=1.041 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=520.0 CpuCalls=2542 CpuUsPerCall=204.5 Tactics=0:9,6:2,8:1
+[2026.12.24-11.43.40:536][726]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run26 Side=Mannequin MoveSec=7.4 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=17 TacticKinds=2 TacticEntropy=0.672 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=141.0 CpuCalls=1271 CpuUsPerCall=110.9 Tactics=0:14,9:3
+[2026.12.24-11.43.40:536][726]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run26 WallSec=20.7 GameSec=72 Frames=1273 FrameMs=16.26
+[2026.12.24-11.43.40:897][728]LogAutomationController: Display: Test Completed. Result={Success} Name={Run26} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run26}
+[2026.12.24-11.43.40:912][729]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run28
+[2026.12.24-11.43.42:049][730]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.44.14:100][182]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.44.17:636][297]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.44.26:757][987]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run28 Level=2 SurvivorLevel=3 Mannequin=Shadow Survivors=Together Result=MannequinWin Escaped=0 Caught=2 MatchSeconds=170 Floor=2 Lead=Caught@0 Lead=Caught@0
+[2026.12.24-11.44.26:757][987]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run28 Side=Survivor MoveSec=118.8 ClumpSec=0.0 Reacquires=6 ReacquireSec=36.5 TacticChanges=44 TacticKinds=5 TacticEntropy=1.882 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1058.5 CpuCalls=6514 CpuUsPerCall=162.5 Tactics=0:21,7:6,8:11,3:5,2:1
+[2026.12.24-11.44.26:757][987]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run28 Side=Mannequin MoveSec=28.8 ClumpSec=0.0 Reacquires=1 ReacquireSec=32.6 TacticChanges=33 TacticKinds=3 TacticEntropy=1.241 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=519.3 CpuCalls=3257 CpuUsPerCall=159.4 Tactics=0:21,9:9,1:3
+[2026.12.24-11.44.26:757][987]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run28 WallSec=45.3 GameSec=170 Frames=3258 FrameMs=13.89
+[2026.12.24-11.44.27:153][990]LogAutomationController: Display: Test Completed. Result={Success} Name={Run28} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run28}
+[2026.12.24-11.44.27:164][991]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M2S3.Run30
+[2026.12.24-11.44.28:232][992]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.45.16:365][706]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.45.53:336][385]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-11.47.37:322][602]LogTemp: Display: [BotSim] Run=Ladder.M2S3.Run30 Level=2 SurvivorLevel=3 Mannequin=Blitz Survivors=Together Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=749 Floor=2 Lead=Caught@0 Lead=Escaped@749
+[2026.12.24-11.47.37:322][602]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run30 Side=Survivor MoveSec=932.5 ClumpSec=39.2 Reacquires=20 ReacquireSec=304.3 TacticChanges=256 TacticKinds=6 TacticEntropy=2.362 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=6761.5 CpuCalls=27218 CpuUsPerCall=248.4 Tactics=0:81,6:43,7:48,8:54,3:17,2:13
+[2026.12.24-11.47.37:322][602]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M2S3.Run30 Side=Mannequin MoveSec=60.0 ClumpSec=0.0 Reacquires=7 ReacquireSec=563.4 TacticChanges=93 TacticKinds=5 TacticEntropy=1.493 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2043.7 CpuCalls=13609 CpuUsPerCall=150.2 Tactics=0:55,9:25,1:10,3:2,2:1
+[2026.12.24-11.47.37:323][602]LogTemp: Display: [BotSim] Cost Run=Ladder.M2S3.Run30 WallSec=189.6 GameSec=749 Frames=13611 FrameMs=13.93
+[2026.12.24-11.47.37:713][604]LogAutomationController: Display: Test Completed. Result={Success} Name={Run30} Path={ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run30}
+# last 30 lines
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_142 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_151 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_152 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_153 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_179 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_180 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_181 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:721][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:722][604]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.24-11.47.37:722][604]LogAutomationController: Warning: LogTemp: Player ProjectMatchBotCharacter_0 reached game over after being caught by mannequin BP_MannequinAICharacter_C_9. [log] 
+[2026.12.24-11.47.37:722][604]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No multiplayer escape TriggerBox' 2 times.
+[2026.12.24-11.47.37:722][604]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No valid mannequin control slot' 2 times.
+[2026.12.24-11.47.37:722][604]LogAutomationController: EndEvents: ProjectProject01.Simulation.BotMatch.Ladder.M2S3.Run30
+[2026.12.24-11.47.37:724][604]LogAutomationController: Sending StopTestSession to 60E996C646A8238A5C474A80F61C2BCD
+[2026.12.24-11.47.37:734][605]LogAutomationWorker: Received StopTestSession from 78C8FE2842C8B3DCA77C67AB5E149095
+[2026.12.24-11.47.37:735][605]LogAutomationCommandLine: Shutting down. ExitCode=-1 GIsCriticalError=0
+[2026.12.24-11.47.37:735][605]LogAutomationCommandLine: Display: **** TEST COMPLETE. EXIT CODE: -1 ****
+[2026.12.24-11.47.37:735][605]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 255, <NoCallSiteInfo>)
+[2026.12.24-11.47.37:735][605]LogCore: Engine exit requested (reason: Win RequestExit)
+
