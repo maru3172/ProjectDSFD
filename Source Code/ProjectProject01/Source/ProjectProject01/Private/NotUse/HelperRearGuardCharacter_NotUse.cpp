@@ -15,7 +15,7 @@
 #include "FootstepSynthComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "MannequinAICharacter.h"
-#include "MannequinTrackingCoordinator_NotUse.h"
+#include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"

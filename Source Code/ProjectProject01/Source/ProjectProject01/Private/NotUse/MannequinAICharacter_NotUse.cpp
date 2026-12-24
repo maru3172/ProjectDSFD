@@ -3,7 +3,7 @@
 
 
 #include "MannequinAICharacter.h"
-#include "MannequinTrackingCoordinator_NotUse.h"
+#include "../../Public/NotUse/MannequinTrackingCoordinator_NotUse.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 
