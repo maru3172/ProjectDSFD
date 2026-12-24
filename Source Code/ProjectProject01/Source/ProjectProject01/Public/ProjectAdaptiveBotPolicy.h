@@ -966,7 +966,10 @@ inline float PlayAffinity(uint8_t PlayStyle,Play P)
 // Cell tier; rows in BotTeam order (the M and P stand-ins had one shared row until 2026-12-10).
 inline float WatchDiscipline(const Difficulty& D)
 {
-    static constexpr float W[TeamCount][5]={{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.02f,.35f,.65f,.9f,.97f},
+    // 2026-12-25 F4: survivor bot row levels 1-3 .02/.35/.65 -> .15/.55/.82 (S1-S3 98.3/96.7/75.0% vs 90/75/60). 96% of S1 and 74%
+    // of S2 catches came in an undisciplined moment: no stare, so the chasing bodies are never frozen. S2 -> S3 moved about -7 per .1
+    // at most (skill moved too), so +.13 / +.2 / +.17; each stays below the next level. Survivor row only (S line).
+    static constexpr float W[TeamCount][5]={{.15f,.55f,.82f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.02f,.35f,.65f,.9f,.97f},
         {.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f}};
     return TeamCell(W,D,5);
 }
@@ -1271,7 +1274,9 @@ inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static conste
 // and E[3] 5 -> 3 (about -5 per body at level 4, -20 needed), E[4] 4 -> 3 (-5 needed). Still non-increasing with level.
 // 2026-12-24 F3: E[1] 6 -> 7 (M2 48.3% vs 65, back to the F1 body; skill above does the rest), E[2] 4 -> 5 (M3 41.7% vs 50: F2 moved
 // M3 -22.5 for three bodies, about 7.5 each), P[4] 6 -> 5 (M5 40.0% vs 20: E[4] cannot rise above E[3] = 3, and one body is 7.5-21.7).
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,5},E[]={9,7,5,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// 2026-12-25 F4: E[2] 5 -> 6 (M3 44.2% vs 50; 4 -> 5 moved +2.5 over 120 games, +8.3 over the first 60), P[4] 5 -> 4 (M5 31.7% vs 20;
+// 6 -> 5 moved -8.3). Still non-increasing with level.
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,4},E[]={9,7,6,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
