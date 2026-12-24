@@ -1,0 +1,668 @@
+# first 30 lines
+﻿Log file open, 12/24/26 19:07:59
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=9304)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,frame'
+LogCore: Display: Trace started (writing to file "C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ComplexityTraces/multi-n02-r3.utrace").
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (605 of 605)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.24-10.08.01:131][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.24-10.08.01:131][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.24-10.08.01:131][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.24-10.08.01:132][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.24-10.08.01:132][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.24-10.08.01:132][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.24-10.08.01:135][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.24-10.08.01:136][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.24-10.08.01:136][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.24-10.08.01:136][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.24-10.08.01:137][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.24-10.08.01:137][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.24-10.08.01:138][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.24-10.08.01:138][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.24-10.08.01:138][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.24-10.08.01:139][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.24-10.08.01:139][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.24-10.08.01:139][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.24-10.08.01:139][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.24-10.08.01:139][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.24-10.08.01:139][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.24-10.08.01:139][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ComplexityMain-20261224/user-multi-n02-r3/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.24-10.08.05:576][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.24-10.08.07:878][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.24-10.08.07:878][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.24-10.08.07:878][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.24-10.08.07:878][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.24-10.08.07:878][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.24-10.08.07:964][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.24-10.08.09:674][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.24-10.08.10:678][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-24T10:08:10.678Z using C
+[2026.12.24-10.08.10:678][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.24-10.08.10:678][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.24-10.08.10:689][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.11:076][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-10.08.21:863][572]LogAutomationController: Received FindWorkersResponseMessage from 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.21:863][572]LogAutomationController: Requesting test list from 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:306][573]LogAutomationController: Received RequestTestsReplyCompleteMessage from 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:324][573]LogAutomationController: 22736 tests available on 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:533][573]LogAutomationController: Sending StopTests to 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:548][573]LogAutomationController: Sending StartTestSession to 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:548][573]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ComplexityMain-20261224/user-multi-n02-r3/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/ComplexityMain-20261224/user-multi-n02-r3/Saved/Automation/Tmp/
+[2026.12.24-10.08.22:555][573]LogAutomationController: Sending RunTest Run01 to 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.08.22:555][574]LogAutomationController: Display: Test Started. Name={Run01} Path={ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01}
+[2026.12.24-10.08.22:558][574]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.M3S3.Run01
+[2026.12.24-10.08.22:571][574]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.24-10.08.23:372][574]LogTemp: [Elevator] /Game/MyProject/Level/UEDPIE_0_MultiplayTest.MultiplayTest:PersistentLevel.ProjectProject01Elevator_1 phase=EProjectElevatorPhase::Locked time=0.00
+[2026.12.24-10.08.23:376][574]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-10.08.23:777][575]LogTemp: Display: [Complexity] Multi At=0 Bodies=2 MannequinAIBytes=384 BotBytes=16
+[2026.12.24-10.08.23:989][575]LogTemp: [OpenObserver] Admitted observer for match 095A28F54791676C9AE038B25264A55D; excluded from playing roster.
+[2026.12.24-10.08.23:990][575]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-10.08.24:020][576]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_0
+[2026.12.24-10.08.24:024][576]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_1
+[2026.12.24-10.08.24:026][576]LogTemp: Display: [BotExits] MultiplayTest: 6 exit(s): ProjectProject01LevelTransitionTrigger_1(auto) ProjectProject01LevelTransitionTrigger_5(auto) ProjectProject01LevelTransitionTrigger_6(auto) ProjectProject01LevelTransitionTrigger_7(auto) ProjectProject01LevelTransitionTrigger_8(auto) ProjectProject01Elevator_1(not-auto)
+[2026.12.24-10.08.24:027][576]LogTemp: Display: [BotFloor] Survivor=64792071 World=MultiplayTest Lives=0 At=0
+[2026.12.24-10.08.24:027][576]LogTemp: Display: [BotFloor] Survivor=9B94F581 World=MultiplayTest Lives=0 At=0
+[2026.12.24-10.08.24:245][599]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_235 (corridor)
+[2026.12.24-10.08.24:843][671]LogTemp: Display: [Complexity] Multi At=5 Bodies=2 MannequinAIBytes=384 BotBytes=6488
+[2026.12.24-10.08.25:732][777]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.08.26:098][821]LogTemp: Display: [Complexity] Multi At=10 Bodies=2 MannequinAIBytes=1344 BotBytes=6608
+[2026.12.24-10.08.27:349][971]LogTemp: Display: [Complexity] Multi At=15 Bodies=2 MannequinAIBytes=1344 BotBytes=6608
+[2026.12.24-10.08.28:599][121]LogTemp: Display: [Complexity] Multi At=20 Bodies=2 MannequinAIBytes=1584 BotBytes=6608
+[2026.12.24-10.08.29:849][271]LogTemp: Display: [Complexity] Multi At=25 Bodies=2 MannequinAIBytes=1584 BotBytes=6608
+[2026.12.24-10.08.31:099][421]LogTemp: Display: [Complexity] Multi At=30 Bodies=2 MannequinAIBytes=1584 BotBytes=6608
+[2026.12.24-10.08.32:350][571]LogTemp: Display: [Complexity] Multi At=35 Bodies=2 MannequinAIBytes=1584 BotBytes=6608
+[2026.12.24-10.08.33:600][721]LogTemp: Display: [Complexity] Multi At=40 Bodies=2 MannequinAIBytes=1584 BotBytes=6800
+[2026.12.24-10.08.34:850][871]LogTemp: Display: [Complexity] Multi At=45 Bodies=2 MannequinAIBytes=1584 BotBytes=6896
+[2026.12.24-10.08.36:099][ 21]LogTemp: Display: [Complexity] Multi At=50 Bodies=2 MannequinAIBytes=1584 BotBytes=6896
+[2026.12.24-10.08.37:349][171]LogTemp: Display: [Complexity] Multi At=55 Bodies=2 MannequinAIBytes=1584 BotBytes=6896
+[2026.12.24-10.08.38:600][321]LogTemp: Display: [Complexity] Multi At=60 Bodies=2 MannequinAIBytes=1584 BotBytes=6896
+[2026.12.24-10.08.38:784][343]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_230 (corridor)
+[2026.12.24-10.08.38:784][343]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.08.39:850][471]LogTemp: Display: [Complexity] Multi At=65 Bodies=2 MannequinAIBytes=1584 BotBytes=7232
+[2026.12.24-10.08.41:100][621]LogTemp: Display: [Complexity] Multi At=70 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.42:350][771]LogTemp: Display: [Complexity] Multi At=75 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.43:601][921]LogTemp: Display: [Complexity] Multi At=80 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.44:752][ 59]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=0 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.08.44:851][ 71]LogTemp: Display: [Complexity] Multi At=85 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.44:910][ 78]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=69m Exit=ProjectProject01LevelTransitionTrigger_7 Plays=0 Stamina=1.00 At=V(X=-1454.45, Y=-2650.88, Z=90.15) GoalAt=V(X=5272.93, Y=-947.87) OnNav=1
+[2026.12.24-10.08.44:976][ 86]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=174m Exit=ProjectProject01LevelTransitionTrigger_5 Plays=0 Stamina=1.00 At=V(X=6526.06, Y=-1130.94, Z=90.15) GoalAt=V(X=-10816.58, Y=697.93, Z=10.00) OnNav=1
+[2026.12.24-10.08.46:101][221]LogTemp: Display: [Complexity] Multi At=90 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.46:185][231]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_330 (corridor)
+[2026.12.24-10.08.46:224][234]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.08.47:356][370]LogTemp: Display: [Complexity] Multi At=95 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.48:265][479]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_137 (corridor)
+[2026.12.24-10.08.48:328][486]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=1 Threats=0
+[2026.12.24-10.08.48:610][520]LogTemp: Display: [Complexity] Multi At=100 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.49:861][670]LogTemp: Display: [Complexity] Multi At=105 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.51:110][820]LogTemp: Display: [Complexity] Multi At=110 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.52:361][970]LogTemp: Display: [Complexity] Multi At=115 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.53:610][120]LogTemp: Display: [Complexity] Multi At=120 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.54:861][270]LogTemp: Display: [Complexity] Multi At=125 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.56:111][420]LogTemp: Display: [Complexity] Multi At=130 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.57:361][570]LogTemp: Display: [Complexity] Multi At=135 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.58:611][720]LogTemp: Display: [Complexity] Multi At=140 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.08.59:512][828]LogTemp: Display: [BotStranded] Survivor=9B94F581 At=V(X=4969.45, Y=-867.80, Z=90.06) To=V(X=5472.00, Y=-1045.00)
+[2026.12.24-10.08.59:862][870]LogTemp: Display: [Complexity] Multi At=145 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.09.01:113][ 20]LogTemp: Display: [Complexity] Multi At=150 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.09.02:364][170]LogTemp: Display: [Complexity] Multi At=155 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.09.03:614][320]LogTemp: Display: [Complexity] Multi At=160 Bodies=2 MannequinAIBytes=2416 BotBytes=7256
+[2026.12.24-10.09.04:652][329]LogTemp: [OpenObserver] Admitted observer for match 095A28F54791676C9AE038B25264A55D; excluded from playing roster.
+[2026.12.24-10.09.04:665][329]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-10.09.04:670][329]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-10.09.04:670][329]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-10.09.04:671][329]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_0
+[2026.12.24-10.09.04:674][329]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_1
+[2026.12.24-10.09.04:676][329]LogTemp: Display: [BotExits] MultiplayTest1: 15 exit(s): ProjectProject01LevelTransitionTrigger_0(auto) ProjectProject01LevelTransitionTrigger_15(auto) ProjectProject01LevelTransitionTrigger_16(auto) ProjectProject01LevelTransitionTrigger_17(auto) ProjectProject01LevelTransitionTrigger_18(auto) ProjectProject01LevelTransitionTrigger_19(auto) ProjectProject01LevelTransitionTrigger_20(auto) ProjectProject01LevelTransitionTrigger_21(auto) ProjectProject01LevelTransitionTrigger_22(auto) ProjectProject01LevelTransitionTrigger_23(auto) ProjectProject01LevelTransitionTrigger_24(auto) ProjectProject01LevelTransitionTrigger_25(auto) ProjectProject01LevelTransitionTrigger_26(auto) ProjectProject01LevelTransitionTrigger_27(auto) ProjectProject01LevelTransitionTrigger_28(auto)
+[2026.12.24-10.09.04:676][329]LogTemp: Display: [BotFloor] Survivor=64792071 World=MultiplayTest1 Lives=0 At=160
+[2026.12.24-10.09.04:677][329]LogTemp: Display: [BotFloor] Survivor=9B94F581 World=MultiplayTest1 Lives=0 At=160
+[2026.12.24-10.09.05:641][402]LogTemp: Display: [Complexity] Multi At=166 Bodies=2 MannequinAIBytes=1920 BotBytes=6248
+[2026.12.24-10.09.06:892][552]LogTemp: Display: [Complexity] Multi At=171 Bodies=2 MannequinAIBytes=2080 BotBytes=6272
+[2026.12.24-10.09.08:075][694]LogTemp: Display: [BotStranded] Survivor=9B94F581 At=V(X=-1538.26, Y=-234.80, Z=89.94) To=V(X=-1045.00, Z=10.00)
+[2026.12.24-10.09.08:141][702]LogTemp: Display: [Complexity] Multi At=176 Bodies=2 MannequinAIBytes=2080 BotBytes=6296
+[2026.12.24-10.09.09:391][852]LogTemp: Display: [Complexity] Multi At=181 Bodies=2 MannequinAIBytes=2176 BotBytes=6320
+[2026.12.24-10.09.10:642][  2]LogTemp: Display: [Complexity] Multi At=186 Bodies=2 MannequinAIBytes=2176 BotBytes=6320
+[2026.12.24-10.09.11:892][152]LogTemp: Display: [Complexity] Multi At=191 Bodies=2 MannequinAIBytes=2176 BotBytes=6320
+[2026.12.24-10.09.11:959][160]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=0 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.09.12:117][179]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=19m Exit=ProjectProject01LevelTransitionTrigger_20 Plays=0 Stamina=1.00 At=V(X=-1997.63, Y=-1757.02, Z=90.10) GoalAt=V(X=-1381.48, Y=7.26, Z=10.00) OnNav=1
+[2026.12.24-10.09.12:183][187]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=29m Exit=ProjectProject01LevelTransitionTrigger_22 Plays=0 Stamina=1.00 At=V(X=1820.75, Y=2870.78, Z=90.15) GoalAt=V(X=1923.43, Y=5770.85, Z=10.00) OnNav=1
+[2026.12.24-10.09.13:141][302]LogTemp: Display: [Complexity] Multi At=196 Bodies=2 MannequinAIBytes=2176 BotBytes=6320
+[2026.12.24-10.09.14:392][452]LogTemp: Display: [Complexity] Multi At=201 Bodies=2 MannequinAIBytes=2176 BotBytes=6320
+[2026.12.24-10.09.15:641][602]LogTemp: Display: [Complexity] Multi At=206 Bodies=2 MannequinAIBytes=2416 BotBytes=6320
+[2026.12.24-10.09.15:801][621]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_168 (corridor)
+[2026.12.24-10.09.16:894][752]LogTemp: Display: [Complexity] Multi At=211 Bodies=2 MannequinAIBytes=2416 BotBytes=6320
+[2026.12.24-10.09.18:145][902]LogTemp: Display: [Complexity] Multi At=216 Bodies=2 MannequinAIBytes=2416 BotBytes=6320
+[2026.12.24-10.09.18:639][961]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.19:397][ 52]LogTemp: Display: [Complexity] Multi At=221 Bodies=2 MannequinAIBytes=2416 BotBytes=6368
+[2026.12.24-10.09.19:564][ 72]LogTemp: Display: [BotStranded] Survivor=64792071 At=V(X=3961.64, Y=3334.62, Z=90.15) To=V(X=4237.00, Y=3553.00, Z=10.00)
+[2026.12.24-10.09.20:647][202]LogTemp: Display: [Complexity] Multi At=226 Bodies=2 MannequinAIBytes=2416 BotBytes=6368
+[2026.12.24-10.09.21:521][307]LogTemp: Display: [BotStranded] Survivor=9B94F581 At=V(X=-1449.83, Y=728.83, Z=90.15) To=V(X=-1330.00, Y=399.00, Z=10.00)
+[2026.12.24-10.09.21:897][352]LogTemp: Display: [Complexity] Multi At=231 Bodies=2 MannequinAIBytes=2416 BotBytes=6368
+[2026.12.24-10.09.23:147][502]LogTemp: Display: [Complexity] Multi At=236 Bodies=2 MannequinAIBytes=2416 BotBytes=6368
+[2026.12.24-10.09.23:231][512]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_173 (corridor)
+[2026.12.24-10.09.25:201][613]LogTemp: [OpenObserver] Admitted observer for match 095A28F54791676C9AE038B25264A55D; excluded from playing roster.
+[2026.12.24-10.09.25:212][613]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.24-10.09.25:212][613]LogTemp: [Elevator] /Game/MyProject/Level/UEDPIE_0_MultiplayTest2.MultiplayTest2:PersistentLevel.ProjectProject01Elevator_1 phase=EProjectElevatorPhase::Disabled time=239.64
+[2026.12.24-10.09.25:215][613]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-10.09.25:215][613]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-10.09.25:218][613]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_0
+[2026.12.24-10.09.25:220][613]LogTemp: [Heartbeat] Component initialized | Owner=ProjectMatchBotCharacter_1
+[2026.12.24-10.09.25:222][613]LogTemp: Display: [BotExits] MultiplayTest2: 3 exit(s): TriggerBox_0(escape) ProjectProject01LevelTransitionTrigger_0(not-auto) ProjectProject01Elevator_1(not-auto)
+[2026.12.24-10.09.25:222][613]LogTemp: Display: [BotFloor] Survivor=64792071 World=MultiplayTest2 Lives=0 At=239
+[2026.12.24-10.09.25:223][613]LogTemp: Display: [BotFloor] Survivor=9B94F581 World=MultiplayTest2 Lives=0 At=239
+[2026.12.24-10.09.25:697][614]LogTemp: Display: [Complexity] Multi At=241 Bodies=2 MannequinAIBytes=384 BotBytes=5600
+[2026.12.24-10.09.26:849][750]LogTemp: Display: [Complexity] Multi At=246 Bodies=2 MannequinAIBytes=1584 BotBytes=5600
+[2026.12.24-10.09.28:098][900]LogTemp: Display: [Complexity] Multi At=251 Bodies=2 MannequinAIBytes=1680 BotBytes=5816
+[2026.12.24-10.09.28:866][992]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_212 (corridor)
+[2026.12.24-10.09.28:866][992]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.29:165][ 28]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=1 Threats=0
+[2026.12.24-10.09.29:348][ 50]LogTemp: Display: [Complexity] Multi At=256 Bodies=2 MannequinAIBytes=1680 BotBytes=5840
+[2026.12.24-10.09.30:599][200]LogTemp: Display: [Complexity] Multi At=261 Bodies=2 MannequinAIBytes=1680 BotBytes=5840
+[2026.12.24-10.09.31:816][346]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_206 (corridor)
+[2026.12.24-10.09.31:824][347]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.09.31:849][350]LogTemp: Display: [Complexity] Multi At=266 Bodies=2 MannequinAIBytes=1680 BotBytes=5840
+[2026.12.24-10.09.31:865][352]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.31:983][366]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=23m Exit=None Plays=0 Stamina=1.00 At=V(X=-794.79, Y=-2846.24, Z=90.15) GoalAt=V(X=420.20, Y=-841.18, Z=2.97) OnNav=1
+[2026.12.24-10.09.32:050][374]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=14m Exit=None Plays=0 Stamina=1.00 At=V(X=636.73, Y=-675.26, Z=90.15) GoalAt=V(X=1564.77, Y=343.64, Z=10.00) OnNav=1
+[2026.12.24-10.09.32:600][440]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_233 (corridor)
+[2026.12.24-10.09.32:766][460]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.32:841][469]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=1
+[2026.12.24-10.09.33:099][500]LogTemp: Display: [Complexity] Multi At=271 Bodies=2 MannequinAIBytes=1680 BotBytes=6032
+[2026.12.24-10.09.34:325][647]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.09.34:349][650]LogTemp: Display: [Complexity] Multi At=276 Bodies=2 MannequinAIBytes=1680 BotBytes=6032
+[2026.12.24-10.09.34:483][666]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=2 Knows=1 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=6m Exit=None Plays=0 Stamina=0.77 At=V(X=-1491.19, Y=1009.51, Z=90.15) GoalAt=V(X=-1436.14, Y=1572.72, Z=10.00) OnNav=1
+[2026.12.24-10.09.34:549][674]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=7 Knows=1 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=17m Exit=None Plays=0 Stamina=0.38 At=V(X=4457.73, Y=-198.20, Z=90.15) GoalAt=V(X=5330.27, Y=-1612.70) OnNav=1
+[2026.12.24-10.09.35:599][800]LogTemp: Display: [Complexity] Multi At=281 Bodies=2 MannequinAIBytes=1680 BotBytes=6104
+[2026.12.24-10.09.36:850][950]LogTemp: Display: [Complexity] Multi At=286 Bodies=2 MannequinAIBytes=1680 BotBytes=6104
+[2026.12.24-10.09.38:100][100]LogTemp: Display: [Complexity] Multi At=291 Bodies=2 MannequinAIBytes=1968 BotBytes=6104
+[2026.12.24-10.09.38:467][144]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.39:349][250]LogTemp: Display: [Complexity] Multi At=296 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.39:817][306]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.40:600][400]LogTemp: Display: [Complexity] Multi At=301 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.41:683][530]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=2 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.09.41:842][549]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=29m Exit=None Plays=0 Stamina=1.00 At=V(X=-1194.27, Y=480.24, Z=90.00) GoalAt=V(X=-626.21, Y=-2345.17) OnNav=1
+[2026.12.24-10.09.41:850][550]LogTemp: Display: [Complexity] Multi At=306 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.41:908][557]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=15m Exit=None Plays=0 Stamina=1.00 At=V(X=7902.13, Y=759.34, Z=90.15) GoalAt=V(X=8916.78, Y=1804.32, Z=10.00) OnNav=1
+[2026.12.24-10.09.43:100][700]LogTemp: Display: [Complexity] Multi At=311 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.43:259][719]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_277 (corridor)
+[2026.12.24-10.09.43:642][765]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.44:184][830]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.09.44:343][849]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=19m Exit=None Plays=0 Stamina=0.70 At=V(X=-774.30, Y=727.95, Z=90.00) GoalAt=V(X=-1118.58, Y=-1163.25) OnNav=1
+[2026.12.24-10.09.44:350][850]LogTemp: Display: [Complexity] Multi At=316 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.44:408][857]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=16m Exit=None Plays=0 Stamina=0.70 At=V(X=6187.02, Y=546.28, Z=90.15) GoalAt=V(X=7607.75, Y=-244.52, Z=10.00) OnNav=1
+[2026.12.24-10.09.45:601][  0]LogTemp: Display: [Complexity] Multi At=321 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.46:043][ 53]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=1 Threats=0
+[2026.12.24-10.09.46:851][150]LogTemp: Display: [Complexity] Multi At=326 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.48:101][300]LogTemp: Display: [Complexity] Multi At=331 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.48:593][359]LogTemp: Display: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.49:350][450]LogTemp: Display: [Complexity] Multi At=336 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.50:602][600]LogTemp: Display: [Complexity] Multi At=341 Bodies=2 MannequinAIBytes=2416 BotBytes=6104
+[2026.12.24-10.09.50:669][608]LogTemp: Display: [BotShutterReach] Body=BP_MannequinAICharacter_C_0 Down=0 RunnerDist=155 Toward=0.00
+[2026.12.24-10.09.51:010][649]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=1 Manual=0 Plays=0 Settle=1
+[2026.12.24-10.09.51:167][668]LogTemp: Display: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=15m Exit=None Plays=0 Stamina=1.00 At=V(X=-866.48, Y=622.53, Z=90.15) GoalAt=V(X=-2131.05, Y=-172.68, Z=2.98) OnNav=1
+[2026.12.24-10.09.51:234][676]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=39m Exit=None Plays=0 Stamina=1.00 At=V(X=5405.07, Y=-975.29, Z=89.93) GoalAt=V(X=2911.88, Y=-4036.50) OnNav=1
+[2026.12.24-10.09.51:352][690]LogTemp: Display: [CatchBy] Activity=EMultiplayMannequinActivity::ManualControl Command=EMultiplayMannequinCommand::Patrol Frozen=0 Viewed=1 CatcherSpeed=0 VictimSpeed=0 Victim= Second=344 PartnerDistance=6472
+[2026.12.24-10.09.51:352][690]LogTemp: Display: [BotCatch] Plan=Shadow Play=no Floor=2 Seconds=344 VictimKnows=0 Visible=0 Disciplined=1 LookingAway=0 Threats=0 CatcherInFront=-0.83 Speed=0 CatcherIsTarget=0 TargetFrozen=1 CatcherSeenAgo=-1.0 WatchFor=-1.0 TrackedDist=37.0 CatcherSeenDist=-1.0 Holding=0 IdleFor=-1.0 TacticFor=2 PartnerDist=64.7 PartnerWatching=0
+[2026.12.24-10.09.51:360][691]LogTemp: Display: [BotCaught] Survivor=9B94F581 Seconds=343 CatcherDist=0.7 CatcherPlayer=1 CatcherKnown=0 CatcherSeenAgo=-1.0 CatcherInFront=-0.83 BodiesWithin5m=1 Threats=0 Disciplined=1 LookingAway=0 WatchFor=-1.0 TrackedIsCatcher=0 TrackedFrozen=1 TrackedDist=37.0 TacticFor=2 PartnerDist=64.7 PartnerOut=0
+[2026.12.24-10.09.51:851][750]LogTemp: Display: [Complexity] Multi At=346 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.53:101][900]LogTemp: Display: [Complexity] Multi At=351 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.54:352][ 50]LogTemp: Display: [Complexity] Multi At=356 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.55:602][200]LogTemp: Display: [Complexity] Multi At=361 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.56:852][350]LogTemp: Display: [Complexity] Multi At=366 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.57:610][441]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_270 (corridor)
+[2026.12.24-10.09.57:744][457]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.09.58:101][500]LogTemp: Display: [Complexity] Multi At=371 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.58:352][530]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_290 (corridor)
+[2026.12.24-10.09.59:352][650]LogTemp: Display: [Complexity] Multi At=376 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.09.59:468][664]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.10.00:602][800]LogTemp: Display: [Complexity] Multi At=381 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.01:494][907]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.10.01:852][950]LogTemp: Display: [Complexity] Multi At=386 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.01:852][950]LogTemp: Display: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=2 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0
+[2026.12.24-10.10.02:077][977]LogTemp: Display: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=9m Exit=None Plays=0 Stamina=1.00 At=V(X=4519.97, Y=6798.18, Z=89.93) GoalAt=V(X=4612.53, Y=7701.58, Z=10.00) OnNav=1
+[2026.12.24-10.10.03:102][100]LogTemp: Display: [Complexity] Multi At=391 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.03:411][137]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_242 (corridor)
+[2026.12.24-10.10.03:445][141]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.10.04:352][250]LogTemp: Display: [Complexity] Multi At=396 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.04:720][294]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.10.05:353][370]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_294 (corridor)
+[2026.12.24-10.10.05:603][400]LogTemp: Display: [Complexity] Multi At=401 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.06:328][487]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_216 (corridor)
+[2026.12.24-10.10.06:370][492]LogTemp: Display: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0
+[2026.12.24-10.10.06:852][550]LogTemp: Display: [Complexity] Multi At=406 Bodies=2 MannequinAIBytes=2416 BotBytes=6176
+[2026.12.24-10.10.07:445][621]LogTemp: Display: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_252 (exit row)
+[2026.12.24-10.10.07:820][666]LogTemp: Display: [BotScript] Match=095A28F54791676C9AE038B25264A55D Mannequin=Shadow Survivors=Split Bots=S3,S3,M3 Floor=2 Escaped=1 Caught=1 Seconds=409
+[2026.12.24-10.10.07:822][666]LogTemp: Display: [BotSim] Run=Ladder.M3S3.Run01 Level=3 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=409 Floor=2 Lead=Escaped@409 Lead=Caught@0
+[2026.12.24-10.10.07:822][666]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Survivor MoveSec=520.6 ClumpSec=2.3 Reacquires=2 ReacquireSec=10.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.874 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3921.9 CpuCalls=24180 CpuUsPerCall=162.2 Tactics=0:16,6:5,7:7,8:3,2:1
+[2026.12.24-10.10.07:822][666]LogTemp: Display: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Mannequin MoveSec=21.1 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=66 TacticKinds=4 TacticEntropy=1.263 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=934.0 CpuCalls=12090 CpuUsPerCall=77.3 Tactics=0:32,9:31,1:2,3:1
+[2026.12.24-10.10.07:822][666]LogTemp: Display: [BotSim] Cost Run=Ladder.M3S3.Run01 WallSec=104.4 GameSec=409 Frames=12092 FrameMs=8.64
+[2026.12.24-10.10.08:109][668]LogAutomationController: Error: Test Completed. Result={Fail} Name={Run01} Path={ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01}
+[2026.12.24-10.10.08:109][668]LogAutomationController: BeginEvents: ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogTemp: [BotSim] Ablate=none Mask=0 Test=Ladder.M3S3.Run01 [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogStreaming: FlushAsyncLoading(372): 1 QueuedPackages, 0 AsyncPackages [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogUIActionRouter: Found 0 derived classes when attemping to create action router (CommonUIActionRouterBase) [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, NoCapture -> CapturePermanently [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogCsvProfiler: Metadata set : systemresolution.resy="720" [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: LogTemp: [Complexity] Multi At=0 Bodies=2 MannequinAIBytes=384 BotBytes=16 [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_166 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_167 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_168 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_169 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_170 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_171 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_172 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:109][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_173 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_174 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_175 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_176 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_177 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_203 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_205 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_206 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_207 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_208 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:110][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_209 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_210 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_211 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_212 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_213 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_214 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_215 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_241 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_242 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_243 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_249 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_250 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_251 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_252 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_281 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_282 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_283 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_284 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_285 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_286 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_287 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_288 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_289 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:111][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_290 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_291 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_292 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_305 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_306 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_307 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_308 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_309 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_310 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_311 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_312 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_313 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_314 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_315 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_316 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_317 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_318 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_319 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_320 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_321 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_322 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_323 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_324 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_325 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_326 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_327 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_328 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_329 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:112][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_337 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_338 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_339 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_340 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_341 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_342 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_343 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_344 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_345 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_346 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_347 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_348 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_349 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogViewport: Viewport HideCursorDuringCapture Changed, False -> True [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotExits] MultiplayTest: 6 exit(s): ProjectProject01LevelTransitionTrigger_1(auto) ProjectProject01LevelTransitionTrigger_5(auto) ProjectProject01LevelTransitionTrigger_6(auto) ProjectProject01LevelTransitionTrigger_7(auto) ProjectProject01LevelTransitionTrigger_8(auto) ProjectProject01Elevator_1(not-auto) [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotFloor] Survivor=64792071 World=MultiplayTest Lives=0 At=0 [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotFloor] Survivor=9B94F581 World=MultiplayTest Lives=0 At=0 [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 1.250000 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_0', movement 'Walking' [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 1.250000 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_0', movement 'Walking' [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 1.250000 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_1', movement 'Walking' [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_235 (corridor) [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [Complexity] Multi At=5 Bodies=2 MannequinAIBytes=384 BotBytes=6488 [log] 
+[2026.12.24-10.10.08:113][668]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=10 Bodies=2 MannequinAIBytes=1344 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=15 Bodies=2 MannequinAIBytes=1344 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=20 Bodies=2 MannequinAIBytes=1584 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=25 Bodies=2 MannequinAIBytes=1584 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=30 Bodies=2 MannequinAIBytes=1584 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=35 Bodies=2 MannequinAIBytes=1584 BotBytes=6608 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=40 Bodies=2 MannequinAIBytes=1584 BotBytes=6800 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=45 Bodies=2 MannequinAIBytes=1584 BotBytes=6896 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=50 Bodies=2 MannequinAIBytes=1584 BotBytes=6896 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=55 Bodies=2 MannequinAIBytes=1584 BotBytes=6896 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=60 Bodies=2 MannequinAIBytes=1584 BotBytes=6896 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_230 (corridor) [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=65 Bodies=2 MannequinAIBytes=1584 BotBytes=7232 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=70 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=75 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=80 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=0 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=85 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=69m Exit=ProjectProject01LevelTransitionTrigger_7 Plays=0 Stamina=1.00 At=V(X=-1454.45, Y=-2650.88, Z=90.15) GoalAt=V(X=5272.93, Y=-947.87) OnNav=1 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=174m Exit=ProjectProject01LevelTransitionTrigger_5 Plays=0 Stamina=1.00 At=V(X=6526.06, Y=-1130.94, Z=90.15) GoalAt=V(X=-10816.58, Y=697.93, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=90 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_330 (corridor) [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:114][668]LogAutomationController: LogTemp: [Complexity] Multi At=95 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_137 (corridor) [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=1 Threats=0 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=100 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=105 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=110 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=115 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=120 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=125 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=130 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=135 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=140 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [BotStranded] Survivor=9B94F581 At=V(X=4969.45, Y=-867.80, Z=90.06) To=V(X=5472.00, Y=-1045.00) [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=145 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=150 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=155 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogTemp: [Complexity] Multi At=160 Bodies=2 MannequinAIBytes=2416 BotBytes=7256 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest1, Actor: /Game/MyProject/Level/UEDPIE_0_MultiplayTest1.MultiplayTest1:PersistentLevel.REINST_MultiplayTest1_C_1 [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:115][668]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogTemp: [BotExits] MultiplayTest1: 15 exit(s): ProjectProject01LevelTransitionTrigger_0(auto) ProjectProject01LevelTransitionTrigger_15(auto) ProjectProject01LevelTransitionTrigger_16(auto) ProjectProject01LevelTransitionTrigger_17(auto) ProjectProject01LevelTransitionTrigger_18(auto) ProjectProject01LevelTransitionTrigger_19(auto) ProjectProject01LevelTransitionTrigger_20(auto) ProjectProject01LevelTransitionTrigger_21(auto) ProjectProject01LevelTransitionTrigger_22(auto) ProjectProject01LevelTransitionTrigger_23(auto) ProjectProject01LevelTransitionTrigger_24(auto) ProjectProject01LevelTransitionTrigger_25(auto) ProjectProject01LevelTransitionTrigger_26(auto) ProjectProject01LevelTransitionTrigger_27(auto) ProjectProject01LevelTransitionTrigger_28(auto) [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogTemp: [BotFloor] Survivor=64792071 World=MultiplayTest1 Lives=0 At=160 [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: LogTemp: [BotFloor] Survivor=9B94F581 World=MultiplayTest1 Lives=0 At=160 [log] 
+[2026.12.24-10.10.08:115][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_255 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_281 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_282 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_283 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_300 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_301 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_302 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_303 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_304 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_305 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_314 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_315 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_316 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_317 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_318 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_319 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_320 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_321 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_322 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_323 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_324 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_325 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_326 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_327 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_328 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_329 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_330 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:116][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_331 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_332 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 1.250000 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_0', movement 'Walking' [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=166 Bodies=2 MannequinAIBytes=1920 BotBytes=6248 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=171 Bodies=2 MannequinAIBytes=2080 BotBytes=6272 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotStranded] Survivor=9B94F581 At=V(X=-1538.26, Y=-234.80, Z=89.94) To=V(X=-1045.00, Z=10.00) [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=176 Bodies=2 MannequinAIBytes=2080 BotBytes=6296 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=181 Bodies=2 MannequinAIBytes=2176 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=186 Bodies=2 MannequinAIBytes=2176 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=191 Bodies=2 MannequinAIBytes=2176 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=0 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=19m Exit=ProjectProject01LevelTransitionTrigger_20 Plays=0 Stamina=1.00 At=V(X=-1997.63, Y=-1757.02, Z=90.10) GoalAt=V(X=-1381.48, Y=7.26, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=29m Exit=ProjectProject01LevelTransitionTrigger_22 Plays=0 Stamina=1.00 At=V(X=1820.75, Y=2870.78, Z=90.15) GoalAt=V(X=1923.43, Y=5770.85, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=196 Bodies=2 MannequinAIBytes=2176 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=201 Bodies=2 MannequinAIBytes=2176 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=206 Bodies=2 MannequinAIBytes=2416 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_168 (corridor) [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=211 Bodies=2 MannequinAIBytes=2416 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=216 Bodies=2 MannequinAIBytes=2416 BotBytes=6320 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [Complexity] Multi At=221 Bodies=2 MannequinAIBytes=2416 BotBytes=6368 [log] 
+[2026.12.24-10.10.08:117][669]LogAutomationController: LogTemp: [BotStranded] Survivor=64792071 At=V(X=3961.64, Y=3334.62, Z=90.15) To=V(X=4237.00, Y=3553.00, Z=10.00) [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [Complexity] Multi At=226 Bodies=2 MannequinAIBytes=2416 BotBytes=6368 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotStranded] Survivor=9B94F581 At=V(X=-1449.83, Y=728.83, Z=90.15) To=V(X=-1330.00, Y=399.00, Z=10.00) [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [Complexity] Multi At=231 Bodies=2 MannequinAIBytes=2416 BotBytes=6368 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [Complexity] Multi At=236 Bodies=2 MannequinAIBytes=2416 BotBytes=6368 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_173 (corridor) [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_0_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_1 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=0 RefStandIns=1 SoloDiag=0 Probe=0 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, DoNotLock -> LockOnCapture [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CaptureDuringMouseDown -> CapturePermanently [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseLockMode Changed, LockOnCapture -> DoNotLock [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogViewport: Viewport MouseCaptureMode Changed, CapturePermanently -> CaptureDuringMouseDown [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotExits] MultiplayTest2: 3 exit(s): TriggerBox_0(escape) ProjectProject01LevelTransitionTrigger_0(not-auto) ProjectProject01Elevator_1(not-auto) [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotFloor] Survivor=64792071 World=MultiplayTest2 Lives=0 At=239 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: LogTemp: [BotFloor] Survivor=9B94F581 World=MultiplayTest2 Lives=0 At=239 [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_105 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_106 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_107 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_108 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_109 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_110 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_137 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_138 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_139 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:118][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_140 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_141 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_142 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_151 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_152 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_153 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_179 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_180 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_181 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: LogTemp: [Complexity] Multi At=241 Bodies=2 MannequinAIBytes=384 BotBytes=5600 [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.125626 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_0', movement 'Walking' [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.125626 > MaxSimulationTimeStep (0.050) for 'ProjectMatchBotCharacter_1', movement 'Walking' [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: Warning: LogCharacterMovement: GetSimulationTimeStep() - Max iterations 8 hit while remaining time 0.125626 > MaxSimulationTimeStep (0.050) for 'BP_MannequinAICharacter_C_0', movement 'Walking' [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: LogTemp: [Complexity] Multi At=246 Bodies=2 MannequinAIBytes=1584 BotBytes=5600 [log] 
+[2026.12.24-10.10.08:119][669]LogAutomationController: LogTemp: [Complexity] Multi At=251 Bodies=2 MannequinAIBytes=1680 BotBytes=5816 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_212 (corridor) [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=1 Threats=0 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [Complexity] Multi At=256 Bodies=2 MannequinAIBytes=1680 BotBytes=5840 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [Complexity] Multi At=261 Bodies=2 MannequinAIBytes=1680 BotBytes=5840 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_1 opened BP_FireShutter_C_206 (corridor) [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:120][669]LogAutomationController: LogTemp: [Complexity] Multi At=266 Bodies=2 MannequinAIBytes=1680 BotBytes=5840 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=23m Exit=None Plays=0 Stamina=1.00 At=V(X=-794.79, Y=-2846.24, Z=90.15) GoalAt=V(X=420.20, Y=-841.18, Z=2.97) OnNav=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=14m Exit=None Plays=0 Stamina=1.00 At=V(X=636.73, Y=-675.26, Z=90.15) GoalAt=V(X=1564.77, Y=343.64, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_233 (corridor) [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=271 Bodies=2 MannequinAIBytes=1680 BotBytes=6032 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=276 Bodies=2 MannequinAIBytes=1680 BotBytes=6032 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=2 Knows=1 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=6m Exit=None Plays=0 Stamina=0.77 At=V(X=-1491.19, Y=1009.51, Z=90.15) GoalAt=V(X=-1436.14, Y=1572.72, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=7 Knows=1 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=17m Exit=None Plays=0 Stamina=0.38 At=V(X=4457.73, Y=-198.20, Z=90.15) GoalAt=V(X=5330.27, Y=-1612.70) OnNav=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=281 Bodies=2 MannequinAIBytes=1680 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=286 Bodies=2 MannequinAIBytes=1680 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=291 Bodies=2 MannequinAIBytes=1968 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=296 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=301 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=2 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=29m Exit=None Plays=0 Stamina=1.00 At=V(X=-1194.27, Y=480.24, Z=90.00) GoalAt=V(X=-626.21, Y=-2345.17) OnNav=1 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [Complexity] Multi At=306 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:120][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=15m Exit=None Plays=0 Stamina=1.00 At=V(X=7902.13, Y=759.34, Z=90.15) GoalAt=V(X=8916.78, Y=1804.32, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=311 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_277 (corridor) [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=1 HasGoal=1 Goal=19m Exit=None Plays=0 Stamina=0.70 At=V(X=-774.30, Y=727.95, Z=90.00) GoalAt=V(X=-1118.58, Y=-1163.25) OnNav=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=316 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=16m Exit=None Plays=0 Stamina=0.70 At=V(X=6187.02, Y=546.28, Z=90.15) GoalAt=V(X=7607.75, Y=-244.52, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=321 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=1 Threats=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=326 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=331 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=9B94F581 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=336 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=341 Bodies=2 MannequinAIBytes=2416 BotBytes=6104 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutterReach] Body=BP_MannequinAICharacter_C_0 Down=0 RunnerDist=155 Toward=0.00 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=1 ViewedFrozen=0 Knows=1 Manual=0 Plays=0 Settle=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Survivor=9B94F581 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=15m Exit=None Plays=0 Stamina=1.00 At=V(X=-866.48, Y=622.53, Z=90.15) GoalAt=V(X=-2131.05, Y=-172.68, Z=2.98) OnNav=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=39m Exit=None Plays=0 Stamina=1.00 At=V(X=5405.07, Y=-975.29, Z=89.93) GoalAt=V(X=2911.88, Y=-4036.50) OnNav=1 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: Warning: LogTemp: Player ProjectMatchBotCharacter_1 reached game over after being caught by mannequin BP_MannequinAICharacter_C_0. [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [CatchBy] Activity=EMultiplayMannequinActivity::ManualControl Command=EMultiplayMannequinCommand::Patrol Frozen=0 Viewed=1 CatcherSpeed=0 VictimSpeed=0 Victim= Second=344 PartnerDistance=6472 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotCatch] Plan=Shadow Play=no Floor=2 Seconds=344 VictimKnows=0 Visible=0 Disciplined=1 LookingAway=0 Threats=0 CatcherInFront=-0.83 Speed=0 CatcherIsTarget=0 TargetFrozen=1 CatcherSeenAgo=-1.0 WatchFor=-1.0 TrackedDist=37.0 CatcherSeenDist=-1.0 Holding=0 IdleFor=-1.0 TacticFor=2 PartnerDist=64.7 PartnerWatching=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotCaught] Survivor=9B94F581 Seconds=343 CatcherDist=0.7 CatcherPlayer=1 CatcherKnown=0 CatcherSeenAgo=-1.0 CatcherInFront=-0.83 BodiesWithin5m=1 Threats=0 Disciplined=1 LookingAway=0 WatchFor=-1.0 TrackedIsCatcher=0 TrackedFrozen=1 TrackedDist=37.0 TacticFor=2 PartnerDist=64.7 PartnerOut=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=346 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=351 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=356 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=361 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=366 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_270 (corridor) [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [Complexity] Multi At=371 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:121][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_290 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=376 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=381 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=386 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotStall] Mannequin=ABA33713 L3 Plan=Shadow Bodies=2 Frozen=2 ViewedFrozen=1 Knows=0 Manual=0 Plays=0 Settle=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=9m Exit=None Plays=0 Stamina=1.00 At=V(X=4519.97, Y=6798.18, Z=89.93) GoalAt=V(X=4612.53, Y=7701.58, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=391 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_242 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=396 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_294 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=401 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_216 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=406 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_252 (exit row) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotScript] Match=095A28F54791676C9AE038B25264A55D Mannequin=Shadow Survivors=Split Bots=S3,S3,M3 Floor=2 Escaped=1 Caught=1 Seconds=409 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Run=Ladder.M3S3.Run01 Level=3 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=409 Floor=2 Lead=Escaped@409 Lead=Caught@0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Survivor MoveSec=520.6 ClumpSec=2.3 Reacquires=2 ReacquireSec=10.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.874 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3921.9 CpuCalls=24180 CpuUsPerCall=162.2 Tactics=0:16,6:5,7:7,8:3,2:1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Mannequin MoveSec=21.1 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=66 TacticKinds=4 TacticEntropy=1.263 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=934.0 CpuCalls=12090 CpuUsPerCall=77.3 Tactics=0:32,9:31,1:2,3:1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.M3S3.Run01 WallSec=104.4 GameSec=409 Frames=12092 FrameMs=8.64 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No multiplayer escape TriggerBox' 2 times.
+[2026.12.24-10.10.08:122][670]LogAutomationController: Error: Expected suppressed ('Error') level log message or higher matching 'No valid mannequin control slot' did not occur.
+[2026.12.24-10.10.08:122][670]LogAutomationController: EndEvents: ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01
+[2026.12.24-10.10.08:122][670]LogAutomationController: Sending StopTestSession to 2F2F47BC41F95E94858C9FA0621B755F
+# last 30 lines
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotStall] Survivor=64792071 L3 Helper=0 Tactic=0 Knows=0 Watching=0 Danger=0 Holding=0 PlayHold=0 Listening=0 Lurking=0 Moving=0 HasGoal=1 Goal=9m Exit=None Plays=0 Stamina=1.00 At=V(X=4519.97, Y=6798.18, Z=89.93) GoalAt=V(X=4612.53, Y=7701.58, Z=10.00) OnNav=1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=391 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_242 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=396 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_294 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=401 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_216 (corridor) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutterPass] Survivor=64792071 Chaser=0 Stranded=0 Threats=0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [Complexity] Multi At=406 Bodies=2 MannequinAIBytes=2416 BotBytes=6176 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotShutter] ProjectMatchBotCharacter_0 opened BP_FireShutter_C_252 (exit row) [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotScript] Match=095A28F54791676C9AE038B25264A55D Mannequin=Shadow Survivors=Split Bots=S3,S3,M3 Floor=2 Escaped=1 Caught=1 Seconds=409 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Run=Ladder.M3S3.Run01 Level=3 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=409 Floor=2 Lead=Escaped@409 Lead=Caught@0 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Survivor MoveSec=520.6 ClumpSec=2.3 Reacquires=2 ReacquireSec=10.6 TacticChanges=32 TacticKinds=5 TacticEntropy=1.874 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3921.9 CpuCalls=24180 CpuUsPerCall=162.2 Tactics=0:16,6:5,7:7,8:3,2:1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Behaviour Run=Ladder.M3S3.Run01 Side=Mannequin MoveSec=21.1 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=66 TacticKinds=4 TacticEntropy=1.263 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=934.0 CpuCalls=12090 CpuUsPerCall=77.3 Tactics=0:32,9:31,1:2,3:1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogTemp: [BotSim] Cost Run=Ladder.M3S3.Run01 WallSec=104.4 GameSec=409 Frames=12092 FrameMs=8.64 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogPlayLevel: Shutting down PIE online subsystems [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: LogPlayLevel: Destroying online subsystem :Context_1 [log] 
+[2026.12.24-10.10.08:122][670]LogAutomationController: Suppressed expected ('Error') level log message or higher matching 'No multiplayer escape TriggerBox' 2 times.
+[2026.12.24-10.10.08:122][670]LogAutomationController: Error: Expected suppressed ('Error') level log message or higher matching 'No valid mannequin control slot' did not occur.
+[2026.12.24-10.10.08:122][670]LogAutomationController: EndEvents: ProjectProject01.Simulation.BotMatch.Ladder.M3S3.Run01
+[2026.12.24-10.10.08:122][670]LogAutomationController: Sending StopTestSession to 2F2F47BC41F95E94858C9FA0621B755F
+[2026.12.24-10.10.08:122][670]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.24-10.10.08:122][670]LogAutomationWorker: Received StopTestSession from 88DB907E4F52199CD9BFD7AE37175915
+[2026.12.24-10.10.08:126][671]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.24-10.10.08:126][671]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.24-10.10.08:126][671]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.24-10.10.08:126][671]LogCore: Engine exit requested (reason: Win RequestExit)
+

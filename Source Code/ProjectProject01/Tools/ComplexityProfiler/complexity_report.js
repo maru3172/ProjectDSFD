@@ -19,6 +19,7 @@ const fit = rows => { // rows: [{n, y}] with y > 0, several runs per n
 };
 const runs = fs.readdirSync(dir).filter(f => /^(single|multi)-n\d+-r\d+\.log$/.test(f)).map(f => { const m = f.match(/^(\w+)-n(\d+)-r(\d+)\.log$/); return { kind: m[1], n: +m[2], rep: +m[3], base: f.replace(/\.log$/, '') }; });
 const out = ['# AI 시간 · 공간 복잡도 측정 결과', ''];
+const summary = ['kind\tn\trep\tbodies\ttimer\tcalls\ttotal_s\tmedian_us\tp95_us\twindow_s\tframes'];
 for (const kind of ['single', 'multi']) {
   const rs = runs.filter(r => r.kind === kind); if (!rs.length) continue;
   const timers = {}; const space = {};
@@ -31,17 +32,39 @@ for (const kind of ['single', 'multi']) {
     // Insights writes tab-separated columns: ThreadName, TimerName, StartTime, EndTime, Duration, Depth.
     const lines = fs.readFileSync(csv, 'utf8').split(/\r?\n/).slice(1).filter(Boolean).map(l => l.split(/\t|,/));
     if (!lines.length) continue;
-    const start = Math.min(...lines.map(c => +c[2])), end = Math.max(...lines.map(c => +c[3])), window = Math.max(1e-9, end - start);
+    // A loop, not Math.min(...lines): a long run has hundreds of thousands of events, more than the call stack takes.
+    let start = Infinity, end = -Infinity; for (const c of lines) { start = Math.min(start, +c[2]); end = Math.max(end, +c[3]); }
+    const window = Math.max(1e-9, end - start);
     const by = {}; for (const c of lines) (by[c[1]] = by[c[1]] || []).push(+c[4]);
-    for (const [t, d] of Object.entries(by)) (timers[t] = timers[t] || []).push({ n: r.bodies, perCallUs: median(d) * 1e6, callsPerSec: d.length / window, msPerSec: d.reduce((s, x) => s + x, 0) * 1000 / window });
+    // Frames: a scope that runs once per frame (single: the partner's retreat check, multi: the survivor vision pass, every
+    // tick). Its call count per second is the frame rate, so cost per frame does not shrink just because frames got slower.
+    const ref = by[kind === 'single' ? 'ProjectAI_PartnerRetreat' : 'ProjectAI_MultiSurvivorVision'];
+    const framesPerSec = ref ? ref.length / window : NaN;
+    // Per-run summary kept next to the report (the raw CSVs run to hundreds of MB): enough to rebuild every row above.
+    for (const [t, d] of Object.entries(by)) { const s = [...d].sort((a, b) => a - b);
+      summary.push([kind, r.n, r.rep, r.bodies, t, d.length, d.reduce((a, x) => a + x, 0).toFixed(6), (median(d) * 1e6).toFixed(2),
+        (s[Math.floor(.95 * (s.length - 1))] * 1e6).toFixed(2), window.toFixed(3), ref ? ref.length : ''].join('\t')); }
+    for (const [t, d] of Object.entries(by)) { const total = d.reduce((s, x) => s + x, 0);
+      (timers[t] = timers[t] || []).push({ n: r.bodies, perCallUs: median(d) * 1e6, callsPerSec: d.length / window, msPerSec: total * 1000 / window,
+        perFrameUs: ref ? total * 1e6 / ref.length : NaN, callsPerFrame: ref ? d.length / ref.length : NaN }); }
   }
   out.push(`## ${kind === 'single' ? '싱글: 연쇄형 + 반응형 파트너' : '멀티: 마네킹 상태 머신 + 봇전 봇'} (${rs.length}판)`, '');
-  out.push('| 지표 | N별 중앙값 | 기울기 k [95% 구간] | 읽기 |', '|---|---|---|---|');
+  out.push('| 지표 | N별 중앙값 | 기울기 k [95% 구간] | 읽기 | 보충: 선형 기울기 b [95%] |', '|---|---|---|---|---|');
+  // Supplement added after the first results (12-24 19:2x): slope of y against N on a linear scale. A large fixed cost bends the
+  // log-log slope below 1 even when the cost grows by a steady amount per body; b > 0 with its interval above 0 shows that growth.
+  // The reading column still follows the rule fixed before measuring.
+  const linFit = rows => { const pts = rows.filter(r => Number.isFinite(r.y)).map(r => [r.n, r.y]); if (pts.length < 3) return null;
+    const b = slope(pts), boots = []; for (let i = 0; i < 2000; i++) { const s = pts.map(() => pts[Math.floor(rnd() * pts.length)]); const v = slope(s); if (Number.isFinite(v)) boots.push(v); }
+    boots.sort((x, y) => x - y); return { b, lo: boots[Math.floor(.025 * boots.length)], hi: boots[Math.floor(.975 * boots.length)] }; };
   const row = (name, data, key) => { const ns = [...new Set(data.map(d => d.n))].sort((a, b) => a - b);
     const per = ns.map(n => `${n}: ${median(data.filter(d => d.n === n).map(d => d[key])).toFixed(key === 'y' ? 0 : 2)}`).join(' · ');
-    const f = fit(data.map(d => ({ n: d.n, y: d[key] }))); out.push(`| ${name} | ${per} | ${f ? `${f.k.toFixed(2)} [${f.lo.toFixed(2)} ~ ${f.hi.toFixed(2)}]` : '-'} | ${f ? f.read : '-'} |`); };
-  for (const [t, data] of Object.entries(timers).sort()) { row(`${t} 1회 (µs)`, data, 'perCallUs'); row(`${t} 초당 합계 (ms/s)`, data, 'msPerSec'); row(`${t} 초당 호출 수`, data, 'callsPerSec'); }
+    const f = fit(data.map(d => ({ n: d.n, y: d[key] }))), l = linFit(data.map(d => ({ n: d.n, y: d[key] })));
+    const dp = Math.abs(l ? l.b : 0) >= 10 ? 0 : 2;
+    out.push(`| ${name} | ${per} | ${f ? `${f.k.toFixed(2)} [${f.lo.toFixed(2)} ~ ${f.hi.toFixed(2)}]` : '-'} | ${f ? f.read : '-'} | ${l ? `${l.b.toFixed(dp)} [${l.lo.toFixed(dp)} ~ ${l.hi.toFixed(dp)}]` : '-'} |`); };
+  for (const [t, data] of Object.entries(timers).sort()) { row(`${t} 1회 (µs)`, data, 'perCallUs'); row(`${t} 1프레임당 합계 (µs)`, data, 'perFrameUs');
+    row(`${t} 1프레임당 호출 수`, data, 'callsPerFrame'); row(`${t} 초당 합계 (ms/s, 프레임 속도 섞임)`, data, 'msPerSec'); }
   for (const [k, data] of Object.entries(space).sort()) row(`${k} (바이트)`, data, 'y');
   out.push('');
 }
 fs.writeFileSync(path.join(dir, 'complexity_report.md'), out.join('\n') + '\n'); console.log(out.join('\n'));
+fs.writeFileSync(path.join(dir, 'complexity_runs.tsv'), summary.join('\n') + '\n');
