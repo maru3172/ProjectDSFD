@@ -4,9 +4,15 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
 #include "NavigationData.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Optional.h"
+#include "Misc/Parse.h"
+#include "NavMesh/NavMeshPath.h"
 
 #include "MannequinAICharacter.h"
 #include "EngineUtils.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -120,7 +126,8 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 		!Mannequin.HasActiveTertiaryAssignment(CurrentTime);
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin, double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
+	double CurrentTime, bool bCountReservedNeighbours) const
 {
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
@@ -155,8 +162,14 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
-		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime) ||
-			Mannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
+		{
+			continue;
+		}
+
+		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
+		const bool bHasReservation = Assignment.IsActive(CurrentTime);
+		if (!bCountReservedNeighbours && bHasReservation)
 		{
 			continue;
 		}
@@ -177,15 +190,20 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
+		// Let an unpaused neighbour leave the crowd before assigning another.
+		if (bCountReservedNeighbours && bHasReservation && Assignment.PauseStartTime < 0.0)
+		{
+			return false;
+		}
 		++NearbyRoamingMannequinCount;
 
-		if (NearbyRoamingMannequinCount >= SafeCrowdThreshold)
+		if (!bCountReservedNeighbours && NearbyRoamingMannequinCount >= SafeCrowdThreshold)
 		{
 			return true;
 		}
 	}
 
-	return false;
+	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
 bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
@@ -309,7 +327,8 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	// 검사에 실패하더라도 다음 서비스 틱에서 바로 반복하지 않도록 기록한다.
 	CurrentMannequin.MarkRoamingDistributionEvaluation(CurrentTime);
 	
-	if (!IsRoamingCrowded(CurrentMannequin, CurrentTime))
+	static const bool bAvoidReservedCorridors = FParse::Param(FCommandLine::Get(), TEXT("MannequinRoamingCorridorAvoidance"));
+	if (!IsRoamingCrowded(CurrentMannequin, CurrentTime, bAvoidReservedCorridors))
 	{
 		return false;
 	}
@@ -336,9 +355,75 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		return false;
 	}
 	
+	TSet<NavNodeRef> ReservedCorridor;
+	if (bAvoidReservedCorridors)
+	{
+		for (const TWeakObjectPtr<AMannequinAICharacter>& OtherPointer : RegisteredMannequins)
+		{
+			const AMannequinAICharacter* Other = OtherPointer.Get();
+			if (!IsValid(Other) || Other == &CurrentMannequin || !Other->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				continue;
+			}
+
+			const FNavPathSharedPtr& ReservedPath = Other->GetRoamingDistributionAssignment().ReservedPath;
+			const FNavMeshPath* ReservedMeshPath = ReservedPath.IsValid() && ReservedPath->IsValid()
+				&& ReservedPath->GetNavigationDataUsed() == NavigationData ? ReservedPath->CastPath<FNavMeshPath>() : nullptr;
+			if (ReservedMeshPath)
+			{
+				// The starting polygon may be shared when a group has already formed.
+				for (int32 Index = 1; Index < ReservedMeshPath->PathCorridor.Num(); ++Index)
+				{
+					ReservedCorridor.Add(ReservedMeshPath->PathCorridor[Index]);
+				}
+			}
+		}
+	}
+
 	const int32 SafeCandidateCount = FMath::Max(1, Settings.CandidateCount);
+
+	// 12-24 후보 3(-MannequinCrowdOutward, 측정용으로만 켠다). 후보 2 측정에서 분산 지시를 받은 마네킹이 낀 무리가 줄지 않았다.
+	// 같은 무리에서 지시를 받은 마네킹들이 같은 쪽(플레이어 주변 사각형)으로 출발해 가는 길에 다시 모이는 것으로 본다.
+	// 후보는 무리 중심에서 자기 쪽 바깥 방향(±60°)에 있는 목적지를 먼저 찾고, 그런 후보가 없으면 기존처럼 고른다.
+	// 인자가 없으면 Passes = 1이고 아래 방향 검사는 건너뛰므로 기존 코드와 같다.
+	static const bool bOutwardTargets = FParse::Param(FCommandLine::Get(), TEXT("MannequinCrowdOutward"));
+	FVector OutwardDirection = FVector::ZeroVector;
+	if (bOutwardTargets)
+	{
+		FVector NeighbourSum = FVector::ZeroVector;
+		int32 NeighbourCount = 0;
+		const double CrowdRadiusSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.CrowdDetectionRadius)));
+		for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
+		{
+			const AMannequinAICharacter* Other = MannequinPointer.Get();
+			if (!IsValid(Other) || Other == &CurrentMannequin || !IsEligibleRoamingMannequin(*Other, CurrentTime))
+			{
+				continue;
+			}
+			const FVector OtherLocation = Other->GetNavAgentLocation();
+			if (FMath::Abs(OtherLocation.Z - StartLocation.Z) > FMath::Max(0.0f, Settings.MaximumHeightDifference) ||
+				FVector::DistSquared2D(OtherLocation, StartLocation) > CrowdRadiusSquared)
+			{
+				continue;
+			}
+			NeighbourSum += OtherLocation;
+			++NeighbourCount;
+		}
+		if (NeighbourCount > 0)
+		{
+			OutwardDirection = (StartLocation - NeighbourSum / NeighbourCount).GetSafeNormal2D();
+		}
+	}
+	const int32 Passes = OutwardDirection.IsNearlyZero() ? 1 : 2;
 	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
+	constexpr int32 MaxReachableAlternatives = 3;
+	int32 ReachableAlternatives = 0;
+	int32 BestOverlap = MAX_int32;
+	TOptional<FVector> ChosenLocation;
+	FNavPathSharedPtr ChosenPath;
 	
+	// 12-24 stack: the loop below (#122) picks with break and assigns after it, so stop once pass 0 chose a target (as #153 alone did).
+	for (int32 Pass = 0; Pass < Passes && !ChosenLocation.IsSet(); ++Pass)
 	for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
 	{
 		// X, Y 는 플레이어 주변에서 뽑고, Z 는 마네킹이 걷고 있는 높이를 기준으로 한다.
@@ -364,6 +449,13 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			continue;
 		}
 		
+		// 후보 3: 첫 번째 시도에서는 무리 중심에서 바깥쪽 ±60° 안의 후보만 쓴다.
+		if (Pass == 0 && Passes == 2 &&
+			FVector::DotProduct((CandidateLocation - StartLocation).GetSafeNormal2D(), OutwardDirection) < 0.5)
+		{
+			continue;
+		}
+
 		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
 		{
 			continue;
@@ -372,23 +464,58 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, CandidateLocation);
 		
 		PathQuery.SetAllowPartialPaths(false);
-		
-		if (!NavigationSystem->TestPathSync(PathQuery))
+		if (!bAvoidReservedCorridors)
+		{
+			if (!NavigationSystem->TestPathSync(PathQuery))
+			{
+				continue;
+			}
+
+			ChosenLocation = CandidateLocation;
+			break;
+		}
+
+		const FPathFindingResult PathResult = NavigationSystem->FindPathSync(PathQuery);
+		if (!PathResult.IsSuccessful() || !PathResult.Path.IsValid() || !PathResult.Path->IsValid() || PathResult.Path->IsPartial())
 		{
 			continue;
 		}
-		
-		FMannequinRoamingDistributionAssignment NewAssignment;
-		NewAssignment.TargetLocation = CandidateLocation;
-		NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
-		
-		CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
-		
-		OutLocation = CandidateLocation;
-		return true;
+
+		int32 Overlap = 0;
+		if (const FNavMeshPath* MeshPath = PathResult.Path->CastPath<FNavMeshPath>())
+		{
+			for (int32 Index = 1; Index < MeshPath->PathCorridor.Num(); ++Index)
+			{
+				Overlap += ReservedCorridor.Contains(MeshPath->PathCorridor[Index]) ? 1 : 0;
+			}
+		}
+
+		if (Overlap < BestOverlap)
+		{
+			BestOverlap = Overlap;
+			ChosenLocation = CandidateLocation;
+			ChosenPath = PathResult.Path;
+		}
+
+		++ReachableAlternatives;
+		if (BestOverlap == 0 || ReachableAlternatives >= MaxReachableAlternatives)
+		{
+			break;
+		}
 	}
-	
-	return false;
+
+	if (!ChosenLocation.IsSet())
+	{
+		return false;
+	}
+
+	FMannequinRoamingDistributionAssignment NewAssignment;
+	NewAssignment.TargetLocation = ChosenLocation.GetValue();
+	NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
+	NewAssignment.ReservedPath = MoveTemp(ChosenPath);
+	CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+	OutLocation = NewAssignment.TargetLocation;
+	return true;
 }
 
 void UMannequinTrackingCoordinator::RefreshTrackingInformation(float InformationLifetime)

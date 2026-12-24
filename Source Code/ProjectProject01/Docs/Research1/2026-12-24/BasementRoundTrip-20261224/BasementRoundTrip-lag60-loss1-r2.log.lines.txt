@@ -1,0 +1,281 @@
+# first 30 lines
+﻿Log file open, 12/24/26 10:29:21
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=16160)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 36094
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (218 of 218)
+LogConfig: Applying CVar settings from Section [/Script/CompositeCore.CompositeCorePluginSettings] File [Engine]
+LogConfig: Applying CVar settings from Section [/Script/RenderDocPlugin.RenderDocPluginSettings] File [Engine]
+LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.24-01.29.22:895][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererSettings] File [Engine]
+[2026.12.24-01.29.22:895][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.RendererOverrideSettings] File [Engine]
+[2026.12.24-01.29.22:895][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.StreamingSettings] File [Engine]
+[2026.12.24-01.29.22:896][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.GarbageCollectionSettings] File [Engine]
+[2026.12.24-01.29.22:896][  0]LogConfig: Applying CVar settings from Section [/Script/Engine.NetworkSettings] File [Engine]
+[2026.12.24-01.29.22:896][  0]LogConfig: Applying CVar settings from Section [/Script/UnrealEd.CookerSettings] File [Engine]
+[2026.12.24-01.29.22:900][  0]LogConfig: Applying CVar settings from Section [ViewDistanceQuality@3] File [Scalability]
+[2026.12.24-01.29.22:900][  0]LogConfig: Applying CVar settings from Section [AntiAliasingQuality@3] File [Scalability]
+[2026.12.24-01.29.22:900][  0]LogConfig: Applying CVar settings from Section [ShadowQuality@3] File [Scalability]
+[2026.12.24-01.29.22:900][  0]LogConfig: Applying CVar settings from Section [GlobalIlluminationQuality@3] File [Scalability]
+[2026.12.24-01.29.22:902][  0]LogConfig: Applying CVar settings from Section [ReflectionQuality@3] File [Scalability]
+[2026.12.24-01.29.22:903][  0]LogConfig: Applying CVar settings from Section [PostProcessQuality@3] File [Scalability]
+[2026.12.24-01.29.22:903][  0]LogConfig: Applying CVar settings from Section [TextureQuality@3] File [Scalability]
+[2026.12.24-01.29.22:904][  0]LogConfig: Applying CVar settings from Section [EffectsQuality@3] File [Scalability]
+[2026.12.24-01.29.22:904][  0]LogConfig: Applying CVar settings from Section [FoliageQuality@3] File [Scalability]
+[2026.12.24-01.29.22:904][  0]LogConfig: Applying CVar settings from Section [ShadingQuality@3] File [Scalability]
+[2026.12.24-01.29.22:904][  0]LogConfig: Applying CVar settings from Section [LandscapeQuality@3] File [Scalability]
+[2026.12.24-01.29.22:904][  0]LogInit: Selected Device Profile: [WindowsEditor]
+[2026.12.24-01.29.22:904][  0]LogDeviceProfileManager: Going up to parent DeviceProfile [Windows]
+[2026.12.24-01.29.22:905][  0]LogConfig: Applying CVar settings from Section [Startup] File [../../../Engine/Config/ConsoleVariables.ini]
+[2026.12.24-01.29.22:905][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [Engine]
+[2026.12.24-01.29.22:905][  0]LogConfig: Applying CVar settings from Section [ConsoleVariables] File [C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/BasementRoundTrip-20261224/user-BasementRoundTrip-lag60-loss1-r2/Saved/Config/WindowsEditor/Editor.ini]
+[2026.12.24-01.29.28:084][  0]LogConfig: Applying CVar settings from Section [/Script/CQTest.CQTestSettings] File [Engine]
+[2026.12.24-01.29.30:558][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDGenericDebugDrawExtension] ...
+[2026.12.24-01.29.30:558][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDAccelerationStructuresExtension] ...
+[2026.12.24-01.29.30:558][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDCameraTracesExtension] ...
+[2026.12.24-01.29.30:558][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FChaosVDParticleExtraDataExtension] ...
+[2026.12.24-01.29.30:559][  0]LogChaosVDEditor: [FChaosVDExtensionsManager::RegisterExtension] Registering CVD Extension [FPerformanceMetricsExtension] ...
+[2026.12.24-01.29.30:669][  0]LogConfig: Applying CVar settings from Section [/Script/PCG.PCGEngineSettings] File [Engine]
+[2026.12.24-01.29.31:010][  0]LogConfig: Applying CVar settings from Section [/Script/NNEDenoiser.NNEDenoiserSettings] File [Engine]
+[2026.12.24-01.29.34:313][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Version 1.20.0.3-60063259@Public booting at 2026-12-24T01:29:34.313Z using C
+[2026.12.24-01.29.34:313][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Configuration win64-dynamic-x86_64
+[2026.12.24-01.29.34:313][  0]LogEOSSDK: LogEOS: [Boot] EOSSDK Platform Properties [OS=Windows/10.0.26100.10068.64bit, ClientId=xyza7891REBVsEqSJRRNXmlS7EQHM459, ProductId=86f32f1151354e7cb39c12f8ab2c22a3, SandboxId=a01927f7421a4d4995673fe30ef46945, DeploymentId=a652a72ea1664dcab3a467891eea5f30, ProductName=ProjectDFSD, ProductVersion=++UE5+Release-5.9-CL-61469031, IsServer=false, Flags=DisableOverlay]
+[2026.12.24-01.29.34:325][  0]LogEOSSDK: LogEOSAntiCheat: [AntiCheatClient] Anti-cheat client not available. Verify that the game was started using the anti-cheat bootstrapper if you intend to use it.
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:823][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:824][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.34:824][  0]LogAutomationTest: Error: Condition failed
+[2026.12.24-01.29.35:378][  0]LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:8000
+[2026.12.24-01.29.35:378][  0]LogModelContextProtocol: Error: MCP server listener could not start on port 8000. See the preceding HTTPServer error for the reason. Set a different port in Editor Preferences -> Plugins -> Model Context Protocol, or pass -ModelContextProtocolPort=N.
+[2026.12.24-01.29.47:119][575]LogAutomationController: Received FindWorkersResponseMessage from FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.47:119][575]LogAutomationController: Requesting test list from FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.47:701][576]LogAutomationController: Received RequestTestsReplyCompleteMessage from FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.47:722][576]LogAutomationController: 22705 tests available on FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.47:992][576]LogAutomationController: Sending StopTests to FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.48:011][576]LogAutomationController: Sending StartTestSession to FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.48:012][576]LogAutomationController: Display: Clearing C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/BasementRoundTrip-20261224/user-BasementRoundTrip-lag60-loss1-r2/Saved/Automation/Logs/ and C:/Users/maru3/AppData/Local/Temp/ProjectDSFD-ChaseDispersion-920d829616064d72bb38bf19f7c7c5d1/Source Code/ProjectProject01/Saved/Research1/BasementRoundTrip-20261224/user-BasementRoundTrip-lag60-loss1-r2/Saved/Automation/Tmp/
+[2026.12.24-01.29.48:021][576]LogAutomationController: Sending RunTest BasementRoundTrip to FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.29.48:021][577]LogAutomationController: Display: Test Started. Name={BasementRoundTrip} Path={ProjectProject01.Editor.BasementRoundTrip}
+[2026.12.24-01.29.48:039][577]LogOnline: OSS: TryLoadSubsystemAndSetDefault: Loaded subsystem for type [NULL]
+[2026.12.24-01.29.48:301][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18381) [Sync]
+[2026.12.24-01.29.48:325][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18381) [Sync]
+[2026.12.24-01.29.48:350][577]LogNet: Address resolution complete, connection socket assigned (resolved address: 127.0.0.1:18381) [Sync]
+[2026.12.24-01.29.48:474][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 10:29:48, [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:474][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:474][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 10:29:48, [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:474][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:475][579]LogNet: NotifyAcceptedConnection: Name: MultiplayerRescueTest, TimeStamp: 12/24/26 10:29:48, [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:475][579]LogNet: AddClientConnection: Added client connection: [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:476][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_0, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:478][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_1, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.48:479][579]LogNet: UPendingNetGame::SendInitialJoin: Sending hello. [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_2, Driver: Name:PendingNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: NULL, Owner: NULL, UniqueId: INVALID
+[2026.12.24-01.29.49:223][626]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.29.49:228][626]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.29.49:331][628]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.29.49:335][628]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.29.49:415][629]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.29.49:424][629]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.49:424][629]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.49:425][629]LogTemp: [Heartbeat] BPM=96.1 | DistanceFloor=96.1 | Encounter=96.1 | Active=2
+[2026.12.24-01.29.49:434][629]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.29.49:581][635]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.29.49:592][635]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.29.50:342][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:342][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:342][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_5 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:342][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:343][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:345][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:345][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:345][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_5 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:345][690]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_6 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.50:345][690]LogTemp: [Heartbeat] BPM=92.9 | DistanceFloor=92.9 | Encounter=92.9 | Active=4
+[2026.12.24-01.29.50:789][714]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_9 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.51:724][773]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.52:059][797]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=true | EncounterVisible=false | ClearSight=true
+[2026.12.24-01.29.54:505][  6]LogTemp: [Heartbeat] BPM=99.1 | DistanceFloor=99.1 | Encounter=99.1 | Active=8
+[2026.12.24-01.29.54:508][  6]LogTemp: [Heartbeat] BPM=104.3 | DistanceFloor=104.3 | Encounter=104.3 | Active=6
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_0 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_1 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_5 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_7 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:525][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_9 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:526][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_2 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:526][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_3 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:526][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_4 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:526][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_5 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:527][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_6 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:527][  7]LogTemp: [Heartbeat][ActiveChanged] Mannequin=BP_MannequinAICharacter_C_8 | BaseVisible=false | EncounterVisible=false | ClearSight=skipped
+[2026.12.24-01.29.54:591][ 12]LogTemp: [Heartbeat] BPM=97.9 | DistanceFloor=0.0 | Encounter=97.9 | Active=0
+[2026.12.24-01.29.54:593][ 12]LogTemp: [Heartbeat] BPM=103.2 | DistanceFloor=0.0 | Encounter=103.2 | Active=0
+[2026.12.24-01.29.54:689][ 18]LogTemp: [Heartbeat] BPM=96.8 | DistanceFloor=0.0 | Encounter=96.8 | Active=0
+[2026.12.24-01.29.54:690][ 18]LogTemp: [Heartbeat] BPM=102.0 | DistanceFloor=0.0 | Encounter=102.0 | Active=0
+[2026.12.24-01.29.54:792][ 22]LogTemp: [Heartbeat] BPM=95.7 | DistanceFloor=0.0 | Encounter=95.7 | Active=0
+[2026.12.24-01.29.54:799][ 22]LogTemp: [Heartbeat] BPM=100.9 | DistanceFloor=0.0 | Encounter=100.9 | Active=0
+[2026.12.24-01.29.54:890][ 25]LogTemp: [Heartbeat] BPM=94.5 | DistanceFloor=0.0 | Encounter=94.5 | Active=0
+[2026.12.24-01.29.54:895][ 25]LogTemp: [Heartbeat] BPM=99.7 | DistanceFloor=0.0 | Encounter=99.7 | Active=0
+[2026.12.24-01.29.54:987][ 28]LogTemp: [Heartbeat] BPM=93.4 | DistanceFloor=0.0 | Encounter=93.4 | Active=0
+[2026.12.24-01.29.54:993][ 28]LogTemp: [Heartbeat] BPM=98.6 | DistanceFloor=0.0 | Encounter=98.6 | Active=0
+[2026.12.24-01.29.55:085][ 31]LogTemp: [Heartbeat] BPM=92.2 | DistanceFloor=0.0 | Encounter=92.2 | Active=0
+[2026.12.24-01.29.55:090][ 31]LogTemp: [Heartbeat] BPM=97.4 | DistanceFloor=0.0 | Encounter=97.4 | Active=0
+[2026.12.24-01.29.55:180][ 34]LogTemp: [Heartbeat] BPM=91.0 | DistanceFloor=0.0 | Encounter=91.0 | Active=0
+[2026.12.24-01.29.55:185][ 34]LogTemp: [Heartbeat] BPM=96.3 | DistanceFloor=0.0 | Encounter=96.3 | Active=0
+[2026.12.24-01.29.55:290][ 37]LogTemp: [Heartbeat] BPM=89.7 | DistanceFloor=0.0 | Encounter=89.7 | Active=0
+[2026.12.24-01.29.55:296][ 37]LogTemp: [Heartbeat] BPM=94.9 | DistanceFloor=0.0 | Encounter=94.9 | Active=0
+[2026.12.24-01.29.55:579][ 40]LogTemp: [Heartbeat] BPM=88.5 | DistanceFloor=0.0 | Encounter=88.5 | Active=0
+[2026.12.24-01.29.55:792][ 40]LogTemp: [Heartbeat] BPM=93.7 | DistanceFloor=0.0 | Encounter=93.7 | Active=0
+[2026.12.24-01.29.56:681][ 42]LogTemp: [Elevator] /Game/MyProject/Level/UEDPIE_0_MultiplayTest2.MultiplayTest2:PersistentLevel.ProjectProject01Elevator_1 phase=EProjectElevatorPhase::Disabled time=7.75
+[2026.12.24-01.30.00:764][ 51]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.00:769][ 51]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.00:868][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.00:870][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.00:895][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.00:904][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.00:919][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.00:925][ 56]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.09:459][232]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.09:497][235]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.09:545][237]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.09:623][238]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.09:723][239]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.09:724][239]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.09:730][239]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_0
+[2026.12.24-01.30.09:731][239]LogTemp: [Heartbeat] Component initialized | Owner=BP_PlayerCharacter_C_1
+[2026.12.24-01.30.10:489][282]LogNet: World NetDriver shutdown IpNetDriver_3 [GameNetDriver]
+[2026.12.24-01.30.10:489][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B, Channels: 20, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:489][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_2, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_3, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B
+[2026.12.24-01.30.10:494][282]LogNet: World NetDriver shutdown IpNetDriver_2 [GameNetDriver]
+[2026.12.24-01.30.10:494][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738, Channels: 21, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:494][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_1, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_2, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738
+[2026.12.24-01.30.10:500][282]LogNet: World NetDriver shutdown IpNetDriver_1 [GameNetDriver]
+[2026.12.24-01.30.10:500][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A, Channels: 22, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:500][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:18381, Name: IpConnection_0, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_1, IsServer: NO, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A
+[2026.12.24-01.30.10:505][282]LogNet: World NetDriver shutdown IpNetDriver_0 [GameNetDriver]
+[2026.12.24-01.30.10:505][282]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B
+[2026.12.24-01.30.10:505][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B, Channels: 21, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:506][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B
+[2026.12.24-01.30.10:506][282]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:57320 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:57320, Name: IpConnection_5, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_2, Owner: MultiplayTestPlayerController_2, UniqueId: NULL:maru3172-CBDD3545422314FE1A411E857482917B
+[2026.12.24-01.30.10:506][282]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738
+[2026.12.24-01.30.10:507][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738, Channels: 22, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:507][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738
+[2026.12.24-01.30.10:507][282]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:57319 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:57319, Name: IpConnection_4, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_1, Owner: MultiplayTestPlayerController_1, UniqueId: NULL:maru3172-F329EF0E4CB65CF7E33D61989A430738
+[2026.12.24-01.30.10:507][282]LogNet: UNetConnection::Cleanup: Closing open connection. [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A
+[2026.12.24-01.30.10:507][282]LogNet: UNetConnection::Close: [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A, Channels: 22, Time: 2026.12.24-01.30.10
+[2026.12.24-01.30.10:508][282]LogNet: UChannel::Close: Sending CloseBunch. ChIndex == 0. Name: [UChannel] ChIndex: 0, Closing: 0 [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A
+[2026.12.24-01.30.10:508][282]LogNet: UNetDriver::RemoveClientConnection - Removed address 127.0.0.1:57318 from MappedClientConnections for: [UNetConnection] RemoteAddr: 127.0.0.1:57318, Name: IpConnection_3, Driver: Name:GameNetDriver Def:GameNetDriver IpNetDriver_0, IsServer: YES, PC: MultiplayTestPlayerController_0, Owner: MultiplayTestPlayerController_0, UniqueId: NULL:maru3172-3E7C16724C66D3D8B4B7B4948485C96A
+[2026.12.24-01.30.10:662][282]LogAutomationController: Display: Test Completed. Result={Success} Name={BasementRoundTrip} Path={ProjectProject01.Editor.BasementRoundTrip}
+[2026.12.24-01.30.10:662][282]LogAutomationController: BeginEvents: ProjectProject01.Editor.BasementRoundTrip
+[2026.12.24-01.30.10:662][282]LogAutomationController: [BasementTravel] B1->1F depart from /Game/MyProject/Level/UEDPIE_0_MultiplayerRescueTest via ProjectProject01LevelTransitionTrigger_0 to MultiplayTest2 (arrival F1_FromB1), survivors=2
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_0_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_1 [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_105 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_106 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_107 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_108 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_109 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_110 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_137 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_138 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_139 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_140 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_141 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_142 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_151 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_152 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_153 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_179 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_180 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_181 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_1_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_2_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_3_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] B1->1F arrived in MultiplayTest2 after 7.9 s: clients=3 survivors=2 mannequinPlayer=BP_MannequinAICharacter_C_2
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] 1F->B1 depart from /Game/MyProject/Level/UEDPIE_0_MultiplayTest2 via ProjectProject01LevelTransitionTrigger_0 to MultiplayerRescueTest (arrival B1_From1F), survivors=2
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] 1F->B1 arrived in MultiplayerRescueTest after 4.2 s: clients=3 survivors=2 mannequinPlayer=BP_MannequinAICharacter_C_1
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73314 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73364 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73393 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: EndEvents: ProjectProject01.Editor.BasementRoundTrip
+[2026.12.24-01.30.10:665][282]LogAutomationController: Sending StopTestSession to FD33D85743ECDCD44336578E50B9E8F7
+# last 30 lines
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_204 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_244 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_245 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_246 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_247 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_248 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:662][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_67 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_68 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_69 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_70 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_71 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectShutterLayout: BP_FireShutter_C_72 is not on any route link; it stays raised. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_1_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_2_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: UWorld::DestroyActor: World has no context! World: MultiplayTest2, Actor: /Game/MyProject/Level/UEDPIE_3_MultiplayTest2.MultiplayTest2:PersistentLevel.REINST_MultiplayTest2_C_0 [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] B1->1F arrived in MultiplayTest2 after 7.9 s: clients=3 survivors=2 mannequinPlayer=BP_MannequinAICharacter_C_2
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] 1F->B1 depart from /Game/MyProject/Level/UEDPIE_0_MultiplayTest2 via ProjectProject01LevelTransitionTrigger_0 to MultiplayerRescueTest (arrival B1_From1F), survivors=2
+[2026.12.24-01.30.10:663][282]LogAutomationController: [BasementTravel] 1F->B1 arrived in MultiplayerRescueTest after 4.2 s: clients=3 survivors=2 mannequinPlayer=BP_MannequinAICharacter_C_1
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogSpawn: SpawnActor failed because we are in the process of tearing down the world [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73314 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73364 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: Warning: LogProjectProject01Multiplayer: LocalPIE-73393 disconnected unexpectedly; reconnect is allowed for 30.0 seconds. [log] 
+[2026.12.24-01.30.10:663][282]LogAutomationController: EndEvents: ProjectProject01.Editor.BasementRoundTrip
+[2026.12.24-01.30.10:665][282]LogAutomationController: Sending StopTestSession to FD33D85743ECDCD44336578E50B9E8F7
+[2026.12.24-01.30.10:666][282]LogAutomationCommandLine: Display: ...Automation Test Queue Empty 1 tests performed.
+[2026.12.24-01.30.10:666][283]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.24-01.30.10:666][283]LogWindows: FPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.24-01.30.10:667][283]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, FEngineLoop::Tick.GScopedTestExit)
+[2026.12.24-01.30.10:667][283]LogCore: Engine exit requested (reason: Win RequestExit)
+

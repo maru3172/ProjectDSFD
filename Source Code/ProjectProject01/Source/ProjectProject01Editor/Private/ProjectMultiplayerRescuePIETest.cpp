@@ -4,6 +4,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerState.h"
 #include "MannequinAICharacter.h"
+#include "NavigationSystem.h"
 #include "Misc/AutomationTest.h"
 #include "MultiplayTestPlayerController.h"
 #include "PlayerCharacter.h"
@@ -40,6 +41,11 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 		double DetainedAt = 0.;
 		bool bSawLocalFall = false;
 		int32 RampWaypoint = 0;
+		double WalkStartedAt = 0., WalkLoggedAt = 0., WaypointStartedAt = 0.;
+		// 12-24 (item 3, 나): detour walk state. Best distance to the current waypoint, when it last improved, the side-step point.
+		double BestTargetDistance = 0., ProgressAt = 0., DetourUntil = 0.;
+		FVector Detour = FVector::ZeroVector;
+		int32 Detours = 0;
 		FVector CaptiveLocation = FVector::ZeroVector;
 		TWeakObjectPtr<AProjectMultiplayerRescueStation> Station;
 		TWeakObjectPtr<AProjectMultiplayerRescueStation> LocalStation;
@@ -49,16 +55,32 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 	};
 	const auto State = MakeShared<FState>();
 	const double Deadline = FPlatformTime::Seconds() + 80.;
+	// 12-23: step 8 sometimes ran out of the 80 s budget (2 of 14 runs, also without lag). Log the walk so the cause can be seen.
+	const auto WalkSnapshot = [](const FState& S, const TCHAR* Why) -> FString
+	{
+		const APlayerCharacter* Server = S.Captive.Get(); const APlayerCharacter* Client = S.WalkingClient.Get();
+		FString Near;
+		if (Server)
+			for (TActorIterator<APawn> It(Server->GetWorld()); It; ++It)
+				if (*It != Server && FVector::Dist(It->GetActorLocation(), Server->GetActorLocation()) < 200.f)
+					Near += FString::Printf(TEXT("%s@%.0f "), *It->GetName(), FVector::Dist(It->GetActorLocation(), Server->GetActorLocation()));
+		return FString::Printf(TEXT("[RescueWalk] %s Waypoint=%d WalkS=%.1f WaypointS=%.1f Server=%s Client=%s ServerSpeed=%.0f ClientSpeed=%.0f ServerMode=%d Near=%s"),
+			Why, S.RampWaypoint, FPlatformTime::Seconds() - S.WalkStartedAt, FPlatformTime::Seconds() - S.WaypointStartedAt,
+			Server ? *Server->GetActorLocation().ToCompactString() : TEXT("none"), Client ? *Client->GetActorLocation().ToCompactString() : TEXT("none"),
+			Server ? Server->GetVelocity().Size2D() : -1.f, Client ? Client->GetVelocity().Size2D() : -1.f,
+			Server && Server->GetCharacterMovement() ? int32(Server->GetCharacterMovement()->MovementMode.GetValue()) : -1, Near.IsEmpty() ? TEXT("-") : *Near.TrimEnd());
+	};
 	const auto End = [Voice, VoiceProperty, bOldVoice]()
 	{
 		GEditor->RequestEndPlayMap();
 		VoiceProperty->SetPropertyValue_InContainer(Voice, bOldVoice);
 	};
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, End]()
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Deadline, End, WalkSnapshot]()
 	{
 		const double Now = FPlatformTime::Seconds();
 		if (Now > Deadline)
 		{
+			if (State->Step == 8 && State->WalkStartedAt > 0.) AddInfo(WalkSnapshot(*State, TEXT("Timeout")));
 			AddError(FString::Printf(TEXT("Three-client rescue timed out at step %d"), State->Step));
 			End();
 			return true;
@@ -245,13 +267,70 @@ bool FProjectMultiplayerRescuePIETest::RunTest(const FString&)
 					FVector(2725,550,-151), FVector(2050,550,96), FVector(1850,550,96)
 				};
 				const FVector Target = Route[State->RampWaypoint];
-				if (FVector::Dist2D(Target, State->Captive->GetActorLocation()) > 40.f)
+				if (State->WalkStartedAt == 0.)
 				{
-					State->WalkingClient->AddMovementInput((Target - State->WalkingClient->GetActorLocation()).GetSafeNormal2D());
+					State->WalkStartedAt = State->WaypointStartedAt = State->WalkLoggedAt = State->ProgressAt = Now;
+					State->BestTargetDistance = TNumericLimits<double>::Max();
+				}
+				if (Now - State->WalkLoggedAt >= 5.) { State->WalkLoggedAt = Now; AddInfo(WalkSnapshot(*State, TEXT("Progress"))); }
+				const double TargetDistance = FVector::Dist2D(Target, State->Captive->GetActorLocation());
+				if (TargetDistance > 40.)
+				{
+					// 12-24 (item 3, user choice 나): in 16 runs step 8 timed out 3 times, each time with a map mannequin standing on the
+					// ramp route and blocking the walk with its body (68-69 cm from the rescued survivor, 0 cm/s for 55 s). A player
+					// would step around it, so the walking client does too: when the survivor has not got 20 cm closer to the waypoint
+					// for 1.5 s, it side-steps 1.5 m away from the nearest pawn within 1.5 m (and 1 m forward) to a NavMesh point, for
+					// at most 2 s, then heads for the waypoint again. Map mannequins are left as they are.
+					if (TargetDistance < State->BestTargetDistance - 20.) { State->BestTargetDistance = TargetDistance; State->ProgressAt = Now; }
+					if (State->DetourUntil == 0. && Now - State->ProgressAt > 1.5)
+					{
+						UWorld* ServerWorld = State->Captive->GetWorld();
+						const FVector Here = State->Captive->GetActorLocation();
+						const FVector Ahead = (Target - Here).GetSafeNormal2D();
+						const FVector Side(-Ahead.Y, Ahead.X, 0.);
+						const APawn* Blocker = nullptr;
+						double BlockerDistance = 150.;
+						for (TActorIterator<APawn> It(ServerWorld); It; ++It)
+						{
+							const double Distance = FVector::Dist2D(It->GetActorLocation(), Here);
+							if (*It == State->Captive.Get() || Distance >= BlockerDistance || FMath::Abs(It->GetActorLocation().Z - Here.Z) > 150.) continue;
+							BlockerDistance = Distance;
+							Blocker = *It;
+						}
+						// Step to the side away from the blocker first; if that side is off the NavMesh, try the other side.
+						const double AwaySign = Blocker && FVector::DotProduct(Side, Here - Blocker->GetActorLocation()) < 0. ? -1. : 1.;
+						UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(ServerWorld);
+						for (const double Sign : {AwaySign, -AwaySign})
+						{
+							FNavLocation Spot;
+							if (!Nav || !Nav->ProjectPointToNavigation(Here + Side * (150. * Sign) + Ahead * 100., Spot, FVector(50., 50., 150.))) continue;
+							State->Detour = Spot.Location;
+							State->DetourUntil = Now + 2.;
+							++State->Detours;
+							AddInfo(WalkSnapshot(*State, *FString::Printf(TEXT("Detour#%d Side=%+.0f Blocker=%s@%.0f"), State->Detours, Sign,
+								Blocker ? *Blocker->GetName() : TEXT("none"), Blocker ? BlockerDistance : -1.)));
+							break;
+						}
+						State->ProgressAt = Now; // if this did not help, try again after another 1.5 s
+					}
+					const bool bDetour = State->DetourUntil > 0. && Now < State->DetourUntil
+						&& FVector::Dist2D(State->Detour, State->Captive->GetActorLocation()) > 40.;
+					if (!bDetour && State->DetourUntil > 0.)
+					{
+						// Detour over: measure progress again from here (the side-step moved the survivor away from the waypoint).
+						State->DetourUntil = 0.;
+						State->BestTargetDistance = TargetDistance;
+						State->ProgressAt = Now;
+					}
+					const FVector Goal = bDetour ? State->Detour : Target;
+					State->WalkingClient->AddMovementInput((Goal - State->WalkingClient->GetActorLocation()).GetSafeNormal2D());
 					break;
 				}
 				TestTrue(TEXT("The rescued survivor stays at the physical height of the ramp"),
 					FMath::Abs(State->Captive->GetActorLocation().Z - Target.Z) < 62.f);
+				AddInfo(WalkSnapshot(*State, TEXT("Reached")));
+				State->WaypointStartedAt = State->ProgressAt = Now;
+				State->BestTargetDistance = TNumericLimits<double>::Max();
 				if (++State->RampWaypoint < UE_ARRAY_COUNT(Route)) break;
 				TestTrue(TEXT("Only the survivor who walks up the ramp returns to 1F"),
 					State->Captive->GetActorLocation().Z > 0.f && State->Rescuer->GetActorLocation().Z < 0.f);
