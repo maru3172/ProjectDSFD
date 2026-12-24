@@ -142,8 +142,7 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 		!Mannequin.HasActiveTertiaryAssignment(CurrentTime);
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
-	double CurrentTime, bool bCountReservedNeighbours) const
+bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin, double CurrentTime, bool bCountReservedNeighbours) const
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCrowd);
 	
@@ -180,20 +179,7 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
-		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
-		{
-			continue;
-		}
-
-		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
-		const bool bHasReservation = Assignment.IsActive(CurrentTime);
-		if (!bCountReservedNeighbours && bHasReservation)
-		{
-			continue;
-		}
-
 		const FVector OtherLocation = Mannequin->GetActorLocation();
-
 		const double HeightDifference = FMath::Abs(CurrentLocation.Z - OtherLocation.Z);
 
 		if (HeightDifference > SafeMaximumHeightDifference)
@@ -208,11 +194,25 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
-		// Let an unpaused neighbour leave the crowd before assigning another.
+		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
+		{
+			continue;
+		}
+
+		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
+
+		const bool bHasReservation = Assignment.IsActive(CurrentTime);
+
+		if (!bCountReservedNeighbours && bHasReservation)
+		{
+			continue;
+		}
+
 		if (bCountReservedNeighbours && bHasReservation && Assignment.PauseStartTime < 0.0)
 		{
 			return false;
 		}
+
 		++NearbyRoamingMannequinCount;
 
 		if (!bCountReservedNeighbours && NearbyRoamingMannequinCount >= SafeCrowdThreshold)
