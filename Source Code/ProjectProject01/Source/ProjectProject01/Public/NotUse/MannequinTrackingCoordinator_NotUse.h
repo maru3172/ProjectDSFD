@@ -103,6 +103,13 @@ public:
 		float MannequinSightMaximumHeightDifference,
 		const FVector& NavigationExtent
 		);
+	
+	// 마네킹이 3차 탐색 결과를 저장한 뒤 호출한다.
+	// 다음 결과 처리 호출에서 조정자가 완료된 배정을 확인하도록 표시한다.
+	void NotifyTertiarySearchCompleted()
+	{
+		bHasPendingTertiarySearchResults = true;
+	}
 
 	// 완료된 3 차 탐색 결과를 후보 신뢰도와 재배정 상태에 반영한다.
 	void ProcessTertiarySearchResults(
@@ -136,6 +143,10 @@ public:
 		);
 
 private:
+	// 마지막 결과 순회 이후 3 차 탐색 완료 알림이 들어왔는지 기록한다.
+	// true 이면 다음 결과 처리 호출에서 등록된 마네킹을 순회한다.
+	bool bHasPendingTertiarySearchResults = false;
+	
 	// 등록된 모든 마네킹의 3 차 탐색 배정을 제거한다.
 	void ClearTertiaryAssignments();
 	
