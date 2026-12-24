@@ -130,8 +130,10 @@ struct Difficulty
         // S[2] .045 -> .35, S[3] .57 -> .8: S3 92.5% / S4 76.7% vs 60 / 45 (mannequin wins). 11-22 runs moved S4 about 4-5 points per .1,
         // so +.3 aims at about -12 to -15 each; the rest comes from MapFamiliarity and speed below. Still rising (0 < .038 < .35 < .8 < 1).
         // 2026-12-24 F3 (one knob per cell): S[1] .038 -> .25, S[2] .35 -> .6 (S2 91.7% / S3 75.0% vs 75 / 60). F2 moved S3 -17.5 for
-        // +.305 skill (with familiarity and exit notice), so about -8 per .15 on the new conditions: +.21 aims at -12 to -17, +.25 at -15.
-        static constexpr float S[]={0.f,.25f,.6f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        // +.305 skill (with familiarity and exit notice), so about -8 per .15 on the new conditions: +.21 aims at -12 to -17, +.23 at -14.
+        // S[2] stops at .58, not .6: the condition band (frozen BandSkill gap .045 -> .57, +-.105) must keep a good level-3 day below a
+        // bad level-4 day (.58 + .105 < .8 - .105); .6 failed AdaptivePolicy.
+        static constexpr float S[]={0.f,.25f,.58f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         // 2026-12-18 retune (120-game verdicts vs single targets M/P 80/65/50/35/20): M2[0] .05 -> .056 (M1 84.2% vs 80: .01 moved M1
         // about 6.7 points on 12-10), M1[0] .015 -> .028 (P1 85.0% vs 80: about 4 points per .01 at level 1), M1[1] .2 -> .15 (P2 53.3%
         // vs 65: the solo parked bodies are already at 9, skill is the knob left; about 2.5 points per .01 between levels 1 and 4),
