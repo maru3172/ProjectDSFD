@@ -15,6 +15,7 @@
 #include "FootstepSynthComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "MannequinAICharacter.h"
+#include "MannequinTrackingCoordinator_NotUse.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -555,15 +556,39 @@ bool AHelperRearGuardCharacter::HasClearLineTo(const AActor* TargetActor) const
 	QueryParams.AddIgnoredActor(this);
 	QueryParams.AddIgnoredActor(GuardedPlayer.Get());
 
-	// 마네킹마다 매 틱 호출되므로 임시 배열 없이 순회한다. 무시 대상은 이전과 같다.
+	// TargetActor 는 충돌 검사로 직접 맞혀야 하므로 제외 목록에 들어가면 안된다. 
+	// 같은 프레임에 파괴된 다른 마네킹은 IsValid() 에서 걸러낸다.
+	// 여기서 공유할 목록은 GetMannequinActorsThisFrame() 이다. 
+	// RegisteredMannequins 에는 중앙 조정자에 등록한 개체만 있어서 월드의 마네킹 전체를 대상으로 하던 파트너 시야 조건과 달라질 수 있다.
+	// 이 변경 뒤에도 파트너가 충돌 제외 목록을 채우는 반복은 남는다. 
+	// 줄어드는 작업은 매번 월드에서 마네킹을 다시 찾는 과정이다. 
+	// 파트너만 대상을 보는 상황, 두 마네킹이 일렬인 상황, 셔터가 중간을 가리는 상황에서 관측 결과를 비교하면 된다.
 	{
 		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PartnerIgnoreList);
-		for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+
+		auto IgnoreOtherMannequin = [&](const AActor* OtherMannequin)
 		{
-			AMannequinAICharacter* OtherMannequin = *It;
 			if (IsValid(OtherMannequin) && OtherMannequin != TargetActor)
 			{
 				QueryParams.AddIgnoredActor(OtherMannequin);
+			}
+		};
+
+		UMannequinTrackingCoordinator* Coordinator =
+			World->GetSubsystem<UMannequinTrackingCoordinator>();
+
+		if (IsValid(Coordinator))
+		{
+			for (AActor* OtherMannequin : Coordinator->GetMannequinActorsThisFrame())
+			{
+				IgnoreOtherMannequin(OtherMannequin);
+			}
+		}
+		else
+		{
+			for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+			{
+				IgnoreOtherMannequin(*It);
 			}
 		}
 	}
