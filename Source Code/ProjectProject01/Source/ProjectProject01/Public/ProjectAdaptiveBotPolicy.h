@@ -145,7 +145,8 @@ struct Difficulty
         // flat near 52%, so skill and the solo attack interval (SoloAttackScale) are the knobs left; both move only the P line.
         // 2026-12-24 F3: M2[1] .1 -> .14 with the level-2 endgame body back at 7 (the F1 state, 70.0% over 120 games, vs 65): no slope on the
         // new conditions; F2 showed continuous knobs move a half to a fifth of the old slopes, so .04 for about -5.
-        static constexpr float M2[]={.056f,.14f,.36f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
+        // 2026-12-25 F5: M2[2] .36 -> .26 (M3 43-44% vs 50; endgame bodies 4/5/6 did not move it and one normal body is about 20 points).
+        static constexpr float M2[]={.056f,.14f,.26f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
