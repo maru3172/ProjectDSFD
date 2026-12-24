@@ -1,0 +1,109 @@
+# first 30 lines
+﻿Log file open, 12/24/26 07:04:02
+LogWindows: Failed to load 'aqProf.dll' (GetLastError=126)
+LogWindows: File 'aqProf.dll' does not exist
+LogProfilingDebugging: Loading WinPixEventRuntime.dll for PIX profiling (from ../../../Engine/Binaries/ThirdParty/Windows/WinPixEventRuntime/x64).
+LogWindows: Failed to load 'VtuneApi.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi.dll' does not exist
+LogWindows: Failed to load 'VtuneApi32e.dll' (GetLastError=126)
+LogWindows: File 'VtuneApi32e.dll' does not exist
+LogWindows: Started CrashReportClient (pid=6572)
+LogWindows: Custom abort handler registered for crash reporting.
+LogInit: Running DelayedAutoRegister Phase StartOfEnginePreInit
+LogInit: Display: Running engine for game: ProjectDFSD
+LogCore: UTS: Unreal Trace Server launched successfully
+LogTrace: Initializing trace...
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCore: No trace connection. Tracing to in-memory cache.
+LogTrace: Display: Control listening on port 1985
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Windows"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.9-CL-61469031"
+LogCsvProfiler: Display: Metadata set : engineversion="5.9.0-61469031+++UE5+Release-5.9"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.9.0"
+LogCsvProfiler: Display: Metadata set : os="Windows 11 (26H2) [10.0.26300.10251] "
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 7 8845HS w/ Radeon 780M Graphics"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+# result lines (46 of 46)
+[2026.12.23-22.05.07:943][201]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run01
+[2026.12.23-22.05.10:687][202]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.06.13:743][725]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.06.40:248][ 59]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.06.42:349][123]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run01 Level=1 SurvivorLevel=3 Mannequin=Blitz Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=354 Floor=2 Helper=Caught@0 Lead=Escaped@354
+[2026.12.23-22.06.42:349][123]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run01 Side=Survivor MoveSec=259.0 ClumpSec=0.0 Reacquires=18 ReacquireSec=192.7 TacticChanges=58 TacticKinds=6 TacticEntropy=2.312 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2644.3 CpuCalls=9836 CpuUsPerCall=268.8 Tactics=0:20,6:8,7:5,8:16,3:4,2:5
+[2026.12.23-22.06.42:349][123]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run01 Side=Mannequin MoveSec=20.5 ClumpSec=0.0 Reacquires=8 ReacquireSec=262.1 TacticChanges=106 TacticKinds=4 TacticEntropy=1.299 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=932.4 CpuCalls=4918 CpuUsPerCall=189.6 Tactics=0:59,9:40,1:6,2:1
+[2026.12.23-22.06.42:349][123]LogTemp: Display: [BotSim] Cost Run=Ladder.P1S3.Run01 WallSec=93.1 GameSec=354 Frames=4922 FrameMs=18.92
+[2026.12.23-22.06.42:833][125]LogAutomationController: Display: Test Completed. Result={Success} Name={Run01} Path={ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run01}
+[2026.12.23-22.06.42:848][126]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run03
+[2026.12.23-22.06.43:942][127]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.07.03:536][382]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.12.27:654][872]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.13.25:837][166]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run03 Level=1 SurvivorLevel=3 Mannequin=Shadow Survivors=Together Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=1598 Floor=2 Lead=Escaped@1598 Helper=Caught@0
+[2026.12.23-22.13.25:837][166]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run03 Side=Survivor MoveSec=1176.3 ClumpSec=7.1 Reacquires=32 ReacquireSec=1244.6 TacticChanges=196 TacticKinds=6 TacticEntropy=1.380 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=10469.3 CpuCalls=58076 CpuUsPerCall=180.3 Tactics=0:98,7:86,6:1,2:3,8:5,3:3
+[2026.12.23-22.13.25:837][166]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run03 Side=Mannequin MoveSec=12.9 ClumpSec=0.0 Reacquires=4 ReacquireSec=1183.9 TacticChanges=82 TacticKinds=5 TacticEntropy=1.293 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=4460.4 CpuCalls=29038 CpuUsPerCall=153.6 Tactics=0:50,9:27,3:1,1:3,2:1
+[2026.12.23-22.13.25:838][166]LogTemp: Display: [BotSim] Cost Run=Ladder.P1S3.Run03 WallSec=402.4 GameSec=1598 Frames=29040 FrameMs=13.86
+[2026.12.23-22.13.26:210][168]LogAutomationController: Display: Test Completed. Result={Success} Name={Run03} Path={ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run03}
+[2026.12.23-22.13.26:226][169]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run05
+[2026.12.23-22.13.27:382][170]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.14.07:611][886]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.20.58:553][736]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run05 Level=1 SurvivorLevel=3 Mannequin=Blitz Survivors=Split Result=MannequinWin Escaped=0 Caught=1 MatchSeconds=1800 Floor=1 Helper=Other@0 Lead=Caught@0
+[2026.12.23-22.20.58:553][736]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run05 Side=Survivor MoveSec=1224.0 ClumpSec=1.4 Reacquires=59 ReacquireSec=1322.0 TacticChanges=209 TacticKinds=6 TacticEntropy=2.107 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=12344.4 CpuCalls=67132 CpuUsPerCall=183.9 Tactics=6:10,0:91,8:27,3:14,7:56,2:11
+[2026.12.23-22.20.58:553][736]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run05 Side=Mannequin MoveSec=103.0 ClumpSec=0.3 Reacquires=36 ReacquireSec=3384.2 TacticChanges=148 TacticKinds=5 TacticEntropy=1.612 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=4544.4 CpuCalls=33566 CpuUsPerCall=135.4 Tactics=0:78,9:43,1:22,2:2,3:3
+[2026.12.23-22.20.58:553][736]LogTemp: Display: [BotSim] Cost Run=Ladder.P1S3.Run05 WallSec=451.7 GameSec=1800 Frames=33567 FrameMs=13.46
+[2026.12.23-22.20.58:913][738]LogAutomationController: Display: Test Completed. Result={Success} Name={Run05} Path={ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run05}
+[2026.12.23-22.20.58:930][739]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run07
+[2026.12.23-22.21.00:191][740]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.21.19:559][ 52]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.22.26:899][766]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.22.47:748][286]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run07 Level=1 SurvivorLevel=3 Mannequin=Shadow Survivors=Split Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=423 Floor=2 Lead=Escaped@423 Helper=Caught@0
+[2026.12.23-22.22.47:748][286]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run07 Side=Survivor MoveSec=438.0 ClumpSec=0.0 Reacquires=32 ReacquireSec=245.8 TacticChanges=168 TacticKinds=6 TacticEntropy=2.430 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=3848.2 CpuCalls=15090 CpuUsPerCall=255.0 Tactics=6:35,0:46,8:40,3:16,2:13,7:18
+[2026.12.23-22.22.47:748][286]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run07 Side=Mannequin MoveSec=9.9 ClumpSec=0.0 Reacquires=0 ReacquireSec=0.0 TacticChanges=74 TacticKinds=3 TacticEntropy=1.097 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=1010.6 CpuCalls=7545 CpuUsPerCall=133.9 Tactics=0:46,9:26,1:2
+[2026.12.23-22.22.47:748][286]LogTemp: Display: [BotSim] Cost Run=Ladder.P1S3.Run07 WallSec=108.3 GameSec=423 Frames=7547 FrameMs=14.34
+[2026.12.23-22.22.48:111][288]LogAutomationController: Display: Test Completed. Result={Success} Name={Run07} Path={ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run07}
+[2026.12.23-22.22.48:125][289]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run09
+[2026.12.23-22.22.49:228][290]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.25.01:946][103]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.25.18:437][220]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+[2026.12.23-22.27.50:135][375]LogTemp: Display: [BotSim] Run=Ladder.P1S3.Run09 Level=1 SurvivorLevel=3 Mannequin=Blitz Survivors=Together Result=OneEscaped Escaped=1 Caught=1 MatchSeconds=1196 Floor=2 Lead=Escaped@1196 Helper=Caught@0
+[2026.12.23-22.27.50:135][375]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run09 Side=Survivor MoveSec=885.5 ClumpSec=0.0 Reacquires=41 ReacquireSec=802.7 TacticChanges=185 TacticKinds=6 TacticEntropy=2.306 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=7406.9 CpuCalls=44168 CpuUsPerCall=167.7 Tactics=0:63,6:9,7:46,8:35,3:16,2:16
+[2026.12.23-22.27.50:135][375]LogTemp: Display: [BotSim] Behaviour Run=Ladder.P1S3.Run09 Side=Mannequin MoveSec=40.8 ClumpSec=0.2 Reacquires=14 ReacquireSec=1965.2 TacticChanges=128 TacticKinds=4 TacticEntropy=1.297 HabitFlank=0 FleePredict=0 RestHunt=0 CpuMs=2880.0 CpuCalls=22084 CpuUsPerCall=130.4 Tactics=0:73,9:46,3:1,1:8
+[2026.12.23-22.27.50:135][375]LogTemp: Display: [BotSim] Cost Run=Ladder.P1S3.Run09 WallSec=301.5 GameSec=1196 Frames=22086 FrameMs=13.65
+[2026.12.23-22.27.50:610][378]LogAutomationController: Display: Test Completed. Result={Success} Name={Run09} Path={ProjectProject01.Simulation.BotMatch.Ladder.P1S3.Run09}
+[2026.12.23-22.27.50:625][379]LogTemp: Display: [BotSim] Ablate=none Mask=0 Test=Ladder.P1S3.Run11
+[2026.12.23-22.27.51:945][380]LogTemp: Display: [BotSim] GameSwitches Ablate=0 Park=-1 HumanTeam=1 RefStandIns=1 SoloDiag=0 Probe=0
+# last 30 lines
+[2026.12.23-22.27.52:606][418]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.52:772][429]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.52:875][435]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:037][446]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:065][448]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:202][457]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:233][459]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:294][463]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:324][465]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:381][469]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:410][471]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:473][475]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 8 (BP_MannequinAICharacter_C_8) while its AI remains active.
+[2026.12.23-22.27.53:489][476]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:523][478]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:562][480]LogTemp: Display: [BotStranded] Survivor=117A122C At=V(X=-6268.54, Y=-576.88, Z=90.15) To=V(X=-5928.00, Y=-418.00)
+[2026.12.23-22.27.53:606][483]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:635][485]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:726][490]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:760][492]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.53:813][495]LogTemp: Display: [BotStranded] Survivor=117A122C At=V(X=-6265.71, Y=-575.43, Z=90.15) To=V(X=-6175.00, Y=-437.00)
+[2026.12.23-22.27.53:902][500]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.53:978][504]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.54:077][510]LogTemp: Display: [BotStranded] Survivor=117A122C At=V(X=-6265.59, Y=-575.20, Z=90.00) To=V(X=-6175.00, Y=-437.00)
+[2026.12.23-22.27.54:110][512]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.54:141][514]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.54:221][519]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=false; speed=600.0 cm/s.
+[2026.12.23-22.27.54:236][520]LogProjectProject01Tuning: Player ProjectMatchBotCharacter_1 sprint=true; speed=1600.0 cm/s.
+[2026.12.23-22.27.54:335][526]LogTemp: Display: [BotStranded] Survivor=117A122C At=V(X=-6265.58, Y=-575.19, Z=89.89) To=V(X=-6175.00, Y=-437.00)
+[2026.12.23-22.27.54:335][526]LogProjectProject01Multiplayer: MultiplayTestPlayerController_3 now views mannequin slot 5 (BP_MannequinAICharacter_C_5) while its AI remains active.
+
