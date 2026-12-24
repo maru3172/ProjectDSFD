@@ -2042,3 +2042,14 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 
 	return !bBlocked;
 }
+
+SIZE_T UMannequinTrackingCoordinator::GetDebugAllocatedSize() const
+{
+	SIZE_T Bytes = RegisteredMannequins.GetAllocatedSize() + RegisteredMannequinKeys.GetAllocatedSize()
+		+ FrameMannequinActors.GetAllocatedSize() + SecondaryClueGroups.GetAllocatedSize() + IndirectSearchCandidates.GetAllocatedSize();
+	for (const FMannequinSecondaryClueGroup& Group : SecondaryClueGroups)
+	{
+		Bytes += Group.ClueMannequins.GetAllocatedSize();
+	}
+	return Bytes;
+}

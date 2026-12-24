@@ -2,6 +2,9 @@
 // Build target: ProjectProject01Server / ProjectProject01
 
 #include "MultiplayTestGameMode.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "ProjectAffixRuntime.h"
 
 #include "MannequinAICharacter.h"
@@ -488,6 +491,12 @@ void AMultiplayTestGameMode::InitializeMannequinSpawns()
 		return;
 	}
 
+	// 12-24 complexity tool (measurement only): -MultiplayMannequinCount=N plays a standard match with N bodies (1 to the
+	// map's mannequin spawn points). Without the switch the count is unchanged.
+	if (int32 RequestedBodies = 0; !CustomMatchRules.bEnabled && FParse::Value(FCommandLine::Get(), TEXT("MultiplayMannequinCount="), RequestedBodies) && RequestedBodies > 0)
+	{
+		MannequinSpawnCount = RequestedBodies;
+	}
 	TArray<AProjectProject01RoleSpawnPoint*> SpawnPoints =
 		GetRoleSpawnPoints(EProjectProject01SpawnRole::Mannequin);
 	const bool bHasCompleteSpawnPointSet = SpawnPoints.Num() >= MannequinSpawnCount;
@@ -1239,6 +1248,7 @@ bool AMultiplayTestGameMode::ContinueLastSeenSearch(AMannequinAICharacter* Manne
 
 void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MultiMannequinUpdate); // 12-24 complexity tool
 	if (!HasAuthority() || !IsValid(GetWorld()))
 	{
 		return;
@@ -1452,6 +1462,23 @@ void AMultiplayTestGameMode::Tick(float DeltaSeconds)
 	if (!HasAuthority() || DeltaSeconds <= 0.0f)
 	{
 		return;
+	}
+	// 12-24 complexity tool (measurement only, -ComplexitySpaceLog): bodies and bytes held by the mannequin AI and the bots.
+	static const bool bComplexitySpaceLog = FParse::Param(FCommandLine::Get(), TEXT("ComplexitySpaceLog"));
+	if (bComplexitySpaceLog && GetWorld())
+	{
+		static double NextSpaceLogAt = 0.0;
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (Now < NextSpaceLogAt - 60.0) NextSpaceLogAt = 0.0; // a new world restarts its clock
+		if (Now >= NextSpaceLogAt)
+		{
+			NextSpaceLogAt = Now + 5.0;
+			int32 Bodies = 0;
+			for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It) Bodies += IsValid(*It) ? 1 : 0;
+			UE_LOG(LogTemp, Display, TEXT("[Complexity] Multi At=%.0f Bodies=%d MannequinAIBytes=%llu BotBytes=%llu"), Now, Bodies,
+				static_cast<unsigned long long>(GetMannequinAIDebugAllocatedSize()),
+				static_cast<unsigned long long>(MatchBots ? MatchBots->GetDebugAllocatedSize() : 0));
+		}
 	}
 	if (GetNetMode() == NM_DedicatedServer)
 	{
@@ -4699,6 +4726,7 @@ bool AMultiplayTestGameMode::CanSurvivorSeeMannequin(
 
 void AMultiplayTestGameMode::UpdateSurvivorVisionFrozenStates()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_MultiSurvivorVision); // 12-24 complexity tool
 	if (!HasAuthority() || !IsValid(GetWorld()))
 	{
 		return;
@@ -5176,4 +5204,20 @@ AProjectProject01LevelTransitionTrigger* AMultiplayTestGameMode::FindWorkingFloo
 	for (TActorIterator<AProjectProject01LevelTransitionTrigger> It(GetWorld()); It; ++It)
 		if (It->IsEscortObjective() && !It->IsPlaygroundBroken()) return *It;
 	return nullptr;
+}
+
+SIZE_T AMultiplayTestGameMode::GetMannequinAIDebugAllocatedSize() const
+{
+	SIZE_T Bytes = PreManualMannequinCommands.GetAllocatedSize() + MultiplayerSearchStates.GetAllocatedSize()
+		+ MultiplayerNavigationStates.GetAllocatedSize() + MultiplayerLastSupportedLocations.GetAllocatedSize()
+		+ MultiplayerPatrolTargets.GetAllocatedSize() + MultiplayerPatrolNextTargets.GetAllocatedSize()
+		+ MultiplayerPatrolLastLocations.GetAllocatedSize() + MultiplayerPatrolLastDistances.GetAllocatedSize()
+		+ MultiplayerPatrolStalledSeconds.GetAllocatedSize() + MultiplayerObservationRemainingSeconds.GetAllocatedSize()
+		+ MultiplayerObservationElapsedSeconds.GetAllocatedSize() + MultiplayerObservationBaseYaw.GetAllocatedSize()
+		+ MultiplayerPatrolTargetHistory.GetAllocatedSize() + MultiplayerObservedChaseTargets.GetAllocatedSize();
+	for (const TPair<TWeakObjectPtr<AMannequinAICharacter>, TArray<FVector>>& History : MultiplayerPatrolTargetHistory)
+	{
+		Bytes += History.Value.GetAllocatedSize();
+	}
+	return Bytes;
 }

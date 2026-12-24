@@ -205,6 +205,10 @@ private:
 	UPROPERTY(SaveGame)
 	FVector LastRecordedGuardViewDirection = FVector::ZeroVector;
 	TArray<double> VisionDirectionChangeTimes;
+public:
+	/** 12-24 complexity tool (measurement only): bytes held by the partner's containers. */
+	SIZE_T GetDebugAllocatedSize() const { return VisionDirectionChangeTimes.GetAllocatedSize(); }
+private:
 
 	UPROPERTY(SaveGame)
 	bool bFollowDistanceLocked = false;
