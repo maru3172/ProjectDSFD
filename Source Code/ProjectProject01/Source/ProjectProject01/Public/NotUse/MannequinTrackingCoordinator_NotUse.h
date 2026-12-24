@@ -167,7 +167,10 @@ private:
 	bool IsRoamingDistributionCandidateValid(
 		const AMannequinAICharacter& CurrentMannequin,
 		const FVector& CandidateLocation,
-		double CurrentTime
+		double CurrentTime,
+		const FVector& CurrentLocation,
+		double SafeMinimumSeparationDistanceSquared,
+		float SafeMaximumHeightDifference
 		) const;
 	
 	// 후보 위치에서 지정한 2 차 단서 그룹을 설명할 수 있는지 검사한다.

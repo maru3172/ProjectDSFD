@@ -224,18 +224,10 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime, const FVector& CurrentLocation, double SafeMinimumSeparationDistanceSquared, float SafeMaximumHeightDifference) const
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCandidate);
 	
-	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
-
-	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
-
-	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
-
-	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
-
 	const double CandidateHeightDifference = FMath::Abs(CandidateLocation.Z - CurrentLocation.Z);
 
 	// 다른 층의 후보는 사용하지 않는다.
@@ -435,6 +427,9 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		}
 	}
 	const int32 Passes = OutwardDirection.IsNearlyZero() ? 1 : 2;
+	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
+	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
+	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
 	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
 	constexpr int32 MaxReachableAlternatives = 3;
 	int32 ReachableAlternatives = 0;
@@ -484,8 +479,13 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		{
 			continue;
 		}
-
-		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
+		if (!IsRoamingDistributionCandidateValid(
+			CurrentMannequin,
+			CandidateLocation,
+			CurrentTime,
+			CurrentLocation,
+			SafeMinimumSeparationDistanceSquared,
+			SafeMaximumHeightDifference))
 		{
 			continue;
 		}
