@@ -2910,8 +2910,9 @@ int& ProjectBots::SoloDiagnostic(){static int Value=0;return Value;}
 
 SIZE_T UProjectMatchBots::GetDebugAllocatedSize() const
 {
-    // 12-24 complexity tool (measurement only): the bots' per-body memory and learning, nested arrays included.
-    SIZE_T Bytes=Brains.GetAllocatedSize()+Objectives.GetAllocatedSize()+SurvivorHabits.GetAllocatedSize()+Experience.GetAllocatedSize();
+    // 12-24 complexity tool (measurement only): the bots' per-body memory and objectives, nested arrays included. Learned habits
+    // live outside this object (exported per floor), so they are not counted here.
+    SIZE_T Bytes=Brains.GetAllocatedSize()+Objectives.GetAllocatedSize();
     for(const auto& Entry:Brains)Bytes+=Entry.Value.Path.GetAllocatedSize()+Entry.Value.FlickerSpots.GetAllocatedSize()+Entry.Value.Threats.GetAllocatedSize();
     return Bytes;
 }
