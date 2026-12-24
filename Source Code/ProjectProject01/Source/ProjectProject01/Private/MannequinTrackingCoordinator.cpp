@@ -422,7 +422,8 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	TOptional<FVector> ChosenLocation;
 	FNavPathSharedPtr ChosenPath;
 	
-	for (int32 Pass = 0; Pass < Passes; ++Pass)
+	// 12-24 stack: the loop below (#122) picks with break and assigns after it, so stop once pass 0 chose a target (as #153 alone did).
+	for (int32 Pass = 0; Pass < Passes && !ChosenLocation.IsSet(); ++Pass)
 	for (int32 CandidateIndex = 0; CandidateIndex < SafeCandidateCount; ++CandidateIndex)
 	{
 		// X, Y 는 플레이어 주변에서 뽑고, Z 는 마네킹이 걷고 있는 높이를 기준으로 한다.
