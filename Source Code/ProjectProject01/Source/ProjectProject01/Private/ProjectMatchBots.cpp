@@ -1154,12 +1154,17 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     if(Now>=B.DisciplineUntil){B.DisciplineUntil=Now+2.5+1.5*B.Policy.Random();B.Disciplined=B.Policy.Random()<WatchDiscipline(Level)*(1.f-.6f*Panic)*(1.f-.3f*ExitPull);}
     TArray<ThreatView,TInlineAllocator<6>> Views;
     for(const auto& Threat:B.Threats)Views.Add({V(Threat.Position),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Threat.Position)),Threat.Covered});
-    const int32 WatchIndex=PickWatchTarget(Views.GetData(),Views.Num(),2000.f);
+    // 2026-12-25 F7 (S line): a body known only by its footsteps is not a stare target - staring at a spot it cannot see let the
+    // body it was holding go (F6 S3 80.0%: "caught by the other body while watching" doubled). Same order as Views, so the indices
+    // below still point into Views; heard bodies stay in Views for retreat and headings.
+    TArray<ThreatView,TInlineAllocator<6>> WatchViews(Views);
+    for(int32 I=0;I<WatchViews.Num()&&I<B.Threats.Num();++I)if(B.Threats[I].Heard)WatchViews[I].Distance=1e9f;
+    const int32 WatchIndex=PickWatchTarget(WatchViews.GetData(),WatchViews.Num(),2000.f);
     // Bot-only survivor team, several bodies close (2026-12-04, S5 analysis: 66% of level-5 catches came while staring at
     // a frozen body, the catcher already in view 69% of the time): a skilled survivor cuts the stare short and turns
     // to the next body instead of the way ahead. Scales with skill, so beginners keep the old habit.
     int32 NextIndex=-1;float NextDist=2000.f;
-    for(int32 I=0;I<Views.Num();++I)if(I!=WatchIndex&&Views[I].Distance<NextDist){NextDist=Views[I].Distance;NextIndex=I;}
+    for(int32 I=0;I<WatchViews.Num();++I)if(I!=WatchIndex&&WatchViews[I].Distance<NextDist){NextDist=WatchViews[I].Distance;NextIndex=I;}
     const bool Crowd=Level.Team==BotTeam::Survivor&&WatchIndex>=0&&NextIndex>=0;
     // Same gaze budget as the policy's cover limit: hold the stare, then look away for a beat. Without it a
     // disciplined pair keeps the mannequin frozen for good and the match stalls at every level.
@@ -2539,7 +2544,7 @@ void UProjectMatchBots::SenseSurvivorThreats(AProjectMatchBotCharacter* Pawn,FPr
             // Remember every mannequin in sight, not only the nearest.
             auto* Slot=B.Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==*It;});
             if(!Slot&&B.Threats.Num()<6)Slot=&B.Threats.AddDefaulted_GetRef();
-            if(Slot){Slot->Actor=*It;Slot->Position=It->GetActorLocation();Slot->At=Now;}
+            if(Slot){Slot->Actor=*It;Slot->Position=It->GetActorLocation();Slot->At=Now;Slot->Heard=false;}
         }
         // Forget threats past this level's memory; note which ones a teammate is freezing right now.
         B.Threats.RemoveAll([&](const FProjectMatchBotBrain::FSeenThreat& T){return !T.Actor.IsValid()||Now-T.At>B.Policy.Profile.Memory;});
@@ -2618,7 +2623,7 @@ void UProjectMatchBots::HearSurvivorFootsteps(AProjectMatchBotCharacter* Pawn,FP
             FVector Heard;
             if(!Hear(Pawn,*It,Mistake,Heard))continue;
             if(!Known){if(B.Threats.Num()>=6)continue;Known=&B.Threats.AddDefaulted_GetRef();Known->Actor=*It;}
-            Known->Position=Heard;Known->At=Now;
+            Known->Position=Heard;Known->At=Now;Known->Heard=true;
         }
     }
 }

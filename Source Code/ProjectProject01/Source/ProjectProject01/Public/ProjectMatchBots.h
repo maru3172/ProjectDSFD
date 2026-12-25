@@ -93,7 +93,8 @@ struct FProjectMatchBotBrain
     double RetargetAt=0,HearAt=0,FrozenSince=-1,PlayCheckAt=0;
     // Survivor craft: every mannequin actually seen recently (not just the nearest), and whether a
     // teammate is currently freezing it; discipline is re-rolled every few seconds by level.
-    struct FSeenThreat{TWeakObjectPtr<AActor> Actor;FVector Position=FVector::ZeroVector;double At=-100;bool Covered=false;};
+    // Heard (2026-12-25 F7): known only by its footsteps since it was last seen - steers retreat and headings, never the stare.
+    struct FSeenThreat{TWeakObjectPtr<AActor> Actor;FVector Position=FVector::ZeroVector;double At=-100;bool Covered=false;bool Heard=false;};
     TArray<FSeenThreat> Threats;
     double DisciplineUntil=0,SoloCheckAt=0;
     bool Disciplined=false;
