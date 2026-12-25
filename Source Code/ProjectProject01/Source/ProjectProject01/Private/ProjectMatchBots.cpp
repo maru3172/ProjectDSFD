@@ -1202,7 +1202,12 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(const FVector& Spot:B.FlickerSpots)DangerViews.Add({V(Spot),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Spot)),false});
     ScanPlaygroundEscalators(PC,Pawn,B,Mine,Spec,GM,World,Level,Now);
     AvoidPlaygroundFire(Pawn,B,Spec,GM,World,Now,DangerViews);
-    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt)):Vec{};
+    // 2026-12-25 F6, P line only (reference stand-in): bump guard. The P1 contact diagnosis found the stand-in walking straight into
+    // a known parked body in undisciplined moments (71% of contacts, 94% with room to pass). A careless person still steps around a
+    // mannequin they know is there, so the stand-in backs off a known body within 2.5 m even when undisciplined.
+    const bool BumpGuard=Level.Team==BotTeam::ReferenceSurvivorSolo;
+    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt))
+        :BumpGuard?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),250.f,V(ObjectiveAt)):Vec{};
     const bool Danger=Retreat.Length()>.5f;
     // Partner relay: every nearby threat is being frozen by the teammate, so this one makes ground.
     const bool Relay=!Danger&&!Views.IsEmpty()&&WatchIndex<0&&Buddy;
@@ -2597,6 +2602,23 @@ void UProjectMatchBots::HearSurvivorFootsteps(AProjectMatchBotCharacter* Pawn,FP
                 if((Want(Play::HideStill)&&Dir.Start(Play::HideStill,Level,Now,ReliefNow,0))||(Want(Play::Listen)&&Dir.Start(Play::Listen,Level,Now,ReliefNow,0)))Mine.Point=Heard;
                 break;
             }
+        }
+    }
+    // 2026-12-25 F6, S line only (survivor bot team): footsteps behind a held stare. 77-96% of S1-S5 catches by a body the bot never
+    // saw came while it was staring at another body, the catcher mostly from behind; hearing above runs only when nothing is in
+    // sight. A player hears those steps while watching, so the bot does too: a moving mannequin it can hear joins its threat memory
+    // at the heard spot (or refreshes a stale one), and the usual watch, turn-to-next and retreat logic answers it.
+    else if(Level.Team==BotTeam::Survivor&&B.Visible&&Now>=B.HearAt)
+    {
+        B.HearAt=Now+.25;
+        for(TActorIterator<AMannequinAICharacter> It(World);It;++It)
+        {
+            auto* Known=B.Threats.FindByPredicate([&](const FProjectMatchBotBrain::FSeenThreat& T){return T.Actor.Get()==*It;});
+            if(Known&&Now-Known->At<=.5)continue;
+            FVector Heard;
+            if(!Hear(Pawn,*It,Mistake,Heard))continue;
+            if(!Known){if(B.Threats.Num()>=6)continue;Known=&B.Threats.AddDefaulted_GetRef();Known->Actor=*It;}
+            Known->Position=Heard;Known->At=Now;
         }
     }
 }
