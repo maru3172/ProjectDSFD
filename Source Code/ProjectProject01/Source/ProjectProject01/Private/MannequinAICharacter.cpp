@@ -2,7 +2,6 @@
 
 
 #include "MannequinAICharacter.h"
-#include "MannequinTrackingCoordinator.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 
@@ -836,15 +835,6 @@ bool AMannequinAICharacter::CompleteTertiarySearch(
 	else
 	{
 		TertiarySearchFailureCount = 0;
-	}
-
-	if (UWorld* World = GetWorld())
-	{
-		if (UMannequinTrackingCoordinator* Coordinator =
-			World->GetSubsystem<UMannequinTrackingCoordinator>())
-		{
-			Coordinator->NotifyTertiarySearchCompleted();
-		}
 	}
 
 	return true;
