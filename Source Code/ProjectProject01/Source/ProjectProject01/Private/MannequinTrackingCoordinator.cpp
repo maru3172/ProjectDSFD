@@ -1,5 +1,8 @@
 #include "MannequinTrackingCoordinator.h"
 
+#include "ProfilingDebugging/CountersTrace.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+
 #include "Engine/World.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
@@ -13,6 +16,12 @@
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+// 완료된 배정 ID 를 확인하고 실제로 처리한 건수를 센다.
+TRACE_DECLARE_INT_COUNTER(
+	ProjectAI_SearchResultsProcessed,
+	TEXT("ProjectAI/SearchResultsProcessed")
+);
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -39,6 +48,7 @@ void UMannequinTrackingCoordinator::Deinitialize()
 	ActorSpawnedHandle.Reset();
 	FrameMannequinActors.Reset();
 	RegisteredMannequinKeys.Reset();
+	bHasPendingTertiarySearchResults = false;
 	Super::Deinitialize();
 }
 
@@ -65,6 +75,12 @@ void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Man
 	{
 		RegisteredMannequinKeys.Add(FObjectKey(&Mannequin));
 		RegisteredMannequins.Add(MannequinPointer);
+
+		if (Mannequin.GetTertiarySearchState().HasCompletedAssignment(Mannequin.GetTertiaryAssignment().AssignmentId))
+		{
+			NotifyTertiarySearchCompleted();
+		}
+
 
 		// 새 마네킹이 추가된 프레임에는 중앙 정보와 2 차 단서 그룹을 다시 계산한다.
 		LastRefreshTime = -1.0;
@@ -129,6 +145,8 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
 	double CurrentTime, bool bCountReservedNeighbours) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCrowd);
+
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
 	if (!Settings.bEnabled)
@@ -167,19 +185,6 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 			continue;
 		}
 
-		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
-		{
-			continue;
-		}
-
-		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
-		const bool bHasReservation = Assignment.IsActive(CurrentTime);
-		// 12-24 stack: #150 (-MannequinCrowdCountAssigned) also counts neighbours under a dispersal order.
-		if (!bCountReservedNeighbours && !bCountAssignedNeighbours && bHasReservation)
-		{
-			continue;
-		}
-
 		const FVector OtherLocation = Mannequin->GetActorLocation();
 
 		const double HeightDifference = FMath::Abs(CurrentLocation.Z - OtherLocation.Z);
@@ -192,6 +197,19 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 		const double DistanceSquared = FVector::DistSquared2D(CurrentLocation, OtherLocation);
 
 		if (DistanceSquared > SafeCrowdDetectionRadiusSquared)
+		{
+			continue;
+		}
+
+		if (!IsEligibleRoamingMannequin(*Mannequin, CurrentTime))
+		{
+			continue;
+		}
+
+		const FMannequinRoamingDistributionAssignment& Assignment = Mannequin->GetRoamingDistributionAssignment();
+		const bool bHasReservation = Assignment.IsActive(CurrentTime);
+		// 12-24 stack: #150 (-MannequinCrowdCountAssigned) also counts neighbours under a dispersal order.
+		if (!bCountReservedNeighbours && !bCountAssignedNeighbours && bHasReservation)
 		{
 			continue;
 		}
@@ -212,15 +230,9 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime, const FVector& CurrentLocation, double SafeMinimumSeparationDistanceSquared, float SafeMaximumHeightDifference) const
 {
-	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
-
-	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
-
-	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
-
-	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingCandidate);
 
 	const double CandidateHeightDifference = FMath::Abs(CandidateLocation.Z - CurrentLocation.Z);
 
@@ -457,6 +469,9 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	const bool bScoreHeadings = RecentCrowdHeadings.Num() > 0;
 	// (점수, 후보 위치). 점수 = 최근 지시 방향과의 코사인 중 가장 큰 값. 작을수록 방향이 더 다르다.
 	TArray<TPair<double, FVector>> HeadingScoredCandidates;
+	const FVector CurrentLocation = CurrentMannequin.GetActorLocation();
+	const double SafeMinimumSeparationDistanceSquared = FMath::Square(static_cast<double>(FMath::Max(0.0f, Settings.MinimumSeparationDistance)));
+	const float SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
 	const FVector NavigationProjectionExtent(100.0f, 100.0f, 200.0f);
 	constexpr int32 MaxReachableAlternatives = 3;
 	int32 ReachableAlternatives = 0;
@@ -502,20 +517,27 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 				const double Distance = FMath::FRandRange(1500.0, 3000.0);
 				const FVector RandomLocation = StartLocation + FVector(FMath::Cos(Yaw), FMath::Sin(Yaw), 0.0) * Distance;
 				FNavLocation NavigationLocation;
-				if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
 				{
-					continue;
+					TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+					if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
+					{
+						continue;
+					}
 				}
 				const FVector& CandidateLocation = NavigationLocation.Location;
-				if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
+				if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime,
+					CurrentLocation, SafeMinimumSeparationDistanceSquared, SafeMaximumHeightDifference))
 				{
 					continue;
 				}
 				FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, CandidateLocation);
 				PathQuery.SetAllowPartialPaths(false);
-				if (!NavigationSystem->TestPathSync(PathQuery))
 				{
-					continue;
+					TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingTestPath);
+					if (!NavigationSystem->TestPathSync(PathQuery))
+					{
+						continue;
+					}
 				}
 				FMannequinRoamingDistributionAssignment NewAssignment;
 				NewAssignment.TargetLocation = CandidateLocation;
@@ -536,7 +558,6 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	if (bSpreadTargets)
 	{
 		const double SpreadSeparation = FMath::Max(Settings.MinimumSeparationDistance, Settings.CrowdDetectionRadius);
-		const double SafeMaximumHeightDifference = FMath::Max(0.0f, Settings.MaximumHeightDifference);
 		// 같은 층의 다른 마네킹 현재 위치와 예약 목적지 가운데 가장 가까운 것까지의 수평 거리.
 		const auto Clearance = [this, &CurrentMannequin, SafeMaximumHeightDifference, CurrentTime](const FVector& Candidate)
 		{
@@ -566,11 +587,18 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 				DistributionCenter.Y + FMath::FRandRange(-HalfExtentY, HalfExtentY),
 				StartLocation.Z);
 			FNavLocation NavigationLocation;
-			if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData)) continue;
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+				if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData)) continue;
+			}
 			const FVector& CandidateLocation = NavigationLocation.Location;
 			if (FMath::Abs(CandidateLocation.X - DistributionCenter.X) > HalfExtentX ||
 				FMath::Abs(CandidateLocation.Y - DistributionCenter.Y) > HalfExtentY) continue;
-			if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime)) continue;
+			if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime,
+				CurrentLocation, SafeMinimumSeparationDistanceSquared, SafeMaximumHeightDifference))
+			{
+				continue;
+			}
 			const double CandidateClearance = Clearance(CandidateLocation);
 			if (CandidateClearance < SpreadSeparation) continue;
 			Scored.Add({ CandidateLocation, CandidateClearance });
@@ -580,7 +608,10 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		{
 			FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, Candidate.Location);
 			PathQuery.SetAllowPartialPaths(false);
-			if (!NavigationSystem->TestPathSync(PathQuery)) continue;
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingTestPath);
+				if (!NavigationSystem->TestPathSync(PathQuery)) continue;
+			}
 			FMannequinRoamingDistributionAssignment NewAssignment;
 			NewAssignment.TargetLocation = Candidate.Location;
 			NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
@@ -604,9 +635,12 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		
 		FNavLocation NavigationLocation;
 		
-		if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
 		{
-			continue;
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingNavProject);
+			if (!NavigationSystem->ProjectPointToNavigation(RandomLocation, NavigationLocation, NavigationProjectionExtent, NavigationData))
+			{
+				continue;
+			}
 		}
 		
 		const FVector& CandidateLocation = NavigationLocation.Location;
@@ -625,7 +659,8 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			continue;
 		}
 
-		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime))
+		if (!IsRoamingDistributionCandidateValid(CurrentMannequin, CandidateLocation, CurrentTime,
+			CurrentLocation, SafeMinimumSeparationDistanceSquared, SafeMaximumHeightDifference))
 		{
 			continue;
 		}
@@ -648,16 +683,23 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		PathQuery.SetAllowPartialPaths(false);
 		if (!bAvoidReservedCorridors)
 		{
-			if (!NavigationSystem->TestPathSync(PathQuery))
 			{
-				continue;
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingTestPath);
+				if (!NavigationSystem->TestPathSync(PathQuery))
+				{
+					continue;
+				}
 			}
 
 			ChosenLocation = CandidateLocation;
 			break;
 		}
 
-		const FPathFindingResult PathResult = NavigationSystem->FindPathSync(PathQuery);
+		const FPathFindingResult PathResult = [&]()
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingFindPath);
+			return NavigationSystem->FindPathSync(PathQuery);
+		}();
 		if (!PathResult.IsSuccessful() || !PathResult.Path.IsValid() || !PathResult.Path->IsValid() || PathResult.Path->IsPartial())
 		{
 			continue;
@@ -695,7 +737,12 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 		{
 			FPathFindingQuery PathQuery(&CurrentMannequin, *NavigationData, StartLocation, Scored.Value);
 			PathQuery.SetAllowPartialPaths(false);
-			if (NavigationSystem->TestPathSync(PathQuery))
+			bool bPathExists;
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_RoamingTestPath);
+				bPathExists = NavigationSystem->TestPathSync(PathQuery);
+			}
+			if (bPathExists)
 			{
 				ChosenLocation = Scored.Value;
 				break;
@@ -1388,11 +1435,23 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 	int32 MaximumSearchExpansionLevel
 	)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_TertiaryResultCall);
+
 	UWorld* World = GetWorld();
 	if (!IsValid(World))
 	{
 		return;
 	}
+
+	if (!bHasPendingTertiarySearchResults)
+	{
+		return;
+	}
+
+	// 순회 중 새 완료 알림이 오면 다음 호출에서 처리한다.
+	bHasPendingTertiarySearchResults = false;
+
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_TertiaryResultScan);
 
 	const double CurrentTime = World->GetTimeSeconds();
 	const double SafeMatchToleranceSquared = FMath::Square(
@@ -1422,6 +1481,8 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 		{
 			continue;
 		}
+
+		TRACE_COUNTER_INCREMENT(ProjectAI_SearchResultsProcessed);
 
 		if (SearchState.Result == EMannequinTertiarySearchResult::PlayerFound)
 		{
