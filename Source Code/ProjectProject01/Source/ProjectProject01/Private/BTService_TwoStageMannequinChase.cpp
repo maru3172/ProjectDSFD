@@ -524,52 +524,59 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		TEXT("foot_l"),
 		TEXT("foot_r"),
 	};
-
-	TArray<FVector> Points;
-	Points.Add(CapsuleCenter);
-	Points.Add(CapsuleCenter - Up);
-	Points.Add(CapsuleCenter + Up);
-	Points.Add(CapsuleCenter - Right * Radius);
-	Points.Add(CapsuleCenter + Right * Radius);
-	Points.Add(CapsuleCenter - Forward * Radius);
-	Points.Add(CapsuleCenter + Forward * Radius);
-
-	for (const FName& BoneName : BoneNames)
-	{
-		if (MannequinMesh->GetBoneIndex(BoneName) != INDEX_NONE)
-		{
-			Points.Add(MannequinMesh->GetBoneLocation(BoneName));
-		}
-	}
-
+	
+	// 몸통이나 외곽에서 마네킹이 보이면 true 로 변경한다.
+	// bInScreen 을 위로 옮기는 이유는 몸통 검사 중괄호가 끝난 뒤에도 외곽 검사와 마지막 return bInScreen; 에서 값을 읽어야 하기 때문이다.
 	bool bInScreen = false;
-
-	FCollisionQueryParams BodyQueryParams;
-	BodyQueryParams.AddIgnoredActor(&Player);
-	for (AActor* OtherMannequin : AllMannequins)
+	
 	{
-		if (OtherMannequin != &CurrentMannequin)
-		{
-			BodyQueryParams.AddIgnoredActor(OtherMannequin);
-		}
-	}
+		// 몸통 검사 지점 생성부터 시선 판정까지의 전체 시간을 측정한다.
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBody);
 
-	for (const FVector& Point : Points)
-	{
-		const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
-		if (CameraToPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToPoint) < ViewConeMinimumDot)
+		TArray<FVector> Points;
+		Points.Add(CapsuleCenter);
+		Points.Add(CapsuleCenter - Up);
+		Points.Add(CapsuleCenter + Up);
+		Points.Add(CapsuleCenter - Right * Radius);
+		Points.Add(CapsuleCenter + Right * Radius);
+		Points.Add(CapsuleCenter - Forward * Radius);
+		Points.Add(CapsuleCenter + Forward * Radius);
+
+		for (const FName& BoneName : BoneNames)
 		{
-			continue;
+			if (MannequinMesh->GetBoneIndex(BoneName) != INDEX_NONE)
+			{
+				Points.Add(MannequinMesh->GetBoneLocation(BoneName));
+			}
 		}
 
-		FHitResult HitResult;
-		const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, CameraLocation, Point, ECC_GameTraceChannel1, BodyQueryParams);
-		if (bHit && HitResult.GetActor() == &CurrentMannequin)
+		FCollisionQueryParams BodyQueryParams;
+		BodyQueryParams.AddIgnoredActor(&Player);
+		for (AActor* OtherMannequin : AllMannequins)
 		{
-			bInScreen = true;
-			break;
+			if (OtherMannequin != &CurrentMannequin)
+			{
+				BodyQueryParams.AddIgnoredActor(OtherMannequin);
+			}
 		}
-	}
+
+		for (const FVector& Point : Points)
+		{
+			const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
+			if (CameraToPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToPoint) < ViewConeMinimumDot)
+			{
+				continue;
+			}
+
+			FHitResult HitResult;
+			const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, CameraLocation, Point, ECC_GameTraceChannel1, BodyQueryParams);
+			if (bHit && HitResult.GetActor() == &CurrentMannequin)
+			{
+				bInScreen = true;
+				break;
+			}
+		}
+	}	// 몸통 검사 시간 측정 종료
 
 	if (!bInScreen)
 	{
