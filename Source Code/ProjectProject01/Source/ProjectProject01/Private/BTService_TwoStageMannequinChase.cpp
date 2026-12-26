@@ -17,6 +17,7 @@
 #include "MannequinAICharacter.h"
 #include "MannequinTrackingCoordinator.h"
 #include "PlayerCharacter.h"
+#include "ProjectAdaptiveBotPolicy.h"
 
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 {
@@ -53,7 +54,20 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		return;
 	}
 
-	APlayerCharacter* Player = Cast<APlayerCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerCharacter::StaticClass()));
+	UMannequinTrackingCoordinator* TrackingCoordinator = GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
+	
+	// 중앙 관리자를 사용할 수 없을 때는 현재 서비스에서 직접 계산한다.
+	FMannequinObservationFrame LocalObservationFrame;
+	
+	if (!IsValid(TrackingCoordinator))
+	{
+		LocalObservationFrame.Update(*GetWorld());
+	}
+	
+	const FMannequinObservationFrame& ObservationFrame = IsValid(TrackingCoordinator) ? TrackingCoordinator->GetObservationFrame() : LocalObservationFrame;
+	
+	APlayerCharacter* Player = ObservationFrame.Player.Get();
+	
 	// 플레이어가 없으면 모든 추적 상태를 제거한다.
 	if (!IsValid(Player))
 	{
@@ -83,15 +97,13 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 
 		return;
 	}
-
-	// 마네킹 목록은 프레임마다 한 번만 만든다(같은 대상 · 같은 순서). 조정자가 없을 때만 직접 검색한다.
-	UMannequinTrackingCoordinator* FrameCoordinator = GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
+	
 	TArray<AActor*> SearchedMannequins;
-	if (!IsValid(FrameCoordinator))
+	if (!IsValid(TrackingCoordinator))
 	{
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMannequinAICharacter::StaticClass(), SearchedMannequins);
 	}
-	const TArray<AActor*>& AllMannequins = IsValid(FrameCoordinator) ? FrameCoordinator->GetMannequinActorsThisFrame() : SearchedMannequins;
+	const TArray<AActor*>& AllMannequins = IsValid(TrackingCoordinator) ? TrackingCoordinator->GetMannequinActorsThisFrame() : SearchedMannequins;
 
 	const double CurrentTime = GetWorld()->GetTimeSeconds();
 	
@@ -102,18 +114,17 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	
 	const bool bWithinInitialCameraGracePeriod = CurrentTime - FirstServiceTickTime < static_cast<double>(InitialCameraGracePeriod);
 	
-	// 직접 시야 판정
-	// 1. 직접 시야 판정
-	// 2. 관측 데이터 갱신
-	// 3. 신뢰도 계산
-	// 4. Blackboard 디버그 값 기록
-	// 5. 플레이어가 보고 있다면 이동 정지
-	// 6. 아니면 기존 추적/배회 진행
-	bool bObservedByPlayer = false;
+	// 플레이어가 직접 보고 있는지 먼저 검사한다.
+	const bool bObservedByPlayer = IsObservedByPlayer(*Player, *CurrentMannequin, AllMannequins, ObservationFrame);
 	
-	const bool bActuallyObservedByPlayerOrHelper = IsObservedByPlayerOrHelper(*Player, *CurrentMannequin, AllMannequins, bObservedByPlayer);
+	AHelperRearGuardCharacter* HelperRearGuard = ObservationFrame.HelperRearGuard.Get();
+	
+	// 플레이어가 이미 보고 있으면 조력자의 추가 시야 검사를 생략한다.
+	const bool bActuallyObservedByPlayerOrHelper = bObservedByPlayer || (IsValid(HelperRearGuard) && HelperRearGuard->CanObserveActor(CurrentMannequin));
 	
 	const bool bObservedByPlayerOrHelper = bWithinInitialCameraGracePeriod || bActuallyObservedByPlayerOrHelper;
+	
+	// 2 차 단서에는 플레이어의 직접 시선만 사용한다.
 	CurrentMannequin->SetObservedByPlayer(bObservedByPlayer);
 	
 	const bool bMannequinCanSeePlayer = CanMannequinSeePlayer(*CurrentMannequin, *Player, AllMannequins);
@@ -150,9 +161,6 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 
 	ETwoStageMannequinTier Tier = DetermineChaseTier(*CurrentMannequin);
 	CurrentMannequin->SetTrackingTier(Tier);
-	
-	UMannequinTrackingCoordinator* TrackingCoordinator =
-		GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
 	
 	if (IsValid(TrackingCoordinator))
 	{
@@ -413,30 +421,16 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	CurrentMannequin->SetFrozen(false);
 }
 
-bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, bool& bOutObservedByPlayer) const
+bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, const FMannequinObservationFrame& ObservationFrame) const
 {
-	bOutObservedByPlayer = false;
+	if (!ObservationFrame.bHasValidCamera)
+	{
+		return false;
+	}
 	
-	APlayerController* PlayerController = Cast<APlayerController>(Player.GetController());
-	if (!IsValid(PlayerController))
-	{
-		return false;
-	}
-
-	FVector CameraLocation = FVector::ZeroVector;
-	FRotator CameraRotation = FRotator::ZeroRotator;
-	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
-
-	if (CameraLocation.ContainsNaN() || CameraRotation.ContainsNaN())
-	{
-		return false;
-	}
-
-	APlayerCameraManager* CameraManager = PlayerController->PlayerCameraManager;
-	const float CameraFOVDegrees = IsValid(CameraManager) ? CameraManager->GetFOVAngle() : 90.0f;
-	const float ExpandedHalfFOVDegrees = FMath::Max(0.0f, CameraFOVDegrees * 0.5f * 1.15f);
-	const float ViewConeMinimumDot = FMath::Cos(FMath::DegreesToRadians(ExpandedHalfFOVDegrees));
-	const FVector CameraForward = CameraRotation.Vector().GetSafeNormal();
+	const FVector& CameraLocation = ObservationFrame.CameraLocation;
+	const FVector& CameraForward = ObservationFrame.CameraForward;
+	const float ViewConeMinimumDot = ObservationFrame.ViewConeMinimumDot;
 
 	UCapsuleComponent* MannequinCapsule = CurrentMannequin.GetCapsuleComponent();
 	if (!IsValid(MannequinCapsule))
@@ -581,13 +575,8 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 			}
 		}
 	}
-
-	AHelperRearGuardCharacter* HelperRearGuard = Cast<AHelperRearGuardCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), AHelperRearGuardCharacter::StaticClass()));
-	const bool bInHelperRearGuardSight = IsValid(HelperRearGuard) && HelperRearGuard->CanObserveActor(&CurrentMannequin);
-
-	bOutObservedByPlayer = bInScreen;
 	
-	return bInScreen || bInHelperRearGuardSight;
+	return bInScreen;
 }
 
 bool UBTService_TwoStageMannequinChase::CanMannequinSeePlayer(const AMannequinAICharacter& CurrentMannequin, const APlayerCharacter& Player, const TArray<AActor*>& AllMannequins) const
