@@ -9,6 +9,36 @@
 #include "MannequinTrackingCoordinator.generated.h"
 
 class AMannequinAICharacter;
+class AHelperRearGuardCharacter;
+class APlayerCharacter;
+
+// 이번 프레임에 모든 마네킹이 공유할 플레이어 시야 확보
+struct FMannequinObservationFrame
+{
+	// 이번 프레임에 관측할 플레이어
+	TWeakObjectPtr<APlayerCharacter> Player;
+
+	// 플레이어의 후방을 감시하는 조력자
+	TWeakObjectPtr<AHelperRearGuardCharacter> HelperRearGuard;
+
+	// 플레이어 카메라의 월드 위치
+	FVector CameraLocation = FVector::ZeroVector;
+
+	// 플레이어 카메라가 바라보는 정규화된 방향
+	FVector CameraForward = FVector::ForwardVector;
+
+	// 기존 시야각 여유를 적용한 카메라의 반시야각
+	double HalfViewAngleRadians = 0.0;
+
+	// 세부 검사 지점이 시야각 안에 있는지 판단하는 최소 내적값
+	float ViewConeMinimumDot = 1.0f;
+
+	// 이번 프레임에 카메라 정보를 정상적으로 가져왔는지 여부
+	bool bHasValidCamera = false;
+	
+	// 플레이어와 조력자를 찾고 현재 카메라 정보를 계산한다.
+	void Update(UWorld& World);
+};
 
 UCLASS()
 class PROJECTPROJECT01_API UMannequinTrackingCoordinator : public UWorldSubsystem
@@ -31,6 +61,9 @@ public:
 	// 추격 서비스가 마네킹마다 매 프레임 액터 검색을 되풀이하던 O(N²)를 프레임당 한 번(O(N))으로 줄인다.
 	// 프레임 중간에 마네킹이 새로 생기면 다음 호출에서 다시 만든다.
 	const TArray<AActor*>& GetMannequinActorsThisFrame();
+	
+	// 이번 프레임의 플레이어와 조력자 및 카메라 정보를 반환한다.
+	const FMannequinObservationFrame& GetObservationFrame();
 
 	// 지정한 역할에 해당하는 마네킹들을 반환한다.
 	void GetMannequinsByTier(
@@ -199,6 +232,12 @@ private:
 	TArray<TObjectPtr<AActor>> FrameMannequinActors;
 	uint64 FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
 	FDelegateHandle ActorSpawnedHandle;
+	
+	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
+	FMannequinObservationFrame ObservationFrame;
+	
+	// 시야 정보를 마지막으로 갱신한 프레임 번호
+	uint64 ObservationFrameNumber = TNumericLimits<uint64>::Max();
 
 	// 현재 직접 관측 중인 마네킹 중 가장 최신 정보
 	UPROPERTY(Transient)
