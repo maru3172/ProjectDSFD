@@ -289,9 +289,12 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         const ThreatView Clear[]={{{300,200,0},0,false},{{-200,0,0},0,false},{{500,0,0},0,false}};
         Check(Dot(PassHeading({0,0,0},{1,0,0},Clear,3,400.f,PassClearance),{1,0,0})>.999f,"Bodies wide of the line, behind or past Look leave the walk alone");
         Check(Dot(PassHeading({0,0,0},{1,0,0},Ahead,1,0.f,PassClearance),{1,0,0})>.999f,"Look 0 is off");
-        Difficulty S;S.Team=BotTeam::Survivor;S.Level=1;const float S1=PassLook(S);S.Level=5;const float S5=PassLook(S);
-        Difficulty R;R.Team=BotTeam::ReferenceSurvivor;R.Level=3;Difficulty RS=R;RS.Team=BotTeam::ReferenceSurvivorSolo;Difficulty H=R;H.Team=BotTeam::SurvivorHelper;
-        Check(S1>0.f&&S5>S1&&PassLook(R)==400.f&&PassLook(RS)==400.f&&PassLook(H)==0.f,"Pass look: survivor bots grow with level, both stand-ins 400, helper off");
+        Difficulty SurvivorBot;SurvivorBot.Team=BotTeam::Survivor;SurvivorBot.Level=1;const float LookL1=PassLook(SurvivorBot);
+        SurvivorBot.Level=5;const float LookL5=PassLook(SurvivorBot);
+        Difficulty StandIn;StandIn.Team=BotTeam::ReferenceSurvivor;StandIn.Level=3;
+        Difficulty SoloStandIn=StandIn;SoloStandIn.Team=BotTeam::ReferenceSurvivorSolo;Difficulty HelperBot=StandIn;HelperBot.Team=BotTeam::SurvivorHelper;
+        Check(LookL1>0.f&&LookL5>LookL1&&PassLook(StandIn)==400.f&&PassLook(SoloStandIn)==400.f&&PassLook(HelperBot)==0.f,
+            "Pass look: survivor bots grow with level, both stand-ins 400, helper off");
     }
     // Self-made patterns: learned from plays that worked together, level-controlled, never above capacity.
     {
