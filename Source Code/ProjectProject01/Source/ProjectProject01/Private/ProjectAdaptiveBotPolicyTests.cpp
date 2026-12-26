@@ -277,6 +277,24 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         ThreatView Ring[8];for(int I=0;I<8;++I){const Vec At=RotateYaw({600,0,0},45.f*I);Ring[I]={At,600,false};}
         Check(ClearHeading({0,0,0},{1,0,0},Ring,8,1500.f).Length()>.5f,"Surrounded still yields a heading");
     }
+    // Balance sweep knobs (2026-12-26): neutral by default, and a sweep value reaches only the measured side's knob.
+    {
+        Difficulty SweepSurvivor;SweepSurvivor.Team=BotTeam::Survivor;SweepSurvivor.Level=3;
+        Difficulty SweepTwo;SweepTwo.Team=BotTeam::MannequinVsTwo;SweepTwo.Level=3;
+        Difficulty SweepRef;SweepRef.Team=BotTeam::ReferenceMannequin;SweepRef.Level=3;
+        const SweepSetting SweepSaved=SweepOverride();SweepOverride()={};
+        Check(ParkShare(SweepTwo)>0.f&&ParkShare(SweepTwo)<1.f&&ParkShare(SweepSurvivor)==0.f&&AttackIntervalScale(SweepTwo)==1.f&&ShoulderCheckRate(SweepSurvivor)==0.f,"Without a sweep the knobs read their tables");
+        bool BodiesBounded=true;
+        for(int BodyLevel=1;BodyLevel<=5;++BodyLevel)for(BotMakeup Side:{BotMakeup::TwoPeople,BotMakeup::OnePerson,BotMakeup::BotSurvivors})
+            BodiesBounded&=MannequinsFor(Side,BodyLevel,10)>=3&&MannequinsFor(Side,BodyLevel,10)<=10&&MannequinsFor(Side,BodyLevel,4)<=4;
+        Check(BodiesBounded&&MannequinsFor(BotMakeup::None,3,7)==7,"3 to 10 mannequins, never above the map's own count; no bots keeps the map's count");
+        SweepOverride()={SweepKnob::Bodies,4.4f};const bool BodyRoute=MannequinsFor(BotMakeup::BotSurvivors,5,10)==4&&MannequinsFor(BotMakeup::None,5,10)==10;
+        SweepOverride()={SweepKnob::ShoulderRate,.3f};const bool ShoulderRoute=ShoulderCheckRate(SweepSurvivor)==.3f&&ShoulderCheckRate(SweepTwo)==0.f;
+        SweepOverride()={SweepKnob::ParkShare,2.f};const bool ParkRoute=ParkShare(SweepTwo)==1.f&&ParkShare(SweepRef)==0.f&&ParkShare(SweepSurvivor)==0.f;
+        SweepOverride()={SweepKnob::AttackScale,1.5f};const bool AttackRoute=AttackIntervalScale(SweepTwo)==1.5f&&AttackIntervalScale(SweepRef)==1.f;
+        SweepOverride()=SweepSaved;
+        Check(ShoulderRoute&&ParkRoute&&AttackRoute&&BodyRoute,"A sweep value reaches only the measured side's knob");
+    }
     // Walking past a known mannequin (2026-12-26 F9): just enough turn to pass it at PassClearance, away from its side.
     {
         auto Gap=[](Vec Heading,Vec To){return std::fabs(Heading.X*To.Y-Heading.Y*To.X);};
