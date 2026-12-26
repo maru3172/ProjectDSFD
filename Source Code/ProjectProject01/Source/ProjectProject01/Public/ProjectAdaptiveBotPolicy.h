@@ -274,7 +274,8 @@ inline float SurvivorEndgameScale(const Difficulty& D){static constexpr float E[
 // the victim had never seen.
 inline bool RearGuardRule(const Difficulty& D){return D.Team==BotTeam::Survivor&&D.Level>=5;}
 // Fire shutters (user, 2026-11-27): bots get every player action, and in multiplayer anyone may raise or lower a
-// working shutter. The helper bot beside a human never operates shutters (user). Chance per shutter pass that a bot
+// working shutter. The helper bot beside a human never operates shutters (user), except to get out when no other survivor is left
+// moving on its floor (2026-12-27, UProjectMatchBots::Move). Chance per shutter pass that a bot
 // lowers one: a survivor behind itself with a mannequin coming, a mannequin in front of a survivor running for it.
 inline bool CanOperateShutters(const Difficulty& D){return D.Team!=BotTeam::SurvivorHelper;}
 // Cell tier (team x level), split 2026-12-10 with the old shared values in every row.
