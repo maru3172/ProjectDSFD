@@ -11,6 +11,8 @@ class AMannequinAICharacter;
 class APlayerCharacter;
 class UBlackboardComponent;
 
+struct FMannequinObservationFrame;
+
 /**
  * 
  */
@@ -26,12 +28,12 @@ protected:
 	virtual void TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
 	
 private:
-	// 플레이어 또는 조력자가 현재 마네킹을 바라보고 있는지 검사한다.
-	bool IsObservedByPlayerOrHelper(
+	// 플레이어가 현재 마네킹을 보고 있는지 검사한다.
+	bool IsObservedByPlayer(
 		const APlayerCharacter& Player,
 		AMannequinAICharacter& CurrentMannequin,
 		const TArray<AActor*>& AllMannequins,
-		bool& bOutObservedByPlayer
+		const FMannequinObservationFrame& ObservationFrame
 		) const;
 	
 	// 현재 마네킹이 플레이어를 직접 볼 수 있는지 검사한다.
