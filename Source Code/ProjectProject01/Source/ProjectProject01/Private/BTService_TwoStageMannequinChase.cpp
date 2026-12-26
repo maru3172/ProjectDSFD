@@ -549,14 +549,21 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				Points.Add(MannequinMesh->GetBoneLocation(BoneName));
 			}
 		}
-
+		
 		FCollisionQueryParams BodyQueryParams;
-		BodyQueryParams.AddIgnoredActor(&Player);
-		for (AActor* OtherMannequin : AllMannequins)
+		
+		// 몸통 충돌 무시 목록
 		{
-			if (OtherMannequin != &CurrentMannequin)
+			// 플레이어와 검사 대상 이외의 마네킹을 무시 목록에 추가하는 시간을 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyIgnoreList);
+			
+			BodyQueryParams.AddIgnoredActor(&Player);
+			for (AActor* OtherMannequin : AllMannequins)
 			{
-				BodyQueryParams.AddIgnoredActor(OtherMannequin);
+				if (OtherMannequin != &CurrentMannequin)
+				{
+					BodyQueryParams.AddIgnoredActor(OtherMannequin);
+				}
 			}
 		}
 
@@ -614,15 +621,22 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				GuardPoints.Add(BoneLocation - Forward * DetectionMargin);
 			}
 		}
-
+		
 		FCollisionQueryParams GuardQueryParams;
-		GuardQueryParams.AddIgnoredActor(&Player);
-		GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
-		for (AActor* OtherMannequin : AllMannequins)
+		
+		// 외곽 충돌 무시 목록
 		{
-			if (OtherMannequin != &CurrentMannequin)
+			// 플레이어와 모든 마네킹을 외곽 검사의 무시 목록에 추가하는 시간을 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardIgnoreList);
+			
+			GuardQueryParams.AddIgnoredActor(&Player);
+			GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
+			for (AActor* OtherMannequin : AllMannequins)
 			{
-				GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				if (OtherMannequin != &CurrentMannequin)
+				{
+					GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				}
 			}
 		}
 
