@@ -576,7 +576,22 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 
 			FHitResult HitResult;
-			const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, CameraLocation, Point, ECC_GameTraceChannel1, BodyQueryParams);
+			bool bHit = false;
+			
+			// 몸통 트레이스
+			{
+				// 실제로 실행한 몸통 트레이스의 시간과 호출 횟수를 측정한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
+				
+				bHit = GetWorld()->LineTraceSingleByChannel(
+					HitResult,
+					CameraLocation,
+					Point,
+					ECC_GameTraceChannel1,
+					BodyQueryParams
+					);
+			}
+			
 			if (bHit && HitResult.GetActor() == &CurrentMannequin)
 			{
 				bInScreen = true;
@@ -649,11 +664,26 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 
 			FHitResult GuardHit;
-			const bool bGuardBlocked = GetWorld()->LineTraceSingleByChannel(GuardHit, CameraLocation, GuardPoint, ECC_GameTraceChannel1, GuardQueryParams);
-			if (!bGuardBlocked)
+			bool bGuardBlocked = false;
+			
+			// 외곽 트레이스
 			{
-				bInScreen = true;
-				break;
+				// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
+				
+				bGuardBlocked = GetWorld()->LineTraceSingleByChannel(
+					GuardHit,
+					CameraLocation,
+					GuardPoint,
+					ECC_GameTraceChannel1,
+					GuardQueryParams
+					);
+				
+				if (!bGuardBlocked)
+				{
+					bInScreen = true;
+					break;
+				}
 			}
 		}
 	}
