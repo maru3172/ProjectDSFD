@@ -1037,6 +1037,37 @@ inline Vec ClearHeading(Vec Self,Vec Wanted,const ThreatView* Threats,size_t Cou
     }
     return Best;
 }
+// Walking past a known mannequin (2026-12-26 F9): a person steps around a body they know is there instead of brushing it, and
+// touching always catches. Turns the walking heading just enough that the nearest known body within Look ahead is passed at
+// Clearance or more, away from the side it is on (at most 80 degrees). Unlike ClearHeading (45-degree flight steps) it keeps the
+// walk on its path when nothing is in the way. Threat distances are not read; positions only.
+constexpr float PassClearance=140.f; // contact distance (capsule radii, about 70-100 cm) plus at least 40 cm
+inline Vec PassHeading(Vec Self,Vec Wanted,const ThreatView* Threats,size_t Count,float Look,float Clearance)
+{
+    Wanted=Flat(Wanted).Unit();if(Wanted.Length()<.5f||!(Look>0.f)||!(Clearance>0.f))return Wanted;
+    float Turn=0,Nearest=Look;
+    for(size_t I=0;I<Count&&Threats;++I)
+    {
+        const Vec To=Flat(Threats[I].Position-Self);const float D=To.Length();
+        if(!Finite(D)||D<1.f||D>Nearest)continue;
+        const float Ahead=Dot(Wanted,To);if(Ahead<=0.f)continue;
+        const float Side=Wanted.X*To.Y-Wanted.Y*To.X; // > 0: the body is on the positive-yaw side of the heading
+        if(std::fabs(Side)>=Clearance)continue;
+        const float Need=std::asin(std::min(1.f,Clearance/D))*57.2957795f,Now=std::atan2(std::fabs(Side),Ahead)*57.2957795f;
+        Nearest=D;Turn=(Side>=0.f?-1.f:1.f)*std::min(80.f,std::max(0.f,Need-Now));
+    }
+    return Turn==0.f?Wanted:RotateYaw(Wanted,Turn);
+}
+// How far ahead a walking survivor steps around known bodies (cm, 0 = off). Cell tier; rows in BotTeam order.
+// 2026-12-26 F9: both human stand-ins 400 at every level (a person side-steps a body a few strides early); survivor bot team
+// 200/275/350/425/500 so higher levels pass earlier (S1 -> S5 spread was 32 points against 60 wanted); helper and mannequin
+// teams off.
+inline float PassLook(const Difficulty& D)
+{
+    static constexpr float L[TeamCount][5]={{200.f,275.f,350.f,425.f,500.f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0},
+        {400.f,400.f,400.f,400.f,400.f},{0,0,0,0,0},{400.f,400.f,400.f,400.f,400.f}};
+    return TeamCell(L,D);
+}
 
 // Self-made patterns. A bot remembers which play it ran right after another and whether the pair
 // worked; a pair that keeps working becomes its own combo and is reached for again. Every step is
