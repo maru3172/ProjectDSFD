@@ -277,6 +277,43 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         ThreatView Ring[8];for(int I=0;I<8;++I){const Vec At=RotateYaw({600,0,0},45.f*I);Ring[I]={At,600,false};}
         Check(ClearHeading({0,0,0},{1,0,0},Ring,8,1500.f).Length()>.5f,"Surrounded still yields a heading");
     }
+    // Balance sweep knobs (2026-12-26): neutral by default, and a sweep value reaches only the measured side's knob.
+    {
+        Difficulty SweepSurvivor;SweepSurvivor.Team=BotTeam::Survivor;SweepSurvivor.Level=3;
+        Difficulty SweepTwo;SweepTwo.Team=BotTeam::MannequinVsTwo;SweepTwo.Level=3;
+        Difficulty SweepRef;SweepRef.Team=BotTeam::ReferenceMannequin;SweepRef.Level=3;
+        const SweepSetting SweepSaved=SweepOverride();SweepOverride()={};
+        Check(ParkShare(SweepTwo)>0.f&&ParkShare(SweepTwo)<1.f&&ParkShare(SweepSurvivor)==0.f&&AttackIntervalScale(SweepTwo)==1.f&&ShoulderCheckRate(SweepSurvivor)==0.f,"Without a sweep the knobs read their tables");
+        bool BodiesBounded=true;
+        for(int BodyLevel=1;BodyLevel<=5;++BodyLevel)for(BotMakeup Side:{BotMakeup::TwoPeople,BotMakeup::OnePerson,BotMakeup::BotSurvivors})
+            BodiesBounded&=MannequinsFor(Side,BodyLevel,10)>=3&&MannequinsFor(Side,BodyLevel,10)<=10&&MannequinsFor(Side,BodyLevel,4)<=4;
+        Check(BodiesBounded&&MannequinsFor(BotMakeup::None,3,7)==7,"3 to 10 mannequins, never above the map's own count; no bots keeps the map's count");
+        SweepOverride()={SweepKnob::Bodies,4.4f};const bool BodyRoute=MannequinsFor(BotMakeup::BotSurvivors,5,10)==4&&MannequinsFor(BotMakeup::None,5,10)==10;
+        SweepOverride()={SweepKnob::ShoulderRate,.3f};const bool ShoulderRoute=ShoulderCheckRate(SweepSurvivor)==.3f&&ShoulderCheckRate(SweepTwo)==0.f;
+        SweepOverride()={SweepKnob::ParkShare,2.f};const bool ParkRoute=ParkShare(SweepTwo)==1.f&&ParkShare(SweepRef)==0.f&&ParkShare(SweepSurvivor)==0.f;
+        SweepOverride()={SweepKnob::AttackScale,1.5f};const bool AttackRoute=AttackIntervalScale(SweepTwo)==1.5f&&AttackIntervalScale(SweepRef)==1.f;
+        SweepOverride()=SweepSaved;
+        Check(ShoulderRoute&&ParkRoute&&AttackRoute&&BodyRoute,"A sweep value reaches only the measured side's knob");
+    }
+    // Walking past a known mannequin (2026-12-26 F9): just enough turn to pass it at PassClearance, away from its side.
+    {
+        auto Gap=[](Vec Heading,Vec To){return std::fabs(Heading.X*To.Y-Heading.Y*To.X);};
+        const ThreatView Ahead[]={{{300,0,0},0,false}};
+        const Vec Dead=PassHeading({0,0,0},{1,0,0},Ahead,1,400.f,PassClearance);
+        Check(Gap(Dead,{300,0,0})>=PassClearance-1.f&&Dot(Dead,{1,0,0})>.5f,"A body dead ahead is passed at the clearance, still going forward");
+        const ThreatView Left[]={{{300,50,0},0,false}};
+        const Vec Away=PassHeading({0,0,0},{1,0,0},Left,1,400.f,PassClearance);
+        Check(Away.Y<0.f&&Gap(Away,{300,50,0})>=PassClearance-1.f,"A body off to one side is passed on the other side");
+        const ThreatView Clear[]={{{300,200,0},0,false},{{-200,0,0},0,false},{{500,0,0},0,false}};
+        Check(Dot(PassHeading({0,0,0},{1,0,0},Clear,3,400.f,PassClearance),{1,0,0})>.999f,"Bodies wide of the line, behind or past Look leave the walk alone");
+        Check(Dot(PassHeading({0,0,0},{1,0,0},Ahead,1,0.f,PassClearance),{1,0,0})>.999f,"Look 0 is off");
+        Difficulty SurvivorBot;SurvivorBot.Team=BotTeam::Survivor;SurvivorBot.Level=1;const float LookL1=PassLook(SurvivorBot);
+        SurvivorBot.Level=5;const float LookL5=PassLook(SurvivorBot);
+        Difficulty StandIn;StandIn.Team=BotTeam::ReferenceSurvivor;StandIn.Level=3;
+        Difficulty SoloStandIn=StandIn;SoloStandIn.Team=BotTeam::ReferenceSurvivorSolo;Difficulty HelperBot=StandIn;HelperBot.Team=BotTeam::SurvivorHelper;
+        Check(LookL1>0.f&&LookL5>LookL1&&PassLook(StandIn)==400.f&&PassLook(SoloStandIn)==400.f&&PassLook(HelperBot)==0.f,
+            "Pass look: survivor bots grow with level, both stand-ins 400, helper off");
+    }
     // Self-made patterns: learned from plays that worked together, level-controlled, never above capacity.
     {
         const auto Rookie=Difficulty::For(1),Master=Difficulty::For(5);

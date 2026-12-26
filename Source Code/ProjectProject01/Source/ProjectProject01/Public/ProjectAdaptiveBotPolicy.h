@@ -129,7 +129,11 @@ struct Difficulty
         // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
         // S[2] .045 -> .35, S[3] .57 -> .8: S3 92.5% / S4 76.7% vs 60 / 45 (mannequin wins). 11-22 runs moved S4 about 4-5 points per .1,
         // so +.3 aims at about -12 to -15 each; the rest comes from MapFamiliarity and speed below. Still rising (0 < .038 < .35 < .8 < 1).
-        static constexpr float S[]={0.f,.038f,.35f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
+        // 2026-12-24 F3 (one knob per cell): S[1] .038 -> .25, S[2] .35 -> .6 (S2 91.7% / S3 75.0% vs 75 / 60). F2 moved S3 -17.5 for
+        // +.305 skill (with familiarity and exit notice), so about -8 per .15 on the new conditions: +.21 aims at -12 to -17, +.23 at -14.
+        // S[2] stops at .58, not .6: the condition band (frozen BandSkill gap .045 -> .57, +-.105) must keep a good level-3 day below a
+        // bad level-4 day (.58 + .105 < .8 - .105); .6 failed AdaptivePolicy.
+        static constexpr float S[]={0.f,.25f,.58f,.8f,1.f},H[]={0.f,.03f,.15f,.8f,1.f};
         // 2026-12-18 retune (120-game verdicts vs single targets M/P 80/65/50/35/20): M2[0] .05 -> .056 (M1 84.2% vs 80: .01 moved M1
         // about 6.7 points on 12-10), M1[0] .015 -> .028 (P1 85.0% vs 80: about 4 points per .01 at level 1), M1[1] .2 -> .15 (P2 53.3%
         // vs 65: the solo parked bodies are already at 9, skill is the knob left; about 2.5 points per .01 between levels 1 and 4),
@@ -139,7 +143,10 @@ struct Difficulty
         // 2026-12-23 F2 retune (F1 = first 120-game verdicts on the corrected conditions: reference stand-ins, P = one human + helper, H3 parks no body).
         // M1[0] .028 -> 0, M1[1] .15 -> .08: P1 52.5% / P2 52.5% vs 80 / 65. The solo parked bodies are already 9 at levels 1-4 and P1-P4 sat
         // flat near 52%, so skill and the solo attack interval (SoloAttackScale) are the knobs left; both move only the P line.
-        static constexpr float M2[]={.056f,.1f,.36f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
+        // 2026-12-24 F3: M2[1] .1 -> .14 with the level-2 endgame body back at 7 (the F1 state, 70.0% over 120 games, vs 65): no slope on the
+        // new conditions; F2 showed continuous knobs move a half to a fifth of the old slopes, so .04 for about -5.
+        // 2026-12-25 F5: M2[2] .36 -> .26 (M3 43-44% vs 50; endgame bodies 4/5/6 did not move it and one normal body is about 20 points).
+        static constexpr float M2[]={.056f,.14f,.26f,.42f,.62f},M1[]={0.f,.08f,.26f,.34f,.57f};
         static constexpr float RS[]={0.f,.0625f,.25f,.68f,1.f},RM[]={.02f,.07f,.2f,.32f,.55f},RP[]={0.f,.0625f,.25f,.68f,1.f};
         const int I=std::max(1,std::min(5,Level))-1;
         switch(Team){case BotTeam::ReferenceSurvivor:return RS[I];case BotTeam::ReferenceSurvivorSolo:return RP[I];case BotTeam::ReferenceMannequin:return RM[I];case BotTeam::SurvivorHelper:return H[I];case BotTeam::MannequinVsTwo:return M2[I];case BotTeam::MannequinVsSolo:return M1[I];default:return S[I];}
@@ -961,7 +968,10 @@ inline float PlayAffinity(uint8_t PlayStyle,Play P)
 // Cell tier; rows in BotTeam order (the M and P stand-ins had one shared row until 2026-12-10).
 inline float WatchDiscipline(const Difficulty& D)
 {
-    static constexpr float W[TeamCount][5]={{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.02f,.35f,.65f,.9f,.97f},
+    // 2026-12-25 F4: survivor bot row levels 1-3 .02/.35/.65 -> .15/.55/.82 (S1-S3 98.3/96.7/75.0% vs 90/75/60). 96% of S1 and 74%
+    // of S2 catches came in an undisciplined moment: no stare, so the chasing bodies are never frozen. S2 -> S3 moved about -7 per .1
+    // at most (skill moved too), so +.13 / +.2 / +.17; each stays below the next level. Survivor row only (S line).
+    static constexpr float W[TeamCount][5]={{.15f,.55f,.82f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.02f,.35f,.65f,.9f,.97f},
         {.2f,.42f,.68f,.85f,.94f},{.02f,.35f,.65f,.9f,.97f},{.2f,.42f,.68f,.85f,.94f}};
     return TeamCell(W,D,5);
 }
@@ -1027,6 +1037,37 @@ inline Vec ClearHeading(Vec Self,Vec Wanted,const ThreatView* Threats,size_t Cou
         if(Clear>BestClear){BestClear=Clear;Best=Heading;}
     }
     return Best;
+}
+// Walking past a known mannequin (2026-12-26 F9): a person steps around a body they know is there instead of brushing it, and
+// touching always catches. Turns the walking heading just enough that the nearest known body within Look ahead is passed at
+// Clearance or more, away from the side it is on (at most 80 degrees). Unlike ClearHeading (45-degree flight steps) it keeps the
+// walk on its path when nothing is in the way. Threat distances are not read; positions only.
+constexpr float PassClearance=140.f; // contact distance (capsule radii, about 70-100 cm) plus at least 40 cm
+inline Vec PassHeading(Vec Self,Vec Wanted,const ThreatView* Threats,size_t Count,float Look,float Clearance)
+{
+    Wanted=Flat(Wanted).Unit();if(Wanted.Length()<.5f||!(Look>0.f)||!(Clearance>0.f))return Wanted;
+    float Turn=0,Nearest=Look;
+    for(size_t I=0;I<Count&&Threats;++I)
+    {
+        const Vec To=Flat(Threats[I].Position-Self);const float D=To.Length();
+        if(!Finite(D)||D<1.f||D>Nearest)continue;
+        const float Ahead=Dot(Wanted,To);if(Ahead<=0.f)continue;
+        const float Side=Wanted.X*To.Y-Wanted.Y*To.X; // > 0: the body is on the positive-yaw side of the heading
+        if(std::fabs(Side)>=Clearance)continue;
+        const float Need=std::asin(std::min(1.f,Clearance/D))*57.2957795f,Now=std::atan2(std::fabs(Side),Ahead)*57.2957795f;
+        Nearest=D;Turn=(Side>=0.f?-1.f:1.f)*std::min(80.f,std::max(0.f,Need-Now));
+    }
+    return Turn==0.f?Wanted:RotateYaw(Wanted,Turn);
+}
+// How far ahead a walking survivor steps around known bodies (cm, 0 = off). Cell tier; rows in BotTeam order.
+// 2026-12-26 F9: both human stand-ins 400 at every level (a person side-steps a body a few strides early); survivor bot team
+// 200/275/350/425/500 so higher levels pass earlier (S1 -> S5 spread was 32 points against 60 wanted); helper and mannequin
+// teams off.
+inline float PassLook(const Difficulty& D)
+{
+    static constexpr float L[TeamCount][5]={{200.f,275.f,350.f,425.f,500.f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0},
+        {400.f,400.f,400.f,400.f,400.f},{0,0,0,0,0},{400.f,400.f,400.f,400.f,400.f}};
+    return TeamCell(L,D);
 }
 
 // Self-made patterns. A bot remembers which play it ran right after another and whether the pair
@@ -1145,7 +1186,8 @@ inline float MapFamiliarity(const Difficulty& D)
 {
     // Survivor bot row levels 2-4 .25/.2/.65 -> .45/.55/.8 (2026-12-23 F2, S2-S4 mannequin wins 94.2/92.5/76.7% vs 75/60/45; about 2-4
     // points per .1 on 12-11/12-18 runs). The row rises again (.1 < .45 < .55 < .8 < .95); level 5 stays below the 98% unit-test cap.
-    static constexpr float F[TeamCount][5]={{.1f,.45f,.55f,.8f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
+    // 2026-12-24 F3: survivor bot level 1 .1 -> .35 (S1 100% vs 90; shutter delay did not move S1, half the old .1 = 2-4 points slope).
+    static constexpr float F[TeamCount][5]={{.35f,.45f,.55f,.8f,.95f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},
         {.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f},{.1f,.25f,.45f,.7f,.9f}};
     return TeamCell(F,D,8)*(1.f-BeginnerWeight(D));
 }
@@ -1263,7 +1305,11 @@ inline double EndgameParkDelay(const Difficulty& D,bool SoloHuman){static conste
 // 2026-12-23 F2 (M2-M5 survivor wins 70.0/64.2/55.0/25.0% vs 65/50/35/20, fewer parked bodies -> fewer survivor wins): E[1] 7 -> 6
 // (about -8 per body, 11-22 N2d), P[2] 9 -> 8 and E[2] 6 -> 4 (-14 needed; one endgame body alone did not move M3 on 12-18), P[3] 9 -> 7
 // and E[3] 5 -> 3 (about -5 per body at level 4, -20 needed), E[4] 4 -> 3 (-5 needed). Still non-increasing with level.
-inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,6},E[]={9,6,4,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
+// 2026-12-24 F3: E[1] 6 -> 7 (M2 48.3% vs 65, back to the F1 body; skill above does the rest), E[2] 4 -> 5 (M3 41.7% vs 50: F2 moved
+// M3 -22.5 for three bodies, about 7.5 each), P[4] 6 -> 5 (M5 40.0% vs 20: E[4] cannot rise above E[3] = 3, and one body is 7.5-21.7).
+// 2026-12-25 F4: E[2] 5 -> 6 (M3 44.2% vs 50; 4 -> 5 moved +2.5 over 120 games, +8.3 over the first 60), P[4] 5 -> 4 (M5 31.7% vs 20;
+// 6 -> 5 moved -8.3). Still non-increasing with level.
+inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P[]={9,9,8,7,4},E[]={9,7,6,3,3};if(ParkOverride()>=0)return ParkOverride();const int I=std::max(1,std::min(5,D.Level))-1;return Endgame?E[I]:P[I];}
 // One human with a bot partner: the partner stays a helper, so that team is weaker than two humans. These per-level
 // values apply only then (two humans and bot-only teams keep the plain tables).
 // Own table against one human with a bot partner, tuned apart from the two-human table above.
@@ -1271,6 +1317,59 @@ inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P
 // 2026-12-23 F2: level 4 9 -> 8 (P4 51.7% vs 35) and level 5 5 -> 6 (P5 7.5% vs 20). F1 put P1-P4 at 9 bodies near 52% and P5 at 5 bodies
 // at 7.5%, about 11 points per body including the skill gap, so one body each way aims at about -11 / +11.
 inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,8,6},E[]={9,9,9,8,6};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+// Balance sweep (2026-12-26, user: tune every cell at once): -BotSimSweep=<knob>:<lo>:<hi> draws one value per ladder run and
+// the named knob takes it instead of its table cell, on the measured side only; the run's result line records it, and a fitted
+// win-rate curve gives the cell value that meets the target. Knob 0 = no sweep (normal play reads the tables).
+enum class SweepKnob:int{None=0,ParkShare=1,AttackScale=2,ShoulderRate=3,Bodies=4};
+struct SweepSetting{SweepKnob Knob=SweepKnob::None;float Value=0.f;};
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API SweepSetting& SweepOverride(); // One copy for both DLLs, defined in ProjectMatchBots.cpp.
+#else
+inline SweepSetting& SweepOverride(){static SweepSetting Value;return Value;}
+#endif
+inline bool MannequinBotTeam(BotTeam T){return T==BotTeam::MannequinVsTwo||T==BotTeam::MannequinVsSolo;}
+// Time-shared parking (cell tier, 2026-12-26): one more (share > 0) or one fewer (share < 0) parked body for |share| of the
+// match, in 20 s windows, so a cell can sit between two whole parked counts (one body moved M3 about 20 points). The
+// players see what they see today: some bodies hold, the rest hunt. 0 = the whole-number tables above.
+inline float ParkShare(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::ParkShare&&MannequinBotTeam(D.Team))return Clamp(SweepOverride().Value,-1.f,1.f);
+    // 2026-12-26 F11, straight interpolation between two measured counts (120 games each): M3 9 parked 64.2% / 8 parked 42.5% wins,
+    // target 50 -> .35; P4 9 parked 51.7% / 8 parked 31.7%, target 40 -> .4; P5 5 parked 7.5% / 6 parked 19.2%, target 25 -> .5.
+    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{0,0,.35f,0,0},{0,0,0,.4f,.5f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
+    return TeamCell(S,D);
+}
+// Mannequins on the map (cell tier, 2026-12-26; user: "마네킹 수를 난이도에 따라 바꾸자"). Only the number of bodies ever moved a cell
+// by 10 points or more; skill, attack interval and stand-in fixes stayed within the error. Level = the mannequin bot's against
+// people (M two people, P one person with a helper), the survivor bots' when a person plays the mannequin (S).
+// Fewer than 3 is never used: the match needs a swarm, and the affixes pick two bodies at once.
+enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
+inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard)
+{
+    if(Makeup==BotMakeup::None)return Standard;
+    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{10,10,10,10,10}};
+    const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
+        N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
+    return std::min(Standard,std::max(3,Wanted));
+}
+// Mannequin bot's own attack-try interval multiplier (cell tier, 2026-12-26) for cells that already park every other body
+// (P1-P3 and M1 park 9 of 10, so parking cannot weaken them further). 1 = unchanged.
+inline float AttackIntervalScale(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::AttackScale&&MannequinBotTeam(D.Team))return std::max(.2f,SweepOverride().Value);
+    static constexpr float A[TeamCount][5]={{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1}};
+    return TeamCell(A,D);
+}
+// Shoulder checks per second while holding a stare (survivor bot team, cell tier, 2026-12-26): S3 catches by a never-seen body
+// came from behind 72% of the time, 73% while the bot held a frozen body in front. 0 = never.
+inline float ShoulderCheckRate(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::ShoulderRate&&D.Team==BotTeam::Survivor)return std::max(0.f,SweepOverride().Value);
+    static constexpr float R[TeamCount][5]={};
+    return TeamCell(R,D);
+}
+// The held body must be at least this far for a shoulder check: 60% of the behind catches had it 6 m or more away.
+constexpr float ShoulderMinHold=600.f;
 // Seconds between a mannequin's attack tries at skill 0, eased toward TeamTuning::AttackSkilled as skill rises (cell tier;
 // moved here from ProjectMatchBots.cpp on 2026-12-10, where every mannequin team shared it).
 inline float AttackIntervalBase(const Difficulty& D)
@@ -1285,7 +1384,9 @@ inline float AttackIntervalBase(const Difficulty& D)
 inline float SoloAttackScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={1.6f,1.25f,1,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 // With a lone human, the helper falling must not turn the whole mannequin on that human: lower levels keep their
 // ordinary hunt (no endgame push, no extra bodies woken), higher levels still close the match.
-inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,1,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
+// 2026-12-24 F3: level 4 1 -> .5 (P4 21.7% vs 35). The helper is caught in most P4 games, so the endgame push runs for most of the match;
+// levels 1-3 have none. Size unknown, so half.
+inline float SoloEndgameScale(const Difficulty& D,bool SoloHuman){static constexpr float S[]={0,0,0,.5f,1};return SoloHuman?S[std::max(1,std::min(5,D.Level))-1]:1.f;}
 
 // Stalemate: no survivor has got closer to an exit and nobody was caught or got out for this long. Then both
 // sides break it: survivors drop deliberate holds and move, the mannequin settles on one body and sends the

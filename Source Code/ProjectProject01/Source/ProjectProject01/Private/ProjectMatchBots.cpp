@@ -298,6 +298,24 @@ void UProjectMatchBots::ImportLearning(const FProjectBotLearning& Learning)
     }
 }
 
+int32 UProjectMatchBots::MannequinCountFor(const TArray<FProjectMatchBotSpec>& Bots,int32 Standard)
+{
+    using namespace ProjectBots;
+    int32 MannequinBots=0,SurvivorBots=0,MannequinLevel=0,SurvivorLevels=0;
+    for(const auto& Bot:Bots)
+        if(Bot.Role==TEXT("Mannequin")){++MannequinBots;MannequinLevel=Bot.Difficulty;}
+        else{++SurvivorBots;SurvivorLevels+=Bot.Difficulty;}
+    BotMakeup Makeup=BotMakeup::None;
+    // The ladder fills all three seats with bots; its switches say which of them stand in for people.
+    if(ReferenceStandIns()&&MannequinBots==1&&SurvivorBots==2)Makeup=ParkOverride()>=0?BotMakeup::BotSurvivors:HumanTeamOverride()?BotMakeup::OnePerson:BotMakeup::TwoPeople;
+    else if(MannequinBots==1&&SurvivorBots==0)Makeup=BotMakeup::TwoPeople;
+    else if(MannequinBots==1&&SurvivorBots==1)Makeup=BotMakeup::OnePerson;
+    else if(MannequinBots==0&&SurvivorBots==2)Makeup=BotMakeup::BotSurvivors;
+    const int32 Level=Makeup==BotMakeup::BotSurvivors?(SurvivorLevels+1)/2:MannequinLevel;
+    const int32 Count=MannequinsFor(Makeup,Level,Standard);
+    UE_LOG(LogTemp,Display,TEXT("[BotRoster] Makeup=%d Level=%d Mannequins=%d Standard=%d"),static_cast<int32>(Makeup),Level,Count,Standard);
+    return Count;
+}
 bool UProjectMatchBots::AcceptRoster(const FString& Room,const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,FString& Error)
 {
     auto* GM=Mode();
@@ -324,7 +342,7 @@ bool UProjectMatchBots::AcceptRoster(const FString& Room,const FString& Match,co
     auto Sorted=Bots;Sorted.Sort([](const auto& A,const auto& B){return A.BotId<B.BotId;});
     if(!Specs.IsEmpty())
     {if(SourceRoom!=Room||MatchId!=Match||Specs!=Sorted){Error=TEXT("Bot roster changed after admission.");return false;}return true;}
-    SourceRoom=Room;MatchId=Match;Specs=MoveTemp(Sorted);Error.Reset();return true;
+    SourceRoom=Room;MatchId=Match;Specs=MoveTemp(Sorted);Error.Reset();GM->SetBotMannequinCount(Specs);return true;
 }
 
 bool UProjectMatchBots::SpawnParticipants()
@@ -593,7 +611,17 @@ bool UProjectMatchBots::Move(APawn* Pawn,FProjectMatchBotBrain& B,const FVector&
     if(!B.Path.IsValidIndex(B.PathIndex)){B.PathAt=Now;return false;}
     // Small lateral sway: nobody walks a navmesh polyline exactly. Larger and lazier at low levels.
     const float Sway=FMath::Sin(static_cast<float>(Now)*(1.9f+1.6f*Quirks.Wobble)+Quirks.Phase)*(2.f+6.f*Mistake)*(.5f+Quirks.Wobble);
-    const FVector Direction=(B.Path[B.PathIndex]-Pawn->GetActorLocation()).GetSafeNormal2D().RotateAngleAxis(Sway,FVector::UpVector);
+    FVector Direction=(B.Path[B.PathIndex]-Pawn->GetActorLocation()).GetSafeNormal2D().RotateAngleAxis(Sway,FVector::UpVector);
+    // 2026-12-26 F9: pass known bodies with room to spare. The path knows nothing of mannequins and the step check below looks only
+    // 85 cm ahead, so a bot brushed past a body it knew about and touching always catches (M1 32.5%, P1 35.3%, S3 18.2% of catches
+    // were the body it was watching). Known = last seen spot in its threat memory. If the turned heading is blocked, the fallbacks
+    // below still take the plain path heading, so a tight spot never stops the bot.
+    if(const float Look=ProjectBots::PassLook(B.Policy.Profile);Look>0.f&&!B.Threats.IsEmpty())
+    {
+        TArray<ProjectBots::ThreatView,TInlineAllocator<6>> Known;
+        for(const auto& Threat:B.Threats)Known.Add({V(Threat.Position),0.f,Threat.Covered});
+        Direction=U(ProjectBots::PassHeading(V(Pawn->GetActorLocation()),V(Direction),Known.GetData(),Known.Num(),Look,ProjectBots::PassClearance));
+    }
     ProjectBots::Vec Neighbours[12];size_t Count=0;
     // Steer only reacts inside the separation radius: skip far bodies so near ones are never crowded out by the cap.
     for(TActorIterator<ACharacter> It(World);It&&Count<12;++It)
@@ -1183,6 +1211,24 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
             B.GlanceDirection=Pawn->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis((B.Policy.Random()-.5f)*(120.f+180.f*Level.Skill),FVector::UpVector);
         }
     }
+    // 2026-12-26 shoulder check (survivor bot team, ShoulderCheckRate): S3 catches by a body the bot never saw came from behind 72%
+    // of the time, 73% while it held a frozen body in front. A player holding a far body glances over the shoulder now and then:
+    // about 140-170 degrees off the held body for 0.8-1 s (the head turn takes most of it). Only with the held body 6 m or more away,
+    // so it cannot close the gap during the glance. A body found behind enters threat memory and the usual retreat takes over.
+    if(Watching&&Level.Team==BotTeam::Survivor)if(const float Rate=ShoulderCheckRate(Level);Rate>0.f)
+    {
+        if(B.ShoulderAt<=0.)B.ShoulderAt=Now+(.5+B.Policy.Random())/Rate;
+        else if(Now>=B.ShoulderAt)
+        {
+            B.ShoulderAt=Now+(.5+B.Policy.Random())/Rate;
+            if(Views[WatchIndex].Distance>=ShoulderMinHold)
+            {
+                const FVector Held=(U(Views[WatchIndex].Position)-Pawn->GetActorLocation()).GetSafeNormal2D();
+                B.GlanceDirection=Held.RotateAngleAxis((B.Policy.Random()<.5f?-1.f:1.f)*(140.f+30.f*B.Policy.Random()),FVector::UpVector);
+                B.LookAwayUntil=Now+.8f+.2f*B.Policy.Random();B.ShoulderUntil=B.LookAwayUntil;B.WatchSince=-1;Watching=false;++B.ShoulderChecks;
+            }
+        }
+    }
     const bool LookingAway=Now<B.LookAwayUntil;
     const FVector ObjectiveAt=Mine.Objective.IsValid()?Mine.Objective->GetActorLocation():Pawn->GetActorLocation();
     // B10 hunt (players get "사냥의 열기" on screen): every body is faster for 10 s, so keep more room.
@@ -1204,7 +1250,13 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(const FVector& Spot:B.FlickerSpots)DangerViews.Add({V(Spot),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Spot)),false});
     ScanPlaygroundEscalators(PC,Pawn,B,Mine,Spec,GM,World,Level,Now);
     AvoidPlaygroundFire(Pawn,B,Spec,GM,World,Now,DangerViews);
-    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt)):Vec{};
+    // 2026-12-25 F6 bump guard, 2026-12-26 F9 for both human stand-ins (M and P lines; the user: the same "person" in both). The P1
+    // contact diagnosis found the stand-in walking straight into a known parked body in undisciplined moments (71% of contacts, 94%
+    // with room to pass). A careless person still steps around a mannequin they know is there, so a stand-in backs off a known body
+    // within 2.5 m even when undisciplined. The survivor bot team had it in F8 only (S3 71.7% vs 73.3% unchanged, so dropped in F9).
+    const bool BumpGuard=Level.Team==BotTeam::ReferenceSurvivorSolo||Level.Team==BotTeam::ReferenceSurvivor;
+    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt))
+        :BumpGuard?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),250.f,V(ObjectiveAt)):Vec{};
     const bool Danger=Retreat.Length()>.5f;
     // Partner relay: every nearby threat is being frozen by the teammate, so this one makes ground.
     const bool Relay=!Danger&&!Views.IsEmpty()&&WatchIndex<0&&Buddy;
@@ -1779,6 +1831,8 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     // Keep the chosen mannequin in view while moving (it freezes while watched); movement is independent of facing.
     // Fleeing without the watch retreat faces the run (the opening lower levels give away).
     if(Watching&&!Danger)Look=U(Views[WatchIndex].Position)-Pawn->GetPawnViewLocation();
+    // Shoulder check (2026-12-26): the glance holds while walking too (an ordinary look-away only turns the head when standing).
+    if(Now<B.ShoulderUntil&&!Danger)Look=B.GlanceDirection;
     if(Subject&&(WatchRetreating||Dir.Active(Play::CoverRun)||Dir.Executing(Play::NoiseLure,Now)))Look=Subject->Position-Pawn->GetPawnViewLocation();
     // Play tells and holds: turn to the exit before the run, face the partner before the split, face back while covering a leap.
     if(Dir.Signalling(Play::RunForIt,Now))Look=Mine.Point-Pawn->GetPawnViewLocation();
@@ -2379,7 +2433,7 @@ void UProjectMatchBots::TickMannequin(AMultiplayTestPlayerController* PC,const F
     auto* Target=Cast<APlayerCharacter>(B.Target.Get());
     if(Target&&B.Visible&&!Target->IsGameOver()&&Tactic!=Action::Lure&&!Decoy&&Now>=B.AttackAt)
     {
-        B.AttackAt=Now+FMath::Lerp(AttackIntervalBase(Level),TuningOf(Level.Team).AttackSkilled,B.Policy.Profile.Skill)*SoloAttackScale(Level,SoloHuman)*(GM->GetAffixRuntime()?GM->GetAffixRuntime()->BotAttackIntervalScale():1.f)*FMath::FRandRange(.85f,1.3f)*(1+.3f*ReliefNow)*(1-.25f*Urgency);const FVector Offset=Target->GetActorLocation()-Body->GetActorLocation();
+        B.AttackAt=Now+FMath::Lerp(AttackIntervalBase(Level),TuningOf(Level.Team).AttackSkilled,B.Policy.Profile.Skill)*SoloAttackScale(Level,SoloHuman)*AttackIntervalScale(Level)*(GM->GetAffixRuntime()?GM->GetAffixRuntime()->BotAttackIntervalScale():1.f)*FMath::FRandRange(.85f,1.3f)*(1+.3f*ReliefNow)*(1-.25f*Urgency);const FVector Offset=Target->GetActorLocation()-Body->GetActorLocation();
         bool Watched=false;for(const auto& Pair:GM->MatchPlayerRecords)if(Pair.Key.IsValid()&&Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active)Watched|=GM->CanSurvivorSeeMannequin(Pair.Key.Get(),Body);
         if(!Watched&&!Body->IsFrozenBySurvivorVision()&&Offset.SizeSquared()<=FMath::Square(GM->MultiplayerManualAttackRange)&&FVector::DotProduct(Body->GetActorForwardVector(),Offset.GetSafeNormal())>=.25f&&AI->LineOfSightTo(Target)&&Target->HandleMannequinCatch(Body))
         {
@@ -2435,11 +2489,11 @@ void UProjectMatchBots::LogSurvivorCaught(AMultiplayTestPlayerController* PC,con
             float PartnerDist=-1.f;int32 PartnerOut=-1;
             for(const auto& Pair:Brains)if(const AActor* Other=Pair.Key.Get();Other&&Other!=Pawn&&Other->GetClass()==Pawn->GetClass())
             {PartnerDist=FVector::Dist2D(Other->GetActorLocation(),At)/100.f;if(const auto* Partner=Cast<APlayerCharacter>(Other))PartnerOut=Partner->IsGameOver()?1:0;break;}
-            UE_LOG(LogTemp,Display,TEXT("[BotCaught] Survivor=%s Seconds=%.0f CatcherDist=%.1f CatcherPlayer=%d CatcherKnown=%d CatcherSeenAgo=%.1f CatcherInFront=%.2f BodiesWithin5m=%d Threats=%d Disciplined=%d LookingAway=%d WatchFor=%.1f TrackedIsCatcher=%d TrackedFrozen=%d TrackedDist=%.1f TacticFor=%d PartnerDist=%.1f PartnerOut=%d"),
+            UE_LOG(LogTemp,Display,TEXT("[BotCaught] Survivor=%s Seconds=%.0f CatcherDist=%.1f CatcherPlayer=%d CatcherKnown=%d CatcherSeenAgo=%.1f CatcherInFront=%.2f BodiesWithin5m=%d Threats=%d Disciplined=%d LookingAway=%d WatchFor=%.1f TrackedIsCatcher=%d TrackedFrozen=%d TrackedDist=%.1f TacticFor=%d PartnerDist=%.1f PartnerOut=%d Shoulder=%d"),
                 *Spec.BotId.Left(8),Mode()->GetElapsedMatchSeconds(),Catcher?CatcherDist/100.f:-1.f,Catcher&&Catcher->IsManualControlEnabled(),Known!=nullptr,Known?CaughtNow-Known->At:-1.,
                 Catcher?FVector::DotProduct(Pawn->GetActorForwardVector().GetSafeNormal2D(),(Catcher->GetActorLocation()-At).GetSafeNormal2D()):0.f,Near5,Dead->Threats.Num(),Dead->Disciplined,CaughtNow<Dead->LookAwayUntil,
                 Dead->WatchSince>=0?CaughtNow-Dead->WatchSince:-1.,Tracked&&Tracked==Catcher,Tracked&&Tracked!=Catcher&&Tracked->IsFrozenBySurvivorVision(),
-                Tracked?FVector::Dist2D(Tracked->GetActorLocation(),At)/100.f:-1.f,static_cast<int32>(Dead->TacticFor),PartnerDist,PartnerOut);
+                Tracked?FVector::Dist2D(Tracked->GetActorLocation(),At)/100.f:-1.f,static_cast<int32>(Dead->TacticFor),PartnerDist,PartnerOut,Dead->ShoulderChecks);
         }
 }
 
@@ -2841,7 +2895,15 @@ void UProjectMatchBots::ReviewParkedBodies(AMannequinAICharacter* Body,const TAr
         Mine.ParkCheckAt=Now+1.5;
         // A beginner notices the last survivor late: parked bodies wake only after the endgame has lasted a while.
         if(Urgency>0){if(Mine.EndgameSince<0)Mine.EndgameSince=Now;}else Mine.EndgameSince=-1;
-        const int32 ParkCount=ParkedBodies(Level,Urgency>0&&Now-Mine.EndgameSince>=EndgameParkDelay(Level,SoloHuman),SoloHuman);
+        int32 ParkCount=ParkedBodies(Level,Urgency>0&&Now-Mine.EndgameSince>=EndgameParkDelay(Level,SoloHuman),SoloHuman);
+        // 2026-12-26 time-shared parking (ParkShare): in |share| of the 20 s windows one more (or one fewer) body holds. The window
+        // roll comes from the match id, so both reviews in a window agree and no shared random stream is drawn.
+        if(ParkOverride()<0)if(const float Share=ParkShare(Level);Share!=0.f)
+        {
+            const uint32 Window=static_cast<uint32>(FMath::Max(0.,Now)/20.);
+            if(static_cast<float>(HashCombine(GetTypeHash(MatchId),::GetTypeHash(Window))%1000u)/1000.f<FMath::Abs(Share))
+                ParkCount=FMath::Clamp(ParkCount+(Share>0.f?1:-1),0,9);
+        }
         FVector Ref=Body->GetActorLocation();double RefAt=-1;
         for(const auto& Entry:Shared.Entries)if(Entry.Seen.Team==1&&Entry.Seen.Target&&Entry.Seen.At>RefAt){RefAt=Entry.Seen.At;Ref=U(Entry.Seen.Position);}
         TArray<AMannequinAICharacter*,TInlineAllocator<10>> Order;for(auto* X:Bodies)if(X!=Body)Order.Add(X);
@@ -2907,6 +2969,7 @@ int& ProjectBots::ParkOverride(){static int Value=-1;return Value;}
 bool& ProjectBots::HumanTeamOverride(){static bool Value=false;return Value;}
 bool& ProjectBots::ReferenceStandIns(){static bool Value=false;return Value;}
 int& ProjectBots::SoloDiagnostic(){static int Value=0;return Value;}
+ProjectBots::SweepSetting& ProjectBots::SweepOverride(){static SweepSetting Value;return Value;}
 
 SIZE_T UProjectMatchBots::GetDebugAllocatedSize() const
 {
