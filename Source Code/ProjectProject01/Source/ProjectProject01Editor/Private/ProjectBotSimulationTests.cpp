@@ -59,7 +59,7 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
     // the three switches above reached the bots - so the ablation test can reuse the 720 all-on games measured that way.
     if(FParse::Param(FCommandLine::Get(),TEXT("BotSimLegacy"))){ProjectBots::ParkOverride()=-1;ProjectBots::HumanTeamOverride()=false;ProjectBots::ReferenceStandIns()=false;}
     {int32 Diag=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimSoloDiag="),Diag);ProjectBots::SoloDiagnostic()=Diag;}
-    // -BotSimSweep=<park|attack|shoulder>:<lo>:<hi> (2026-12-26 balance sweep): one uniform draw per run for the measured side's knob
+    // -BotSimSweep=<park|attack|shoulder|bodies>:<lo>:<hi> (2026-12-26 balance sweep): one uniform draw per run for the measured side's knob
     // (ProjectBots::SweepOverride); the result line records it as "Sweep=<knob>:<value>".
     ProjectBots::SweepOverride()={};
     {
@@ -67,8 +67,9 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
         if(FParse::Value(FCommandLine::Get(),TEXT("BotSimSweep="),Sweep)&&Sweep.ParseIntoArray(Parts,TEXT(":"))==3)
         {
             const ProjectBots::SweepKnob Knob=Parts[0]==TEXT("park")?ProjectBots::SweepKnob::ParkShare:Parts[0]==TEXT("attack")?ProjectBots::SweepKnob::AttackScale:
-                Parts[0]==TEXT("shoulder")?ProjectBots::SweepKnob::ShoulderRate:ProjectBots::SweepKnob::None;
-            if(Knob!=ProjectBots::SweepKnob::None)ProjectBots::SweepOverride()={Knob,FMath::FRandRange(FCString::Atof(*Parts[1]),FCString::Atof(*Parts[2]))};
+                Parts[0]==TEXT("shoulder")?ProjectBots::SweepKnob::ShoulderRate:Parts[0]==TEXT("bodies")?ProjectBots::SweepKnob::Bodies:ProjectBots::SweepKnob::None;
+            if(Knob==ProjectBots::SweepKnob::Bodies)ProjectBots::SweepOverride()={Knob,static_cast<float>(FMath::RandRange(FCString::Atoi(*Parts[1]),FCString::Atoi(*Parts[2])))};
+            else if(Knob!=ProjectBots::SweepKnob::None)ProjectBots::SweepOverride()={Knob,FMath::FRandRange(FCString::Atof(*Parts[1]),FCString::Atof(*Parts[2]))};
         }
     }
     // -BotSimAblate=Shared,Adapt,Utility,Steer (ablation test, 2026-12-18): switches those algorithms off for every bot in

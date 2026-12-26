@@ -1319,7 +1319,7 @@ inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static 
 // Balance sweep (2026-12-26, user: tune every cell at once): -BotSimSweep=<knob>:<lo>:<hi> draws one value per ladder run and
 // the named knob takes it instead of its table cell, on the measured side only; the run's result line records it, and a fitted
 // win-rate curve gives the cell value that meets the target. Knob 0 = no sweep (normal play reads the tables).
-enum class SweepKnob:int{None=0,ParkShare=1,AttackScale=2,ShoulderRate=3};
+enum class SweepKnob:int{None=0,ParkShare=1,AttackScale=2,ShoulderRate=3,Bodies=4};
 struct SweepSetting{SweepKnob Knob=SweepKnob::None;float Value=0.f;};
 #if defined(PROJECTPROJECT01_API)
 PROJECTPROJECT01_API SweepSetting& SweepOverride(); // One copy for both DLLs, defined in ProjectMatchBots.cpp.
@@ -1333,8 +1333,23 @@ inline bool MannequinBotTeam(BotTeam T){return T==BotTeam::MannequinVsTwo||T==Bo
 inline float ParkShare(const Difficulty& D)
 {
     if(SweepOverride().Knob==SweepKnob::ParkShare&&MannequinBotTeam(D.Team))return Clamp(SweepOverride().Value,-1.f,1.f);
-    static constexpr float S[TeamCount][5]={};
+    // 2026-12-26 F11, straight interpolation between two measured counts (120 games each): M3 9 parked 64.2% / 8 parked 42.5% wins,
+    // target 50 -> .35; P4 9 parked 51.7% / 8 parked 31.7%, target 40 -> .4; P5 5 parked 7.5% / 6 parked 19.2%, target 25 -> .5.
+    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{0,0,.35f,0,0},{0,0,0,.4f,.5f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
     return TeamCell(S,D);
+}
+// Mannequins on the map (cell tier, 2026-12-26; user: "마네킹 수를 난이도에 따라 바꾸자"). Only the number of bodies ever moved a cell
+// by 10 points or more; skill, attack interval and stand-in fixes stayed within the error. Level = the mannequin bot's against
+// people (M two people, P one person with a helper), the survivor bots' when a person plays the mannequin (S).
+// Fewer than 3 is never used: the match needs a swarm, and the affixes pick two bodies at once.
+enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
+inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard)
+{
+    if(Makeup==BotMakeup::None)return Standard;
+    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{10,10,10,10,10}};
+    const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
+        N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
+    return std::min(Standard,std::max(3,Wanted));
 }
 // Mannequin bot's own attack-try interval multiplier (cell tier, 2026-12-26) for cells that already park every other body
 // (P1-P3 and M1 park 9 of 10, so parking cannot weaken them further). 1 = unchanged.
