@@ -277,6 +277,25 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         ThreatView Ring[8];for(int I=0;I<8;++I){const Vec At=RotateYaw({600,0,0},45.f*I);Ring[I]={At,600,false};}
         Check(ClearHeading({0,0,0},{1,0,0},Ring,8,1500.f).Length()>.5f,"Surrounded still yields a heading");
     }
+    // Walking past a known mannequin (2026-12-26 F9): just enough turn to pass it at PassClearance, away from its side.
+    {
+        auto Gap=[](Vec Heading,Vec To){return std::fabs(Heading.X*To.Y-Heading.Y*To.X);};
+        const ThreatView Ahead[]={{{300,0,0},0,false}};
+        const Vec Dead=PassHeading({0,0,0},{1,0,0},Ahead,1,400.f,PassClearance);
+        Check(Gap(Dead,{300,0,0})>=PassClearance-1.f&&Dot(Dead,{1,0,0})>.5f,"A body dead ahead is passed at the clearance, still going forward");
+        const ThreatView Left[]={{{300,50,0},0,false}};
+        const Vec Away=PassHeading({0,0,0},{1,0,0},Left,1,400.f,PassClearance);
+        Check(Away.Y<0.f&&Gap(Away,{300,50,0})>=PassClearance-1.f,"A body off to one side is passed on the other side");
+        const ThreatView Clear[]={{{300,200,0},0,false},{{-200,0,0},0,false},{{500,0,0},0,false}};
+        Check(Dot(PassHeading({0,0,0},{1,0,0},Clear,3,400.f,PassClearance),{1,0,0})>.999f,"Bodies wide of the line, behind or past Look leave the walk alone");
+        Check(Dot(PassHeading({0,0,0},{1,0,0},Ahead,1,0.f,PassClearance),{1,0,0})>.999f,"Look 0 is off");
+        Difficulty SurvivorBot;SurvivorBot.Team=BotTeam::Survivor;SurvivorBot.Level=1;const float LookL1=PassLook(SurvivorBot);
+        SurvivorBot.Level=5;const float LookL5=PassLook(SurvivorBot);
+        Difficulty StandIn;StandIn.Team=BotTeam::ReferenceSurvivor;StandIn.Level=3;
+        Difficulty SoloStandIn=StandIn;SoloStandIn.Team=BotTeam::ReferenceSurvivorSolo;Difficulty HelperBot=StandIn;HelperBot.Team=BotTeam::SurvivorHelper;
+        Check(LookL1>0.f&&LookL5>LookL1&&PassLook(StandIn)==400.f&&PassLook(SoloStandIn)==400.f&&PassLook(HelperBot)==0.f,
+            "Pass look: survivor bots grow with level, both stand-ins 400, helper off");
+    }
     // Self-made patterns: learned from plays that worked together, level-controlled, never above capacity.
     {
         const auto Rookie=Difficulty::For(1),Master=Difficulty::For(5);

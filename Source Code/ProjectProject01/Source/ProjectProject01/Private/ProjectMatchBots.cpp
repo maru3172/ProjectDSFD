@@ -593,7 +593,17 @@ bool UProjectMatchBots::Move(APawn* Pawn,FProjectMatchBotBrain& B,const FVector&
     if(!B.Path.IsValidIndex(B.PathIndex)){B.PathAt=Now;return false;}
     // Small lateral sway: nobody walks a navmesh polyline exactly. Larger and lazier at low levels.
     const float Sway=FMath::Sin(static_cast<float>(Now)*(1.9f+1.6f*Quirks.Wobble)+Quirks.Phase)*(2.f+6.f*Mistake)*(.5f+Quirks.Wobble);
-    const FVector Direction=(B.Path[B.PathIndex]-Pawn->GetActorLocation()).GetSafeNormal2D().RotateAngleAxis(Sway,FVector::UpVector);
+    FVector Direction=(B.Path[B.PathIndex]-Pawn->GetActorLocation()).GetSafeNormal2D().RotateAngleAxis(Sway,FVector::UpVector);
+    // 2026-12-26 F9: pass known bodies with room to spare. The path knows nothing of mannequins and the step check below looks only
+    // 85 cm ahead, so a bot brushed past a body it knew about and touching always catches (M1 32.5%, P1 35.3%, S3 18.2% of catches
+    // were the body it was watching). Known = last seen spot in its threat memory. If the turned heading is blocked, the fallbacks
+    // below still take the plain path heading, so a tight spot never stops the bot.
+    if(const float Look=ProjectBots::PassLook(B.Policy.Profile);Look>0.f&&!B.Threats.IsEmpty())
+    {
+        TArray<ProjectBots::ThreatView,TInlineAllocator<6>> Known;
+        for(const auto& Threat:B.Threats)Known.Add({V(Threat.Position),0.f,Threat.Covered});
+        Direction=U(ProjectBots::PassHeading(V(Pawn->GetActorLocation()),V(Direction),Known.GetData(),Known.Num(),Look,ProjectBots::PassClearance));
+    }
     ProjectBots::Vec Neighbours[12];size_t Count=0;
     // Steer only reacts inside the separation radius: skip far bodies so near ones are never crowded out by the cap.
     for(TActorIterator<ACharacter> It(World);It&&Count<12;++It)
@@ -1204,7 +1214,13 @@ void UProjectMatchBots::TickSurvivor(AMultiplayTestPlayerController* PC,const FP
     for(const FVector& Spot:B.FlickerSpots)DangerViews.Add({V(Spot),static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Spot)),false});
     ScanPlaygroundEscalators(PC,Pawn,B,Mine,Spec,GM,World,Level,Now);
     AvoidPlaygroundFire(Pawn,B,Spec,GM,World,Now,DangerViews);
-    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt)):Vec{};
+    // 2026-12-25 F6 bump guard, 2026-12-26 F9 for both human stand-ins (M and P lines; the user: the same "person" in both). The P1
+    // contact diagnosis found the stand-in walking straight into a known parked body in undisciplined moments (71% of contacts, 94%
+    // with room to pass). A careless person still steps around a mannequin they know is there, so a stand-in backs off a known body
+    // within 2.5 m even when undisciplined. The survivor bot team had it in F8 only (S3 71.7% vs 73.3% unchanged, so dropped in F9).
+    const bool BumpGuard=Level.Team==BotTeam::ReferenceSurvivorSolo||Level.Team==BotTeam::ReferenceSurvivor;
+    const Vec Retreat=B.Disciplined?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),DangerRadius,V(ObjectiveAt))
+        :BumpGuard?RetreatDirection(V(Pawn->GetActorLocation()),DangerViews.GetData(),DangerViews.Num(),250.f,V(ObjectiveAt)):Vec{};
     const bool Danger=Retreat.Length()>.5f;
     // Partner relay: every nearby threat is being frozen by the teammate, so this one makes ground.
     const bool Relay=!Danger&&!Views.IsEmpty()&&WatchIndex<0&&Buddy;
