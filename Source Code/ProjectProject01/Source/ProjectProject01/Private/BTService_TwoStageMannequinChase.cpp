@@ -423,6 +423,8 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 
 bool UBTService_TwoStageMannequinChase::MayOverlapPlayerViewCone(const FMannequinObservationFrame& ObservationFrame, const UCapsuleComponent& MannequinCapsule, const USkeletalMeshComponent& MannequinMesh, float DetectionMargin) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBounds);
+	
 	const FVector CapsuleCenter = MannequinCapsule.GetComponentLocation();
 	const double CapsuleHalfHeight = MannequinCapsule.GetScaledCapsuleHalfHeight();
 	const double CapsuleRadius = MannequinCapsule.GetScaledCapsuleRadius();
@@ -472,6 +474,8 @@ bool UBTService_TwoStageMannequinChase::MayOverlapPlayerViewCone(const FMannequi
 
 bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, const FMannequinObservationFrame& ObservationFrame) const
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGaze);
+	
 	if (!ObservationFrame.bHasValidCamera)
 	{
 		return false;
