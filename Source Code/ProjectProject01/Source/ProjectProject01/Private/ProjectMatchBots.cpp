@@ -645,19 +645,27 @@ bool UProjectMatchBots::Move(APawn* Pawn,FProjectMatchBotBrain& B,const FVector&
         // does - working panel, right in front, after a human beat - and waits while it rises (Docs/FireShutterLayout.md).
         // Broken panels never open; mannequin bodies never get here (only survivors are APlayerCharacter).
         auto* Shutter=Cast<AFireShutterActor>(Hit.GetActor());const auto* Survivor=Cast<APlayerCharacter>(Pawn);auto* GM=Mode();
-        // The helper beside a human never operates shutters (user, 2026-11-27): it waits for the human.
+        // The helper beside a human never operates shutters (user, 2026-11-27): it waits for the human. Exception (2026-12-27):
+        // once nobody else is left moving on this floor. A floor change needs every living survivor, and whoever reaches the exit
+        // first waits there and cannot come back, so a helper behind a closed working shutter held the match until time ran out
+        // (P line: 10-19% of games, both survivors alive; M line 0%).
+        const bool LeftAlone=Survivor&&GM&&[&]{for(const auto& Pair:GM->MatchPlayerRecords)
+            if(Pair.Value.Role==TEXT("Survivor")&&Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Active&&Pair.Key.Get()&&Pair.Key.Get()->GetPawn()!=Pawn)return false;return true;}();
         if(Shutter&&Shutter->IsOperableShutter()&&Survivor&&!Survivor->IsGameOver()&&GM&&GM->IsAuthoritativeMatchInProgress()&&GM->IsRegisteredActiveSurvivor(Survivor)&&
-            ProjectBots::CanOperateShutters(B.Policy.Profile))
+            (ProjectBots::CanOperateShutters(B.Policy.Profile)||LeftAlone))
         {
             if(Shutter->IsHeadingDown())
             {
                 if(B.ShutterSince<0)B.ShutterSince=Now;
                 if(Now>=B.ShutterAt&&Now-B.ShutterSince>=ProjectBots::ShutterOpenDelay(B.Policy.Profile)&&Shutter->ToggleByServer())
-                {B.ShutterAt=Now+1.5;B.ShutterSince=-1;UE_LOG(LogTemp,Display,TEXT("[BotShutter] %s opened %s (%s)"),*GetNameSafe(Pawn),*GetNameSafe(Shutter),Shutter->GetLayoutRole()==EProjectShutterLayoutRole::Exit?TEXT("exit row"):TEXT("corridor"));}
+                {B.ShutterAt=Now+1.5;B.ShutterSince=-1;UE_LOG(LogTemp,Display,TEXT("[BotShutter] %s opened %s%s (%s)"),*GetNameSafe(Pawn),*GetNameSafe(Shutter),ProjectBots::CanOperateShutters(B.Policy.Profile)?TEXT(""):TEXT(" as the helper left alone"),Shutter->GetLayoutRole()==EProjectShutterLayoutRole::Exit?TEXT("exit row"):TEXT("corridor"));}
             }
             if(FaceTravel){const FRotator Look=HumanLook(B,Pawn->GetActorRotation(),Travel.Rotation(),Delta);Pawn->SetActorRotation(FRotator(0,Look.Yaw,0));}
             return true;
         }
+        // Diagnostics: how often the helper stands at a closed shutter while the human is still about (at most every 10 s).
+        if(Shutter&&Shutter->IsOperableShutter()&&Shutter->IsHeadingDown()&&!ProjectBots::CanOperateShutters(B.Policy.Profile)&&Now>=B.TellLogAt)
+        {B.TellLogAt=Now+10;UE_LOG(LogTemp,Display,TEXT("[BotHelperBlocked] %s waits for the human at %s"),*GetNameSafe(Pawn),*GetNameSafe(Shutter));}
         B.Path.Reset();B.PathAt=Now+.3;return false;
     }
     B.ShutterSince=-1;
