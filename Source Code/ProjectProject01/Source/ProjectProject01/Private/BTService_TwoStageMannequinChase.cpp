@@ -421,6 +421,55 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	CurrentMannequin->SetFrozen(false);
 }
 
+bool UBTService_TwoStageMannequinChase::MayOverlapPlayerViewCone(const FMannequinObservationFrame& ObservationFrame, const UCapsuleComponent& MannequinCapsule, const USkeletalMeshComponent& MannequinMesh, float DetectionMargin) const
+{
+	const FVector CapsuleCenter = MannequinCapsule.GetComponentLocation();
+	const double CapsuleHalfHeight = MannequinCapsule.GetScaledCapsuleHalfHeight();
+	const double CapsuleRadius = MannequinCapsule.GetScaledCapsuleRadius();
+	const double Margin = FMath::Max(0.0, static_cast<double>(DetectionMargin));
+	
+	// 기존 외곽 판정의 가장 높은 지점과 가장 먼 옆 지점을 포함한다.
+	const double CylinderHalfHeight = FMath::Max(CapsuleHalfHeight - CapsuleRadius, 0.0);
+	const double GuardRadius = FMath::Sqrt(FMath::Square(CylinderHalfHeight) + FMath::Square(CapsuleRadius + Margin));
+	const double CapsuleDetectionRadius = FMath::Max(CapsuleHalfHeight + Margin, GuardRadius);
+	
+	// 캡슐 밖으로 나온 손과 발도 포함하도록 메시 범위를 합친다.
+	const FBoxSphereBounds& MeshBounds = MannequinMesh.GetBounds();
+	
+	if (MeshBounds.Origin.ContainsNaN() || !FMath::IsFinite(MeshBounds.SphereRadius) || MeshBounds.SphereRadius <= 0.0)
+	{
+		return true;
+	}
+	
+	const double MeshDetectionRadius = FVector::Distance(CapsuleCenter, MeshBounds.Origin) + MeshBounds.SphereRadius + Margin;
+	const double DetectionRadius = FMath::Max(CapsuleDetectionRadius, MeshDetectionRadius);
+	const FVector CameraToCenter = CapsuleCenter - ObservationFrame.CameraLocation;
+	const double DistanceSquared = CameraToCenter.SizeSquared();
+	
+	// 카메라가 판정 범위 안에 있으면 기존 세부 검사를 진행한다.
+	if (DistanceSquared <= FMath::Square(DetectionRadius))
+	{
+		return true;
+	}
+	
+	const double Distance = FMath::Sqrt(DistanceSquared);
+	
+	// 마네킹이 화면에서 차지할 수 있는 최대 각도를 계산한다.
+	const double AngularRadius = FMath::Asin(FMath::Clamp(DetectionRadius / Distance, 0.0, 1.0));
+	
+	const double ExpandedHalfAngle = ObservationFrame.HalfViewAngleRadians + AngularRadius;
+	
+	// UE_DOUBLE_PI: 배정밀도(double) 원주율 상수 π
+	if (ExpandedHalfAngle >= UE_DOUBLE_PI)
+	{
+		return true;
+	}
+	
+	const double CenterDot = FVector::DotProduct(ObservationFrame.CameraForward, CameraToCenter / Distance);
+	
+	return CenterDot >= FMath::Cos(ExpandedHalfAngle) - 0.00001;
+}
+
 bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, const FMannequinObservationFrame& ObservationFrame) const
 {
 	if (!ObservationFrame.bHasValidCamera)
@@ -443,13 +492,21 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 	{
 		return false;
 	}
+	
+	const float DetectionMargin = 30.0f;
+	
+	// 시야각에 걸칠 가능성이 있을 때만 몸과 외곡 지점을 검사한다.
+	if (!MayOverlapPlayerViewCone(ObservationFrame, *MannequinCapsule, *MannequinMesh, DetectionMargin))
+	{
+		return false;
+	}
 
 	const FVector CapsuleCenter = MannequinCapsule->GetComponentLocation();
 	const float HalfHeight = MannequinCapsule->GetScaledCapsuleHalfHeight();
 	const float Radius = MannequinCapsule->GetScaledCapsuleRadius();
-	const float DetectionMargin = 30.0f;
 	const float DetectionRadius = Radius + DetectionMargin;
 	const float DetectionHalfHeight = HalfHeight + DetectionMargin;
+	
 	const FVector Up = MannequinCapsule->GetUpVector();
 	const FVector Right = MannequinCapsule->GetRightVector();
 	const FVector Forward = MannequinCapsule->GetForwardVector();
