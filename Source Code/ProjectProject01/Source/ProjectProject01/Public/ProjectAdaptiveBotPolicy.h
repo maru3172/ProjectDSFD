@@ -1316,6 +1316,44 @@ inline int ParkedBodies(const Difficulty& D,bool Endgame){static constexpr int P
 // 2026-12-23 F2: level 4 9 -> 8 (P4 51.7% vs 35) and level 5 5 -> 6 (P5 7.5% vs 20). F1 put P1-P4 at 9 bodies near 52% and P5 at 5 bodies
 // at 7.5%, about 11 points per body including the skill gap, so one body each way aims at about -11 / +11.
 inline int ParkedBodies(const Difficulty& D,bool Endgame,bool SoloHuman){static constexpr int P[]={9,9,9,8,6},E[]={9,9,9,8,6};const int Base=ParkedBodies(D,Endgame);if(!SoloHuman||ParkOverride()>=0)return Base;return (Endgame?E:P)[std::max(1,std::min(5,D.Level))-1];}
+// Balance sweep (2026-12-26, user: tune every cell at once): -BotSimSweep=<knob>:<lo>:<hi> draws one value per ladder run and
+// the named knob takes it instead of its table cell, on the measured side only; the run's result line records it, and a fitted
+// win-rate curve gives the cell value that meets the target. Knob 0 = no sweep (normal play reads the tables).
+enum class SweepKnob:int{None=0,ParkShare=1,AttackScale=2,ShoulderRate=3};
+struct SweepSetting{SweepKnob Knob=SweepKnob::None;float Value=0.f;};
+#if defined(PROJECTPROJECT01_API)
+PROJECTPROJECT01_API SweepSetting& SweepOverride(); // One copy for both DLLs, defined in ProjectMatchBots.cpp.
+#else
+inline SweepSetting& SweepOverride(){static SweepSetting Value;return Value;}
+#endif
+inline bool MannequinBotTeam(BotTeam T){return T==BotTeam::MannequinVsTwo||T==BotTeam::MannequinVsSolo;}
+// Time-shared parking (cell tier, 2026-12-26): one more (share > 0) or one fewer (share < 0) parked body for |share| of the
+// match, in 20 s windows, so a cell can sit between two whole parked counts (one body moved M3 about 20 points). The
+// players see what they see today: some bodies hold, the rest hunt. 0 = the whole-number tables above.
+inline float ParkShare(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::ParkShare&&MannequinBotTeam(D.Team))return Clamp(SweepOverride().Value,-1.f,1.f);
+    static constexpr float S[TeamCount][5]={};
+    return TeamCell(S,D);
+}
+// Mannequin bot's own attack-try interval multiplier (cell tier, 2026-12-26) for cells that already park every other body
+// (P1-P3 and M1 park 9 of 10, so parking cannot weaken them further). 1 = unchanged.
+inline float AttackIntervalScale(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::AttackScale&&MannequinBotTeam(D.Team))return std::max(.2f,SweepOverride().Value);
+    static constexpr float A[TeamCount][5]={{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1}};
+    return TeamCell(A,D);
+}
+// Shoulder checks per second while holding a stare (survivor bot team, cell tier, 2026-12-26): S3 catches by a never-seen body
+// came from behind 72% of the time, 73% while the bot held a frozen body in front. 0 = never.
+inline float ShoulderCheckRate(const Difficulty& D)
+{
+    if(SweepOverride().Knob==SweepKnob::ShoulderRate&&D.Team==BotTeam::Survivor)return std::max(0.f,SweepOverride().Value);
+    static constexpr float R[TeamCount][5]={};
+    return TeamCell(R,D);
+}
+// The held body must be at least this far for a shoulder check: 60% of the behind catches had it 6 m or more away.
+constexpr float ShoulderMinHold=600.f;
 // Seconds between a mannequin's attack tries at skill 0, eased toward TeamTuning::AttackSkilled as skill rises (cell tier;
 // moved here from ProjectMatchBots.cpp on 2026-12-10, where every mannequin team shared it).
 inline float AttackIntervalBase(const Difficulty& D)

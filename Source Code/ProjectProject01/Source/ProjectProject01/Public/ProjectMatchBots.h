@@ -104,6 +104,7 @@ struct FProjectMatchBotBrain
     double IdleSince=-1,FidgetAt=0,ShuffleUntil=0,ConditionAt=-100,BreatheUntil=0,PressedAt=-100;
     // Gaze budget: a stare is held only so long, then the eyes leave it for a beat (the mannequin's window).
     double WatchSince=-1,LookAwayUntil=0;
+    double ShoulderAt=0,ShoulderUntil=0;int32 ShoulderChecks=0; // Shoulder check (2026-12-26): next check, glance end, checks so far.
     double NoPathSince=-1; // Has a goal, is not holding, yet cannot move toward it.
     // Stranded walk-out: every path has failed this long (not reset by goal re-picks); where it walks meanwhile.
     double StrandedSince=-1,StrandedPlanAt=0;FVector StrandedTo=FVector::ZeroVector;
