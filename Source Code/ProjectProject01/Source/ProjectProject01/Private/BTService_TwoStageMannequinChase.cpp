@@ -602,6 +602,8 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 
 	if (!bInScreen)
 	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuard);
+		
 		TArray<FVector> GuardPoints;
 		const FVector GuardDirections[] =
 		{
@@ -669,7 +671,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			// 외곽 트레이스
 			{
 				// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
-				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
 				
 				bGuardBlocked = GetWorld()->LineTraceSingleByChannel(
 					GuardHit,
@@ -678,12 +680,12 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 					ECC_GameTraceChannel1,
 					GuardQueryParams
 					);
-				
-				if (!bGuardBlocked)
-				{
-					bInScreen = true;
-					break;
-				}
+			}
+			
+			if (!bGuardBlocked)
+			{
+				bInScreen = true;
+				break;
 			}
 		}
 	}
