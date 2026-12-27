@@ -9,10 +9,60 @@
 #include "Misc/Parse.h"
 #include "NavMesh/NavMeshPath.h"
 
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+
+#include "HelperRearGuardCharacter.h"
+#include "PlayerCharacter.h"
+
 #include "MannequinAICharacter.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+void FMannequinObservationFrame::Update(UWorld& World)
+{
+	// 이전 프레임의 카메라 정보가 남지 않도록 초기화한다.
+	*this = FMannequinObservationFrame();
+	
+	Player = Cast<APlayerCharacter>(UGameplayStatics::GetActorOfClass(&World, APlayerCharacter::StaticClass()));
+	HelperRearGuard = Cast<AHelperRearGuardCharacter>(UGameplayStatics::GetActorOfClass(&World, AHelperRearGuardCharacter::StaticClass()));
+	
+	APlayerCharacter *CurrentPlayer = Player.Get();
+	if (!IsValid(CurrentPlayer))
+	{
+		return;
+	}
+	
+	APlayerController *PlayerController = Cast<APlayerController>(CurrentPlayer->GetController());
+	if (!IsValid(PlayerController))
+	{
+		return;
+	}
+	
+	FRotator CameraRotation = FRotator::ZeroRotator;
+	
+	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
+	
+	if (CameraLocation.ContainsNaN() || CameraRotation.ContainsNaN())
+	{
+		return;
+	}
+	
+	APlayerCameraManager* CameraManager = PlayerController->PlayerCameraManager;
+	
+	const float CameraFOVDegrees = IsValid(CameraManager) ? CameraManager->GetFOVAngle() : 90.0f;
+	
+	const float ExpandedHalfFOVDegrees = FMath::Max(0.0f, CameraFOVDegrees * 0.5f * 1.15f);
+	
+	HalfViewAngleRadians = FMath::DegreesToRadians(ExpandedHalfFOVDegrees);
+	
+	ViewConeMinimumDot = FMath::Cos(HalfViewAngleRadians);
+	CameraForward = CameraRotation.Vector().GetSafeNormal();
+	
+	bHasValidCamera = !CameraForward.IsNearlyZero();
+}
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -26,6 +76,11 @@ void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collect
 			{
 				FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
 			}
+			
+			if (IsValid(SpawnedActor) && (SpawnedActor->IsA<APlayerCharacter>() || SpawnedActor->IsA<AHelperRearGuardCharacter>()))
+			{
+				ObservationFrameNumber = TNumericLimits<uint64>::Max();
+			}
 		}));
 	}
 }
@@ -38,6 +93,8 @@ void UMannequinTrackingCoordinator::Deinitialize()
 	}
 	ActorSpawnedHandle.Reset();
 	FrameMannequinActors.Reset();
+	ObservationFrame = FMannequinObservationFrame();
+	ObservationFrameNumber = TNumericLimits<uint64>::Max();
 	RegisteredMannequinKeys.Reset();
 	Super::Deinitialize();
 }
@@ -55,6 +112,27 @@ const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFram
 		}
 	}
 	return ToRawPtrTArrayUnsafe(FrameMannequinActors);
+}
+
+const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
+{
+	if (ObservationFrameNumber != GFrameCounter)
+	{
+		ObservationFrameNumber = GFrameCounter;
+		
+		UWorld* World = GetWorld();
+		
+		if (IsValid(World))
+		{
+			ObservationFrame.Update(*World);
+		}
+		else
+		{
+			ObservationFrame = FMannequinObservationFrame();
+		}
+	}
+	
+	return ObservationFrame;
 }
 
 void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Mannequin)

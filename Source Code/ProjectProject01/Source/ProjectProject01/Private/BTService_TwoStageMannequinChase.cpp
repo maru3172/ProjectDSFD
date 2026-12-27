@@ -17,6 +17,7 @@
 #include "MannequinAICharacter.h"
 #include "MannequinTrackingCoordinator.h"
 #include "PlayerCharacter.h"
+#include "ProjectAdaptiveBotPolicy.h"
 
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 {
@@ -53,7 +54,20 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		return;
 	}
 
-	APlayerCharacter* Player = Cast<APlayerCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), APlayerCharacter::StaticClass()));
+	UMannequinTrackingCoordinator* TrackingCoordinator = GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
+	
+	// 중앙 관리자를 사용할 수 없을 때는 현재 서비스에서 직접 계산한다.
+	FMannequinObservationFrame LocalObservationFrame;
+	
+	if (!IsValid(TrackingCoordinator))
+	{
+		LocalObservationFrame.Update(*GetWorld());
+	}
+	
+	const FMannequinObservationFrame& ObservationFrame = IsValid(TrackingCoordinator) ? TrackingCoordinator->GetObservationFrame() : LocalObservationFrame;
+	
+	APlayerCharacter* Player = ObservationFrame.Player.Get();
+	
 	// 플레이어가 없으면 모든 추적 상태를 제거한다.
 	if (!IsValid(Player))
 	{
@@ -83,15 +97,13 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 
 		return;
 	}
-
-	// 마네킹 목록은 프레임마다 한 번만 만든다(같은 대상 · 같은 순서). 조정자가 없을 때만 직접 검색한다.
-	UMannequinTrackingCoordinator* FrameCoordinator = GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
+	
 	TArray<AActor*> SearchedMannequins;
-	if (!IsValid(FrameCoordinator))
+	if (!IsValid(TrackingCoordinator))
 	{
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMannequinAICharacter::StaticClass(), SearchedMannequins);
 	}
-	const TArray<AActor*>& AllMannequins = IsValid(FrameCoordinator) ? FrameCoordinator->GetMannequinActorsThisFrame() : SearchedMannequins;
+	const TArray<AActor*>& AllMannequins = IsValid(TrackingCoordinator) ? TrackingCoordinator->GetMannequinActorsThisFrame() : SearchedMannequins;
 
 	const double CurrentTime = GetWorld()->GetTimeSeconds();
 	
@@ -102,18 +114,17 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	
 	const bool bWithinInitialCameraGracePeriod = CurrentTime - FirstServiceTickTime < static_cast<double>(InitialCameraGracePeriod);
 	
-	// 직접 시야 판정
-	// 1. 직접 시야 판정
-	// 2. 관측 데이터 갱신
-	// 3. 신뢰도 계산
-	// 4. Blackboard 디버그 값 기록
-	// 5. 플레이어가 보고 있다면 이동 정지
-	// 6. 아니면 기존 추적/배회 진행
-	bool bObservedByPlayer = false;
+	// 플레이어가 직접 보고 있는지 먼저 검사한다.
+	const bool bObservedByPlayer = IsObservedByPlayer(*Player, *CurrentMannequin, AllMannequins, ObservationFrame);
 	
-	const bool bActuallyObservedByPlayerOrHelper = IsObservedByPlayerOrHelper(*Player, *CurrentMannequin, AllMannequins, bObservedByPlayer);
+	AHelperRearGuardCharacter* HelperRearGuard = ObservationFrame.HelperRearGuard.Get();
+	
+	// 플레이어가 이미 보고 있으면 조력자의 추가 시야 검사를 생략한다.
+	const bool bActuallyObservedByPlayerOrHelper = bObservedByPlayer || (IsValid(HelperRearGuard) && HelperRearGuard->CanObserveActor(CurrentMannequin));
 	
 	const bool bObservedByPlayerOrHelper = bWithinInitialCameraGracePeriod || bActuallyObservedByPlayerOrHelper;
+	
+	// 2 차 단서에는 플레이어의 직접 시선만 사용한다.
 	CurrentMannequin->SetObservedByPlayer(bObservedByPlayer);
 	
 	const bool bMannequinCanSeePlayer = CanMannequinSeePlayer(*CurrentMannequin, *Player, AllMannequins);
@@ -150,9 +161,6 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 
 	ETwoStageMannequinTier Tier = DetermineChaseTier(*CurrentMannequin);
 	CurrentMannequin->SetTrackingTier(Tier);
-	
-	UMannequinTrackingCoordinator* TrackingCoordinator =
-		GetWorld()->GetSubsystem<UMannequinTrackingCoordinator>();
 	
 	if (IsValid(TrackingCoordinator))
 	{
@@ -413,30 +421,69 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	CurrentMannequin->SetFrozen(false);
 }
 
-bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, bool& bOutObservedByPlayer) const
+bool UBTService_TwoStageMannequinChase::MayOverlapPlayerViewCone(const FMannequinObservationFrame& ObservationFrame, const UCapsuleComponent& MannequinCapsule, const USkeletalMeshComponent& MannequinMesh, float DetectionMargin) const
 {
-	bOutObservedByPlayer = false;
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBounds);
 	
-	APlayerController* PlayerController = Cast<APlayerController>(Player.GetController());
-	if (!IsValid(PlayerController))
+	const FVector CapsuleCenter = MannequinCapsule.GetComponentLocation();
+	const double CapsuleHalfHeight = MannequinCapsule.GetScaledCapsuleHalfHeight();
+	const double CapsuleRadius = MannequinCapsule.GetScaledCapsuleRadius();
+	const double Margin = FMath::Max(0.0, static_cast<double>(DetectionMargin));
+	
+	// 기존 외곽 판정의 가장 높은 지점과 가장 먼 옆 지점을 포함한다.
+	const double CylinderHalfHeight = FMath::Max(CapsuleHalfHeight - CapsuleRadius, 0.0);
+	const double GuardRadius = FMath::Sqrt(FMath::Square(CylinderHalfHeight) + FMath::Square(CapsuleRadius + Margin));
+	const double CapsuleDetectionRadius = FMath::Max(CapsuleHalfHeight + Margin, GuardRadius);
+	
+	// 캡슐 밖으로 나온 손과 발도 포함하도록 메시 범위를 합친다.
+	const FBoxSphereBounds& MeshBounds = MannequinMesh.GetBounds();
+	
+	if (MeshBounds.Origin.ContainsNaN() || !FMath::IsFinite(MeshBounds.SphereRadius) || MeshBounds.SphereRadius <= 0.0)
+	{
+		return true;
+	}
+	
+	const double MeshDetectionRadius = FVector::Distance(CapsuleCenter, MeshBounds.Origin) + MeshBounds.SphereRadius + Margin;
+	const double DetectionRadius = FMath::Max(CapsuleDetectionRadius, MeshDetectionRadius);
+	const FVector CameraToCenter = CapsuleCenter - ObservationFrame.CameraLocation;
+	const double DistanceSquared = CameraToCenter.SizeSquared();
+	
+	// 카메라가 판정 범위 안에 있으면 기존 세부 검사를 진행한다.
+	if (DistanceSquared <= FMath::Square(DetectionRadius))
+	{
+		return true;
+	}
+	
+	const double Distance = FMath::Sqrt(DistanceSquared);
+	
+	// 마네킹이 화면에서 차지할 수 있는 최대 각도를 계산한다.
+	const double AngularRadius = FMath::Asin(FMath::Clamp(DetectionRadius / Distance, 0.0, 1.0));
+	
+	const double ExpandedHalfAngle = ObservationFrame.HalfViewAngleRadians + AngularRadius;
+	
+	// UE_DOUBLE_PI: 배정밀도(double) 원주율 상수 π
+	if (ExpandedHalfAngle >= UE_DOUBLE_PI)
+	{
+		return true;
+	}
+	
+	const double CenterDot = FVector::DotProduct(ObservationFrame.CameraForward, CameraToCenter / Distance);
+	
+	return CenterDot >= FMath::Cos(ExpandedHalfAngle) - 0.00001;
+}
+
+bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacter& Player, AMannequinAICharacter& CurrentMannequin, const TArray<AActor*>& AllMannequins, const FMannequinObservationFrame& ObservationFrame) const
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGaze);
+	
+	if (!ObservationFrame.bHasValidCamera)
 	{
 		return false;
 	}
-
-	FVector CameraLocation = FVector::ZeroVector;
-	FRotator CameraRotation = FRotator::ZeroRotator;
-	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
-
-	if (CameraLocation.ContainsNaN() || CameraRotation.ContainsNaN())
-	{
-		return false;
-	}
-
-	APlayerCameraManager* CameraManager = PlayerController->PlayerCameraManager;
-	const float CameraFOVDegrees = IsValid(CameraManager) ? CameraManager->GetFOVAngle() : 90.0f;
-	const float ExpandedHalfFOVDegrees = FMath::Max(0.0f, CameraFOVDegrees * 0.5f * 1.15f);
-	const float ViewConeMinimumDot = FMath::Cos(FMath::DegreesToRadians(ExpandedHalfFOVDegrees));
-	const FVector CameraForward = CameraRotation.Vector().GetSafeNormal();
+	
+	const FVector& CameraLocation = ObservationFrame.CameraLocation;
+	const FVector& CameraForward = ObservationFrame.CameraForward;
+	const float ViewConeMinimumDot = ObservationFrame.ViewConeMinimumDot;
 
 	UCapsuleComponent* MannequinCapsule = CurrentMannequin.GetCapsuleComponent();
 	if (!IsValid(MannequinCapsule))
@@ -449,13 +496,21 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 	{
 		return false;
 	}
+	
+	const float DetectionMargin = 30.0f;
+	
+	// 시야각에 걸칠 가능성이 있을 때만 몸과 외곡 지점을 검사한다.
+	if (!MayOverlapPlayerViewCone(ObservationFrame, *MannequinCapsule, *MannequinMesh, DetectionMargin))
+	{
+		return false;
+	}
 
 	const FVector CapsuleCenter = MannequinCapsule->GetComponentLocation();
 	const float HalfHeight = MannequinCapsule->GetScaledCapsuleHalfHeight();
 	const float Radius = MannequinCapsule->GetScaledCapsuleRadius();
-	const float DetectionMargin = 30.0f;
 	const float DetectionRadius = Radius + DetectionMargin;
 	const float DetectionHalfHeight = HalfHeight + DetectionMargin;
+	
 	const FVector Up = MannequinCapsule->GetUpVector();
 	const FVector Right = MannequinCapsule->GetRightVector();
 	const FVector Forward = MannequinCapsule->GetForwardVector();
@@ -469,55 +524,86 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 		TEXT("foot_l"),
 		TEXT("foot_r"),
 	};
-
-	TArray<FVector> Points;
-	Points.Add(CapsuleCenter);
-	Points.Add(CapsuleCenter - Up);
-	Points.Add(CapsuleCenter + Up);
-	Points.Add(CapsuleCenter - Right * Radius);
-	Points.Add(CapsuleCenter + Right * Radius);
-	Points.Add(CapsuleCenter - Forward * Radius);
-	Points.Add(CapsuleCenter + Forward * Radius);
-
-	for (const FName& BoneName : BoneNames)
-	{
-		if (MannequinMesh->GetBoneIndex(BoneName) != INDEX_NONE)
-		{
-			Points.Add(MannequinMesh->GetBoneLocation(BoneName));
-		}
-	}
-
+	
+	// 몸통이나 외곽에서 마네킹이 보이면 true 로 변경한다.
+	// bInScreen 을 위로 옮기는 이유는 몸통 검사 중괄호가 끝난 뒤에도 외곽 검사와 마지막 return bInScreen; 에서 값을 읽어야 하기 때문이다.
 	bool bInScreen = false;
-
-	FCollisionQueryParams BodyQueryParams;
-	BodyQueryParams.AddIgnoredActor(&Player);
-	for (AActor* OtherMannequin : AllMannequins)
+	
 	{
-		if (OtherMannequin != &CurrentMannequin)
-		{
-			BodyQueryParams.AddIgnoredActor(OtherMannequin);
-		}
-	}
+		// 몸통 검사 지점 생성부터 시선 판정까지의 전체 시간을 측정한다.
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBody);
 
-	for (const FVector& Point : Points)
-	{
-		const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
-		if (CameraToPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToPoint) < ViewConeMinimumDot)
+		TArray<FVector> Points;
+		Points.Add(CapsuleCenter);
+		Points.Add(CapsuleCenter - Up);
+		Points.Add(CapsuleCenter + Up);
+		Points.Add(CapsuleCenter - Right * Radius);
+		Points.Add(CapsuleCenter + Right * Radius);
+		Points.Add(CapsuleCenter - Forward * Radius);
+		Points.Add(CapsuleCenter + Forward * Radius);
+
+		for (const FName& BoneName : BoneNames)
 		{
-			continue;
+			if (MannequinMesh->GetBoneIndex(BoneName) != INDEX_NONE)
+			{
+				Points.Add(MannequinMesh->GetBoneLocation(BoneName));
+			}
+		}
+		
+		FCollisionQueryParams BodyQueryParams;
+		
+		// 몸통 충돌 무시 목록
+		{
+			// 플레이어와 검사 대상 이외의 마네킹을 무시 목록에 추가하는 시간을 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyIgnoreList);
+			
+			BodyQueryParams.AddIgnoredActor(&Player);
+			for (AActor* OtherMannequin : AllMannequins)
+			{
+				if (OtherMannequin != &CurrentMannequin)
+				{
+					BodyQueryParams.AddIgnoredActor(OtherMannequin);
+				}
+			}
 		}
 
-		FHitResult HitResult;
-		const bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, CameraLocation, Point, ECC_GameTraceChannel1, BodyQueryParams);
-		if (bHit && HitResult.GetActor() == &CurrentMannequin)
+		for (const FVector& Point : Points)
 		{
-			bInScreen = true;
-			break;
+			const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
+			if (CameraToPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToPoint) < ViewConeMinimumDot)
+			{
+				continue;
+			}
+
+			FHitResult HitResult;
+			bool bHit = false;
+			
+			// 몸통 트레이스
+			{
+				// 실제로 실행한 몸통 트레이스의 시간과 호출 횟수를 측정한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
+				
+				bHit = GetWorld()->LineTraceSingleByChannel(
+					HitResult,
+					CameraLocation,
+					Point,
+					ECC_GameTraceChannel1,
+					BodyQueryParams
+					);
+			}
+			
+			if (bHit && HitResult.GetActor() == &CurrentMannequin)
+			{
+				bInScreen = true;
+				break;
+			}
 		}
-	}
+	}	// 몸통 검사 시간 측정 종료
 
 	if (!bInScreen)
 	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuard);
+		
 		TArray<FVector> GuardPoints;
 		const FVector GuardDirections[] =
 		{
@@ -552,15 +638,22 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 				GuardPoints.Add(BoneLocation - Forward * DetectionMargin);
 			}
 		}
-
+		
 		FCollisionQueryParams GuardQueryParams;
-		GuardQueryParams.AddIgnoredActor(&Player);
-		GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
-		for (AActor* OtherMannequin : AllMannequins)
+		
+		// 외곽 충돌 무시 목록
 		{
-			if (OtherMannequin != &CurrentMannequin)
+			// 플레이어와 모든 마네킹을 외곽 검사의 무시 목록에 추가하는 시간을 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardIgnoreList);
+			
+			GuardQueryParams.AddIgnoredActor(&Player);
+			GuardQueryParams.AddIgnoredActor(&CurrentMannequin);
+			for (AActor* OtherMannequin : AllMannequins)
 			{
-				GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				if (OtherMannequin != &CurrentMannequin)
+				{
+					GuardQueryParams.AddIgnoredActor(OtherMannequin);
+				}
 			}
 		}
 
@@ -573,7 +666,22 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 			}
 
 			FHitResult GuardHit;
-			const bool bGuardBlocked = GetWorld()->LineTraceSingleByChannel(GuardHit, CameraLocation, GuardPoint, ECC_GameTraceChannel1, GuardQueryParams);
+			bool bGuardBlocked = false;
+			
+			// 외곽 트레이스
+			{
+				// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
+				
+				bGuardBlocked = GetWorld()->LineTraceSingleByChannel(
+					GuardHit,
+					CameraLocation,
+					GuardPoint,
+					ECC_GameTraceChannel1,
+					GuardQueryParams
+					);
+			}
+			
 			if (!bGuardBlocked)
 			{
 				bInScreen = true;
@@ -581,13 +689,8 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayerOrHelper(const APlayer
 			}
 		}
 	}
-
-	AHelperRearGuardCharacter* HelperRearGuard = Cast<AHelperRearGuardCharacter>(UGameplayStatics::GetActorOfClass(GetWorld(), AHelperRearGuardCharacter::StaticClass()));
-	const bool bInHelperRearGuardSight = IsValid(HelperRearGuard) && HelperRearGuard->CanObserveActor(&CurrentMannequin);
-
-	bOutObservedByPlayer = bInScreen;
 	
-	return bInScreen || bInHelperRearGuardSight;
+	return bInScreen;
 }
 
 bool UBTService_TwoStageMannequinChase::CanMannequinSeePlayer(const AMannequinAICharacter& CurrentMannequin, const APlayerCharacter& Player, const TArray<AActor*>& AllMannequins) const
