@@ -8,7 +8,7 @@
 #include "ProjectAffixRuntime.h"
 
 #include "MannequinAICharacter.h"
-#include "ProjectAiGrid.h"
+#include "ProjectAIGrid.h"
 #include "MannequinAIController.h"
 #include "AIController.h"
 #include "MultiplayTestPlayerController.h"
@@ -1141,7 +1141,7 @@ void AMultiplayTestGameMode::MoveMannequinToFollowTarget(
 	AMannequinAICharacter* Leader,
 	const TArray<AMannequinAICharacter*>& Followers,
 	const TMap<const AMannequinAICharacter*, int32>& FollowerIndices,
-	const FProjectAiGrid& FollowerGrid)
+	const FProjectAIGrid& FollowerGrid)
 {
 	if (!IsValid(Mannequin) || !IsValid(AIController) || !IsValid(Leader) || Mannequin == Leader)
 	{
@@ -1309,7 +1309,7 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 
 	// 따라가는 순번과 위치 칸표를 한 번만 만들어, 마네킹마다 목록을 다시 훑지 않게 한다.
 	TMap<const AMannequinAICharacter*, int32> FollowerIndices;
-	FProjectAiGrid FollowerGrid(FMath::Max(100.0f, MultiplayerFollowSeparation));
+	FProjectAIGrid FollowerGrid(FMath::Max(100.0f, MultiplayerFollowSeparation));
 	for (int32 Index = 0; Index < Followers.Num(); ++Index)
 	{
 		FollowerIndices.Add(Followers[Index], Index);

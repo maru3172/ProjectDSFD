@@ -16,7 +16,7 @@ namespace
 	constexpr ECollisionChannel SightChannel = ECC_GameTraceChannel1;
 
 	/** Four leaves cores free on a laptop. 1 = everything on the game thread, as before 12-29. */
-	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AiSightThreads"), 4,
+	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AISightThreads"), 4,
 		TEXT("Threads that share the sight lines of one mannequin, the game thread included (1-8)."));
 	/** Fewer lines than this are not worth waking other threads for. */
 	constexpr int32 MinLinesToShare = 8;
