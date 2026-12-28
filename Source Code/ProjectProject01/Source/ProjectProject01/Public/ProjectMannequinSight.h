@@ -26,4 +26,11 @@ namespace ProjectMannequinSight
 
 	/** True when the line meets Target before anything else, the other mannequins not counted. */
 	bool ReachesMannequin(const UWorld& World, const FVector& Start, const FVector& End, const AActor& Target, const FCollisionQueryParams& Params);
+
+	/**
+	 * True when Passes(end) holds for any of the line ends. The order cannot change the answer, so after the first line (it settles
+	 * most visible bodies) the rest run side by side on up to Project.AiSightThreads threads, the game thread included. A mannequin
+	 * hidden behind a wall needs every one of its 50-odd lines, which made these traces 75% of the chase time.
+	 */
+	bool AnyLine(TConstArrayView<FVector> Ends, TFunctionRef<bool(const FVector&)> Passes);
 }
