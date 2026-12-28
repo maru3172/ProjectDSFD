@@ -8,6 +8,7 @@
 #include "ProjectAffixRuntime.h"
 
 #include "MannequinAICharacter.h"
+#include "ProjectMannequinSight.h"
 #include "ProjectAIGrid.h"
 #include "MannequinAIController.h"
 #include "AIController.h"
