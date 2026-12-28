@@ -57,17 +57,19 @@ static bool ReachesMannequinNew(const UWorld& World, const FVector& Start, const
 	const FCollisionQueryParams& Params, bool& bBehindAnother)
 {
 	using namespace ProjectMannequinSight;
-	// With nothing ignored, the first thing met settles most checks: the target itself, or something that is not a mannequin.
-	FHitResult First;
-	if (!World.LineTraceSingleByChannel(First, Start, End, SightChannel, Params)) return false;
-	if (First.GetActor() == &Target) return true;
-	if (!First.GetActor() || !First.GetActor()->IsA<AMannequinAICharacter>()) return false;
-
-	// Another mannequin stands in front: the target is reached when nothing but mannequins lies before it.
-	bBehindAnother = true;
-	FHitResult OnTarget, Blocker;
-	if (!Target.ActorLineTraceSingle(OnTarget, Start, End, SightChannel, Params)) return false;
-	return !TracePastMannequins(World, Blocker, Start, End, Params) || OnTarget.Time < Blocker.Time;
+	// The first thing met settles most checks: the target itself, or something that is not a mannequin. Another mannequin in front
+	// is passed by looking again without it; the list only ever holds the few bodies standing on this one line.
+	FCollisionQueryParams Passing = Params;
+	FHitResult Hit;
+	while (World.LineTraceSingleByChannel(Hit, Start, End, SightChannel, Passing))
+	{
+		const AActor* const Met = Hit.GetActor();
+		if (Met == &Target) return true;
+		if (!Met || !Met->IsA<AMannequinAICharacter>()) return false;
+		bBehindAnother = true;
+		Passing.AddIgnoredActor(Met);
+	}
+	return false;
 }
 
 bool ProjectMannequinSight::ReachesMannequin(const UWorld& World, const FVector& Start, const FVector& End, const AActor& Target,
