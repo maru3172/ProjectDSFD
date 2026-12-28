@@ -16,7 +16,7 @@
 #include "MannequinAICharacter.h"
 #include "MannequinTrackingCoordinator.h"
 #include "ProjectMannequinSight.h"
-#include "ProjectAiShadow.h"
+#include "ProjectAIShadow.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -681,7 +681,7 @@ bool AHelperRearGuardCharacter::CalculateGuardViewDirection(FVector& OutViewDire
 			if (D < OldFirstDistance) { OldSecondDistance = OldFirstDistance; OldSecond = OldFirst; OldFirstDistance = D; OldFirst = Direction; }
 			else if (D < OldSecondDistance) { OldSecondDistance = D; OldSecond = Direction; }
 		}
-		FProjectAiShadow::Check(TEXT("PartnerClosestTwo"), OldFirst == ClosestDirection && OldSecond == SecondClosestDirection);
+		FProjectAIShadow::Check(TEXT("PartnerClosestTwo"), OldFirst == ClosestDirection && OldSecond == SecondClosestDirection);
 	}
 
 	FVector DesiredViewDirection = CoverageCenterDirection;
@@ -757,7 +757,7 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 			if (Candidates[Other].PlayerDistanceSquared < Candidates[Closest].PlayerDistanceSquared) Closest = Other;
 		}
 		Candidates.Swap(Index, Closest);
-		FProjectAiShadow::Check(TEXT("PartnerPick"), OldOrder[Index].Mannequin == Candidates[Index].Mannequin);
+		FProjectAIShadow::Check(TEXT("PartnerPick"), OldOrder[Index].Mannequin == Candidates[Index].Mannequin);
 		if (HasClearLineTo(Candidates[Index].Mannequin))
 		{
 			OutDirection = (Candidates[Index].Mannequin->GetActorLocation() - ViewOrigin).GetSafeNormal2D();

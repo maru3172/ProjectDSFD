@@ -18,7 +18,7 @@
 
 #include "MannequinAICharacter.h"
 #include "ProjectMannequinSight.h"
-#include "ProjectAiShadow.h"
+#include "ProjectAIShadow.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -94,7 +94,7 @@ void UMannequinTrackingCoordinator::Deinitialize()
 		World->RemoveOnActorSpawnedHandler(ActorSpawnedHandle);
 	}
 	ActorSpawnedHandle.Reset();
-	FProjectAiShadow::Report();
+	FProjectAIShadow::Report();
 	FrameMannequinActors.Reset();
 	ObservationFrame = FMannequinObservationFrame();
 	ObservationFrameNumber = TNumericLimits<uint64>::Max();
@@ -135,10 +135,10 @@ void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, con
 	bool bAll = true;
 	for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It)
 		if (FVector::DistSquared2D(It->GetActorLocation(), Center) <= FMath::Square(Radius) && !OutMannequins.Contains(*It)) bAll = false;
-	FProjectAiShadow::Check(TEXT("GetMannequinsNear"), bAll);
+	FProjectAIShadow::Check(TEXT("GetMannequinsNear"), bAll);
 }
 
-const FProjectAiGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
+const FProjectAIGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
 {
 	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
 	if (RoamingTargetGridFrame != GFrameCounter)
@@ -413,7 +413,7 @@ bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AM
 			if (static_cast<float>(FMath::Abs(CandidateLocation.Z - Target.Z)) <= SafeMaximumHeightDifference &&
 				FVector::DistSquared2D(CandidateLocation, Target) < SafeMinimumSeparationDistanceSquared) bOldNear = true;
 		}
-		FProjectAiShadow::Check(TEXT("ReservedTarget"), bOldNear == bNearReservedTarget);
+		FProjectAIShadow::Check(TEXT("ReservedTarget"), bOldNear == bNearReservedTarget);
 	}
 	return !bNearReservedTarget;
 }
@@ -1143,7 +1143,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 				OldIndex = Index;
 				OldBest = D;
 			}
-			FProjectAiShadow::Check(TEXT("ClueGroup"), OldIndex == BestGroupIndex);
+			FProjectAIShadow::Check(TEXT("ClueGroup"), OldIndex == BestGroupIndex);
 		}
 
 		if (BestGroupIndex == INDEX_NONE)
@@ -1272,8 +1272,8 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 
 	// 새 후보와 지난 후보를 칸표에 넣어, 겹치는지 볼 때 가까운 후보만 비교한다.
 	const double CandidateOverlapRadius = SafeCandidateSpacing * 0.25f;
-	FProjectAiGrid CandidateGrid(SafeCandidateSpacing);
-	FProjectAiGrid PreviousCandidateGrid(SafeCandidateSpacing);
+	FProjectAIGrid CandidateGrid(SafeCandidateSpacing);
+	FProjectAIGrid PreviousCandidateGrid(SafeCandidateSpacing);
 	for (int32 Index = 0; Index < PreviousCandidates.Num(); ++Index)
 	{
 		PreviousCandidateGrid.Add(Index, PreviousCandidates[Index].Location);
@@ -1313,7 +1313,7 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 			bool bOldOverlaps = false;
 			for (const FMannequinSearchCandidate& Existing : IndirectSearchCandidates)
 				if (FVector::DistSquared2D(Existing.Location, NavigationLocation.Location) <= MinimumCandidateSeparationSquared) { bOldOverlaps = true; break; }
-			FProjectAiShadow::Check(TEXT("CandidateOverlap"), bOldOverlaps == bOverlaps);
+			FProjectAIShadow::Check(TEXT("CandidateOverlap"), bOldOverlaps == bOverlaps);
 			if (bOverlaps)
 			{
 				return;
@@ -1364,7 +1364,7 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 					OldIndex = Index;
 					OldBest = D;
 				}
-				FProjectAiShadow::Check(TEXT("PreviousCandidate"), OldIndex == PreviousCandidateIndex);
+				FProjectAIShadow::Check(TEXT("PreviousCandidate"), OldIndex == PreviousCandidateIndex);
 			}
 
 			if (PreviousCandidateIndex != INDEX_NONE)
@@ -1603,7 +1603,7 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 		for (const TWeakObjectPtr<AMannequinAICharacter>& Pointer : RegisteredMannequins)
 			if (const AMannequinAICharacter* Other = Pointer.Get(); IsValid(Other) &&
 				Other->GetTertiarySearchState().HasCompletedAssignment(Other->GetTertiaryAssignment().AssignmentId)) bNothingFinished = false;
-		FProjectAiShadow::Check(TEXT("NoFinishedSearch"), bNothingFinished);
+		FProjectAIShadow::Check(TEXT("NoFinishedSearch"), bNothingFinished);
 		return;
 	}
 	bTertiaryResultPending = false;
@@ -1994,7 +1994,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 	}
 
 	// 기준점도 칸표에 넣어 배정 반경 안의 것만 비교한다. 반경 밖이면 어차피 배정하지 않는다.
-	FProjectAiGrid AnchorGrid;
+	FProjectAIGrid AnchorGrid;
 	for (int32 Index = 0; Index < AssignmentAnchorLocations.Num(); ++Index)
 	{
 		AnchorGrid.Add(Index, AssignmentAnchorLocations[Index]);
@@ -2058,7 +2058,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			for (const FVector& AnchorLocation : AssignmentAnchorLocations)
 				if (static_cast<float>(FMath::Abs(MannequinLocation.Z - AnchorLocation.Z)) <= SafeMaximumHeightDifference)
 					OldClosest = FMath::Min(OldClosest, FVector::DistSquared2D(MannequinLocation, AnchorLocation));
-			FProjectAiShadow::Check(TEXT("ClosestAnchor"), OldClosest > SafeAssignmentRadiusSquared
+			FProjectAIShadow::Check(TEXT("ClosestAnchor"), OldClosest > SafeAssignmentRadiusSquared
 				? ClosestAnchorDistanceSquared > SafeAssignmentRadiusSquared : OldClosest == ClosestAnchorDistanceSquared);
 		}
 		if (ClosestAnchorDistanceSquared > SafeAssignmentRadiusSquared)
@@ -2119,7 +2119,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			if (ComesFirst(AssignmentCandidates[Index], AssignmentCandidates[FirstIndex])) FirstIndex = Index;
 		}
 		AssignmentCandidates.Swap(PickIndex, FirstIndex);
-		FProjectAiShadow::Check(TEXT("AssignmentPick"), OldOrder[PickIndex].Mannequin == AssignmentCandidates[PickIndex].Mannequin);
+		FProjectAIShadow::Check(TEXT("AssignmentPick"), OldOrder[PickIndex].Mannequin == AssignmentCandidates[PickIndex].Mannequin);
 	}
 
 	const double SafeAssignmentLifetime =

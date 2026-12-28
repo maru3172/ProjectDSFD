@@ -5,7 +5,7 @@
 #include "Misc/ScopeLock.h"
 
 /** Test branch only (never merged): recomputes every changed answer the old way at the same moment and counts differences. */
-struct FProjectAiShadow
+struct FProjectAIShadow
 {
 	static void Check(const TCHAR* Name, const bool bSame)
 	{

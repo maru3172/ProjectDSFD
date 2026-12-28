@@ -1,5 +1,5 @@
 #include "ProjectMannequinSight.h"
-#include "ProjectAiShadow.h"
+#include "ProjectAIShadow.h"
 #include "EngineUtils.h"
 
 #include "Async/ParallelFor.h"
@@ -12,7 +12,7 @@
 
 #include <atomic>
 
-TMap<FString, TPair<int64, int64>>& FProjectAiShadow::Counts() { static TMap<FString, TPair<int64, int64>> Value; return Value; }
+TMap<FString, TPair<int64, int64>>& FProjectAIShadow::Counts() { static TMap<FString, TPair<int64, int64>> Value; return Value; }
 
 namespace
 {
@@ -27,7 +27,7 @@ namespace
 	constexpr ECollisionChannel SightChannel = ECC_GameTraceChannel1;
 
 	/** Four leaves cores free on a laptop. 1 = everything on the game thread, as before 12-29. */
-	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AiSightThreads"), 4,
+	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AISightThreads"), 4,
 		TEXT("Threads that share the sight lines of one mannequin, the game thread included (1-8)."));
 	/** Fewer lines than this are not worth waking other threads for. */
 	constexpr int32 MinLinesToShare = 8;
@@ -59,7 +59,7 @@ bool ProjectMannequinSight::TracePastMannequins(const UWorld& World, FHitResult&
 	const bool bOld = OldTrace(World, Old, Start, End, Params, nullptr);
 	Params.IgnoreMask = static_cast<FMaskFilter>(Params.IgnoreMask | MannequinBit);
 	const bool bNew = World.LineTraceSingleByChannel(OutHit, Start, End, SightChannel, Params);
-	FProjectAiShadow::Check(TEXT("TracePastMannequins"), bOld == bNew && Old.GetActor() == OutHit.GetActor());
+	FProjectAIShadow::Check(TEXT("TracePastMannequins"), bOld == bNew && Old.GetActor() == OutHit.GetActor());
 	return bNew;
 }
 
@@ -89,7 +89,7 @@ bool ProjectMannequinSight::ReachesMannequin(const UWorld& World, const FVector&
 	const bool bNew = ReachesMannequinNew(World, Start, End, Target, Params, bBehindAnother);
 	FHitResult Old;
 	const bool bOld = OldTrace(World, Old, Start, End, Params, &Target) && Old.GetActor() == &Target;
-	FProjectAiShadow::Check(bBehindAnother ? TEXT("ReachesMannequin.BehindAnother") : TEXT("ReachesMannequin"), bOld == bNew);
+	FProjectAIShadow::Check(bBehindAnother ? TEXT("ReachesMannequin.BehindAnother") : TEXT("ReachesMannequin"), bOld == bNew);
 	return bNew;
 }
 
@@ -120,6 +120,6 @@ bool ProjectMannequinSight::AnyLine(const TConstArrayView<FVector> Ends, const T
 	const bool bNew = AnyLineNew(Ends, Passes);
 	bool bOld = false;
 	for (const FVector& End : Ends) if (Passes(End)) { bOld = true; break; }
-	FProjectAiShadow::Check(TEXT("AnyLine"), bOld == bNew);
+	FProjectAIShadow::Check(TEXT("AnyLine"), bOld == bNew);
 	return bNew;
 }
