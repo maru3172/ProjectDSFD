@@ -132,7 +132,7 @@ void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, con
 	});
 }
 
-const FProjectAiGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
+const FProjectAIGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
 {
 	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
 	if (RoamingTargetGridFrame != GFrameCounter)
@@ -1237,8 +1237,8 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 
 	// 새 후보와 지난 후보를 칸표에 넣어, 겹치는지 볼 때 가까운 후보만 비교한다.
 	const double CandidateOverlapRadius = SafeCandidateSpacing * 0.25f;
-	FProjectAiGrid CandidateGrid(SafeCandidateSpacing);
-	FProjectAiGrid PreviousCandidateGrid(SafeCandidateSpacing);
+	FProjectAIGrid CandidateGrid(SafeCandidateSpacing);
+	FProjectAIGrid PreviousCandidateGrid(SafeCandidateSpacing);
 	for (int32 Index = 0; Index < PreviousCandidates.Num(); ++Index)
 	{
 		PreviousCandidateGrid.Add(Index, PreviousCandidates[Index].Location);
@@ -1936,7 +1936,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 	}
 
 	// 기준점도 칸표에 넣어 배정 반경 안의 것만 비교한다. 반경 밖이면 어차피 배정하지 않는다.
-	FProjectAiGrid AnchorGrid;
+	FProjectAIGrid AnchorGrid;
 	for (int32 Index = 0; Index < AssignmentAnchorLocations.Num(); ++Index)
 	{
 		AnchorGrid.Add(Index, AssignmentAnchorLocations[Index]);

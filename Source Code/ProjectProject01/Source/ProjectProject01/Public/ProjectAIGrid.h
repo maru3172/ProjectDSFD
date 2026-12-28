@@ -8,10 +8,10 @@
  * bounded number of them and one look costs the same however many mannequins the map has.
  * It only narrows the search: callers still test the real distance, height and state themselves.
  */
-class FProjectAiGrid
+class FProjectAIGrid
 {
 public:
-	explicit FProjectAiGrid(const double InCellSize = 1000.0) : CellSize(FMath::Max(1.0, InCellSize)) {}
+	explicit FProjectAIGrid(const double InCellSize = 1000.0) : CellSize(FMath::Max(1.0, InCellSize)) {}
 
 	void Reset() { Cells.Reset(); }
 
