@@ -16,9 +16,17 @@
 #include "HelperRearGuardCharacter.h"
 #include "MannequinAICharacter.h"
 #include "ProjectMannequinSight.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "MannequinTrackingCoordinator.h"
 #include "PlayerCharacter.h"
 #include "ProjectAdaptiveBotPolicy.h"
+
+namespace
+{
+	/** 몸 바깥으로 이만큼(cm) 떨어진 곳이 보여도 보는 것으로 친다. */
+	constexpr float GazeDetectionMargin = 30.0f;
+}
 
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 {
@@ -115,7 +123,28 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	const bool bWithinInitialCameraGracePeriod = CurrentTime - FirstServiceTickTime < static_cast<double>(InitialCameraGracePeriod);
 	
 	// 플레이어가 직접 보고 있는지 먼저 검사한다.
-	const bool bObservedByPlayer = IsObservedByPlayer(*Player, *CurrentMannequin, ObservationFrame);
+	const auto IsSeen = [&](AMannequinAICharacter& Mannequin) { return IsObservedByPlayer(*Player, Mannequin, ObservationFrame); };
+	const bool bObservedByPlayer = !IsValid(TrackingCoordinator) ? IsSeen(*CurrentMannequin) : TrackingCoordinator->IsGazedThisFrame(*CurrentMannequin,
+		[&](const AMannequinAICharacter& Mannequin)
+		{
+			return ObservationFrame.bHasValidCamera && IsValid(Mannequin.GetCapsuleComponent()) && IsValid(Mannequin.GetMesh()) &&
+				MayOverlapPlayerViewCone(ObservationFrame, *Mannequin.GetCapsuleComponent(), *Mannequin.GetMesh(), GazeDetectionMargin);
+		}, IsSeen);
+	static const bool bCompare = FParse::Param(FCommandLine::Get(), TEXT("GazeCompare"));
+	if (bCompare)
+	{
+		static int64 Checks = 0, Seen = 0, Different = 0; static double Reported = 0; static uint64 Frame = 0; static TMap<FObjectKey, FVector> Where; static int64 Moved = 0;
+		if (Frame != GFrameCounter) { Frame = GFrameCounter; Where.Reset(); for (AActor* Each : TrackingCoordinator->GetMannequinActorsThisFrame()) Where.Add(FObjectKey(Each), Each->GetActorLocation()); }
+		const bool bDirect = IsSeen(*CurrentMannequin);
+		++Checks; Seen += bDirect; Different += bDirect != bObservedByPlayer;
+		if (const FVector* At = Where.Find(FObjectKey(CurrentMannequin)); At && !At->Equals(CurrentMannequin->GetActorLocation(), .001)) ++Moved;
+		if (bDirect != bObservedByPlayer) UE_LOG(LogTemp, Display, TEXT("[GazeCheck] different %s shared=%d direct=%d"), *CurrentMannequin->GetName(), bObservedByPlayer, bDirect);
+		if (FPlatformTime::Seconds() - Reported > 5)
+		{
+			Reported = FPlatformTime::Seconds();
+			UE_LOG(LogTemp, Display, TEXT("[GazeCheck] checks=%lld seen=%lld different=%lld moved_before_asking=%lld"), Checks, Seen, Different, Moved);
+		}
+	}
 	
 	AHelperRearGuardCharacter* HelperRearGuard = ObservationFrame.HelperRearGuard.Get();
 	
@@ -498,7 +527,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		return false;
 	}
 	
-	const float DetectionMargin = 30.0f;
+	const float DetectionMargin = GazeDetectionMargin;
 	
 	// 시야각에 걸칠 가능성이 있을 때만 몸과 외곡 지점을 검사한다.
 	if (!MayOverlapPlayerViewCone(ObservationFrame, *MannequinCapsule, *MannequinMesh, DetectionMargin))
