@@ -667,6 +667,23 @@ bool AHelperRearGuardCharacter::CalculateGuardViewDirection(FVector& OutViewDire
 		}
 	}
 
+	{
+		FVector OldFirst = FVector::ZeroVector, OldSecond = FVector::ZeroVector;
+		float OldFirstDistance = TNumericLimits<float>::Max(), OldSecondDistance = TNumericLimits<float>::Max();
+		for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+		{
+			FVector To = It->GetActorLocation() - ViewOrigin;
+			To.Z = 0.0f;
+			const float D = To.SizeSquared();
+			if (D <= KINDA_SMALL_NUMBER || D > MaximumDistanceSquared) continue;
+			const FVector Direction = To.GetSafeNormal();
+			if (FVector::DotProduct(CoverageCenterDirection, Direction) < CoverageMinimumDot) continue;
+			if (D < OldFirstDistance) { OldSecondDistance = OldFirstDistance; OldSecond = OldFirst; OldFirstDistance = D; OldFirst = Direction; }
+			else if (D < OldSecondDistance) { OldSecondDistance = D; OldSecond = Direction; }
+		}
+		FProjectAiShadow::Check(TEXT("PartnerClosestTwo"), OldFirst == ClosestDirection && OldSecond == SecondClosestDirection);
+	}
+
 	FVector DesiredViewDirection = CoverageCenterDirection;
 	if (!ClosestDirection.IsNearlyZero())
 	{

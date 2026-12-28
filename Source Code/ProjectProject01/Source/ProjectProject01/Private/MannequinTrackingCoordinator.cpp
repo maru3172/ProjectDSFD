@@ -127,13 +127,11 @@ void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, con
 {
 	OutMannequins.Reset();
 	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
-	TArray<int32, TInlineAllocator<32>> Near;
-	MannequinGrid.ForEachNear(Center, Radius + GridMoveSlack, [&Near](const int32 Index) { Near.Add(Index); return true; });
-	Near.Sort(); // 액터 검색과 같은 순서로 돌려준다.
-	for (const int32 Index : Near)
+	MannequinGrid.ForEachNear(Center, Radius + GridMoveSlack, [&](const int32 Index)
 	{
 		if (auto* Mannequin = Cast<AMannequinAICharacter>(Actors[Index]); IsValid(Mannequin)) OutMannequins.Add(Mannequin);
-	}
+		return true;
+	});
 	bool bAll = true;
 	for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It)
 		if (FVector::DistSquared2D(It->GetActorLocation(), Center) <= FMath::Square(Radius) && !OutMannequins.Contains(*It)) bAll = false;

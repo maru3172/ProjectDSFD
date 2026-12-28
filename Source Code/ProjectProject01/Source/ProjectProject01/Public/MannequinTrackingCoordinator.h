@@ -63,7 +63,7 @@ public:
 	// 프레임 중간에 마네킹이 새로 생기면 다음 호출에서 다시 만든다.
 	const TArray<AActor*>& GetMannequinActorsThisFrame();
 
-	/** 이 자리에서 Radius 안에 있을 수 있는 마네킹(칸 단위로 조금 넓게, 액터 검색과 같은 순서). 정확한 거리는 부르는 쪽이 확인한다. */
+	/** 이 자리에서 Radius 안에 있을 수 있는 마네킹(칸 단위로 조금 넓게, 순서는 정해지지 않음). 정확한 거리는 부르는 쪽이 확인한다. */
 	void GetMannequinsNear(const FVector& Center, double Radius, TArray<AMannequinAICharacter*>& OutMannequins);
 
 	/** 마네킹이 3 차 수색을 끝냈다고 알린다. 알림이 있을 때만 결과를 훑는다. */

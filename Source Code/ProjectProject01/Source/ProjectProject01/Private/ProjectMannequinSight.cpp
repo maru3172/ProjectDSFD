@@ -2,11 +2,15 @@
 #include "ProjectAiShadow.h"
 #include "EngineUtils.h"
 
+#include "Async/ParallelFor.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "MannequinAICharacter.h"
 #include "PhysicsEngine/BodyInstance.h"
+
+#include <atomic>
 
 TMap<FString, TPair<int64, int64>>& FProjectAiShadow::Counts() { static TMap<FString, TPair<int64, int64>> Value; return Value; }
 
@@ -21,6 +25,12 @@ namespace
 
 	// The channel every mannequin sight check in this project uses.
 	constexpr ECollisionChannel SightChannel = ECC_GameTraceChannel1;
+
+	/** Four leaves cores free on a laptop. 1 = everything on the game thread, as before 12-29. */
+	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AiSightThreads"), 4,
+		TEXT("Threads that share the sight lines of one mannequin, the game thread included (1-8)."));
+	/** Fewer lines than this are not worth waking other threads for. */
+	constexpr int32 MinLinesToShare = 8;
 
 	void MarkBody(FBodyInstance& Body)
 	{
@@ -80,5 +90,36 @@ bool ProjectMannequinSight::ReachesMannequin(const UWorld& World, const FVector&
 	FHitResult Old;
 	const bool bOld = OldTrace(World, Old, Start, End, Params, &Target) && Old.GetActor() == &Target;
 	FProjectAiShadow::Check(bBehindAnother ? TEXT("ReachesMannequin.BehindAnother") : TEXT("ReachesMannequin"), bOld == bNew);
+	return bNew;
+}
+
+static bool AnyLineNew(const TConstArrayView<FVector> Ends, const TFunctionRef<bool(const FVector&)> Passes)
+{
+	if (Ends.IsEmpty()) return false;
+	if (Passes(Ends[0])) return true;
+
+	const TConstArrayView<FVector> Rest = Ends.RightChop(1);
+	const int32 Threads = FMath::Clamp(SightThreads.GetValueOnGameThread(), 1, 8);
+	if (Threads == 1 || Rest.Num() < MinLinesToShare)
+	{
+		for (const FVector& End : Rest) if (Passes(End)) return true;
+		return false;
+	}
+
+	// The traces only read the physics scene (the engine runs its own async traces this way), and the game thread waits here.
+	std::atomic<bool> bPassed{false};
+	ParallelFor(TEXT("ProjectAI_SightLines"), Rest.Num(), FMath::DivideAndRoundUp(Rest.Num(), Threads), [&](const int32 Index)
+	{
+		if (!bPassed.load(std::memory_order_relaxed) && Passes(Rest[Index])) bPassed.store(true, std::memory_order_relaxed);
+	});
+	return bPassed.load(std::memory_order_relaxed);
+}
+
+bool ProjectMannequinSight::AnyLine(const TConstArrayView<FVector> Ends, const TFunctionRef<bool(const FVector&)> Passes)
+{
+	const bool bNew = AnyLineNew(Ends, Passes);
+	bool bOld = false;
+	for (const FVector& End : Ends) if (Passes(End)) { bOld = true; break; }
+	FProjectAiShadow::Check(TEXT("AnyLine"), bOld == bNew);
 	return bNew;
 }
