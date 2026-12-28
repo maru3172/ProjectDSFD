@@ -556,6 +556,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		// 다른 마네킹은 ReachesMannequin이 지나친다.
 		BodyQueryParams.AddIgnoredActor(&Player);
 
+		TArray<FVector, TInlineAllocator<64>> BodyLines;
 		for (const FVector& Point : Points)
 		{
 			const FVector CameraToPoint = (Point - CameraLocation).GetSafeNormal();
@@ -564,22 +565,16 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				continue;
 			}
 
-			bool bReached = false;
-			
-			// 몸통 트레이스
-			{
-				// 실제로 실행한 몸통 트레이스의 시간과 호출 횟수를 측정한다.
-				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
-				
-				bReached = ProjectMannequinSight::ReachesMannequin(*GetWorld(), CameraLocation, Point, CurrentMannequin, BodyQueryParams);
-			}
-			
-			if (bReached)
-			{
-				bInScreen = true;
-				break;
-			}
+			BodyLines.Add(Point);
 		}
+		
+		// 몸통 트레이스: 한 줄이라도 마네킹에 닿으면 보인다.
+		bInScreen = ProjectMannequinSight::AnyLine(BodyLines, [&](const FVector& Point)
+		{
+			// 실제로 실행한 몸통 트레이스의 시간과 호출 횟수를 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
+			return ProjectMannequinSight::ReachesMannequin(*GetWorld(), CameraLocation, Point, CurrentMannequin, BodyQueryParams);
+		});
 	}	// 몸통 검사 시간 측정 종료
 
 	if (!bInScreen)
@@ -626,6 +621,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		// 마네킹은 TracePastMannequins가 모두 지나친다.
 		GuardQueryParams.AddIgnoredActor(&Player);
 
+		TArray<FVector, TInlineAllocator<64>> GuardLines;
 		for (const FVector& GuardPoint : GuardPoints)
 		{
 			const FVector CameraToGuardPoint = (GuardPoint - CameraLocation).GetSafeNormal();
@@ -634,23 +630,17 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				continue;
 			}
 
-			FHitResult GuardHit;
-			bool bGuardBlocked = false;
-			
-			// 외곽 트레이스
-			{
-				// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
-				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
-				
-				bGuardBlocked = ProjectMannequinSight::TracePastMannequins(*GetWorld(), GuardHit, CameraLocation, GuardPoint, GuardQueryParams);
-			}
-			
-			if (!bGuardBlocked)
-			{
-				bInScreen = true;
-				break;
-			}
+			GuardLines.Add(GuardPoint);
 		}
+		
+		// 외곽 트레이스: 한 줄이라도 막히지 않으면 보인다.
+		bInScreen = ProjectMannequinSight::AnyLine(GuardLines, [&](const FVector& GuardPoint)
+		{
+			// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
+			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
+			FHitResult GuardHit;
+			return !ProjectMannequinSight::TracePastMannequins(*GetWorld(), GuardHit, CameraLocation, GuardPoint, GuardQueryParams);
+		});
 	}
 	
 	return bInScreen;
