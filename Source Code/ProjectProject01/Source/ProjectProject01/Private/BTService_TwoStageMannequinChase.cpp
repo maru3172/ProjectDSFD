@@ -28,6 +28,94 @@ namespace
 	constexpr float GazeDetectionMargin = 30.0f;
 }
 
+namespace
+{
+	/** Same points as IsObservedByPlayer, every line asked, answers kept per group: 0 capsule, 1 bones, 2 ring even, 3 ring odd, 4 ends, 5 bone margins. */
+	struct FGazeStudy
+	{
+		int64 Checks = 0, InCone = 0, Seen = 0, Lines = 0;
+		int64 Still = 0, StillChanged = 0;                        // reuse the last answer
+		int64 Skipped = 0, LateFrames = 0, LateStarts = 0;        // hidden bodies every second frame
+		int64 NoMargins = 0, NoOddRing = 0, NoBones = 0, CapsuleRing = 0; // answers lost with fewer lines
+		int64 LinesMargins = 0, LinesOdd = 0, LinesBones = 0;
+		double Reported = 0;
+		struct FLast { FVector Camera, Forward, Body; FQuat Turn; bool bAnswer = false, bHalf = false, bValid = false; };
+		TMap<FObjectKey, FLast> Last;
+
+		void Ask(const UWorld& World, const APlayerCharacter& Player, AMannequinAICharacter& Body, const FMannequinObservationFrame& Frame, const bool bMayBeSeen)
+		{
+			++Checks;
+			bool Group[6] = {};
+			const UCapsuleComponent& Capsule = *Body.GetCapsuleComponent();
+			const USkeletalMeshComponent& Mesh = *Body.GetMesh();
+			const FVector Center = Capsule.GetComponentLocation(), Up = Capsule.GetUpVector(), Right = Capsule.GetRightVector(), Forward = Capsule.GetForwardVector();
+			const float Half = Capsule.GetScaledCapsuleHalfHeight(), Radius = Capsule.GetScaledCapsuleRadius(), Wide = Radius + GazeDetectionMargin;
+			if (bMayBeSeen)
+			{
+				++InCone;
+				FCollisionQueryParams Params; Params.AddIgnoredActor(&Player);
+				const auto InView = [&](const FVector& Point)
+				{
+					const FVector To = (Point - Frame.CameraLocation).GetSafeNormal();
+					return !To.IsNearlyZero() && FVector::DotProduct(Frame.CameraForward, To) >= Frame.ViewConeMinimumDot;
+				};
+				const auto Reach = [&](const FVector& Point, const int32 At)
+				{
+					if (!InView(Point)) return;
+					++Lines; if (At == 1) ++LinesBones;
+					if (ProjectMannequinSight::ReachesMannequin(World, Frame.CameraLocation, Point, Body, Params)) Group[At] = true;
+				};
+				const auto Free = [&](const FVector& Point, const int32 At)
+				{
+					if (!InView(Point)) return;
+					++Lines; if (At == 5) ++LinesMargins; if (At == 3) ++LinesOdd;
+					FHitResult Hit;
+					if (!ProjectMannequinSight::TracePastMannequins(World, Hit, Frame.CameraLocation, Point, Params)) Group[At] = true;
+				};
+				for (const FVector& Point : { Center, Center - Up, Center + Up, Center - Right * Radius, Center + Right * Radius, Center - Forward * Radius, Center + Forward * Radius }) Reach(Point, 0);
+				const FVector Around[] = { Right, (Right + Forward).GetSafeNormal(), Forward, (-Right + Forward).GetSafeNormal(), -Right, (-Right - Forward).GetSafeNormal(), -Forward, (Right - Forward).GetSafeNormal() };
+				const float Cylinder = FMath::Max(Half - Radius, 0.f);
+				for (const float Height : { -Cylinder, 0.f, Cylinder }) for (int32 Index = 0; Index < 8; ++Index) Free(Center + Up * Height + Around[Index] * Wide, Index % 2 ? 3 : 2);
+				Free(Center + Up * (Half + GazeDetectionMargin), 4); Free(Center - Up * (Half + GazeDetectionMargin), 4);
+				for (const TCHAR* Name : { TEXT("head"), TEXT("pelvis"), TEXT("hand_l"), TEXT("hand_r"), TEXT("foot_l"), TEXT("foot_r") })
+					if (Mesh.GetBoneIndex(Name) != INDEX_NONE)
+					{
+						const FVector Bone = Mesh.GetBoneLocation(Name);
+						Reach(Bone, 1);
+						for (const FVector& Side : { Right, -Right, Forward, -Forward }) Free(Bone + Side * GazeDetectionMargin, 5);
+					}
+			}
+			const bool bAnswer = Group[0] || Group[1] || Group[2] || Group[3] || Group[4] || Group[5];
+			Seen += bAnswer;
+			NoMargins += bAnswer && !(Group[0] || Group[1] || Group[2] || Group[3] || Group[4]);
+			NoOddRing += bAnswer && !(Group[0] || Group[1] || Group[2] || Group[4] || Group[5]);
+			NoBones += bAnswer && !(Group[0] || Group[2] || Group[3] || Group[4]);
+			CapsuleRing += bAnswer && !(Group[0] || Group[2] || Group[4]);
+			FLast& Before = Last.FindOrAdd(FObjectKey(&Body));
+			if (Before.bValid)
+			{
+				if (Before.Camera.Equals(Frame.CameraLocation, .001) && Before.Forward.Equals(Frame.CameraForward, .000001) && Before.Body.Equals(Center, .001) && Before.Turn.Equals(Capsule.GetComponentQuat(), .000001))
+				{
+					++Still; StillChanged += bAnswer != Before.bAnswer;
+				}
+				const bool bSkip = !Before.bHalf && bMayBeSeen && (GFrameCounter + Body.GetUniqueID()) % 2;
+				Skipped += bSkip;
+				const bool bHalfNow = bSkip ? false : bAnswer;
+				if (bAnswer && !bHalfNow) { ++LateFrames; LateStarts += !Before.bAnswer; }
+				Before.bHalf = bHalfNow;
+			}
+			else Before.bHalf = bAnswer;
+			Before.Camera = Frame.CameraLocation; Before.Forward = Frame.CameraForward; Before.Body = Center; Before.Turn = Capsule.GetComponentQuat(); Before.bAnswer = bAnswer; Before.bValid = true;
+			if (FPlatformTime::Seconds() - Reported > 5)
+			{
+				Reported = FPlatformTime::Seconds();
+				UE_LOG(LogTemp, Display, TEXT("[GazeStudy] checks=%lld incone=%lld seen=%lld lines=%lld still=%lld stillchanged=%lld skipped=%lld lateframes=%lld latestarts=%lld nomargins=%lld nooddring=%lld nobones=%lld capsulering=%lld linesmargins=%lld linesodd=%lld linesbones=%lld"),
+					Checks, InCone, Seen, Lines, Still, StillChanged, Skipped, LateFrames, LateStarts, NoMargins, NoOddRing, NoBones, CapsuleRing, LinesMargins, LinesOdd, LinesBones);
+			}
+		}
+	};
+}
+
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 {
 	NodeName = TEXT("Four Tier Mannequin Tracking");
@@ -136,6 +224,11 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 		static int64 Checks = 0, Seen = 0, Different = 0; static double Reported = 0; static uint64 Frame = 0; static TMap<FObjectKey, FVector> Where; static int64 Moved = 0;
 		if (Frame != GFrameCounter) { Frame = GFrameCounter; Where.Reset(); for (AActor* Each : TrackingCoordinator->GetMannequinActorsThisFrame()) Where.Add(FObjectKey(Each), Each->GetActorLocation()); }
 		const bool bDirect = IsSeen(*CurrentMannequin);
+		if (ObservationFrame.bHasValidCamera && IsValid(CurrentMannequin->GetCapsuleComponent()) && IsValid(CurrentMannequin->GetMesh()))
+		{
+			static FGazeStudy Study;
+			Study.Ask(*GetWorld(), *Player, *CurrentMannequin, ObservationFrame, MayOverlapPlayerViewCone(ObservationFrame, *CurrentMannequin->GetCapsuleComponent(), *CurrentMannequin->GetMesh(), GazeDetectionMargin));
+		}
 		++Checks; Seen += bDirect; Different += bDirect != bObservedByPlayer;
 		if (const FVector* At = Where.Find(FObjectKey(CurrentMannequin)); At && !At->Equals(CurrentMannequin->GetActorLocation(), .001)) ++Moved;
 		if (bDirect != bObservedByPlayer) UE_LOG(LogTemp, Display, TEXT("[GazeCheck] different %s shared=%d direct=%d"), *CurrentMannequin->GetName(), bObservedByPlayer, bDirect);
