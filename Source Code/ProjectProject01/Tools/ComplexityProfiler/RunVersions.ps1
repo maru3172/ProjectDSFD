@@ -1,4 +1,4 @@
-# Before/after timing of the AI scopes (12-28), second round: old, new on one thread, new on four. the two built module sets between runs so both meet the same PC state.
+# Times the AI scopes of three versions side by side (12-29): old code, new code on one sight thread, new code on four. Put the built modules in Saved/AiPerfBins/old and new2 first; they are swapped before each run.
 # usage: pwsh -File RunVersions.ps1 -Root <project dir> -Out <folder> [-Reps 3] [-SingleN ..] [-MultiN ..]
 param([string]$Root,[string]$Out,[int]$Reps=3,[string]$SingleN="10,20,30,45,60,80,99",[string]$MultiN="2,4,6,10,14,20")
 $ErrorActionPreference='Stop'; $uproject=Join-Path $Root 'ProjectDFSD.uproject'; $bins=Join-Path $Root 'Saved/AiPerfBins'; $live=Join-Path $Root 'Binaries/Win64'
