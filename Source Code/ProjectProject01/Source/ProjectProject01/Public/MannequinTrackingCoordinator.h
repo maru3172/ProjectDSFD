@@ -6,7 +6,7 @@
 
 #include "MannequinTrackingTypes.h"
 
-#include "ProjectAiGrid.h"
+#include "ProjectAIGrid.h"
 #include "MannequinTrackingCoordinator.generated.h"
 
 class AMannequinAICharacter;
@@ -181,7 +181,7 @@ private:
 	// 등록된 모든 마네킹의 3 차 탐색 배정을 제거한다.
 	void ClearTertiaryAssignments();
 
-	const FProjectAiGrid& GetRoamingTargetGridThisFrame(double CurrentTime);
+	const FProjectAIGrid& GetRoamingTargetGridThisFrame(double CurrentTime);
 	void ReserveRoamingTarget(AMannequinAICharacter& Mannequin, const FMannequinRoamingDistributionAssignment& Assignment, double CurrentTime);
 	
 	// 현재 마네킹이 분산 배회 대상이 될 수 있는 0 차인지 검사한다.
@@ -246,13 +246,13 @@ private:
 	/** 칸표를 만든 뒤 같은 프레임 안에 마네킹이 움직일 수 있는 거리(cm). 찾는 범위를 이만큼 넓힌다. */
 	static constexpr double GridMoveSlack = 300.0;
 	/** 이번 프레임 마네킹 위치의 칸표와, 액터가 목록의 몇 번째인지(FrameMannequinActors와 함께 만든다). */
-	FProjectAiGrid MannequinGrid;
+	FProjectAIGrid MannequinGrid;
 	TMap<FObjectKey, int32> FrameMannequinIndices;
 	/** 분산 배회 예약 목적지의 칸표. 필요한 프레임에만 만든다. */
-	FProjectAiGrid RoamingTargetGrid;
+	FProjectAIGrid RoamingTargetGrid;
 	uint64 RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
 	/** 2 차 단서 무리 중심의 칸표. */
-	FProjectAiGrid ClueGroupGrid;
+	FProjectAIGrid ClueGroupGrid;
 	bool bTertiaryResultPending = true;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
