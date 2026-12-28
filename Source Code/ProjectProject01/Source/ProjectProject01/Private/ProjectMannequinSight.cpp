@@ -4,6 +4,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "MannequinAICharacter.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -42,12 +43,18 @@ bool ProjectMannequinSight::CompareBones(const AActor& Target, const int32 Kind,
 	static FTally Tallies[3];
 	static double Reported = 0;
 	FTally& Tally = Tallies[Kind];
+	// In a match another mannequin can stand in the way, so there every mannequin's bones are brought up to date.
+	TArray<USkeletalMeshComponent*> Meshes;
+	if (Kind == 2) { for (TActorIterator<AMannequinAICharacter> It(Target.GetWorld()); It; ++It) if (It->GetMesh()) Meshes.Add(It->GetMesh()); }
+	else Meshes.Add(Mesh);
+	TArray<FBodyInstance*> Bodies;
+	for (USkeletalMeshComponent* Each : Meshes) for (FBodyInstance* Body : Each->Bodies) if (Body) Bodies.Add(Body);
 	TArray<FTransform> Before;
-	for (const FBodyInstance* Body : Mesh->Bodies) Before.Add(Body ? Body->GetUnrealWorldTransform() : FTransform::Identity);
-	Mesh->UpdateKinematicBonesToAnim(Mesh->GetComponentSpaceTransforms(), ETeleportType::None, false, EAllowKinematicDeferral::DisallowDeferral);
+	for (const FBodyInstance* Body : Bodies) Before.Add(Body->GetUnrealWorldTransform());
+	for (USkeletalMeshComponent* Each : Meshes) Each->UpdateKinematicBonesToAnim(Each->GetComponentSpaceTransforms(), ETeleportType::None, false, EAllowKinematicDeferral::DisallowDeferral);
 	double Lag = 0;
 	for (int32 Index = 0; Index < Before.Num(); ++Index)
-		if (const FBodyInstance* Body = Mesh->Bodies[Index]) Lag = FMath::Max(Lag, FVector::Dist(Before[Index].GetLocation(), Body->GetUnrealWorldTransform().GetLocation()));
+		Lag = FMath::Max(Lag, FVector::Dist(Before[Index].GetLocation(), Bodies[Index]->GetUnrealWorldTransform().GetLocation()));
 	++Tally.Checks; Tally.Seen += bAsIs;
 	if (Lag > .01)
 	{
@@ -56,7 +63,7 @@ bool ProjectMannequinSight::CompareBones(const AActor& Target, const int32 Kind,
 		Tally.Lost += bFresh && !bAsIs; Tally.Gained += !bFresh && bAsIs;
 		// Back to how they were, so the next check of this frame meets the same late bones.
 		for (int32 Index = 0; Index < Before.Num(); ++Index)
-			if (FBodyInstance* Body = Mesh->Bodies[Index]) Body->SetBodyTransform(Before[Index], ETeleportType::TeleportPhysics);
+			Bodies[Index]->SetBodyTransform(Before[Index], ETeleportType::TeleportPhysics);
 	}
 	if (FPlatformTime::Seconds() - Reported > 5)
 	{
