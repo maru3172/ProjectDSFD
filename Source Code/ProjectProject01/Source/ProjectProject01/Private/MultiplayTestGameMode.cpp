@@ -9,6 +9,7 @@
 
 #include "MannequinAICharacter.h"
 #include "ProjectAiGrid.h"
+#include "ProjectAiShadow.h"
 #include "MannequinAIController.h"
 #include "AIController.h"
 #include "MultiplayTestPlayerController.h"
@@ -1187,6 +1188,22 @@ void AMultiplayTestGameMode::MoveMannequinToFollowTarget(
 			SeparationOffset += SeparationDirection * (MultiplayerFollowSeparation - Distance);
 		}
 	}
+	{
+		FVector Old = FVector::ZeroVector;
+		const int32 OldIndex = Followers.IndexOfByKey(Mannequin);
+		for (const AMannequinAICharacter* Other : Followers)
+		{
+			if (!IsValid(Other) || Other == Mannequin) continue;
+			FVector Away = Mannequin->GetActorLocation() - Other->GetActorLocation();
+			Away.Z = 0.0f;
+			const float Distance = Away.Size();
+			if (Distance >= MultiplayerFollowSeparation) continue;
+			const FVector Direction = Distance > KINDA_SMALL_NUMBER ? Away / Distance
+				: Followers.IndexOfByKey(Other) < OldIndex ? Leader->GetActorRightVector().GetSafeNormal2D() : -Leader->GetActorRightVector().GetSafeNormal2D();
+			Old += Direction * (MultiplayerFollowSeparation - Distance);
+		}
+		FProjectAiShadow::Check(TEXT("FollowSeparation"), OldIndex == FollowerIndex && Old == SeparationOffset);
+	}
 	DesiredLocation += SeparationOffset;
 
 	// 리더와 너무 가까워졌다면 현재 방사 방향으로 먼저 밀어내어 리더 주위를
@@ -1292,6 +1309,8 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 		}
 		BySlot[Slot] = Follower;
 	}
+	TArray<AMannequinAICharacter*> OldFollowers = Followers;
+	OldFollowers.Sort([](const AMannequinAICharacter& Left, const AMannequinAICharacter& Right) { return Left.GetControlSlot() < Right.GetControlSlot(); });
 	if (bPlacedBySlot)
 	{
 		Followers.Reset();
@@ -1304,6 +1323,7 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 			return Left.GetControlSlot() < Right.GetControlSlot();
 		});
 	}
+	if (Followers.Num() > 0) FProjectAiShadow::Check(bPlacedBySlot ? TEXT("FollowOrder") : TEXT("FollowOrder.Sorted"), OldFollowers == Followers);
 	AMannequinAICharacter* Leader = GetMannequinPlayerFocusPawn();
 	Followers.Remove(Leader);
 

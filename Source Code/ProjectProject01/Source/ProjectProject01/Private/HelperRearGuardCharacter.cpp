@@ -16,6 +16,7 @@
 #include "MannequinAICharacter.h"
 #include "MannequinTrackingCoordinator.h"
 #include "ProjectMannequinSight.h"
+#include "ProjectAiShadow.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -729,6 +730,8 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 		return false;
 	}
 	// 플레이어에게 가까운 순서로 최대 3개만 벽 검사를 해서 매 틱 비용을 묶어 둔다. 전체를 정렬하지 않고 3개만 앞으로 고른다.
+	auto OldOrder = Candidates;
+	OldOrder.Sort([](const FCandidate& A, const FCandidate& B) { return A.PlayerDistanceSquared < B.PlayerDistanceSquared; });
 	for (int32 Index = 0; Index < FMath::Min(3, Candidates.Num()); ++Index)
 	{
 		int32 Closest = Index;
@@ -737,6 +740,7 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 			if (Candidates[Other].PlayerDistanceSquared < Candidates[Closest].PlayerDistanceSquared) Closest = Other;
 		}
 		Candidates.Swap(Index, Closest);
+		FProjectAiShadow::Check(TEXT("PartnerPick"), OldOrder[Index].Mannequin == Candidates[Index].Mannequin);
 		if (HasClearLineTo(Candidates[Index].Mannequin))
 		{
 			OutDirection = (Candidates[Index].Mannequin->GetActorLocation() - ViewOrigin).GetSafeNormal2D();
