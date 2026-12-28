@@ -131,6 +131,10 @@ void AMannequinAICharacter::OnRep_ControlSlot()
 // Called when the game starts or when spawned
 void AMannequinAICharacter::BeginPlay()
 {
+	// The capsule alone tells triggers what this mannequin touches. The blueprints also turn overlaps on for the mesh, which asked
+	// again for every physics bone on every move (99 mannequins: about 3,400 queries a frame) and nothing listens to the answers.
+	// Only overlap events go: sight lines and blocking hits still meet the bones. This wins over the blueprint's checkbox.
+	GetMesh()->SetGenerateOverlapEvents(false);
 	Super::BeginPlay();
 
 	if (UWorld* World = GetWorld(); IsValid(World) && World->GetNetMode() != NM_Client)
