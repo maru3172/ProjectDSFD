@@ -20,6 +20,12 @@
 #include "PlayerCharacter.h"
 #include "ProjectAdaptiveBotPolicy.h"
 
+namespace
+{
+	/** 몸 바깥으로 이만큼(cm) 떨어진 곳이 보여도 보는 것으로 친다. */
+	constexpr float GazeDetectionMargin = 30.0f;
+}
+
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
 {
 	NodeName = TEXT("Four Tier Mannequin Tracking");
@@ -115,7 +121,13 @@ void UBTService_TwoStageMannequinChase::TickNode(UBehaviorTreeComponent& OwnerCo
 	const bool bWithinInitialCameraGracePeriod = CurrentTime - FirstServiceTickTime < static_cast<double>(InitialCameraGracePeriod);
 	
 	// 플레이어가 직접 보고 있는지 먼저 검사한다.
-	const bool bObservedByPlayer = IsObservedByPlayer(*Player, *CurrentMannequin, ObservationFrame);
+	const auto IsSeen = [&](AMannequinAICharacter& Mannequin) { return IsObservedByPlayer(*Player, Mannequin, ObservationFrame); };
+	const bool bObservedByPlayer = !IsValid(TrackingCoordinator) ? IsSeen(*CurrentMannequin) : TrackingCoordinator->IsGazedThisFrame(*CurrentMannequin,
+		[&](const AMannequinAICharacter& Mannequin)
+		{
+			return ObservationFrame.bHasValidCamera && IsValid(Mannequin.GetCapsuleComponent()) && IsValid(Mannequin.GetMesh()) &&
+				MayOverlapPlayerViewCone(ObservationFrame, *Mannequin.GetCapsuleComponent(), *Mannequin.GetMesh(), GazeDetectionMargin);
+		}, IsSeen);
 	
 	AHelperRearGuardCharacter* HelperRearGuard = ObservationFrame.HelperRearGuard.Get();
 	
@@ -498,7 +510,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		return false;
 	}
 	
-	const float DetectionMargin = 30.0f;
+	const float DetectionMargin = GazeDetectionMargin;
 	
 	// 시야각에 걸칠 가능성이 있을 때만 몸과 외곡 지점을 검사한다.
 	if (!MayOverlapPlayerViewCone(ObservationFrame, *MannequinCapsule, *MannequinMesh, DetectionMargin))
