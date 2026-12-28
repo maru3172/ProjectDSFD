@@ -129,9 +129,34 @@ void AMannequinAICharacter::OnRep_ControlSlot()
 }
 
 // Called when the game starts or when spawned
+// Test branch only: which parts of a mannequin ask for overlaps, what they touch, and whether anybody listens.
+static void LogOverlapUse(const AMannequinAICharacter& Mannequin)
+{
+	static int32 Reported = 0;
+	const bool bFull = Reported++ < 2;
+	if (bFull) UE_LOG(LogTemp, Display, TEXT("[OverlapUse] actor %s listens begin=%d end=%d"), *Mannequin.GetName(),
+		Mannequin.OnActorBeginOverlap.IsBound(), Mannequin.OnActorEndOverlap.IsBound());
+	for (UActorComponent* Component : Mannequin.GetComponents())
+	{
+		const auto* Part = Cast<UPrimitiveComponent>(Component);
+		if (!Part) continue;
+		if (bFull) UE_LOG(LogTemp, Display, TEXT("[OverlapUse] part %s class=%s overlaps=%d query=%d listens=%d/%d now=%d"), *Part->GetName(), *Part->GetClass()->GetName(),
+			Part->GetGenerateOverlapEvents(), Part->IsQueryCollisionEnabled(), Part->OnComponentBeginOverlap.IsBound(), Part->OnComponentEndOverlap.IsBound(), Part->GetOverlapInfos().Num());
+		for (const FOverlapInfo& Info : Part->GetOverlapInfos())
+		{
+			const UPrimitiveComponent* Other = Info.OverlapInfo.GetComponent();
+			const AActor* Owner = Other ? Other->GetOwner() : nullptr;
+			if (Owner) UE_LOG(LogTemp, Display, TEXT("[OverlapUse] touch %s with %s.%s listens=%d/%d actor=%d/%d"), *Part->GetName(), *Owner->GetClass()->GetName(), *Other->GetName(),
+				Other->OnComponentBeginOverlap.IsBound(), Other->OnComponentEndOverlap.IsBound(), Owner->OnActorBeginOverlap.IsBound(), Owner->OnActorEndOverlap.IsBound());
+		}
+	}
+}
+
 void AMannequinAICharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	FTimerHandle OverlapTimer;
+	GetWorldTimerManager().SetTimer(OverlapTimer, FTimerDelegate::CreateWeakLambda(this, [this] { LogOverlapUse(*this); }), 5.f, true, 3.f);
 
 	if (UWorld* World = GetWorld(); IsValid(World) && World->GetNetMode() != NM_Client)
 	{
