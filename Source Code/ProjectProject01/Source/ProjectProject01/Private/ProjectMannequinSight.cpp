@@ -16,10 +16,19 @@ TMap<FString, TPair<int64, int64>>& FProjectAIShadow::Counts() { static TMap<FSt
 
 namespace
 {
+	TArray<const AActor*> OldList;
+	bool bSharingLines = false;
+
 	/** The old way: every mannequin except Target goes on the ignore list. */
 	bool OldTrace(const UWorld& World, FHitResult& Hit, const FVector& Start, const FVector& End, FCollisionQueryParams Params, const AActor* Target)
 	{
-		for (TActorIterator<AMannequinAICharacter> It(&World); It; ++It) if (*It != Target) Params.AddIgnoredActor(*It);
+		// Actors may only be searched on the game thread, so the list is made there and other threads read it.
+		if (IsInGameThread() && !bSharingLines)
+		{
+			OldList.Reset();
+			for (TActorIterator<AMannequinAICharacter> It(&World); It; ++It) OldList.Add(*It);
+		}
+		for (const AActor* Other : OldList) if (Other != Target) Params.AddIgnoredActor(Other);
 		return World.LineTraceSingleByChannel(Hit, Start, End, ECC_GameTraceChannel1, Params);
 	}
 
@@ -117,9 +126,11 @@ static bool AnyLineNew(const TConstArrayView<FVector> Ends, const TFunctionRef<b
 
 bool ProjectMannequinSight::AnyLine(const TConstArrayView<FVector> Ends, const TFunctionRef<bool(const FVector&)> Passes)
 {
-	const bool bNew = AnyLineNew(Ends, Passes);
 	bool bOld = false;
 	for (const FVector& End : Ends) if (Passes(End)) { bOld = true; break; }
+	bSharingLines = true;
+	const bool bNew = AnyLineNew(Ends, Passes);
+	bSharingLines = false;
 	FProjectAIShadow::Check(TEXT("AnyLine"), bOld == bNew);
 	return bNew;
 }
