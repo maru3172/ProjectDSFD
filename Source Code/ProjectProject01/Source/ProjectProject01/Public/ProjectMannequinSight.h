@@ -28,9 +28,11 @@ namespace ProjectMannequinSight
 	bool ReachesMannequin(const UWorld& World, const FVector& Start, const FVector& End, const AActor& Target, const FCollisionQueryParams& Params);
 
 	/**
-	 * True when Passes(end) holds for any of the line ends. The order cannot change the answer, so after the first line (it settles
-	 * most visible bodies) the rest run side by side on up to Project.AISightThreads threads, the game thread included. A mannequin
-	 * hidden behind a wall needs every one of its 50-odd lines, which made these traces 75% of the chase time.
+	 * Runs Work(0..Count-1) on up to Project.AISightThreads threads, the game thread included, and waits for all of it. Each thread
+	 * takes the next index when it is done with one, because a mannequin behind a wall costs 50-odd lines and a visible one costs one.
 	 */
+	void ForEachShared(int32 Count, TFunctionRef<void(int32)> Work);
+
+	/** True when Passes(end) holds for any of the line ends. The order cannot change the answer. */
 	bool AnyLine(TConstArrayView<FVector> Ends, TFunctionRef<bool(const FVector&)> Passes);
 }

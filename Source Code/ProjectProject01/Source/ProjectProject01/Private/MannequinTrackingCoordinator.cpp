@@ -107,6 +107,7 @@ const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFram
 		FrameMannequinActorsFrame = GFrameCounter;
 		FrameMannequinActors.Reset();
 		FrameMannequinIndices.Reset();
+		bFrameGazesReady = false;
 		MannequinGrid.Reset();
 		RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
 		// UGameplayStatics::GetAllActorsOfClass와 같은 순회(TActorIterator, 파괴 대기 액터 제외)다.
@@ -119,6 +120,29 @@ const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFram
 		}
 	}
 	return ToRawPtrTArrayUnsafe(FrameMannequinActors);
+}
+
+bool UMannequinTrackingCoordinator::IsGazedThisFrame(AMannequinAICharacter& Mannequin, const TFunctionRef<bool(const AMannequinAICharacter&)> MayBeSeen,
+	const TFunctionRef<bool(AMannequinAICharacter&)> IsSeen)
+{
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	if (!bFrameGazesReady)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeFrame);
+		bFrameGazesReady = true;
+		FrameGazes.Init(false, Actors.Num());
+		// 시야각 밖은 값싼 계산으로 먼저 거른다. 선 검사가 필요한 마네킹만 나눈다.
+		TArray<int32, TInlineAllocator<128>> Candidates;
+		for (int32 Index = 0; Index < Actors.Num(); ++Index)
+			if (const auto* Each = Cast<AMannequinAICharacter>(Actors[Index]); IsValid(Each) && MayBeSeen(*Each)) Candidates.Add(Index);
+		ProjectMannequinSight::ForEachShared(Candidates.Num(), [&](const int32 Order)
+		{
+			const int32 Index = Candidates[Order];
+			FrameGazes[Index] = IsSeen(*CastChecked<AMannequinAICharacter>(Actors[Index]));
+		});
+	}
+	const int32* const Index = FrameMannequinIndices.Find(FObjectKey(&Mannequin));
+	return Index ? FrameGazes[*Index] : IsSeen(Mannequin);
 }
 
 void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, const double Radius, TArray<AMannequinAICharacter*>& OutMannequins)
