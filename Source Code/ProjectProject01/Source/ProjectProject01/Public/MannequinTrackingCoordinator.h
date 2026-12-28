@@ -6,6 +6,7 @@
 
 #include "MannequinTrackingTypes.h"
 
+#include "ProjectAiGrid.h"
 #include "MannequinTrackingCoordinator.generated.h"
 
 class AMannequinAICharacter;
@@ -61,6 +62,12 @@ public:
 	// 추격 서비스가 마네킹마다 매 프레임 액터 검색을 되풀이하던 O(N²)를 프레임당 한 번(O(N))으로 줄인다.
 	// 프레임 중간에 마네킹이 새로 생기면 다음 호출에서 다시 만든다.
 	const TArray<AActor*>& GetMannequinActorsThisFrame();
+
+	/** 이 자리에서 Radius 안에 있을 수 있는 마네킹(칸 단위로 조금 넓게, 액터 검색과 같은 순서). 정확한 거리는 부르는 쪽이 확인한다. */
+	void GetMannequinsNear(const FVector& Center, double Radius, TArray<AMannequinAICharacter*>& OutMannequins);
+
+	/** 마네킹이 3 차 수색을 끝냈다고 알린다. 알림이 있을 때만 결과를 훑는다. */
+	void NotifyTertiarySearchCompleted() { bTertiaryResultPending = true; }
 	
 	// 이번 프레임의 플레이어와 조력자 및 카메라 정보를 반환한다.
 	const FMannequinObservationFrame& GetObservationFrame();
@@ -173,6 +180,9 @@ public:
 private:
 	// 등록된 모든 마네킹의 3 차 탐색 배정을 제거한다.
 	void ClearTertiaryAssignments();
+
+	const FProjectAiGrid& GetRoamingTargetGridThisFrame(double CurrentTime);
+	void ReserveRoamingTarget(AMannequinAICharacter& Mannequin, const FMannequinRoamingDistributionAssignment& Assignment, double CurrentTime);
 	
 	// 현재 마네킹이 분산 배회 대상이 될 수 있는 0 차인지 검사한다.
 	bool IsEligibleRoamingMannequin(
@@ -185,14 +195,14 @@ private:
 		const AMannequinAICharacter& CurrentMannequin,
 		double CurrentTime,
 		bool bCountReservedNeighbours
-		) const;
+		);
 	
 	// 분산 후보가 다른 마네킹이나 예약 목적지와 충분히 떨어져 있는지 검사한다.
 	bool IsRoamingDistributionCandidateValid(
 		const AMannequinAICharacter& CurrentMannequin,
 		const FVector& CandidateLocation,
 		double CurrentTime
-		) const;
+		);
 	
 	// 후보 위치에서 지정한 2 차 단서 그룹을 설명할 수 있는지 검사한다.
 	bool DoesCandidateExplainSecondaryGroup(
@@ -232,6 +242,18 @@ private:
 	TArray<TObjectPtr<AActor>> FrameMannequinActors;
 	uint64 FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
 	FDelegateHandle ActorSpawnedHandle;
+
+	/** 칸표를 만든 뒤 같은 프레임 안에 마네킹이 움직일 수 있는 거리(cm). 찾는 범위를 이만큼 넓힌다. */
+	static constexpr double GridMoveSlack = 300.0;
+	/** 이번 프레임 마네킹 위치의 칸표와, 액터가 목록의 몇 번째인지(FrameMannequinActors와 함께 만든다). */
+	FProjectAiGrid MannequinGrid;
+	TMap<FObjectKey, int32> FrameMannequinIndices;
+	/** 분산 배회 예약 목적지의 칸표. 필요한 프레임에만 만든다. */
+	FProjectAiGrid RoamingTargetGrid;
+	uint64 RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
+	/** 2 차 단서 무리 중심의 칸표. */
+	FProjectAiGrid ClueGroupGrid;
+	bool bTertiaryResultPending = true;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;

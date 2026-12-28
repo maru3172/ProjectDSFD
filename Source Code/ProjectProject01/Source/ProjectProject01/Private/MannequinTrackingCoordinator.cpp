@@ -17,6 +17,7 @@
 #include "PlayerCharacter.h"
 
 #include "MannequinAICharacter.h"
+#include "ProjectMannequinSight.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -105,13 +106,51 @@ const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFram
 	{
 		FrameMannequinActorsFrame = GFrameCounter;
 		FrameMannequinActors.Reset();
+		FrameMannequinIndices.Reset();
+		MannequinGrid.Reset();
+		RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
 		// UGameplayStatics::GetAllActorsOfClass와 같은 순회(TActorIterator, 파괴 대기 액터 제외)다.
 		for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It)
 		{
-			FrameMannequinActors.Add(*It);
+			const int32 Index = FrameMannequinActors.Add(*It);
+			FrameMannequinIndices.Add(FObjectKey(*It), Index);
+			MannequinGrid.Add(Index, It->GetActorLocation());
+			ProjectMannequinSight::Mark(**It);
 		}
 	}
 	return ToRawPtrTArrayUnsafe(FrameMannequinActors);
+}
+
+void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, const double Radius, TArray<AMannequinAICharacter*>& OutMannequins)
+{
+	OutMannequins.Reset();
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	TArray<int32, TInlineAllocator<32>> Near;
+	MannequinGrid.ForEachNear(Center, Radius + GridMoveSlack, [&Near](const int32 Index) { Near.Add(Index); return true; });
+	Near.Sort(); // 액터 검색과 같은 순서로 돌려준다.
+	for (const int32 Index : Near)
+	{
+		if (auto* Mannequin = Cast<AMannequinAICharacter>(Actors[Index]); IsValid(Mannequin)) OutMannequins.Add(Mannequin);
+	}
+}
+
+const FProjectAiGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
+{
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	if (RoamingTargetGridFrame != GFrameCounter)
+	{
+		RoamingTargetGridFrame = GFrameCounter;
+		RoamingTargetGrid.Reset();
+		for (int32 Index = 0; Index < Actors.Num(); ++Index)
+		{
+			const auto* Mannequin = Cast<AMannequinAICharacter>(Actors[Index]);
+			if (IsValid(Mannequin) && Mannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				RoamingTargetGrid.Add(Index, Mannequin->GetRoamingDistributionAssignment().TargetLocation);
+			}
+		}
+	}
+	return RoamingTargetGrid;
 }
 
 const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
@@ -143,6 +182,7 @@ void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Man
 	{
 		RegisteredMannequinKeys.Add(FObjectKey(&Mannequin));
 		RegisteredMannequins.Add(MannequinPointer);
+		bTertiaryResultPending = true;
 
 		// 새 마네킹이 추가된 프레임에는 중앙 정보와 2 차 단서 그룹을 다시 계산한다.
 		LastRefreshTime = -1.0;
@@ -205,7 +245,7 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 }
 
 bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
-	double CurrentTime, bool bCountReservedNeighbours) const
+	double CurrentTime, bool bCountReservedNeighbours)
 {
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
@@ -236,11 +276,13 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	// 현재 마네킹을 포함하여 군집 수를 계산한다.
 	int32 NearbyRoamingMannequinCount = 1;
 
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		const AMannequinAICharacter* Mannequin = MannequinPointer.Get();
+	// 무리 판정 거리 안의 칸만 본다. 거리 · 높이 · 상태는 아래에서 지금 값으로 다시 확인한다.
+	TArray<AMannequinAICharacter*> NearMannequins;
+	GetMannequinsNear(CurrentLocation, FMath::Max(0.0f, Settings.CrowdDetectionRadius), NearMannequins);
 
-		if (!IsValid(Mannequin) || Mannequin == &CurrentMannequin)
+	for (const AMannequinAICharacter* Mannequin : NearMannequins)
+	{
+		if (Mannequin == &CurrentMannequin || !RegisteredMannequinKeys.Contains(FObjectKey(Mannequin)))
 		{
 			continue;
 		}
@@ -290,7 +332,7 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime)
 {
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
@@ -316,54 +358,57 @@ bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AM
 		return false;
 	}
 
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		const AMannequinAICharacter* OtherMannequin = MannequinPointer.Get();
+	const double SeparationRadius = FMath::Max(0.0f, Settings.MinimumSeparationDistance);
 
-		if (!IsValid(OtherMannequin) || OtherMannequin == &CurrentMannequin)
+	// 다른 마네킹의 현재 위치와 가까우면 제외한다.
+	TArray<AMannequinAICharacter*> NearMannequins;
+	GetMannequinsNear(CandidateLocation, SeparationRadius, NearMannequins);
+	for (const AMannequinAICharacter* OtherMannequin : NearMannequins)
+	{
+		if (OtherMannequin == &CurrentMannequin || !RegisteredMannequinKeys.Contains(FObjectKey(OtherMannequin)))
 		{
 			continue;
 		}
 
 		const FVector OtherLocation = OtherMannequin->GetActorLocation();
 
-		const double OtherHeightDifference = FMath::Abs(CandidateLocation.Z - OtherLocation.Z);
-
-		if (OtherHeightDifference <= SafeMaximumHeightDifference)
-		{
-			const double DistanceFromOtherSquared = FVector::DistSquared2D(CandidateLocation, OtherLocation);
-
-			// 다른 마네킹의 현재 위치와 가까우면 제외한다.
-			if (DistanceFromOtherSquared < SafeMinimumSeparationDistanceSquared)
-			{
-				return false;
-			}
-		}
-
-		if (!OtherMannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
-		{
-			continue;
-		}
-
-		const FVector& OtherAssignedLocation = OtherMannequin->GetRoamingDistributionAssignment().TargetLocation;
-
-		const double AssignmentHeightDifference = FMath::Abs(CandidateLocation.Z - OtherAssignedLocation.Z);
-
-		if (AssignmentHeightDifference > SafeMaximumHeightDifference)
-		{
-			continue;
-		}
-
-		const double DistanceFromAssignmentSquared = FVector::DistSquared2D(CandidateLocation, OtherAssignedLocation);
-
-		// 다른 마네킹이 이동 중인 예약 목적지와 가까우면 제외한다.
-		if (DistanceFromAssignmentSquared < SafeMinimumSeparationDistanceSquared)
+		if (FMath::Abs(CandidateLocation.Z - OtherLocation.Z) <= SafeMaximumHeightDifference &&
+			FVector::DistSquared2D(CandidateLocation, OtherLocation) < SafeMinimumSeparationDistanceSquared)
 		{
 			return false;
 		}
 	}
 
-	return true;
+	// 다른 마네킹이 이동 중인 예약 목적지와 가까우면 제외한다.
+	bool bNearReservedTarget = false;
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	GetRoamingTargetGridThisFrame(CurrentTime).ForEachNear(CandidateLocation, SeparationRadius,
+		[&](const int32 Index)
+		{
+			const auto* OtherMannequin = Cast<AMannequinAICharacter>(Actors[Index]);
+			if (!IsValid(OtherMannequin) || OtherMannequin == &CurrentMannequin ||
+				!RegisteredMannequinKeys.Contains(FObjectKey(OtherMannequin)) ||
+				!OtherMannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				return true;
+			}
+
+			const FVector& OtherAssignedLocation = OtherMannequin->GetRoamingDistributionAssignment().TargetLocation;
+			bNearReservedTarget = FMath::Abs(CandidateLocation.Z - OtherAssignedLocation.Z) <= SafeMaximumHeightDifference &&
+				FVector::DistSquared2D(CandidateLocation, OtherAssignedLocation) < SafeMinimumSeparationDistanceSquared;
+			return !bNearReservedTarget;
+		});
+
+	return !bNearReservedTarget;
+}
+
+void UMannequinTrackingCoordinator::ReserveRoamingTarget(AMannequinAICharacter& Mannequin,
+	const FMannequinRoamingDistributionAssignment& Assignment, const double CurrentTime)
+{
+	Mannequin.SetRoamingDistributionAssignment(Assignment);
+	// 같은 프레임에 뒤이어 목적지를 고르는 마네킹도 이 예약을 보게 한다.
+	GetRoamingTargetGridThisFrame(CurrentTime);
+	if (const int32* Index = FrameMannequinIndices.Find(FObjectKey(&Mannequin))) RoamingTargetGrid.Add(*Index, Assignment.TargetLocation);
 }
 
 bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AMannequinAICharacter& CurrentMannequin, const FVector& DistributionCenter, FVector& OutLocation)
@@ -598,7 +643,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 				FMannequinRoamingDistributionAssignment NewAssignment;
 				NewAssignment.TargetLocation = CandidateLocation;
 				NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
-				CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+				ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 				OutLocation = CandidateLocation;
 				return true;
 			}
@@ -662,7 +707,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			FMannequinRoamingDistributionAssignment NewAssignment;
 			NewAssignment.TargetLocation = Candidate.Location;
 			NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
-			CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+			ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 			OutLocation = Candidate.Location;
 			return true;
 		}
@@ -790,7 +835,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	NewAssignment.TargetLocation = ChosenLocation.GetValue();
 	NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
 	NewAssignment.ReservedPath = MoveTemp(ChosenPath);
-	CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+	ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 	OutLocation = NewAssignment.TargetLocation;
 	return true;
 }
@@ -977,6 +1022,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 	LastSecondaryClueRefreshTime = CurrentTime;
 	RemoveInvalidMannequins();
 	SecondaryClueGroups.Reset();
+	ClueGroupGrid.Reset();
 
 	const double SafeClueLifetime = static_cast<double>(FMath::Max(0.0f, ClueLifetime));
 	const double SafeMaximumGroupTimeDifference =
@@ -1027,24 +1073,26 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 		}
 
 		const FVector MannequinLocation = Mannequin->GetActorLocation();
-		FMannequinSecondaryClueGroup* BestGroup = nullptr;
+		int32 BestGroupIndex = INDEX_NONE;
 		double BestGroupDistanceSquared = TNumericLimits<double>::Max();
 
-		for (FMannequinSecondaryClueGroup& Group : SecondaryClueGroups)
+		// 묶을 수 있는 거리 안에 중심이 있는 무리만 비교한다.
+		ClueGroupGrid.ForEachNear(MannequinLocation, FMath::Max(0.0f, MaximumGroupDistance), [&](const int32 GroupIndex)
 		{
+			const FMannequinSecondaryClueGroup& Group = SecondaryClueGroups[GroupIndex];
 			const double DifferenceFromEarliestStop = FMath::Abs(StopStartTime - Group.EarliestStopTime);
 			const double DifferenceFromLatestStop = FMath::Abs(StopStartTime - Group.LatestStopTime);
 
 			if (DifferenceFromEarliestStop > SafeMaximumGroupTimeDifference ||
 				DifferenceFromLatestStop > SafeMaximumGroupTimeDifference)
 			{
-				continue;
+				return true;
 			}
 
 			const float HeightDifference = FMath::Abs(MannequinLocation.Z - Group.CenterLocation.Z);
 			if (HeightDifference > SafeMaximumHeightDifference)
 			{
-				continue;
+				return true;
 			}
 
 			const double GroupDistanceSquared = FVector::DistSquared2D(
@@ -1052,17 +1100,20 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 				Group.CenterLocation
 				);
 
+			// 거리가 같으면 먼저 만든 무리를 고른다.
 			if (GroupDistanceSquared > SafeMaximumGroupDistanceSquared ||
-				GroupDistanceSquared >= BestGroupDistanceSquared)
+				GroupDistanceSquared > BestGroupDistanceSquared ||
+				(GroupDistanceSquared == BestGroupDistanceSquared && GroupIndex > BestGroupIndex))
 			{
-				continue;
+				return true;
 			}
 
-			BestGroup = &Group;
+			BestGroupIndex = GroupIndex;
 			BestGroupDistanceSquared = GroupDistanceSquared;
-		}
+			return true;
+		});
 
-		if (BestGroup == nullptr)
+		if (BestGroupIndex == INDEX_NONE)
 		{
 			FMannequinSecondaryClueGroup NewGroup;
 			NewGroup.ClueMannequins.Add(Mannequin);
@@ -1070,10 +1121,12 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 			NewGroup.EarliestStopTime = StopStartTime;
 			NewGroup.LatestStopTime = StopStartTime;
 
-			SecondaryClueGroups.Add(MoveTemp(NewGroup));
+			ClueGroupGrid.Add(SecondaryClueGroups.Add(MoveTemp(NewGroup)), MannequinLocation);
 			continue;
 		}
 
+		FMannequinSecondaryClueGroup* const BestGroup = &SecondaryClueGroups[BestGroupIndex];
+		const FVector PreviousCenter = BestGroup->CenterLocation;
 		const int32 ExistingMannequinCount = BestGroup->ClueMannequins.Num();
 		BestGroup->CenterLocation =
 			(BestGroup->CenterLocation * static_cast<float>(ExistingMannequinCount) + MannequinLocation) /
@@ -1081,6 +1134,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 		BestGroup->EarliestStopTime = FMath::Min(BestGroup->EarliestStopTime, StopStartTime);
 		BestGroup->LatestStopTime = FMath::Max(BestGroup->LatestStopTime, StopStartTime);
 		BestGroup->ClueMannequins.Add(Mannequin);
+		ClueGroupGrid.Move(BestGroupIndex, PreviousCenter, BestGroup->CenterLocation);
 	}
 }
 
@@ -1183,11 +1237,23 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 	const double MinimumCandidateSeparationSquared =
 		FMath::Square(static_cast<double>(SafeCandidateSpacing * 0.25f));
 
+	// 새 후보와 지난 후보를 칸표에 넣어, 겹치는지 볼 때 가까운 후보만 비교한다.
+	const double CandidateOverlapRadius = SafeCandidateSpacing * 0.25f;
+	FProjectAiGrid CandidateGrid(SafeCandidateSpacing);
+	FProjectAiGrid PreviousCandidateGrid(SafeCandidateSpacing);
+	for (int32 Index = 0; Index < PreviousCandidates.Num(); ++Index)
+	{
+		PreviousCandidateGrid.Add(Index, PreviousCandidates[Index].Location);
+	}
+
 	auto AddProjectedCandidate =
 		[this,
 		 NavigationSystem,
 		 &SafeNavigationExtent,
 		 &PreviousCandidates,
+		 &CandidateGrid,
+		 &PreviousCandidateGrid,
+		 CandidateOverlapRadius,
 		 MinimumCandidateSeparationSquared]
 		(const FVector& CandidateLocation, int32 SecondaryGroupIndex)
 		{
@@ -1202,15 +1268,18 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 				return;
 			}
 
-			for (const FMannequinSearchCandidate& ExistingCandidate : IndirectSearchCandidates)
+			bool bOverlaps = false;
+			CandidateGrid.ForEachNear(NavigationLocation.Location, CandidateOverlapRadius, [&](const int32 Index)
 			{
-				if (FVector::DistSquared2D(
-					ExistingCandidate.Location,
+				bOverlaps = FVector::DistSquared2D(
+					IndirectSearchCandidates[Index].Location,
 					NavigationLocation.Location
-					) <= MinimumCandidateSeparationSquared)
-				{
-					return;
-				}
+					) <= MinimumCandidateSeparationSquared;
+				return !bOverlaps;
+			});
+			if (bOverlaps)
+			{
+				return;
 			}
 
 			FMannequinSearchCandidate NewCandidate;
@@ -1219,14 +1288,15 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 			NewCandidate.ReferenceInformationId = LastKnownInformation.InformationId;
 			NewCandidate.Confidence = LastKnownInformation.Confidence;
 
-			const FMannequinSearchCandidate* PreviousCandidate = nullptr;
+			int32 PreviousCandidateIndex = INDEX_NONE;
 			double PreviousCandidateDistanceSquared = TNumericLimits<double>::Max();
 
-			for (const FMannequinSearchCandidate& Candidate : PreviousCandidates)
+			PreviousCandidateGrid.ForEachNear(NewCandidate.Location, CandidateOverlapRadius, [&](const int32 Index)
 			{
+				const FMannequinSearchCandidate& Candidate = PreviousCandidates[Index];
 				if (Candidate.ReferenceInformationId != NewCandidate.ReferenceInformationId)
 				{
-					continue;
+					return true;
 				}
 
 				const double CandidateDistanceSquared = FVector::DistSquared2D(
@@ -1235,17 +1305,20 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 					);
 
 				if (CandidateDistanceSquared > MinimumCandidateSeparationSquared ||
-					CandidateDistanceSquared >= PreviousCandidateDistanceSquared)
+					CandidateDistanceSquared > PreviousCandidateDistanceSquared ||
+					(CandidateDistanceSquared == PreviousCandidateDistanceSquared && Index > PreviousCandidateIndex))
 				{
-					continue;
+					return true;
 				}
 
-				PreviousCandidate = &Candidate;
+				PreviousCandidateIndex = Index;
 				PreviousCandidateDistanceSquared = CandidateDistanceSquared;
-			}
+				return true;
+			});
 
-			if (PreviousCandidate != nullptr)
+			if (PreviousCandidateIndex != INDEX_NONE)
 			{
+				const FMannequinSearchCandidate* const PreviousCandidate = &PreviousCandidates[PreviousCandidateIndex];
 				NewCandidate.SearchConfidenceMultiplier =
 					PreviousCandidate->SearchConfidenceMultiplier;
 				NewCandidate.SearchFailureCount = PreviousCandidate->SearchFailureCount;
@@ -1253,7 +1326,7 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 				NewCandidate.bSearchCompleted = PreviousCandidate->bSearchCompleted;
 			}
 
-			IndirectSearchCandidates.Add(MoveTemp(NewCandidate));
+			CandidateGrid.Add(IndirectSearchCandidates.Add(MoveTemp(NewCandidate)), NavigationLocation.Location);
 		};
 
 	// 마지막 직접 관측 위치와 속도 예측 위치는 항상 기본 후보로 사용한다.
@@ -1471,6 +1544,13 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 	{
 		return;
 	}
+
+	// 끝난 수색이 새로 생겼을 때만 전체를 훑는다(판단마다 불리므로 매번 훑으면 N x N이다).
+	if (!bTertiaryResultPending)
+	{
+		return;
+	}
+	bTertiaryResultPending = false;
 
 	const double CurrentTime = World->GetTimeSeconds();
 	const double SafeMatchToleranceSquared = FMath::Square(
@@ -1857,6 +1937,13 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 		AssignmentAnchorLocations.Add(AssignmentInformation.PlayerLocation);
 	}
 
+	// 기준점도 칸표에 넣어 배정 반경 안의 것만 비교한다. 반경 밖이면 어차피 배정하지 않는다.
+	FProjectAiGrid AnchorGrid;
+	for (int32 Index = 0; Index < AssignmentAnchorLocations.Num(); ++Index)
+	{
+		AnchorGrid.Add(Index, AssignmentAnchorLocations[Index]);
+	}
+
 	struct FTertiaryAssignmentCandidate
 	{
 		AMannequinAICharacter* Mannequin = nullptr;
@@ -1893,22 +1980,22 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 		const FVector MannequinLocation = Mannequin->GetActorLocation();
 		double ClosestAnchorDistanceSquared = TNumericLimits<double>::Max();
 
-		for (const FVector& AnchorLocation : AssignmentAnchorLocations)
+		AnchorGrid.ForEachNear(MannequinLocation, FMath::Max(0.0f, AssignmentRadius), [&](const int32 AnchorIndex)
 		{
+			const FVector& AnchorLocation = AssignmentAnchorLocations[AnchorIndex];
 			const float HeightDifference = FMath::Abs(
 				MannequinLocation.Z - AnchorLocation.Z
 				);
 
-			if (HeightDifference > SafeMaximumHeightDifference)
+			if (HeightDifference <= SafeMaximumHeightDifference)
 			{
-				continue;
+				ClosestAnchorDistanceSquared = FMath::Min(
+					ClosestAnchorDistanceSquared,
+					FVector::DistSquared2D(MannequinLocation, AnchorLocation)
+					);
 			}
-
-			ClosestAnchorDistanceSquared = FMath::Min(
-				ClosestAnchorDistanceSquared,
-				FVector::DistSquared2D(MannequinLocation, AnchorLocation)
-				);
-		}
+			return true;
+		});
 
 		if (ClosestAnchorDistanceSquared > SafeAssignmentRadiusSquared)
 		{
@@ -1924,7 +2011,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			);
 	}
 
-	AssignmentCandidates.Sort(
+	const auto ComesFirst =
 		[](const FTertiaryAssignmentCandidate& Left, const FTertiaryAssignmentCandidate& Right)
 		{
 			if (!FMath::IsNearlyEqual(Left.DistanceToAnchorSquared, Right.DistanceToAnchorSquared))
@@ -1941,8 +2028,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 				IsValid(Left.Mannequin) &&
 				IsValid(Right.Mannequin) &&
 				Left.Mannequin->GetUniqueID() < Right.Mannequin->GetUniqueID();
-		}
-		);
+		};
 
 	int32 AssignmentCount = FMath::Min(
 		SafeMaximumAssignedMannequins,
@@ -1956,6 +2042,17 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			AssignmentCount,
 			IndirectSearchCandidates.Num()
 			);
+	}
+
+	// 배정할 수(설정값, 기본 3)만큼만 앞에서부터 고른다. 전체를 정렬하지 않는다.
+	for (int32 PickIndex = 0; PickIndex < AssignmentCount; ++PickIndex)
+	{
+		int32 FirstIndex = PickIndex;
+		for (int32 Index = PickIndex + 1; Index < AssignmentCandidates.Num(); ++Index)
+		{
+			if (ComesFirst(AssignmentCandidates[Index], AssignmentCandidates[FirstIndex])) FirstIndex = Index;
+		}
+		AssignmentCandidates.Swap(PickIndex, FirstIndex);
 	}
 
 	const double SafeAssignmentLifetime =
@@ -2166,24 +2263,8 @@ bool UMannequinTrackingCoordinator::CanCandidateSeeSecondaryClue(
 		TraceEnd = MannequinMesh->GetBoneLocation(TEXT("head"));
 	}
 
-	FCollisionQueryParams QueryParams;
-
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		if (const AMannequinAICharacter* Mannequin = MannequinPointer.Get())
-		{
-			QueryParams.AddIgnoredActor(Mannequin);
-		}
-	}
-
 	FHitResult HitResult;
-	const bool bBlocked = World->LineTraceSingleByChannel(
-		HitResult,
-		TraceStart,
-		TraceEnd,
-		ECC_GameTraceChannel1,
-		QueryParams
-		);
+	const bool bBlocked = ProjectMannequinSight::TracePastMannequins(*World, HitResult, TraceStart, TraceEnd, FCollisionQueryParams());
 
 	return !bBlocked;
 }
@@ -2234,24 +2315,8 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 	}
 
 	const FVector TraceEnd = CandidateLocation + FVector::UpVector * 80.0f;
-	FCollisionQueryParams QueryParams;
-
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		if (const AMannequinAICharacter* Mannequin = MannequinPointer.Get())
-		{
-			QueryParams.AddIgnoredActor(Mannequin);
-		}
-	}
-
 	FHitResult HitResult;
-	const bool bBlocked = World->LineTraceSingleByChannel(
-		HitResult,
-		TraceStart,
-		TraceEnd,
-		ECC_GameTraceChannel1,
-		QueryParams
-		);
+	const bool bBlocked = ProjectMannequinSight::TracePastMannequins(*World, HitResult, TraceStart, TraceEnd, FCollisionQueryParams());
 
 	return !bBlocked;
 }
@@ -2259,6 +2324,7 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 SIZE_T UMannequinTrackingCoordinator::GetDebugAllocatedSize() const
 {
 	SIZE_T Bytes = RegisteredMannequins.GetAllocatedSize() + RegisteredMannequinKeys.GetAllocatedSize()
+		+ MannequinGrid.GetAllocatedSize() + RoamingTargetGrid.GetAllocatedSize() + ClueGroupGrid.GetAllocatedSize()
 		+ FrameMannequinActors.GetAllocatedSize() + SecondaryClueGroups.GetAllocatedSize() + IndirectSearchCandidates.GetAllocatedSize();
 	for (const FMannequinSecondaryClueGroup& Group : SecondaryClueGroups)
 	{
