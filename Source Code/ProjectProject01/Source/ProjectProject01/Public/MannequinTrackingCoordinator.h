@@ -72,6 +72,12 @@ public:
 	// 이번 프레임의 플레이어와 조력자 및 카메라 정보를 반환한다.
 	const FMannequinObservationFrame& GetObservationFrame();
 
+	/**
+	 * 플레이어가 이 마네킹을 보고 있는가. 프레임의 첫 질문 때 모든 마네킹의 답을 한꺼번에 구해 여러 코어에 나누고, 뒤의 질문은 그 답을 쓴다.
+	 * 전에는 마네킹마다 코어를 깨워 프레임에 N번 깨웠다. MayBeSeen은 게임 스레드에서, IsSeen은 여러 스레드에서 동시에 불린다(읽기만 해야 한다).
+	 */
+	bool IsGazedThisFrame(AMannequinAICharacter& Mannequin, TFunctionRef<bool(const AMannequinAICharacter&)> MayBeSeen, TFunctionRef<bool(AMannequinAICharacter&)> IsSeen);
+
 	// 지정한 역할에 해당하는 마네킹들을 반환한다.
 	void GetMannequinsByTier(
 		ETwoStageMannequinTier Tier,
@@ -248,6 +254,9 @@ private:
 	/** 이번 프레임 마네킹 위치의 칸표와, 액터가 목록의 몇 번째인지(FrameMannequinActors와 함께 만든다). */
 	FProjectAIGrid MannequinGrid;
 	TMap<FObjectKey, int32> FrameMannequinIndices;
+	/** IsGazedThisFrame의 답(FrameMannequinActors와 같은 순서). 목록을 다시 만들면 답도 다시 구한다. */
+	TArray<bool> FrameGazes;
+	bool bFrameGazesReady = false;
 	/** 분산 배회 예약 목적지의 칸표. 필요한 프레임에만 만든다. */
 	FProjectAIGrid RoamingTargetGrid;
 	uint64 RoamingTargetGridFrame = TNumericLimits<uint64>::Max();

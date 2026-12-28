@@ -17,9 +17,7 @@ namespace
 
 	/** Four leaves cores free on a laptop. 1 = everything on the game thread, as before 12-29. */
 	TAutoConsoleVariable<int32> SightThreads(TEXT("Project.AISightThreads"), 4,
-		TEXT("Threads that share the sight lines of one mannequin, the game thread included (1-8)."));
-	/** Fewer lines than this are not worth waking other threads for. */
-	constexpr int32 MinLinesToShare = 8;
+		TEXT("Threads that share the gaze checks of one frame, the game thread included (1-8)."));
 
 	void MarkBody(FBodyInstance& Body)
 	{
@@ -65,24 +63,25 @@ bool ProjectMannequinSight::ReachesMannequin(const UWorld& World, const FVector&
 	return false;
 }
 
-bool ProjectMannequinSight::AnyLine(const TConstArrayView<FVector> Ends, const TFunctionRef<bool(const FVector&)> Passes)
+void ProjectMannequinSight::ForEachShared(const int32 Count, const TFunctionRef<void(int32)> Work)
 {
-	if (Ends.IsEmpty()) return false;
-	if (Passes(Ends[0])) return true;
-
-	const TConstArrayView<FVector> Rest = Ends.RightChop(1);
-	const int32 Threads = FMath::Clamp(SightThreads.GetValueOnGameThread(), 1, 8);
-	if (Threads == 1 || Rest.Num() < MinLinesToShare)
+	const int32 Threads = FMath::Min(FMath::Clamp(SightThreads.GetValueOnGameThread(), 1, 8), Count);
+	if (Threads <= 1)
 	{
-		for (const FVector& End : Rest) if (Passes(End)) return true;
-		return false;
+		for (int32 Index = 0; Index < Count; ++Index) Work(Index);
+		return;
 	}
 
-	// The traces only read the physics scene (the engine runs its own async traces this way), and the game thread waits here.
-	std::atomic<bool> bPassed{false};
-	ParallelFor(TEXT("ProjectAI_SightLines"), Rest.Num(), FMath::DivideAndRoundUp(Rest.Num(), Threads), [&](const int32 Index)
+	// The checks only read the physics scene (the engine runs its own async traces this way), and the game thread waits here.
+	std::atomic<int32> Next{0};
+	ParallelFor(TEXT("ProjectAI_GazeChecks"), Threads, 1, [&](int32)
 	{
-		if (!bPassed.load(std::memory_order_relaxed) && Passes(Rest[Index])) bPassed.store(true, std::memory_order_relaxed);
+		for (int32 Index = Next.fetch_add(1, std::memory_order_relaxed); Index < Count; Index = Next.fetch_add(1, std::memory_order_relaxed)) Work(Index);
 	});
-	return bPassed.load(std::memory_order_relaxed);
+}
+
+bool ProjectMannequinSight::AnyLine(const TConstArrayView<FVector> Ends, const TFunctionRef<bool(const FVector&)> Passes)
+{
+	for (const FVector& End : Ends) if (Passes(End)) return true;
+	return false;
 }
