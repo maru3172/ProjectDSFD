@@ -8,6 +8,7 @@
 #include "ProjectAffixRuntime.h"
 
 #include "MannequinAICharacter.h"
+#include "ProjectAiGrid.h"
 #include "MannequinAIController.h"
 #include "AIController.h"
 #include "MultiplayTestPlayerController.h"
@@ -1138,22 +1139,31 @@ void AMultiplayTestGameMode::MoveMannequinToFollowTarget(
 	AMannequinAICharacter* Mannequin,
 	AAIController* AIController,
 	AMannequinAICharacter* Leader,
-	const TArray<AMannequinAICharacter*>& Followers)
+	const TArray<AMannequinAICharacter*>& Followers,
+	const TMap<const AMannequinAICharacter*, int32>& FollowerIndices,
+	const FProjectAiGrid& FollowerGrid)
 {
 	if (!IsValid(Mannequin) || !IsValid(AIController) || !IsValid(Leader) || Mannequin == Leader)
 	{
 		return;
 	}
 
-	const int32 FollowerIndex = Followers.IndexOfByKey(Mannequin);
+	const int32* const FoundIndex = FollowerIndices.Find(Mannequin);
+	const int32 FollowerIndex = FoundIndex ? *FoundIndex : INDEX_NONE;
 	FVector DesiredLocation = CalculateFollowFormationLocation(
 		Leader->GetActorLocation(), Leader->GetActorForwardVector(), Leader->GetActorRightVector(),
 		FollowerIndex, Followers.Num(), MultiplayerFollowDistance, MultiplayerFollowSeparation);
 
 	// 대형의 기본 슬롯 외에도 현재 위치가 겹치면 반발 벡터를 더해 밀집을 해소한다.
 	FVector SeparationOffset = FVector::ZeroVector;
-	for (const AMannequinAICharacter* Other : Followers)
+	// 간격 안의 칸에 있는 마네킹만 보고, 더하는 순서는 대형 순서 그대로 둔다.
+	TArray<int32, TInlineAllocator<16>> NearFollowers;
+	FollowerGrid.ForEachNear(Mannequin->GetActorLocation(), MultiplayerFollowSeparation,
+		[&NearFollowers](const int32 Index) { NearFollowers.Add(Index); return true; });
+	NearFollowers.Sort();
+	for (const int32 OtherIndex : NearFollowers)
 	{
+		const AMannequinAICharacter* Other = Followers[OtherIndex];
 		if (!IsValid(Other) || Other == Mannequin)
 		{
 			continue;
@@ -1170,7 +1180,6 @@ void AMultiplayTestGameMode::MoveMannequinToFollowTarget(
 			}
 			else
 			{
-				const int32 OtherIndex = Followers.IndexOfByKey(Other);
 				SeparationDirection = OtherIndex < FollowerIndex
 					? Leader->GetActorRightVector().GetSafeNormal2D()
 					: -Leader->GetActorRightVector().GetSafeNormal2D();
@@ -1269,12 +1278,43 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 			Followers.Add(Mannequin);
 		}
 	}
-	Followers.Sort([](const AMannequinAICharacter& Left, const AMannequinAICharacter& Right)
+	// 조종 칸 번호 자리에 바로 놓아 순서를 만든다. 번호가 겹치거나 범위를 벗어나면 정렬한다.
+	TArray<AMannequinAICharacter*> BySlot;
+	BySlot.Init(nullptr, Mannequins.Num());
+	bool bPlacedBySlot = true;
+	for (AMannequinAICharacter* Follower : Followers)
 	{
-		return Left.GetControlSlot() < Right.GetControlSlot();
-	});
+		const int32 Slot = Follower->GetControlSlot();
+		if (!BySlot.IsValidIndex(Slot) || BySlot[Slot])
+		{
+			bPlacedBySlot = false;
+			break;
+		}
+		BySlot[Slot] = Follower;
+	}
+	if (bPlacedBySlot)
+	{
+		Followers.Reset();
+		for (AMannequinAICharacter* Follower : BySlot) if (Follower) Followers.Add(Follower);
+	}
+	else
+	{
+		Followers.Sort([](const AMannequinAICharacter& Left, const AMannequinAICharacter& Right)
+		{
+			return Left.GetControlSlot() < Right.GetControlSlot();
+		});
+	}
 	AMannequinAICharacter* Leader = GetMannequinPlayerFocusPawn();
 	Followers.Remove(Leader);
+
+	// 따라가는 순번과 위치 칸표를 한 번만 만들어, 마네킹마다 목록을 다시 훑지 않게 한다.
+	TMap<const AMannequinAICharacter*, int32> FollowerIndices;
+	FProjectAiGrid FollowerGrid(FMath::Max(100.0f, MultiplayerFollowSeparation));
+	for (int32 Index = 0; Index < Followers.Num(); ++Index)
+	{
+		FollowerIndices.Add(Followers[Index], Index);
+		FollowerGrid.Add(Index, Followers[Index]->GetActorLocation());
+	}
 
 	for (AMannequinAICharacter* Mannequin : Mannequins)
 	{
@@ -1297,7 +1337,9 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 			Mannequin->SetMultiplayActivity(EMultiplayMannequinActivity::ManualControl);
 			continue;
 		}
+		const FVector BeforeFloorCheck = Mannequin->GetActorLocation();
 		MaintainMannequinFloorSafety(Mannequin);
+		if (const int32* Index = FollowerIndices.Find(Mannequin)) FollowerGrid.Move(*Index, BeforeFloorCheck, Mannequin->GetActorLocation());
 		AAIController* AIController = Cast<AAIController>(Mannequin->GetController());
 		if (!IsValid(AIController))
 		{
@@ -1378,7 +1420,7 @@ void AMultiplayTestGameMode::UpdateMultiplayerMannequinAI()
 			if (IsValid(Leader) && Leader != Mannequin)
 			{
 				Mannequin->SetMultiplayActivity(EMultiplayMannequinActivity::Following);
-				MoveMannequinToFollowTarget(Mannequin, AIController, Leader, Followers);
+				MoveMannequinToFollowTarget(Mannequin, AIController, Leader, Followers, FollowerIndices, FollowerGrid);
 			}
 			else
 			{

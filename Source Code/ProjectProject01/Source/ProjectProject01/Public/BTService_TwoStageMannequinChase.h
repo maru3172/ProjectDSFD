@@ -42,15 +42,13 @@ private:
 	bool IsObservedByPlayer(
 		const APlayerCharacter& Player,
 		AMannequinAICharacter& CurrentMannequin,
-		const TArray<AActor*>& AllMannequins,
 		const FMannequinObservationFrame& ObservationFrame
 		) const;
 	
 	// 현재 마네킹이 플레이어를 직접 볼 수 있는지 검사한다.
 	bool CanMannequinSeePlayer(
 		const AMannequinAICharacter& CurrentMannequin,
-		const APlayerCharacter& Player,
-		const TArray<AActor*>& AllMannequins
+		const APlayerCharacter& Player
 		) const;
 	
 	// 현재 마네킹이 0·1·2·3 차 중 어떤 역할인지 판단한다.
