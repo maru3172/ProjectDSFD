@@ -135,6 +135,9 @@ void AMannequinAICharacter::BeginPlay()
 	// again for every physics bone on every move (99 mannequins: about 3,400 queries a frame) and nothing listens to the answers.
 	// Only overlap events go: sight lines and blocking hits still meet the bones. This wins over the blueprint's checkbox.
 	GetMesh()->SetGenerateOverlapEvents(false);
+	static const auto* BoneBatch = IConsoleManager::Get().FindConsoleVariable(TEXT("Project.MannequinBoneBatch"));
+	GetMesh()->bDeferKinematicBoneUpdate = BoneBatch && BoneBatch->GetInt() != 0; // test branch
+	UE_LOG(LogTemp, Display, TEXT("[BoneCheck] batch=%d"), int32(GetMesh()->bDeferKinematicBoneUpdate));
 	Super::BeginPlay();
 
 	if (UWorld* World = GetWorld(); IsValid(World) && World->GetNetMode() != NM_Client)

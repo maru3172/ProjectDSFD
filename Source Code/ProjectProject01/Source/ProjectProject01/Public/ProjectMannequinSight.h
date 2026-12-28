@@ -33,4 +33,7 @@ namespace ProjectMannequinSight
 	 * hidden behind a wall needs every one of its 50-odd lines, which made these traces 75% of the chase time.
 	 */
 	bool AnyLine(TConstArrayView<FVector> Ends, TFunctionRef<bool(const FVector&)> Passes);
+
+	/** Test branch only: answers Ask, and with Project.BoneCompare 1 asks again with this mannequin's bones brought up to date. */
+	bool CompareBones(const AActor& Target, int32 Kind, TFunctionRef<bool()> Ask);
 }

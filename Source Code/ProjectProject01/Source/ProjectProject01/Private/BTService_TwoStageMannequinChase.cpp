@@ -569,12 +569,12 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		}
 		
 		// 몸통 트레이스: 한 줄이라도 마네킹에 닿으면 보인다.
-		bInScreen = ProjectMannequinSight::AnyLine(BodyLines, [&](const FVector& Point)
+		bInScreen = ProjectMannequinSight::CompareBones(CurrentMannequin, 0, [&] { return ProjectMannequinSight::AnyLine(BodyLines, [&](const FVector& Point)
 		{
 			// 실제로 실행한 몸통 트레이스의 시간과 호출 횟수를 측정한다.
 			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeBodyTrace);
 			return ProjectMannequinSight::ReachesMannequin(*GetWorld(), CameraLocation, Point, CurrentMannequin, BodyQueryParams);
-		});
+		}); });
 	}	// 몸통 검사 시간 측정 종료
 
 	if (!bInScreen)

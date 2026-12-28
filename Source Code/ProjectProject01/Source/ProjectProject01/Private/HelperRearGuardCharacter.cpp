@@ -559,7 +559,7 @@ bool AHelperRearGuardCharacter::HasClearLineTo(const AActor* TargetActor) const
 	// 마네킹마다 매 틱 호출된다. 다른 마네킹은 목록 없이 몸의 표시로 지나친다(표시는 프레임당 한 번 확인).
 	if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>()) Coordinator->GetMannequinActorsThisFrame();
 	DiagnosticWork.AddLineTrace();
-	return ProjectMannequinSight::ReachesMannequin(*World, ViewOrigin, TargetActor->GetActorLocation(), *TargetActor, QueryParams);
+	return ProjectMannequinSight::CompareBones(*TargetActor, 1, [&] { return ProjectMannequinSight::ReachesMannequin(*World, ViewOrigin, TargetActor->GetActorLocation(), *TargetActor, QueryParams); });
 }
 
 FVector AHelperRearGuardCharacter::GetGuardViewOrigin() const

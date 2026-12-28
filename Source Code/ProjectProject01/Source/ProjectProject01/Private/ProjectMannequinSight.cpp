@@ -28,6 +28,47 @@ namespace
 	}
 }
 
+static TAutoConsoleVariable<int32> BoneBatchVariable(TEXT("Project.MannequinBoneBatch"), 0, TEXT("Test: put mannequin bone updates off to the physics step."));
+static TAutoConsoleVariable<int32> BoneCompareVariable(TEXT("Project.BoneCompare"), 0, TEXT("Test: ask every sight check again with fresh bones."));
+static std::atomic<int64> MeshHits{0}, OtherHits{0};
+
+bool ProjectMannequinSight::CompareBones(const AActor& Target, const int32 Kind, const TFunctionRef<bool()> Ask)
+{
+	const bool bAsIs = Ask();
+	if (BoneCompareVariable.GetValueOnGameThread() == 0) return bAsIs;
+	auto* Mesh = Target.FindComponentByClass<USkeletalMeshComponent>();
+	if (!Mesh || Mesh->Bodies.IsEmpty()) return bAsIs;
+	struct FTally { int64 Checks = 0, Late = 0, Seen = 0, Lost = 0, Gained = 0; double MaxLag = 0, SumLag = 0; };
+	static FTally Tallies[3];
+	static double Reported = 0;
+	FTally& Tally = Tallies[Kind];
+	TArray<FTransform> Before;
+	for (const FBodyInstance* Body : Mesh->Bodies) Before.Add(Body ? Body->GetUnrealWorldTransform() : FTransform::Identity);
+	Mesh->UpdateKinematicBonesToAnim(Mesh->GetComponentSpaceTransforms(), ETeleportType::None, false, EAllowKinematicDeferral::DisallowDeferral);
+	double Lag = 0;
+	for (int32 Index = 0; Index < Before.Num(); ++Index)
+		if (const FBodyInstance* Body = Mesh->Bodies[Index]) Lag = FMath::Max(Lag, FVector::Dist(Before[Index].GetLocation(), Body->GetUnrealWorldTransform().GetLocation()));
+	++Tally.Checks; Tally.Seen += bAsIs;
+	if (Lag > .01)
+	{
+		++Tally.Late; Tally.SumLag += Lag; Tally.MaxLag = FMath::Max(Tally.MaxLag, Lag);
+		const bool bFresh = Ask();
+		Tally.Lost += bFresh && !bAsIs; Tally.Gained += !bFresh && bAsIs;
+		// Back to how they were, so the next check of this frame meets the same late bones.
+		for (int32 Index = 0; Index < Before.Num(); ++Index)
+			if (FBodyInstance* Body = Mesh->Bodies[Index]) Body->SetBodyTransform(Before[Index], ETeleportType::TeleportPhysics);
+	}
+	if (FPlatformTime::Seconds() - Reported > 5)
+	{
+		Reported = FPlatformTime::Seconds();
+		for (int32 Index = 0; Index < 3; ++Index)
+			UE_LOG(LogTemp, Display, TEXT("[BoneCheck] kind=%d checks=%lld late=%lld seen=%lld lost=%lld gained=%lld meanlag=%.2f maxlag=%.2f meshhits=%lld otherhits=%lld"), Index,
+				Tallies[Index].Checks, Tallies[Index].Late, Tallies[Index].Seen, Tallies[Index].Lost, Tallies[Index].Gained,
+				Tallies[Index].Late ? Tallies[Index].SumLag / Tallies[Index].Late : 0., Tallies[Index].MaxLag, MeshHits.load(), OtherHits.load());
+	}
+	return bAsIs;
+}
+
 void ProjectMannequinSight::Mark(AMannequinAICharacter& Mannequin)
 {
 	for (UActorComponent* Component : Mannequin.GetComponents())
@@ -58,7 +99,7 @@ bool ProjectMannequinSight::ReachesMannequin(const UWorld& World, const FVector&
 	while (World.LineTraceSingleByChannel(Hit, Start, End, SightChannel, Passing))
 	{
 		const AActor* const Met = Hit.GetActor();
-		if (Met == &Target) return true;
+		if (Met == &Target) { ++(Hit.GetComponent() && Hit.GetComponent()->IsA<USkeletalMeshComponent>() ? MeshHits : OtherHits); return true; }
 		if (!Met || !Met->IsA<AMannequinAICharacter>()) return false;
 		Passing.AddIgnoredActor(Met);
 	}

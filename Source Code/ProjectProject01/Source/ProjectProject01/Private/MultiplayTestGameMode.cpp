@@ -4692,6 +4692,12 @@ bool AMultiplayTestGameMode::CanSurvivorSeeMannequin(
 	const APlayerController* SurvivorController,
 	const AMannequinAICharacter* Mannequin) const
 {
+	static bool bAsking = false; // test branch
+	if (!bAsking && IsValid(Mannequin))
+	{
+		TGuardValue<bool> Guard(bAsking, true);
+		return ProjectMannequinSight::CompareBones(*Mannequin, 2, [&] { return CanSurvivorSeeMannequin(SurvivorController, Mannequin); });
+	}
 	FProjectProject01DiagnosticWorkScope DiagnosticScope(GetWorld());
 	DiagnosticScope.AddVisionCheck();
 	if (!IsValid(SurvivorController) || !IsValid(Mannequin) || !IsValid(GetWorld()))
