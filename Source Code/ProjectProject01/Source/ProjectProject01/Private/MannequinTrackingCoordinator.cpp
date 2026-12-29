@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 
 #include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
@@ -39,6 +40,90 @@ namespace
 		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
 		);
 	
+	// 한 번의 가림 충돌체 수집에서 유형별 개수와 최초 탈락 사유를 기록한다.
+	struct FGuardBlockerCollectionStats
+	{
+		// 현재 월드에서 순회한 액터 수
+		int32 ActorCount = 0;
+
+		// 유효하지 않거나 플레이어 또는 마네킹이어서 제외한 액터 수
+		int32 SkippedActorCount = 0;
+
+		// 제외되지 않은 액터에서 가져온 전체 프리미티브 컴포넌트 수
+		int32 ComponentCount = 0;
+
+		// 최종 등록 조건을 통과한 컴포넌트 수
+		int32 AcceptedCount = 0;
+
+		// 등록 조건을 통과하지 못한 컴포넌트 수
+		int32 RejectedCount = 0;
+
+		// 필터 적용 전 컴포넌트 유형별 개수
+		TMap<FName, int32> TypeCounts;
+
+		// 컴포넌트가 처음 탈락한 조건별 개수
+		TMap<FName, int32> RejectionCounts;
+
+		// 컴포넌트 유형과 최초 탈락 사유를 조합한 건수
+		TMap<FString, int32> RejectionsByType;
+
+		// 유형과 탈락 사유별로 처음 확인한 컴포넌트 경로
+		TMap<FString, FString> RejectionExamples;
+
+		// 컴포넌트 한 개의 최초 탈락 사유와 대표 사례를 기록한다.
+		void RecordRejection(
+			const FName ComponentType,
+			const FName Reason,
+			const UPrimitiveComponent* Component
+			)
+		{
+			++RejectedCount;
+			++RejectionCounts.FindOrAdd(Reason);
+
+			const FString Key =
+				ComponentType.ToString() + TEXT("/") + Reason.ToString();
+
+			++RejectionsByType.FindOrAdd(Key);
+
+			// 같은 이유로 여러 개가 제외돼도 대표 사례는 한 건만 보관한다.
+			if (!RejectionExamples.Contains(Key))
+			{
+				RejectionExamples.Add(
+					Key,
+					IsValid(Component) ? Component->GetPathName() : TEXT("Invalid")
+					);
+			}
+		}
+	};
+
+	// 공통 충돌 조건을 적용하기 전에 컴포넌트의 종류를 구분한다.
+	[[maybe_unused]] FName GetGuardComponentType(const UPrimitiveComponent& Component)
+	{
+		if (Component.IsA<UBoxComponent>())
+		{
+			return TEXT("BoxComponent");
+		}
+
+		// 인스턴스 메시는 스태틱 메시의 자식이므로 먼저 확인한다.
+		if (Component.IsA<UInstancedStaticMeshComponent>())
+		{
+			return TEXT("InstancedMesh");
+		}
+
+		if (Component.GetClass() == UStaticMeshComponent::StaticClass())
+		{
+			return TEXT("StaticMesh");
+		}
+
+		if (Component.IsA<UStaticMeshComponent>())
+		{
+			return TEXT("StaticMeshSubclass");
+		}
+
+		return TEXT("Other");
+	}
+
+
 	// 실제 시선 채널을 차단하는 고정 충돌 컴포넌트인지 확인한다.
 	bool IsGuardBlockerEligible(const UPrimitiveComponent& Component)
 	{
