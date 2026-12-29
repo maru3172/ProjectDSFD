@@ -180,8 +180,8 @@ namespace
 		FCountersTrace::OutputSetValue(GuardOcclusionId, Value);
 	}
 	
-	// 첫 번째 외곽 트레이스의 차단 여부와 1 층 프레임 적중 여부를 기록한다.
-	void RecordFirstGuardHit(
+	// 첫 외곽 트레이스 결과를 기록하고 1 층 프레임 적중 여부를 반환한다.
+	bool RecordFirstGuardHit(
 		const FMannequinObservationFrame& ObservationFrame,
 		const FHitResult& GuardHit,
 		const bool bGuardBlocked
@@ -190,14 +190,14 @@ namespace
 		// Unreal Insights 에서 카운터를 수집할 때만 기록한다.
 		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
 		{
-			return;
+			return false;
 		}
 
 		// 측정 대상이 없는 월드의 결과가 적중률에 섞이지 않도록 한다.
 		if (!ObservationFrame.FirstFloorFrameComponents.IsValid() ||
 			ObservationFrame.FirstFloorFrameComponents->IsEmpty())
 		{
-			return;
+			return false;
 		}
 
 		// 첫 번째 외곽 트레이스가 차단되면 1, 통과하면 0 을 기록한다.
@@ -229,6 +229,9 @@ namespace
 			FirstGuardHitFrameId,
 			static_cast<int64>(bHitFirstFloorFrame)
 			);
+		
+		// 외곽 검사가 끝난 뒤에도 첫 번째 충돌 결과를 사용할 수 있도록 한다.
+		return bHitFirstFloorFrame;
 	}
 #endif
 }
@@ -848,6 +851,9 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 
 		// 현재 마네킹의 외곽 검사에서 실제로 실행한 트레이스 횟수
 		int32 GuardTraceCount = 0;
+		
+		// 첫 외곽 트레이스가 1층 프레임에 맞았을 때만 후속 검사 결과를 기록한다.
+		bool bFirstGuardHitFirstFloorFrame = false;
 #endif
 
 		for (int32 GuardPointIndex = 0; GuardPointIndex < GuardPoints.Num(); ++GuardPointIndex)
@@ -909,7 +915,7 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			// 시야각을 통과한 후보 중 실제로 처음 실행한 트레이스만 기록한다.
 			if (LineIndex == 0 && ObservationFrame.GuardOcclusionMode == 1)
 			{
-				RecordFirstGuardHit(
+				bFirstGuardHitFirstFloorFrame = RecordFirstGuardHit(
 					ObservationFrame,
 					GuardHit,
 					bGuardBlocked
