@@ -180,6 +180,56 @@ namespace
 		FCountersTrace::OutputSetValue(GuardOcclusionId, Value);
 	}
 	
+	// 첫 번째 외곽 트레이스의 차단 여부와 1 층 프레임 적중 여부를 기록한다.
+	void RecordFirstGuardHit(
+		const FMannequinObservationFrame& ObservationFrame,
+		const FHitResult& GuardHit,
+		const bool bGuardBlocked
+		)
+	{
+		// Unreal Insights 에서 카운터를 수집할 때만 기록한다.
+		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+
+		// 측정 대상이 없는 월드의 결과가 적중률에 섞이지 않도록 한다.
+		if (!ObservationFrame.FirstFloorFrameComponents.IsValid() ||
+			ObservationFrame.FirstFloorFrameComponents->IsEmpty())
+		{
+			return;
+		}
+
+		// 첫 번째 외곽 트레이스가 차단되면 1, 통과하면 0 을 기록한다.
+		static const uint16 FirstGuardBlockedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuardBlocked"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 첫 번째 외곽 트레이스가 1 층 프레임에 맞으면 1 을 기록한다.
+		static const uint16 FirstGuardHitFrameId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuardHit1FFrame"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 작업 스레드에서는 충돌한 컴포넌트의 키만 비교한다.
+		const bool bHitFirstFloorFrame =
+			bGuardBlocked &&
+			ObservationFrame.FirstFloorFrameComponents->Contains(GuardHit.Component);
+
+		// 같은 값이 연속으로 나와도 첫 트레이스마다 한 건씩 기록한다.
+		FCountersTrace::OutputSetValue(
+			FirstGuardBlockedId,
+			static_cast<int64>(bGuardBlocked)
+			);
+
+		FCountersTrace::OutputSetValue(
+			FirstGuardHitFrameId,
+			static_cast<int64>(bHitFirstFloorFrame)
+			);
+	}
 #endif
 }
 
@@ -854,6 +904,18 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 						GuardQueryParams
 						);
 			}
+			
+#if COUNTERSTRACE_ENABLED
+			// 시야각을 통과한 후보 중 실제로 처음 실행한 트레이스만 기록한다.
+			if (LineIndex == 0 && ObservationFrame.GuardOcclusionMode == 1)
+			{
+				RecordFirstGuardHit(
+					ObservationFrame,
+					GuardHit,
+					bGuardBlocked
+					);
+			}
+#endif
 			
 			// 한 곳이라도 보이면 기존과 같이 즉시 정지 판정한다.
 			if (!bGuardBlocked)
