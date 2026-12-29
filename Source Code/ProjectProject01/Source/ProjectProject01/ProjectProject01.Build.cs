@@ -8,11 +8,12 @@ public class ProjectProject01 : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "NavigationSystem", "AIModule", "UMG", "AudioMixer", "VoiceChat" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "NavigationSystem", "AIModule", "UMG", "AudioMixer", "VoiceChat", "PhysicsCore" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "HTTP", "Json", "JsonUtilities", "RenderCore", "RHI", "Slate", "SlateCore", "EOSVoiceChat", "EOSShared", "EOSSDK", "AudioCaptureCore", "AudioCapture" });
 
         PrivateDependencyModuleNames.Add("ImageWrapper");
+        PrivateDependencyModuleNames.Add("PhysicsCore");
         PrivateDependencyModuleNames.Add("AudioExtensions");
 		PrivateDependencyModuleNames.Add("NetworkReplayStreaming");
 		DynamicallyLoadedModuleNames.Add("LocalFileNetworkReplayStreaming");

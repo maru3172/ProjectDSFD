@@ -1,6 +1,14 @@
 #include "MannequinTrackingCoordinator.h"
 
 #include "Engine/World.h"
+
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "PhysicsEngine/BoxElem.h"
+
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
 #include "NavigationData.h"
@@ -21,6 +29,99 @@
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+namespace
+{
+	// 0: 기존 검사, 1: 예측 결과 비교, 2: 검사 생략
+	TAutoConsoleVariable<int32> GuardOcclusionMode(
+		TEXT("Project.AIGuardOcclusion"),
+		0,
+		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
+		);
+	
+	// 실제 시선 채널을 차단하는 고정 충돌 컴포넌트인지 확인한다.
+	bool IsGuardBlockerEligible(const UPrimitiveComponent& Component)
+	{
+		return Component.IsRegistered() &&
+			Component.Mobility == EComponentMobility::Static &&
+			Component.IsQueryCollisionEnabled() &&
+			!Component.IsWelded() &&
+			Component.GetCollisionResponseToChannel(ECC_GameTraceChannel1) == ECR_Block;
+	}
+	
+	// 단순 충돌이 박스 하나인 일반 스태틱 메시만 사용한다.
+	bool TryReadGuardMeshBox(
+		UStaticMeshComponent& Mesh,
+		FMannequinGuardBlocker& OutBlocker
+		)
+	{
+		// 인스턴스 메시나 별도 충돌 방식을 가진 자식 컴포넌트는 제외한다.
+		if (Mesh.GetClass() != UStaticMeshComponent::StaticClass())
+		{
+			return false;
+		}
+		
+		UStaticMesh* StaticMesh = Mesh.GetStaticMesh();
+		if (!IsValid(StaticMesh))
+		{
+			return false;
+		}
+		
+		UBodySetup* BodySetup = Mesh.GetBodySetup();
+		
+		// 컴포넌트 메시 에셋과 다른 충돌 정보를 쓰면 기존 검사를 유지한다.
+		if (!IsValid(BodySetup) || BodySetup != StaticMesh->GetBodySetup())
+		{
+			return false;
+		}
+		
+		// 단순 트레이스가 실제 박스 충돌을 사용하는 설정만 허용한다.
+		const ECollisionTraceFlag TraceFlag = BodySetup->GetCollisionTraceFlag();
+		
+		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
+		{
+			return false;
+		}
+
+		// 여러 박스나 볼록체로 구성된 충돌은 이번 판정 대상에서 제외한다.
+		if (BodySetup->AggGeom.GetElementCount() != 1 || BodySetup->AggGeom.BoxElems.Num() != 1)
+		{
+			return false;
+		}
+		
+		const FKBoxElem& Box = BodySetup->AggGeom.BoxElems[0];
+		
+		if (Box.GetCollisionEnabled() != ECollisionEnabled::QueryOnly && Box.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics)
+		{
+			return false;
+		}
+		
+		const FTransform& ComponentTransform = Mesh.GetComponentTransform();
+		const FVector Scale = ComponentTransform.GetScale3D();
+		
+		// 첫 비전은 균일한 양수 스케일만 허용해 회전된 충돌 박스의 오차를 줄인다.
+		if (!ComponentTransform.IsValid() || Scale.X <= 0.0 || Scale.X != Scale.Y || Scale.X != Scale.Z)
+		{
+			return false;
+		}
+
+		// 메시 원점과 충돌 박스 중심이 다른 경우를 반영한다.
+		const FTransform BoxTransform = Box.GetTransform() * ComponentTransform;
+		
+		OutBlocker.BoxToWorld = FTransform(
+			BoxTransform.GetRotation(),
+			BoxTransform.GetLocation(),
+			FVector::OneVector
+			);
+		
+		// FKBoxElem 의 X, Y, Z 는 전체 길이이므로 절반으로 변환한다.
+		OutBlocker.HalfExtent = FVector(Box.X, Box.Y, Box.Z) * (0.5 * Scale.X);
+		
+		OutBlocker.SourceType = 2;
+		
+		return true;
+	}
+}
 
 void FMannequinObservationFrame::Update(UWorld& World)
 {
@@ -175,6 +276,103 @@ const FProjectAIGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFra
 	return RoamingTargetGrid;
 }
 
+void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
+{
+	check(IsInGameThread());
+	
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_GuardBlockerCollection);
+	
+	// 수집이 끝난 목록만 병렬 검사에 전달한다.
+	auto NewBlockers = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
+	
+	int32 BoxComponentCount = 0;
+	int32 MeshBoxCount = 0;
+	
+	// 별도 태그 없이 현재 월드에 배치된 충돌 컴포넌트를 확인한다.
+	for (TActorIterator<AActor> It(&World); It; ++It)
+	{
+		AActor* Actor = *It;
+		
+		if (!IsValid(Actor) || Actor->IsA<AMannequinAICharacter>() || Actor->IsA<APlayerCharacter>())
+		{
+			continue;
+		}
+		
+		TInlineComponentArray<UPrimitiveComponent*> Components;
+		Actor->GetComponents(Components);
+		
+		for (UPrimitiveComponent* Component : Components)
+		{
+			if (!IsValid(Component) || !IsGuardBlockerEligible(*Component))
+			{
+				continue;
+			}
+			
+			FMannequinGuardBlocker Blocker;
+			
+			if (UBoxComponent* Box = Cast<UBoxComponent>(Component))
+			{
+				// 컴포넌트 자체가 고정 박스인 경우 기존 충돌 크기를 읽는다.
+				const FTransform& Transform = Box->GetComponentTransform();
+				
+				if (!Transform.IsValid() || Transform.GetScale3D().GetMin() <= 0.0)
+				{
+					continue;
+				}
+				
+				Blocker.BoxToWorld = FTransform(
+					Transform.GetRotation(),
+					Transform.GetLocation(),
+					FVector::OneVector
+					);
+				
+				Blocker.HalfExtent = Box->GetScaledBoxExtent();
+				Blocker.SourceType = 1;
+			}
+			else if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
+			{
+				// 기존 메시가 가진 단순 박스 충돌을 읽는다.
+				if (!TryReadGuardMeshBox(*Mesh, Blocker))
+				{
+					continue;
+				}
+			}
+			else
+			{
+				continue;
+			}
+			
+			// 크기가 너무 작거나 변환 정보가 잘못된 박스는 제외한다.
+			if (!Blocker.BoxToWorld.IsValid() || Blocker.HalfExtent.ContainsNaN() || Blocker.HalfExtent.GetMin() <= 2.0)
+			{
+				continue;
+			}
+			
+			NewBlockers->Add(TWeakObjectPtr<UPrimitiveComponent>(Component), Blocker);
+			
+			if (Blocker.SourceType == 1)
+			{
+				++BoxComponentCount;
+			}
+			else
+			{
+				++MeshBoxCount;
+			}
+		}
+	}
+	
+	// 등록된 기존 충돌 중 각 유형이 얼마나 있는지 확인한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion] BoxComponents=%d MeshBoxes=%d"),
+		BoxComponentCount,
+		MeshBoxCount
+		);
+	
+	CachedGuardBlockers = NewBlockers;
+}
+
 const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
 {
 	if (ObservationFrameNumber != GFrameCounter)
@@ -186,6 +384,26 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 		if (IsValid(World))
 		{
 			ObservationFrame.Update(*World);
+			
+			// 게임 스레드에서 실행 모드를 읽고 한 프레임 동안 같은 값을 사용한다.
+			ObservationFrame.GuardOcclusionMode = FMath::Clamp(GuardOcclusionMode.GetValueOnGameThread(), 0, 2);
+			
+			if (ObservationFrame.GuardOcclusionMode > 0)
+			{
+				// 처음 활성화된 프레임에서만 맵의 고정 충돌체를 검색한다.
+				if (!CachedGuardBlockers.IsValid())
+				{
+					CollectGuardBlockers(*World);
+				}
+				
+				// 작업 스레드에서는 수집된 정보를 읽기만 한다.
+				ObservationFrame.GuardBlockers = CachedGuardBlockers;
+			}
+			else
+			{
+				// 모드를 껐다가 다시 켜면 현재 맵의 충돌 정보를 새로 수집한다.
+				CachedGuardBlockers.Reset();
+			}
 		}
 		else
 		{
