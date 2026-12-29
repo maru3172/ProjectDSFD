@@ -23,8 +23,108 @@
 
 namespace
 {
-	/** 몸 바깥으로 이만큼(cm) 떨어진 곳이 보여도 보는 것으로 친다. */
+	// 몸 바깥으로 이만큼(cm) 떨어진 곳이 보여도 보는 것으로 친다.
 	constexpr float GazeDetectionMargin = 30.0f;
+	
+	// 카메라와 외곽 후보 사이의 선분이 박스 안쪽을 통과하는지 검사한다.
+	bool DoesGuardLineCrossBox(
+		const FVector& LocalCamera,
+		const FVector& LocalPoint,
+		const FVector& InnerExtent
+		)
+	{
+		const FVector Direction = LocalPoint - LocalCamera;
+		
+		// 카메라는 0, 검사할 외곽 지점은 1 이다.
+		double EnterTime = 0.0;
+		double ExitTime = 1.0;
+		
+		for (int32 Axis = 0; Axis < 3; ++Axis)
+		{
+			const double Start = LocalCamera[Axis];
+			const double Delta = Direction[Axis];
+			const double Extent = InnerExtent[Axis];
+			
+			// 이 축에서 선분이 박스 면과 평행하면 범위 안에 있는지 확인한다.
+			if (FMath::Abs(Delta) <= 0.000001)
+			{
+				if (FMath::Abs(Start) >= Extent)
+				{
+					return false;
+				}
+				
+				continue;
+			}
+			
+			double NearTime = (-Extent - Start) / Delta;
+			double FarTime = (Extent - Start) / Delta;
+			
+			if (NearTime > FarTime)
+			{
+				Swap(NearTime, FarTime);
+			}
+			
+			// 세 축에서 동시에 박스 내부에 들어가는 구간만 유지한다.
+			EnterTime = FMath::Max(EnterTime, NearTime);
+			ExitTime = FMath::Min(ExitTime, FarTime);
+			
+			if (EnterTime >= ExitTime)
+			{
+				return false;
+			}
+		}
+		
+		// 카메라가 박스 안에서 시작하거나 모서리를 살짝 스치면 기존 검사를 사용한다.
+		// 마지막 1.0 은 박스 안쪽을 최소 1 cm 통과하는 경우만 인정하기 위한 실험값이다.
+		return EnterTime > 0.0 &&
+			FMath::Square(ExitTime - EnterTime) * Direction.SizeSquared() >= 1.0;
+	}
+	
+	// 첫 외곽 트레이스가 맞은 박스가 남은 후보를 전부 가리는지 검사한다.
+	bool AreRemainingGuardLinesBlocked(
+		const FMannequinObservationFrame& ObservationFrame,
+		const FHitResult& GuardHit,
+		const TConstArrayView<FVector> RemainingLines
+		)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_GuardOcclusionTest);
+		
+		if (!GuardHit.IsValidBlockingHit() || !ObservationFrame.GuardBlockers.IsValid() || RemainingLines.IsEmpty())
+		{
+			return false;
+		}
+		
+		// 작업 스레드에서 벽의 UObject 를 직접 조회하지 않고 저장한 키로 찾는다.
+		const FMannequinGuardBlocker* Blocker = ObservationFrame.GuardBlockers->Find(GuardHit.Component);
+		
+		if (Blocker == nullptr)
+		{
+			return false;
+		}
+		
+		// 모서리에 걸친 손이나 머리를 놓치지 않도록 박스를 각 면에서 2 cm 줄인다.
+		const FVector InnerExtent = Blocker->HalfExtent - FVector(2.0);
+		
+		const FVector LocalCamera = Blocker->BoxToWorld.InverseTransformPosition(ObservationFrame.CameraLocation);
+		
+		if (LocalCamera.ContainsNaN() || InnerExtent.GetMin() <= 0.0)
+		{
+			return false;
+		}
+		
+		for (const FVector& GuardPoint : RemainingLines)
+		{
+			const FVector LocalPoint = Blocker->BoxToWorld.InverseTransformPosition(GuardPoint);
+			
+			// 한 줄이라도 같은 박스를 벗어나면 기존 검사를 계속한다.
+			if (LocalPoint.ContainsNaN() || !DoesGuardLineCrossBox(LocalCamera, LocalPoint, InnerExtent))
+			{
+				return false;
+			}
+		}
+		
+		return true;
+	}
 	
 #if COUNTERSTRACE_ENABLED
 	// 외곽 후보 수, 실제 호출 횟수, 처음 보인 지점 번호를 한 번에 기록한다.
