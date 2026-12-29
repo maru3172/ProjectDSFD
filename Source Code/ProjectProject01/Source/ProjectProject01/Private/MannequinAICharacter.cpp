@@ -154,9 +154,39 @@ void AMannequinAICharacter::BeginPlay()
 }
 
 // Called every frame
+static void CountIdle(AMannequinAICharacter& Body)
+{
+	static int64 All = 0, Paused = 0, Still = 0, StillMoved = 0, NoMode = 0, Hidden = 0, HiddenStill = 0, Far = 0, FarSeen = 0;
+	static double Reported = 0;
+	struct FBefore { FVector At = FVector::ZeroVector; FQuat Turn = FQuat::Identity; bool bStill = false; };
+	static TMap<FObjectKey, FBefore> Last;
+	const UCharacterMovementComponent* Move = Body.GetCharacterMovement();
+	const USkeletalMeshComponent* Mesh = Body.GetMesh();
+	if (!Move || !Mesh) return;
+	FBefore& Before = Last.FindOrAdd(FObjectKey(&Body));
+	const FVector At = Body.GetActorLocation(); const FQuat Turn = Body.GetActorQuat();
+	const bool bStill = Move->Velocity.IsNearlyZero(.01) && Move->GetCurrentAcceleration().IsNearlyZero(.01);
+	++All; Paused += Mesh->bPauseAnims; NoMode += Move->MovementMode == MOVE_None; Still += bStill;
+	// Resting is only safe when a still body really stays where it is.
+	StillMoved += bStill && Before.bStill && (!Before.At.Equals(At, .01) || !Before.Turn.Equals(Turn, .0001));
+	const bool bHidden = !Mesh->bRecentlyRendered; Hidden += bHidden; HiddenStill += bHidden && bStill;
+	if (const APlayerController* PC = Body.GetWorld()->GetFirstPlayerController(); PC && PC->PlayerCameraManager)
+	{
+		const bool bFar = FVector::Dist(PC->PlayerCameraManager->GetCameraLocation(), At) > 3000; Far += bFar; FarSeen += bFar && !bHidden;
+	}
+	Before.At = At; Before.Turn = Turn; Before.bStill = bStill;
+	if (FPlatformTime::Seconds() - Reported > 5)
+	{
+		Reported = FPlatformTime::Seconds();
+		UE_LOG(LogTemp, Display, TEXT("[IdleStudy] all=%lld paused=%lld still=%lld stillmoved=%lld nomode=%lld hidden=%lld hiddenstill=%lld far30m=%lld farseen=%lld animoption=%d uro=%d lods=%d"),
+			All, Paused, Still, StillMoved, NoMode, Hidden, HiddenStill, Far, FarSeen, int32(Mesh->VisibilityBasedAnimTickOption), int32(Mesh->bEnableUpdateRateOptimizations), Mesh->GetNumLODs());
+	}
+}
+
 void AMannequinAICharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	CountIdle(*this);
 	if (IsValid(FootstepSFXComponent))
 	{
 		FootstepSFXComponent->UpdateFootsteps(DeltaTime);
