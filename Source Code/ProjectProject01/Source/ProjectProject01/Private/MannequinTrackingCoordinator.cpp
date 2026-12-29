@@ -34,7 +34,9 @@
 
 namespace
 {
-	// 0: 기존 검사, 1: 예측 결과 비교, 2: 검사 생략
+	// 0: 기존 시선 검사만 실행한다.
+	// 1: 사전 판정 후 기존 검사도 실행해 오판과 생략 가능 횟수를 비교한다.
+	// 2: 1 층 프레임의 동일 충돌면이 남은 후보를 모두 가리면 후속 검사를 생략한다.
 	TAutoConsoleVariable<int32> GuardOcclusionMode(
 		TEXT("Project.AIGuardOcclusion"),
 		0,

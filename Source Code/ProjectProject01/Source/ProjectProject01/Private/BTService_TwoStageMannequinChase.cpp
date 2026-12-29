@@ -1202,7 +1202,6 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 					))
 			{
 #if COUNTERSTRACE_ENABLED
-				
 				// 면 번호를 얻지 못한 사례와 실제 기하 판정 실패를 구분한다.
 				if (ObservationFrame.GuardOcclusionMode == 1)
 				{
@@ -1220,6 +1219,15 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				// 비교 모드에서는 기존 검사 결과를 끝까지 확인한다.
 				GuardOcclusionResult = bPredictedFirstFloorBlocked ? 3 : 2;
 				SavedGuardTraceCount = bPredictedFirstFloorBlocked ? RemainingGuardCount : 0;
+				
+				// 실제 생략 모드에서만 남은 외곽 충돌 질의를 중단한다.
+				if (ObservationFrame.GuardOcclusionMode == 2 && bPredictedFirstFloorBlocked)
+				{
+					// 몸통과 첫 외곽 지점이 이미 가려졌으므로 현재 시선 판정을 유지한다.
+					GuardOcclusionResult = 5;
+					break;
+				}
+				
 				continue;
 			}
 
@@ -1277,6 +1285,17 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 					FollowUpTraceCount
 					);
 			}
+		}
+		else if (ObservationFrame.GuardOcclusionMode == 2 && bPredictedFirstFloorBlocked && GuardOcclusionResult == 5)
+		{
+			// 실제로 반복문을 종료한 경우에만 남아 있던 트레이스 수를 기록한다.
+			RecordFirstFloorOcclusion(
+				true,
+				true,
+				true,
+				false,
+				SavedGuardTraceCount
+				);
 		}
 		
 #endif
