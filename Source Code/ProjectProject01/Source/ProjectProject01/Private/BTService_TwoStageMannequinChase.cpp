@@ -156,6 +156,30 @@ namespace
 		// 같은 결과가 연속으로 나와도 검사마다 한 건씩 기록한다.
 		FCountersTrace::OutputSetValue(GuardObservationId, ObservationValue);
 	}
+	
+	// 사전 가림 판정의 결과와 줄일 수 있는 실제 트레이스 횟수를 함께 기록한다.
+	void RecordGuardOcclusion(
+		const int32 Result,
+		const int32 SavedTraceCount
+		)
+	{
+		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+		
+		static const uint16 GuardOcclusionId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/GuardOcclusionResult"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+		);
+		
+		// 앞자리는 결과 번호, 뒤 두 자리는 생략 가능한 트레이스 횟수이다.
+		const int64 Value = static_cast<int64>(Result) * 100 + SavedTraceCount;
+		
+		FCountersTrace::OutputSetValue(GuardOcclusionId, Value);
+	}
+	
 #endif
 }
 
@@ -797,21 +821,88 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 #endif
 		}
 
-		// 외곽 트레이스는 한 줄이라도 막히지 않으면 검사를 종료한다.
-		bInScreen = ProjectMannequinSight::AnyLine(GuardLines, [&](const FVector& GuardPoint)
+		// 첫 번째 트레이스를 제외하고 남은 실제 후보 수
+		const int32 RemainingGuardCount = FMath::Max(GuardLines.Num() - 1, 0);
+		
+		// 0: 조건 미충족, 1: 미지원, 2: 일부 가림, 3: 일치, 4: 오판, 5: 생략
+		int32 GuardOcclusionResult = 0;
+		
+		// 사전 판정이 성공했을 때 줄일 수 있는 트레이스 수
+		int32 SavedGuardTraceCount = 0;
+		
+		for (int32 LineIndex = 0; LineIndex < GuardLines.Num(); ++LineIndex)
 		{
+			const FVector& GuardPoint = GuardLines[LineIndex];
+		
 #if COUNTERSTRACE_ENABLED
-			// 실제로 트레이스를 호출하는 경우에만 횟수를 늘린다.
+			// 실제로 트레이스를 호출할 때만 횟수를 늘린다.
 			++GuardTraceCount;
 #endif
-
-			// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
-			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
-
+		
 			FHitResult GuardHit;
+			bool bGuardBlocked = false;
+			
+			{
+				// 사전 가림 계산을 제외한 실제 충돌 질의 시간만 충돌한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
+				
+				bGuardBlocked = ProjectMannequinSight::TracePastMannequins(
+						*GetWorld(),
+						GuardHit,
+						CameraLocation,
+						GuardPoint,
+						GuardQueryParams
+						);
+			}
+			
+			// 한 곳이라도 보이면 기존과 같이 즉시 정지 판정한다.
+			if (!bGuardBlocked)
+			{
+				bInScreen = true;
+				break;
+			}
+			
+			// 첫 번째 외곽 충돌만 재사용한다. 후보가 적으면 기존 검사를 계속한다.
+			if (LineIndex != 0 || ObservationFrame.GuardOcclusionMode == 0 || RemainingGuardCount < 8)
+			{
+				continue;
+			}
+			
+			// 등록된 박스에 맞았는지 확인한다.
+			if (!GuardHit.IsValidBlockingHit() || !ObservationFrame.GuardBlockers.IsValid() || !ObservationFrame.GuardBlockers->Contains(GuardHit.Component))
+			{
+				GuardOcclusionResult = 1;
+				continue;
+			}
+			
+			// 이미 트레이스를 실행한 첫 번째 지점은 제외한다.
+			const TConstArrayView<FVector> RemainingLines(GuardLines.GetData() + 1, RemainingGuardCount);
+			
+			if (!AreRemainingGuardLinesBlocked(ObservationFrame, GuardHit, RemainingLines))
+			{
+				GuardOcclusionResult = 2;
+				continue;
+			}
+			
+			// 비교 모드에서는 결과를 저장하고 기존 검사를 계속 진행한다.
+			GuardOcclusionResult = 3;
+			SavedGuardTraceCount = RemainingGuardCount;
+		}
 
-			return !ProjectMannequinSight::TracePastMannequins(*GetWorld(), GuardHit, CameraLocation, GuardPoint, GuardQueryParams);
-		});
+#if COUNTERSTRACE_ENABLED
+		if (ObservationFrame.GuardOcclusionMode == 1)
+		{
+			// 가려졌다고 예측했지만 기존 판정에서는 보였다면 오판으로 기록한다.
+			if (GuardOcclusionResult == 3 && bInScreen)
+			{
+				GuardOcclusionResult = 4;
+				SavedGuardTraceCount = 0;
+			}
+			
+			RecordGuardOcclusion(GuardOcclusionResult, SavedGuardTraceCount);
+		}
+		
+#endif
 
 #if COUNTERSTRACE_ENABLED
 		// 처음 보인 지점에서 검사가 끝나므로 마지막 호출의 후보 번호를 가져온다.
