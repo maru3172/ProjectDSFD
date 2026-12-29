@@ -45,6 +45,28 @@ using FMannequinFirstFloorFrameSet = TSet<
 	TWeakObjectPtrSetKeyFuncs<TWeakObjectPtr<UPrimitiveComponent>>
 	>;
 
+// 1 층 프레임의 실제 충돌 삼각형을 월드 좌표로 저장한다.
+struct FMannequinFirstFloorFace
+{
+	// 충돌 삼각형을 구성하는 세 꼭짓점
+	FVector A = FVector::ZeroVector;
+	FVector B = FVector::ZeroVector;
+	FVector C = FVector::ZeroVector;
+};
+
+// 첫 외곽 트레이스에 맞은 컴포넌트와 면 번호로 충돌 삼각형을 찾는다.
+struct FMannequinFirstFloorCollision
+{
+	// 같은 메시가 다른 위치에 배치된 경우를 구분한다.
+	TWeakObjectPtr<UPrimitiveComponent> Component;
+
+	// 충돌 정보를 수집할 당시의 컴포넌트 위치, 회전, 크기
+	FTransform ComponentToWorld = FTransform::Identity;
+
+	// FHitResult의 외부 면 번호와 실제 충돌 삼각형을 연결한다.
+	TMap<int32, FMannequinFirstFloorFace> Faces;
+};
+
 // 이번 프레임에 모든 마네킹이 공유할 플레이어 시야 확보
 struct FMannequinObservationFrame
 {
@@ -77,6 +99,9 @@ struct FMannequinObservationFrame
 	
 	// 병렬 시선 검사에서 첫 외곽 트레이스가 1층 프레임에 맞았는지 확인할 목록
 	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> FirstFloorFrameComponents;
+	
+	// 이번 프레임의 병렬 시선 검사에서 읽을 1층 프레임 충돌면
+	TSharedPtr<const FMannequinFirstFloorCollision, ESPMode::ThreadSafe> FirstFloorCollision;
 	
 	// 플레이어와 조력자를 찾고 현재 카메라 정보를 계산한다.
 	void Update(UWorld& World);
@@ -315,6 +340,9 @@ private:
 	
 	// 비교 모드가 활성화될 때 수집한 1층 프레임 컴포넌트 목록
 	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> CachedFirstFloorFrameComponents;
+	
+	// 고정된 1층 프레임의 충돌면을 한 번 수집해 여러 프레임에서 재사용한다.
+	TSharedPtr<const FMannequinFirstFloorCollision, ESPMode::ThreadSafe> CachedFirstFloorCollision;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;

@@ -9,6 +9,7 @@
 #include "HAL/IConsoleManager.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/BoxElem.h"
+#include "Chaos/TriangleMeshImplicitObject.h"
 
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
@@ -164,6 +165,124 @@ namespace
 			return false;
 		}
 
+		return true;
+	}
+	
+	// 게임 스레드에서 1 층 프레임의 실제 충돌 삼각형을 한 번 복사한다.
+	bool TryCollectFirstFloorCollision(
+		UStaticMeshComponent& Mesh,
+		FMannequinFirstFloorCollision& OutCollision
+		)
+	{
+		check(IsInGameThread());
+		
+		// 인스턴스별 변환이 필요한 메시와 별도 충돌을 가진 자식은 제외한다.
+		if (Mesh.GetClass() != UStaticMeshComponent::StaticClass())
+		{
+			return false;
+		}
+		
+		// 고정 상태와 시선 채널 차단 여부는 기존 공통 검사를 재사용한다.
+		FName RejectionReason = NAME_None;
+		if (!IsGuardBlockerEligible(Mesh, RejectionReason))
+		{
+			return false;
+		}
+		
+		UStaticMesh* StaticMesh = Mesh.GetStaticMesh();
+		UBodySetup* BodySetup = Mesh.GetBodySetup();
+		
+		// 현재 컴포넌트가 메시 에셋의 충돌 정보를 그대로 사용하는지 확인한다.
+		if (!IsValid(StaticMesh) || !IsValid(BodySetup) || BodySetup != StaticMesh->GetBodySetup())
+		{
+			return false;
+		}
+		
+		// 현재 1층 프레임처럼 단순 질의에도 복합 충돌을 쓰는 경우만 지원한다.
+		if (BodySetup->GetCollisionTraceFlag() != CTF_UseComplexAsSimple || BodySetup->TriMeshGeometries.Num() != 1)
+		{
+			return false;
+		}
+		
+		const FTransform ComponentTransform = Mesh.GetComponentTransform();
+		
+		// 반전된 메시나 유효하지 않은 변환은 기존 트레이스로 처리한다.
+		if (!ComponentTransform.IsValid() || ComponentTransform.GetScale3D().GetMin() <= 0.0)
+		{
+			return false;
+		}
+		
+		const auto& TriMesh = BodySetup->TriMeshGeometries[0];
+		if (!TriMesh)
+		{
+			return false;
+		}
+
+		const int32 TriangleCount = TriMesh->Elements().GetNumTriangles();
+		if (TriangleCount <= 0)
+		{
+			return false;
+		}
+
+		// 수집이 끝난 뒤 유효한 결과만 외부에 전달한다.
+		FMannequinFirstFloorCollision Collision;
+		Collision.Component = &Mesh;
+		Collision.ComponentToWorld = ComponentTransform;
+		Collision.Faces.Reserve(TriangleCount);
+
+		const Chaos::FRigidTransform3 MeshToWorld(ComponentTransform);
+
+		for (int32 TriangleIndex = 0; TriangleIndex < TriangleCount; ++TriangleIndex)
+		{
+			// Chaos 내부 삼각형 번호를 트레이스가 반환하는 외부 면 번호로 변환한다.
+			const int32 FaceIndex =
+				TriMesh->GetExternalFaceIndexFromInternal(TriangleIndex);
+
+			if (FaceIndex < 0)
+			{
+				continue;
+			}
+
+			// 하나의 면 번호가 여러 삼각형을 가리키면 잘못된 면을 사용할 수 있다.
+			if (Collision.Faces.Contains(FaceIndex))
+			{
+				return false;
+			}
+
+			Chaos::FTriangle Triangle;
+			int32 VertexIndex0 = INDEX_NONE;
+			int32 VertexIndex1 = INDEX_NONE;
+			int32 VertexIndex2 = INDEX_NONE;
+
+			// 실제 충돌 메시의 꼭짓점에 컴포넌트 변환을 적용한다.
+			TriMesh->GetTransformedTriangle(
+				TriangleIndex,
+				MeshToWorld,
+				Triangle,
+				VertexIndex0,
+				VertexIndex1,
+				VertexIndex2
+				);
+
+			FMannequinFirstFloorFace Face;
+			Face.A = FVector(Triangle[0]);
+			Face.B = FVector(Triangle[1]);
+			Face.C = FVector(Triangle[2]);
+
+			if (Face.A.ContainsNaN() || Face.B.ContainsNaN() || Face.C.ContainsNaN())
+			{
+				continue;
+			}
+
+			Collision.Faces.Add(FaceIndex, Face);
+		}
+
+		if (Collision.Faces.IsEmpty())
+		{
+			return false;
+		}
+
+		OutCollision = MoveTemp(Collision);
 		return true;
 	}
 	
@@ -459,6 +578,9 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 
 	// 기존 가림 박스 등록 조건과 별개로 1층 프레임을 수집한다.
 	auto NewFirstFloorFrameComponents = MakeShared<FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe>();
+	
+	// 1층 프레임의 복합 충돌면을 게임 스레드에서 한 번만 수집한다.
+	auto NewFirstFloorCollision = MakeShared<FMannequinFirstFloorCollision, ESPMode::ThreadSafe>();
 
 	// 레벨에 배치된 액터 이름이 달라도 같은 메시 에셋이면 측정에 포함한다.
 	const FString FirstFloorFramePath = TEXT("/Game/MyProject/Map/v2/1f_frame.1f_frame");
@@ -519,6 +641,15 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 				if (IsValid(FrameMesh) && FrameMesh->GetPathName() == FirstFloorFramePath)
 				{
 					NewFirstFloorFrameComponents->Add(TWeakObjectPtr<UPrimitiveComponent>(Component));
+					
+					// 첫 버전은 1층 프레임이 한 개 배치된 레벨만 지원한다.
+					if (NewFirstFloorFrameComponents->Num() == 1)
+					{
+						TryCollectFirstFloorCollision(
+							*FrameMeshComponent,
+							*NewFirstFloorCollision
+							);
+					}
 				}
 			}
 
@@ -635,6 +766,25 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 	
 	// 수집이 끝난 목록을 다음 프레임에서도 재사용한다.
 	CachedFirstFloorFrameComponents = NewFirstFloorFrameComponents;
+	
+	// 대상이 여러 개이거나 충돌면을 읽지 못했다면 기존 검사로 처리한다.
+	CachedFirstFloorCollision.Reset();
+
+	if (NewFirstFloorFrameComponents->Num() == 1 &&
+		!NewFirstFloorCollision->Faces.IsEmpty())
+	{
+		CachedFirstFloorCollision = NewFirstFloorCollision;
+	}
+
+	// 기존 박스 등록 수와 별개로 실제 사용할 수 있는 삼각형 수를 확인한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][FirstFloor] CachedFaces=%d"),
+		CachedFirstFloorCollision.IsValid()
+			? CachedFirstFloorCollision->Faces.Num()
+			: 0
+		);
 
 	// 측정 대상이 실제 테스트 월드에 배치되어 있는지 확인한다.
 	UE_LOG(
@@ -746,6 +896,24 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 				
 				// 모든 마네킹이 이번 프레임에 같은 1층 프레임 목록을 참조한다.
 				ObservationFrame.FirstFloorFrameComponents = CachedFirstFloorFrameComponents;
+				
+				// 게임 스레드에서 고정 메시의 현재 변환을 확인한 뒤 병렬 검사에 전달한다.
+				if (CachedFirstFloorCollision.IsValid())
+				{
+					const UPrimitiveComponent* FrameComponent = CachedFirstFloorCollision->Component.Get();
+
+					FName FrameRejectionReason = NAME_None;
+
+					if (IsValid(FrameComponent) &&
+						IsGuardBlockerEligible(*FrameComponent, FrameRejectionReason) &&
+						FrameComponent->GetComponentTransform().Equals(
+							CachedFirstFloorCollision->ComponentToWorld,
+							0.0
+							))
+					{
+						ObservationFrame.FirstFloorCollision = CachedFirstFloorCollision;
+					}
+				}
 			}
 			else
 			{
@@ -754,6 +922,9 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 				
 				// 비교 모드를 다시 켜면 현재 월드에서 측정 대상을 새로 찾는다.
 				CachedFirstFloorFrameComponents.Reset();
+				
+				// 다음 활성화 시 현재 월드의 충돌면을 다시 수집한다.
+				CachedFirstFloorCollision.Reset();
 			}
 		}
 		else
