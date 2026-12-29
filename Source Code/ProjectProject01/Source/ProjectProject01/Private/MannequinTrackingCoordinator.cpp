@@ -457,6 +457,12 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 	// 수집이 끝난 목록만 병렬 검사에 전달한다.
 	auto NewBlockers = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
 
+	// 기존 가림 박스 등록 조건과 별개로 1층 프레임을 수집한다.
+	auto NewFirstFloorFrameComponents = MakeShared<FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe>();
+
+	// 레벨에 배치된 액터 이름이 달라도 같은 메시 에셋이면 측정에 포함한다.
+	const FString FirstFloorFramePath = TEXT("/Game/MyProject/Map/v2/1f_frame.1f_frame");
+	
 	// 이번 월드 수집 한 번에 대한 통계만 저장한다.
 	FGuardBlockerCollectionStats Stats;
 
@@ -503,6 +509,18 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 			// 공통 필터를 적용하기 전에 원래 컴포넌트 유형을 기록한다.
 			const FName ComponentType = GetGuardComponentType(*Component);
 			++Stats.TypeCounts.FindOrAdd(ComponentType);
+			
+			// Mobility 또는 복합 충돌 설정으로 탈락하는 메시도 측정 대상에 포함한다.
+			if (UStaticMeshComponent* FrameMeshComponent = Cast<UStaticMeshComponent>(Component))
+			{
+				const UStaticMesh* FrameMesh = FrameMeshComponent->GetStaticMesh();
+
+				// 게임 스레드에서 수집할 때만 메시 경로를 확인한다.
+				if (IsValid(FrameMesh) && FrameMesh->GetPathName() == FirstFloorFramePath)
+				{
+					NewFirstFloorFrameComponents->Add(TWeakObjectPtr<UPrimitiveComponent>(Component));
+				}
+			}
 
 			// 현재 컴포넌트가 처음 탈락한 조건
 			FName RejectionReason = NAME_None;
@@ -614,6 +632,17 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 
 	// 비교 모드에서 사용할 수집 결과를 먼저 저장한다.
 	CachedGuardBlockers = NewBlockers;
+	
+	// 수집이 끝난 목록을 다음 프레임에서도 재사용한다.
+	CachedFirstFloorFrameComponents = NewFirstFloorFrameComponents;
+
+	// 측정 대상이 실제 테스트 월드에 배치되어 있는지 확인한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][FirstFloor] Components=%d"),
+		NewFirstFloorFrameComponents->Num()
+		);
 
 	// 전체 조사 건수와 유형별 등록 결과를 출력한다.
 	UE_LOG(
@@ -714,11 +743,17 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 				
 				// 작업 스레드에서는 수집된 정보를 읽기만 한다.
 				ObservationFrame.GuardBlockers = CachedGuardBlockers;
+				
+				// 모든 마네킹이 이번 프레임에 같은 1층 프레임 목록을 참조한다.
+				ObservationFrame.FirstFloorFrameComponents = CachedFirstFloorFrameComponents;
 			}
 			else
 			{
 				// 모드를 껐다가 다시 켜면 현재 맵의 충돌 정보를 새로 수집한다.
 				CachedGuardBlockers.Reset();
+				
+				// 비교 모드를 다시 켜면 현재 월드에서 측정 대상을 새로 찾는다.
+				CachedFirstFloorFrameComponents.Reset();
 			}
 		}
 		else
