@@ -39,6 +39,12 @@ using FMannequinGuardBlockerMap = TMap<
 		>
 	>;
 
+// 1층 프레임 메시를 사용하는 컴포넌트를 충돌 결과와 비교하기 위한 목록
+using FMannequinFirstFloorFrameSet = TSet<
+	TWeakObjectPtr<UPrimitiveComponent>,
+	TWeakObjectPtrSetKeyFuncs<TWeakObjectPtr<UPrimitiveComponent>>
+	>;
+
 // 이번 프레임에 모든 마네킹이 공유할 플레이어 시야 확보
 struct FMannequinObservationFrame
 {
@@ -68,6 +74,9 @@ struct FMannequinObservationFrame
 	
 	// 이번 프레임의 병렬 시선 검사에서 읽을 고정 충돌 정보
 	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> GuardBlockers;
+	
+	// 병렬 시선 검사에서 첫 외곽 트레이스가 1층 프레임에 맞았는지 확인할 목록
+	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> FirstFloorFrameComponents;
 	
 	// 플레이어와 조력자를 찾고 현재 카메라 정보를 계산한다.
 	void Update(UWorld& World);
@@ -303,6 +312,9 @@ private:
 	
 	// 게임 스레드에서 만든 고정 장애물 정보를 여러 마네킹이 공유한다.
 	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedGuardBlockers;
+	
+	// 비교 모드가 활성화될 때 수집한 1층 프레임 컴포넌트 목록
+	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> CachedFirstFloorFrameComponents;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;
