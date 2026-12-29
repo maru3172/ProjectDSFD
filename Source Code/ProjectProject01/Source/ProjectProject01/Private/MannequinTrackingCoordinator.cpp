@@ -124,53 +124,126 @@ namespace
 	}
 
 
-	// 실제 시선 채널을 차단하는 고정 충돌 컴포넌트인지 확인한다.
-	bool IsGuardBlockerEligible(const UPrimitiveComponent& Component)
+	// 고정 충돌 컴포넌트의 공통 조건을 순서대로 검사하고 최초 탈락 사유를 반환한다.
+	bool IsGuardBlockerEligible(
+		const UPrimitiveComponent& Component,
+		FName& OutReason
+		)
 	{
-		return Component.IsRegistered() &&
-			Component.Mobility == EComponentMobility::Static &&
-			Component.IsQueryCollisionEnabled() &&
-			!Component.IsWelded() &&
-			Component.GetCollisionResponseToChannel(ECC_GameTraceChannel1) == ECR_Block;
+		OutReason = NAME_None;
+
+		if (!Component.IsRegistered())
+		{
+			OutReason = TEXT("NotRegistered");
+			return false;
+		}
+
+		if (Component.Mobility != EComponentMobility::Static)
+		{
+			OutReason = TEXT("NotStatic");
+			return false;
+		}
+
+		if (!Component.IsQueryCollisionEnabled())
+		{
+			OutReason = TEXT("QueryDisabled");
+			return false;
+		}
+
+		// 다른 물체에 용접된 충돌체는 독립된 가림 박스로 사용하지 않는다.
+		if (Component.IsWelded())
+		{
+			OutReason = TEXT("Welded");
+			return false;
+		}
+
+		// 실제 시선 트레이스 채널을 차단하는 컴포넌트만 사용한다.
+		if (Component.GetCollisionResponseToChannel(ECC_GameTraceChannel1) != ECR_Block)
+		{
+			OutReason = TEXT("DoesNotBlockAngel");
+			return false;
+		}
+
+		return true;
 	}
 	
 	// 단순 충돌이 박스 하나인 일반 스태틱 메시만 사용한다.
 	bool TryReadGuardMeshBox(
 		UStaticMeshComponent& Mesh,
-		FMannequinGuardBlocker& OutBlocker
+		FMannequinGuardBlocker& OutBlocker,
+		FName& OutReason
 		)
 	{
+		OutReason = NAME_None;
+
 		// 인스턴스 메시나 별도 충돌 방식을 가진 자식 컴포넌트는 제외한다.
 		if (Mesh.GetClass() != UStaticMeshComponent::StaticClass())
 		{
+			OutReason = TEXT("UnsupportedMeshClass");
 			return false;
 		}
 		
 		UStaticMesh* StaticMesh = Mesh.GetStaticMesh();
 		if (!IsValid(StaticMesh))
 		{
+			OutReason = TEXT("MissingMesh");
 			return false;
 		}
 		
 		UBodySetup* BodySetup = Mesh.GetBodySetup();
 		
-		// 컴포넌트 메시 에셋과 다른 충돌 정보를 쓰면 기존 검사를 유지한다.
-		if (!IsValid(BodySetup) || BodySetup != StaticMesh->GetBodySetup())
+		if (!IsValid(BodySetup))
 		{
+			OutReason = TEXT("MissingBodySetup");
+			return false;
+		}
+
+		// 메시 에셋과 다른 충돌 정보를 쓰면 기존 검사를 유지한다.
+		if (BodySetup != StaticMesh->GetBodySetup())
+		{
+			OutReason = TEXT("BodySetupMismatch");
 			return false;
 		}
 		
 		// 단순 트레이스가 실제 박스 충돌을 사용하는 설정만 허용한다.
 		const ECollisionTraceFlag TraceFlag = BodySetup->GetCollisionTraceFlag();
 		
-		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
+		if (TraceFlag == CTF_UseComplexAsSimple)
 		{
+			OutReason = TEXT("ComplexAsSimple");
 			return false;
 		}
 
-		// 여러 박스나 볼록체로 구성된 충돌은 이번 판정 대상에서 제외한다.
-		if (BodySetup->AggGeom.GetElementCount() != 1 || BodySetup->AggGeom.BoxElems.Num() != 1)
+		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
 		{
+			OutReason = TEXT("UnsupportedTraceFlag");
+			return false;
+		}
+
+		// 단순 충돌이 없는 경우와 박스 이외의 모양을 사용하는 경우를 구분한다.
+		const int32 ElementCount = BodySetup->AggGeom.GetElementCount();
+		const int32 BoxCount = BodySetup->AggGeom.BoxElems.Num();
+
+		if (ElementCount == 0)
+		{
+			OutReason = TEXT("NoSimpleCollision");
+			return false;
+		}
+
+		if (BoxCount == 0)
+		{
+			OutReason = BodySetup->AggGeom.ConvexElems.Num() > 0
+				? FName(TEXT("ConvexWithoutBox"))
+				: FName(TEXT("OtherShapeWithoutBox"));
+			return false;
+		}
+
+		// 박스가 여러 개인 경우와 다른 형태가 섞인 경우를 구분한다.
+		if (ElementCount != 1 || BoxCount != 1)
+		{
+			OutReason = ElementCount == BoxCount
+				? FName(TEXT("MultipleBoxes"))
+				: FName(TEXT("MixedCollisionShapes"));
 			return false;
 		}
 		
@@ -178,15 +251,29 @@ namespace
 		
 		if (Box.GetCollisionEnabled() != ECollisionEnabled::QueryOnly && Box.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics)
 		{
+			OutReason = TEXT("BoxQueryDisabled");
 			return false;
 		}
 		
 		const FTransform& ComponentTransform = Mesh.GetComponentTransform();
 		const FVector Scale = ComponentTransform.GetScale3D();
 		
-		// 첫 비전은 균일한 양수 스케일만 허용해 회전된 충돌 박스의 오차를 줄인다.
-		if (!ComponentTransform.IsValid() || Scale.X <= 0.0 || Scale.X != Scale.Y || Scale.X != Scale.Z)
+		if (!ComponentTransform.IsValid())
 		{
+			OutReason = TEXT("InvalidMeshTransform");
+			return false;
+		}
+
+		// 첫 버전은 균일한 양수 스케일만 허용해 회전된 충돌 박스의 오차를 줄인다.
+		if (Scale.X <= 0.0)
+		{
+			OutReason = TEXT("NonPositiveScaleX");
+			return false;
+		}
+
+		if (Scale.X != Scale.Y || Scale.X != Scale.Z)
+		{
+			OutReason = TEXT("NonUniformScale");
 			return false;
 		}
 
@@ -388,7 +475,9 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 		
 		for (UPrimitiveComponent* Component : Components)
 		{
-			if (!IsValid(Component) || !IsGuardBlockerEligible(*Component))
+			// 현재 컴포넌트가 처음 탈락한 조건을 저장한다.
+			FName RejectionReason = NAME_None;
+			if (!IsValid(Component) || !IsGuardBlockerEligible(*Component, RejectionReason))
 			{
 				continue;
 			}
@@ -417,7 +506,7 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 			else if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
 			{
 				// 기존 메시가 가진 단순 박스 충돌을 읽는다.
-				if (!TryReadGuardMeshBox(*Mesh, Blocker))
+				if (!TryReadGuardMeshBox(*Mesh, Blocker, RejectionReason))
 				{
 					continue;
 				}
