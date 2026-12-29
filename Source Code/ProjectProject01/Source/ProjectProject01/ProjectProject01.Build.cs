@@ -14,6 +14,7 @@ public class ProjectProject01 : ModuleRules
 
         PrivateDependencyModuleNames.Add("ImageWrapper");
         PrivateDependencyModuleNames.Add("PhysicsCore");
+        PrivateDependencyModuleNames.Add("Chaos");	// 1층 프레임의 실제 충돌 삼각형과 외부 면 번호를 읽는다.
         PrivateDependencyModuleNames.Add("AudioExtensions");
 		PrivateDependencyModuleNames.Add("NetworkReplayStreaming");
 		DynamicallyLoadedModuleNames.Add("LocalFileNetworkReplayStreaming");
