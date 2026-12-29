@@ -18,7 +18,7 @@ class UPrimitiveComponent;
 struct FMannequinGuardBlocker
 {
 	// 박스 중심과 회전을 월드 좌표로 변환한다. 크기는 별도로 저장한다.
-	FTransform BoxWorld = FTransform::Identity;
+	FTransform BoxToWorld = FTransform::Identity;
 	
 	// 박스 중심에서 각 면까지의 월드 거리(cm)
 	FVector HalfExtent = FVector::ZeroVector;
@@ -28,6 +28,7 @@ struct FMannequinGuardBlocker
 };
 
 // 첫 트레이스에 맞은 컴포넌트로 박스 충돌 정보를 찾는다.
+// TMap 을 사용하는 이유는 첫 트레이스에서 벽을 맞힌 뒤 등록된 벽 전체를 순회하는 비용을 줄이기 위해서이다.
 using FMannequinGuardBlockerMap = TMap<
 	TWeakObjectPtr<UPrimitiveComponent>,
 	FMannequinGuardBlocker,
@@ -301,7 +302,7 @@ private:
 		);
 	
 	// 게임 스레드에서 만든 고정 장애물 정보를 여러 마네킹이 공유한다.
-	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedGuardBlocker;
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedGuardBlockers;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;
