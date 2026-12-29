@@ -126,6 +126,126 @@ namespace
 		return true;
 	}
 	
+	// 첫 충돌 삼각형이 남은 외곽 지점을 모두 가리는지 확인한다.
+	bool AreFirstFloorGuardLinesBlocked(
+		const FMannequinObservationFrame& ObservationFrame,
+		const FHitResult& GuardHit,
+		const TConstArrayView<FVector> RemainingLines
+		)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_FirstFloorOcclusionTest);
+
+		// 면 번호를 얻지 못하거나 충돌을 신뢰하기 어려우면 기존 검사를 계속한다.
+		if (!GuardHit.IsValidBlockingHit() || GuardHit.FaceIndex < 0 || RemainingLines.IsEmpty() || !ObservationFrame.FirstFloorCollision.IsValid())
+		{
+			return false;
+		}
+
+		const FMannequinFirstFloorCollision& Collision =
+			*ObservationFrame.FirstFloorCollision;
+
+		if (!Collision.Component.HasSameIndexAndSerialNumber(GuardHit.Component))
+		{
+			return false;
+		}
+
+		// 첫 트레이스에 맞은 실제 충돌 삼각형만 조회한다.
+		const FMannequinFirstFloorFace* Face = Collision.Faces.Find(GuardHit.FaceIndex);
+		if (Face == nullptr)
+		{
+			return false;
+		}
+
+		const FVector& Camera = ObservationFrame.CameraLocation;
+
+		// 세 변은 같은 방향으로 순회해야 삼각형 안쪽을 구분할 수 있다.
+		const FVector Vertices[3] = { Face->A, Face->B, Face->C };
+
+		const FVector Normal = FVector::CrossProduct(Face->B - Face->A, Face->C - Face->A).GetSafeNormal();
+
+		if (Normal.IsNearlyZero() || Normal.ContainsNaN())
+		{
+			return false;
+		}
+
+		// 첫 충돌 지점이 캐시한 삼각형의 평면과 일치하는지 확인한다.
+		const double ImpactDistance = FVector::DotProduct(Normal, GuardHit.ImpactPoint - Face->A);
+
+		if (!FMath::IsFinite(ImpactDistance) || FMath::Abs(ImpactDistance) > 0.5)
+		{
+			return false;
+		}
+
+		// 모서리와 출입구 근처에서는 실제 트레이스를 유지한다. 단위는 cm이다.
+		constexpr double EdgeMargin = 2.0;
+		constexpr double DepthMargin = 1.0;
+
+		// 삼각형의 각 변에서 안쪽을 바라보는 방향을 한 번만 계산한다.
+		FVector InwardNormals[3];
+
+		for (int32 EdgeIndex = 0; EdgeIndex < 3; ++EdgeIndex)
+		{
+			const FVector Edge = Vertices[(EdgeIndex + 1) % 3] - Vertices[EdgeIndex];
+			InwardNormals[EdgeIndex] = FVector::CrossProduct(Normal, Edge).GetSafeNormal();
+
+			if (InwardNormals[EdgeIndex].IsNearlyZero() || InwardNormals[EdgeIndex].ContainsNaN())
+			{
+				return false;
+			}
+
+			// 첫 충돌점도 삼각형 경계에서 충분히 떨어져 있어야 한다.
+			const double ImpactEdgeDistance = FVector::DotProduct(InwardNormals[EdgeIndex], GuardHit.ImpactPoint - Vertices[EdgeIndex]);
+
+			if (!(ImpactEdgeDistance > EdgeMargin))
+			{
+				return false;
+			}
+		}
+
+		// 카메라가 충돌면에 너무 가까우면 기존 판정을 사용한다.
+		const double CameraDistance = FVector::DotProduct(Normal, Camera - Face->A);
+
+		if (!FMath::IsFinite(CameraDistance) || FMath::Abs(CameraDistance) <= DepthMargin)
+		{
+			return false;
+		}
+
+		const double CameraSide = CameraDistance > 0.0 ? 1.0 : -1.0;
+
+		for (const FVector& GuardPoint : RemainingLines)
+		{
+			// 후보가 벽 반대편에 충분히 들어가 있는지 확인한다.
+			const double PointDistance = FVector::DotProduct(Normal, GuardPoint - Face->A);
+
+			if (!(PointDistance * CameraSide < -DepthMargin))
+			{
+				return false;
+			}
+
+			// 카메라와 외곽 지점을 연결한 선분이 벽의 평면을 통과하는 위치
+			const double Alpha = CameraDistance / (CameraDistance - PointDistance);
+			if (!(Alpha > 0.0 && Alpha < 1.0))
+			{
+				return false;
+			}
+
+			const FVector Intersection = Camera + (GuardPoint - Camera) * Alpha;
+
+			// 한 지점이라도 삼각형 밖으로 나가면 기존 검사를 계속한다.
+			for (int32 EdgeIndex = 0; EdgeIndex < 3; ++EdgeIndex)
+			{
+				const double EdgeDistance = FVector::DotProduct(InwardNormals[EdgeIndex], Intersection - Vertices[EdgeIndex]);
+
+				if (!(EdgeDistance > EdgeMargin))
+				{
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+	
 #if COUNTERSTRACE_ENABLED
 	// 외곽 후보 수, 실제 호출 횟수, 처음 보인 지점 번호를 한 번에 기록한다.
 	void RecordGuardObservation(
