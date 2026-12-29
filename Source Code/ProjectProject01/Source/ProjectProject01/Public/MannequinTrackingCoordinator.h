@@ -12,6 +12,31 @@
 class AMannequinAICharacter;
 class AHelperRearGuardCharacter;
 class APlayerCharacter;
+class UPrimitiveComponent;
+
+// 실제 벽의 박스 충돌에서 복사한 가림 판정 정보
+struct FMannequinGuardBlocker
+{
+	// 박스 중심과 회전을 월드 좌표로 변환한다. 크기는 별도로 저장한다.
+	FTransform BoxWorld = FTransform::Identity;
+	
+	// 박스 중심에서 각 면까지의 월드 거리(cm)
+	FVector HalfExtent = FVector::ZeroVector;
+	
+	// 박스 컴포넌트는 1, 스태틱 메시의 단순 박스 충돌은 2
+	int32 SourceType = 0;
+};
+
+// 첫 트레이스에 맞은 컴포넌트로 박스 충돌 정보를 찾는다.
+using FMannequinGuardBlockerMap = TMap<
+	TWeakObjectPtr<UPrimitiveComponent>,
+	FMannequinGuardBlocker,
+	FDefaultSetAllocator,
+	TWeakObjectPtrMapKeyFuncs<
+		TWeakObjectPtr<UPrimitiveComponent>,
+		FMannequinGuardBlocker
+		>
+	>;
 
 // 이번 프레임에 모든 마네킹이 공유할 플레이어 시야 확보
 struct FMannequinObservationFrame
@@ -36,6 +61,12 @@ struct FMannequinObservationFrame
 
 	// 이번 프레임에 카메라 정보를 정상적으로 가져왔는지 여부
 	bool bHasValidCamera = false;
+	
+	// 0 은 기존 검사, 1 은 판정 비교, 2 는 전체 가림이 확인되면 검사 생략
+	int32 GuardOcclusionMode = 0;
+	
+	// 이번 프레임의 병렬 시선 검사에서 읽을 고정 충돌 정보
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> GuardBlockers;
 	
 	// 플레이어와 조력자를 찾고 현재 카메라 정보를 계산한다.
 	void Update(UWorld& World);
@@ -263,6 +294,14 @@ private:
 	/** 2 차 단서 무리 중심의 칸표. */
 	FProjectAIGrid ClueGroupGrid;
 	bool bTertiaryResultPending = true;
+	
+	// 현재 월드에서 시선을 차단하는 고정 박스 충돌 정보를 수집한다.
+	void CollectGuardBlockers(
+		UWorld& World
+		);
+	
+	// 게임 스레드에서 만든 고정 장애물 정보를 여러 마네킹이 공유한다.
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedGuardBlocker;
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;
