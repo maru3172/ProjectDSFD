@@ -436,3 +436,11 @@ done96
 12-28 21:41    M4 verdict: fix
 12-28 22:08 final2_queue paused by the user (AI complexity work first). Done: P1 P2 P3 P4 P5 S1-S5 M1-M4 at 120, M5 60 (F14M5+b). Left: M5 60 more; 120 more for P2 P4 S1 S4; retune M1 -.6, M4 +.6, S3 7, S5 5
 12-28 22:08 final2 STOP: paused by the user, resume later
+12-29 06:09 start final3_queue (ad565c91 fix(BotBalance): Retune M1 M4 S3 S5)
+12-29 06:13 F15 built, unit tests passed
+12-29 06:19 final3 STOP: paused by the user, body overlap work first
+12-29 10:32 start final4_queue (ad565c91 fix(BotBalance): Retune M1 M4 S3 S5)
+12-29 10:36 F15 built, unit tests passed
+12-29 11:11 M5 f15-120 F14M5+F15M5c 36/120 = 30.0% (unfinished 0) band 20-20 | SE 4.2 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 15.7~24.3 | gap 10.0 | beyond E -> fix
+12-29 11:11    M5 losses: 120 games, win 30.0% | lost: time ran out 0 (0.0%), caught 84 (70.0%)
+12-29 11:11    M5 verdict: fix
