@@ -5198,7 +5198,7 @@ void UProjectProject01SettingsWidget::SetPendingDefaults()
 	bPendingMuteWhenUnfocused = true;
 	bPendingVSync = false;
 	bPendingMotionBlur = true;
-	PendingFrameRate = 120.0f;
+	PendingFrameRate = 60.0f;
 	PendingResolutionScale = 100.0f;
 	PendingBrightness = 2.2f;
 	PendingSensitivity = 1.0f;
