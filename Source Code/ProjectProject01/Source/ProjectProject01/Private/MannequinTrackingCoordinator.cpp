@@ -451,79 +451,156 @@ const FProjectAIGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFra
 void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 {
 	check(IsInGameThread());
-	
+
 	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_GuardBlockerCollection);
-	
+
 	// 수집이 끝난 목록만 병렬 검사에 전달한다.
 	auto NewBlockers = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
-	
+
+	// 이번 월드 수집 한 번에 대한 통계만 저장한다.
+	FGuardBlockerCollectionStats Stats;
+
 	int32 BoxComponentCount = 0;
 	int32 MeshBoxCount = 0;
-	
-	// 별도 태그 없이 현재 월드에 배치된 충돌 컴포넌트를 확인한다.
+
 	for (TActorIterator<AActor> It(&World); It; ++It)
 	{
 		AActor* Actor = *It;
-		
-		if (!IsValid(Actor) || Actor->IsA<AMannequinAICharacter>() || Actor->IsA<APlayerCharacter>())
+		++Stats.ActorCount;
+
+		// 플레이어와 마네킹은 기존 수집 대상에서 제외한다.
+		if (!IsValid(Actor) ||
+			Actor->IsA<AMannequinAICharacter>() ||
+			Actor->IsA<APlayerCharacter>())
 		{
+			++Stats.SkippedActorCount;
 			continue;
 		}
-		
+
 		TInlineComponentArray<UPrimitiveComponent*> Components;
 		Actor->GetComponents(Components);
-		
+
 		for (UPrimitiveComponent* Component : Components)
 		{
-			// 현재 컴포넌트가 처음 탈락한 조건을 저장한다.
-			FName RejectionReason = NAME_None;
-			if (!IsValid(Component) || !IsGuardBlockerEligible(*Component, RejectionReason))
+			++Stats.ComponentCount;
+
+			// 유효하지 않은 컴포넌트는 유형을 조회하기 전에 따로 기록한다.
+			if (!IsValid(Component))
 			{
+				const FName InvalidType = TEXT("InvalidComponent");
+
+				++Stats.TypeCounts.FindOrAdd(InvalidType);
+
+				Stats.RecordRejection(
+					InvalidType,
+					TEXT("InvalidComponent"),
+					nullptr
+					);
+
 				continue;
 			}
-			
+
+			// 공통 필터를 적용하기 전에 원래 컴포넌트 유형을 기록한다.
+			const FName ComponentType = GetGuardComponentType(*Component);
+			++Stats.TypeCounts.FindOrAdd(ComponentType);
+
+			// 현재 컴포넌트가 처음 탈락한 조건
+			FName RejectionReason = NAME_None;
+
+			if (!IsGuardBlockerEligible(*Component, RejectionReason))
+			{
+				Stats.RecordRejection(ComponentType, RejectionReason, Component);
+				continue;
+			}
+
 			FMannequinGuardBlocker Blocker;
-			
+
 			if (UBoxComponent* Box = Cast<UBoxComponent>(Component))
 			{
-				// 컴포넌트 자체가 고정 박스인 경우 기존 충돌 크기를 읽는다.
 				const FTransform& Transform = Box->GetComponentTransform();
-				
-				if (!Transform.IsValid() || Transform.GetScale3D().GetMin() <= 0.0)
+
+				// 박스의 위치와 회전 정보가 유효한지 확인한다.
+				if (!Transform.IsValid())
 				{
+					Stats.RecordRejection(
+						ComponentType,
+						TEXT("InvalidBoxTransform"),
+						Component
+						);
+
 					continue;
 				}
-				
+
+				// 박스에 0 또는 음수 스케일이 적용되었는지 확인한다.
+				if (Transform.GetScale3D().GetMin() <= 0.0)
+				{
+					Stats.RecordRejection(
+						ComponentType,
+						TEXT("NonPositiveBoxScale"),
+						Component
+						);
+
+					continue;
+				}
+
 				Blocker.BoxToWorld = FTransform(
 					Transform.GetRotation(),
 					Transform.GetLocation(),
 					FVector::OneVector
 					);
-				
+
 				Blocker.HalfExtent = Box->GetScaledBoxExtent();
 				Blocker.SourceType = 1;
 			}
 			else if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
 			{
-				// 기존 메시가 가진 단순 박스 충돌을 읽는다.
+				// 메시의 충돌 정보를 읽지 못한 이유를 기록한다.
 				if (!TryReadGuardMeshBox(*Mesh, Blocker, RejectionReason))
 				{
+					Stats.RecordRejection(ComponentType, RejectionReason, Component);
 					continue;
 				}
 			}
 			else
 			{
+				// 박스와 스태틱 메시 이외의 충돌 컴포넌트
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("UnsupportedComponent"),
+					Component
+					);
+
 				continue;
 			}
-			
-			// 크기가 너무 작거나 변환 정보가 잘못된 박스는 제외한다.
-			if (!Blocker.BoxToWorld.IsValid() || Blocker.HalfExtent.ContainsNaN() || Blocker.HalfExtent.GetMin() <= 2.0)
+
+			// 변환 결과 또는 충돌 박스 크기가 유효하지 않은 경우
+			if (!Blocker.BoxToWorld.IsValid() || Blocker.HalfExtent.ContainsNaN())
 			{
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("InvalidBlockerData"),
+					Component
+					);
+
 				continue;
 			}
-			
+
+			// 사전 판정에서 각 면을 2cm 줄이면 남는 두께가 없는 박스
+			if (Blocker.HalfExtent.GetMin() <= 2.0)
+			{
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("HalfExtentTooSmall"),
+					Component
+					);
+
+				continue;
+			}
+
+			// 모든 조건을 통과한 컴포넌트만 기존 목록에 등록한다.
 			NewBlockers->Add(TWeakObjectPtr<UPrimitiveComponent>(Component), Blocker);
-			
+			++Stats.AcceptedCount;
+
 			if (Blocker.SourceType == 1)
 			{
 				++BoxComponentCount;
@@ -534,17 +611,82 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 			}
 		}
 	}
-	
-	// 등록된 기존 충돌 중 각 유형이 얼마나 있는지 확인한다.
+
+	// 비교 모드에서 사용할 수집 결과를 먼저 저장한다.
+	CachedGuardBlockers = NewBlockers;
+
+	// 전체 조사 건수와 유형별 등록 결과를 출력한다.
 	UE_LOG(
 		LogTemp,
 		Display,
-		TEXT("[GuardOcclusion] BoxComponents=%d MeshBoxes=%d"),
-		BoxComponentCount,
-		MeshBoxCount
+		TEXT("[GuardOcclusion] Actors=%d SkippedActors=%d Components=%d Accepted=%d Rejected=%d"),
+		Stats.ActorCount,
+		Stats.SkippedActorCount,
+		Stats.ComponentCount,
+		Stats.AcceptedCount,
+		Stats.RejectedCount
 		);
-	
-	CachedGuardBlockers = NewBlockers;
+
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion] BoxComponents=%d MeshBoxes=%d Registered=%d"),
+		BoxComponentCount,
+		MeshBoxCount,
+		NewBlockers->Num()
+		);
+
+	// 수집 전의 유형별 컴포넌트 개수를 출력한다.
+	for (const TPair<FName, int32>& Entry : Stats.TypeCounts)
+	{
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Type] %s=%d"),
+			*Entry.Key.ToString(),
+			Entry.Value
+			);
+	}
+
+	// 최초 탈락 사유별 전체 건수를 출력한다.
+	for (const TPair<FName, int32>& Entry : Stats.RejectionCounts)
+	{
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Rejected] %s=%d"),
+			*Entry.Key.ToString(),
+			Entry.Value
+			);
+	}
+
+	// 컴포넌트 유형별 탈락 사유와 해당하는 첫 사례를 출력한다.
+	for (const TPair<FString, int32>& Entry : Stats.RejectionsByType)
+	{
+		const FString& Example = Stats.RejectionExamples.FindChecked(Entry.Key);
+
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Detail] %s=%d Example=%s"),
+			*Entry.Key,
+			Entry.Value,
+			*Example
+			);
+	}
+
+	// 누락되거나 중복 집계된 컴포넌트가 있는지 확인한다.
+	const bool bCountsMatch =
+		Stats.ComponentCount == Stats.AcceptedCount + Stats.RejectedCount &&
+		Stats.AcceptedCount == BoxComponentCount + MeshBoxCount &&
+		Stats.AcceptedCount == NewBlockers->Num();
+
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][Check] CountsMatch=%s"),
+		bCountsMatch ? TEXT("true") : TEXT("false")
+		);
 }
 
 const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
