@@ -1337,23 +1337,25 @@ inline float ParkShare(const Difficulty& D)
     if(SweepOverride().Knob==SweepKnob::ParkShare&&MannequinBotTeam(D.Team))return Clamp(SweepOverride().Value,-1.f,1.f);
     // M3 (2026-12-26 F11): straight line between 9 parked 64.2% and 8 parked 42.5% wins, target 50 -> .35 (50.8% on 120 games).
     // M1 87.5% (target 80) -> -.6 and M4 21.7% (target 35) -> .6 (2026-12-29 F15): sized with the M3 effect of one parked body.
+    // F16 (2026-12-29), sized with the games of the same cell where they exist: M1 -.6 gave 66.7% (target 80), M5 0 gave 30% (20), P2 -.45 gave 64.6% (70), M4 .6 gave 42.5% (35),
+    // P4 -.6 gave 45% (40).
     // P (2026-12-27 F13): random share per game on the build where a helper left alone opens its shutter, 60-180 games a cell.
     // P2 86.7% at 0 -> -.45 for 70; P3 58% at any share -> -.5 for 55; P4 -> -.6 for 40 (F13 check: -1 gave 30.8%); P5 24.2% at any
     // share, target 25 -> 0. P1 parks 9 of 9 already.
-    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.6f,0,.35f,.6f,0},{0,-.45f,-.5f,-.6f,0},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
+    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.25f,0,.35f,.4f,-.3f},{0,-.3f,-.5f,-.75f,0},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
     return TeamCell(S,D);
 }
 // Mannequins on the map (cell tier, 2026-12-26; user: "마네킹 수를 난이도에 따라 바꾸자"). Only the number of bodies ever moved a cell
 // by 10 points or more; skill, attack interval and stand-in fixes stayed within the error. Level = the mannequin bot's against
 // people (M two people, P one person with a helper), the survivor bots' when a person plays the mannequin (S).
 // Fewer than 3 is never used: the match needs a swarm, and the affixes pick two bodies at once.
-// S row (2026-12-27 F13): random 3-10 bodies per game, 540 games, one body = about 5 points; S5 gave 19.2% at 3 and 21.7% at 4, S3 gave 70.8% at 8. S3 above S2 is deliberate (user):
+// S row (2026-12-27 F13): random 3-10 bodies per game, 540 games, one body = about 5 points; S5 gave 19.2% at 3 and 21.7% at 4, S3 gave 70.8% at 8, S1 gave 95.4% at 7, S4 gave 39.6% at 5. S3 above S2 is deliberate (user):
 // hitting the win rate comes before a count that only falls with the level. P1 and P2 did not follow the count and M was not searched, so both keep 10.
 enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
 inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard)
 {
     if(Makeup==BotMakeup::None)return Standard;
-    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{7,5,7,5,5}};
+    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,6,5}};
     const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
         N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
     return std::min(Standard,std::max(3,Wanted));
