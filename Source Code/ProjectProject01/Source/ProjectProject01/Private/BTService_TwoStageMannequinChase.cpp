@@ -2,6 +2,7 @@
 
 
 #include "BTService_TwoStageMannequinChase.h"
+#include "ProfilingDebugging/CountersTrace.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "AIController.h"
@@ -24,6 +25,38 @@ namespace
 {
 	/** 몸 바깥으로 이만큼(cm) 떨어진 곳이 보여도 보는 것으로 친다. */
 	constexpr float GazeDetectionMargin = 30.0f;
+	
+#if COUNTERSTRACE_ENABLED
+	// 외곽 후보 수, 실제 호출 횟수, 처음 보인 지점 번호를 한 번에 기록한다.
+	void RecordGuardObservation(
+		const int32 CandidateCount,
+		const int32 TraceCount,
+		const int32 FirstVisiblePoint
+		)
+	{
+		// Unreal Insights 에서 카운터를 수집할 때만 기록한다.
+		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+
+		// 모든 마네킹이 공통으로 사용할 측정 항목을 한 번만 등록한다.
+		static const uint16 GuardObservationId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/GuardObservation"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 각 값에 두 자리씩 배정한다. 현재 외곽 후보는 최대 50개이다.
+		const int64 ObservationValue =
+			static_cast<int64>(CandidateCount) * 10000 +
+			static_cast<int64>(TraceCount) * 100 +
+			FirstVisiblePoint;
+
+		// 같은 결과가 연속으로 나와도 검사마다 한 건씩 기록한다.
+		FCountersTrace::OutputSetValue(GuardObservationId, ObservationValue);
+	}
+#endif
 }
 
 UBTService_TwoStageMannequinChase::UBTService_TwoStageMannequinChase()
