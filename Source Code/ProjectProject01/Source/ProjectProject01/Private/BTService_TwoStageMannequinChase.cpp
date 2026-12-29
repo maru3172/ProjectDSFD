@@ -403,6 +403,74 @@ namespace
 			bAllGuardLinesBlocked ? static_cast<int64>(FollowUpTraceCount) : int64(0)
 			);
 	}
+	
+	// 비교 모드에서는 오판과 생략 가능 횟수를, 생략 모드에서는 실제 생략 횟수를 기록한다.
+	void RecordFirstFloorOcclusion(
+		const bool bSkipMode,
+		const bool bHasFace,
+		const bool bPredictedBlocked,
+		const bool bActuallyBlocked,
+		const int32 FollowUpTraceCount
+		)
+	{
+		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+
+		// 실제 생략 모드에서는 기존 판정과 비교할 수 없으므로 생략 횟수만 기록한다.
+		if (bSkipMode)
+		{
+			static const uint16 SkippedId = FCountersTrace::OutputInitCounter(
+				TEXT("ProjectAI/FirstGuard1FSkipped"),
+				TraceCounterType_Int,
+				TraceCounterDisplayHint_None
+				);
+
+			FCountersTrace::OutputSetValue(
+				SkippedId,
+				bPredictedBlocked ? static_cast<int64>(FollowUpTraceCount) : int64(0)
+				);
+
+			return;
+		}
+
+		// 첫 충돌면 번호를 캐시에서 찾았는지 확인한다.
+		static const uint16 FaceFoundId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FFaceFound"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 모든 외곽 지점이 가려진다고 예측한 건수
+		static const uint16 PredictedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FPredicted"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 가려졌다고 예측했지만 기존 검사에서는 일부가 보인 건수
+		static const uint16 FalseBlockedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FFalseBlocked"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 기존 검사와 일치한 경우에만 생략 가능한 후속 호출 수를 합산한다.
+		static const uint16 PotentialSavedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FPotentialSaved"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		const bool bFalseBlocked = bPredictedBlocked && !bActuallyBlocked;
+		const bool bCorrectlyBlocked = bPredictedBlocked && bActuallyBlocked;
+
+		FCountersTrace::OutputSetValue(FaceFoundId, static_cast<int64>(bHasFace));
+		FCountersTrace::OutputSetValue(PredictedId, static_cast<int64>(bPredictedBlocked));
+		FCountersTrace::OutputSetValue(FalseBlockedId, static_cast<int64>(bFalseBlocked));
+		FCountersTrace::OutputSetValue(PotentialSavedId, bCorrectlyBlocked ? static_cast<int64>(FollowUpTraceCount) : int64(0));
+	}
 #endif
 }
 
@@ -1024,6 +1092,9 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		
 		// 첫 외곽 트레이스가 1층 프레임에 맞았을 때만 후속 검사 결과를 기록한다.
 		bool bFirstGuardHitFirstFloorFrame = false;
+		
+		// 첫 충돌 결과의 면 번호가 캐시에 존재하는지 확인한다.
+		bool bFirstFloorFaceFound = false;
 #endif
 
 		for (int32 GuardPointIndex = 0; GuardPointIndex < GuardPoints.Num(); ++GuardPointIndex)
@@ -1056,6 +1127,15 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		// 사전 판정이 성공했을 때 줄일 수 있는 트레이스 수
 		int32 SavedGuardTraceCount = 0;
 		
+		// 후보가 충분하고 1층 충돌면을 사용할 수 있을 때만 면 번호를 요청한다.
+		const bool bCanTestFirstFloor =
+			ObservationFrame.GuardOcclusionMode > 0 &&
+			ObservationFrame.FirstFloorCollision.IsValid() &&
+			RemainingGuardCount >= 8;
+
+		// 첫 충돌면으로 모든 외곽 지점이 가려졌다고 예측했는지 저장한다.
+		bool bPredictedFirstFloorBlocked = false;
+		
 		for (int32 LineIndex = 0; LineIndex < GuardLines.Num(); ++LineIndex)
 		{
 			const FVector& GuardPoint = GuardLines[LineIndex];
@@ -1064,6 +1144,9 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			// 실제로 트레이스를 호출할 때만 횟수를 늘린다.
 			++GuardTraceCount;
 #endif
+			
+			// 첫 번째 충돌에서만 면 번호를 요청하고 후속 질의는 기존 설정을 사용한다.
+			GuardQueryParams.bReturnFaceIndex = LineIndex == 0 && bCanTestFirstFloor;
 		
 			FHitResult GuardHit;
 			bool bGuardBlocked = false;
@@ -1100,29 +1183,59 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				break;
 			}
 			
-			// 첫 번째 외곽 충돌만 재사용한다. 후보가 적으면 기존 검사를 계속한다.
+			// 첫 번째 충돌만 재사용한다. 후보가 적으면 기존 검사가 더 유리할 수 있다.
 			if (LineIndex != 0 || ObservationFrame.GuardOcclusionMode == 0 || RemainingGuardCount < 8)
 			{
 				continue;
 			}
-			
-			// 등록된 박스에 맞았는지 확인한다.
+
+			// 이미 트레이스를 실행한 첫 번째 지점은 제외한다.
+			const TConstArrayView<FVector> RemainingLines(
+				GuardLines.GetData() + 1,
+				RemainingGuardCount
+				);
+
+			// 1층 프레임은 기존 단순 박스 목록과 별개로 검사한다.
+			if (bCanTestFirstFloor &&
+				ObservationFrame.FirstFloorCollision->Component.HasSameIndexAndSerialNumber(
+					GuardHit.Component
+					))
+			{
+#if COUNTERSTRACE_ENABLED
+				
+				// 면 번호를 얻지 못한 사례와 실제 기하 판정 실패를 구분한다.
+				if (ObservationFrame.GuardOcclusionMode == 1)
+				{
+					bFirstFloorFaceFound =
+						GuardHit.FaceIndex >= 0 &&
+						ObservationFrame.FirstFloorCollision->Faces.Contains(GuardHit.FaceIndex);
+				}
+#endif
+				bPredictedFirstFloorBlocked = AreFirstFloorGuardLinesBlocked(
+					ObservationFrame,
+					GuardHit,
+					RemainingLines
+					);
+
+				// 비교 모드에서는 기존 검사 결과를 끝까지 확인한다.
+				GuardOcclusionResult = bPredictedFirstFloorBlocked ? 3 : 2;
+				SavedGuardTraceCount = bPredictedFirstFloorBlocked ? RemainingGuardCount : 0;
+				continue;
+			}
+
+			// 기존 박스 가림 판정은 다른 충돌체에 그대로 사용한다.
 			if (!GuardHit.IsValidBlockingHit() || !ObservationFrame.GuardBlockers.IsValid() || !ObservationFrame.GuardBlockers->Contains(GuardHit.Component))
 			{
 				GuardOcclusionResult = 1;
 				continue;
 			}
-			
-			// 이미 트레이스를 실행한 첫 번째 지점은 제외한다.
-			const TConstArrayView<FVector> RemainingLines(GuardLines.GetData() + 1, RemainingGuardCount);
-			
+
 			if (!AreRemainingGuardLinesBlocked(ObservationFrame, GuardHit, RemainingLines))
 			{
 				GuardOcclusionResult = 2;
 				continue;
 			}
-			
-			// 비교 모드에서는 결과를 저장하고 기존 검사를 계속 진행한다.
+
 			GuardOcclusionResult = 3;
 			SavedGuardTraceCount = RemainingGuardCount;
 		}
@@ -1151,6 +1264,15 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 				const int32 FollowUpTraceCount = GuardTraceCount - 1;
 
 				RecordFirstFloorGuardResult(
+					bAllGuardLinesBlocked,
+					FollowUpTraceCount
+					);
+				
+				// 기존 검사를 끝까지 수행한 결과와 사전 판정을 비교한다.
+				RecordFirstFloorOcclusion(
+					false,
+					bFirstFloorFaceFound,
+					bPredictedFirstFloorBlocked,
 					bAllGuardLinesBlocked,
 					FollowUpTraceCount
 					);
