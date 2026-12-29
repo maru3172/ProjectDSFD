@@ -233,6 +233,56 @@ namespace
 		// 외곽 검사가 끝난 뒤에도 첫 번째 충돌 결과를 사용할 수 있도록 한다.
 		return bHitFirstFloorFrame;
 	}
+	
+	// 첫 트레이스가 1층 프레임에 맞은 경우 외곽 검사 결과와 후속 호출 수를 기록한다.
+	void RecordFirstFloorGuardResult(
+		const bool bAllGuardLinesBlocked,
+		const int32 FollowUpTraceCount
+		)
+	{
+		// Unreal Insights에서 카운터를 수집할 때만 기록한다.
+		if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+
+		// 시야각을 통과한 외곽 지점이 모두 가려지면 1을 기록한다.
+		static const uint16 AllBlockedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FAllBlocked"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 첫 번째 트레이스 이후 실제로 실행한 트레이스 횟수를 기록한다.
+		static const uint16 FollowUpTracesId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FFollowUpTraces"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		// 모든 지점이 가려진 경우에만 후속 트레이스 횟수를 합산한다.
+		static const uint16 AllBlockedFollowUpTracesId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/FirstGuard1FAllBlockedFollowUpTraces"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+			);
+
+		FCountersTrace::OutputSetValue(
+			AllBlockedId,
+			static_cast<int64>(bAllGuardLinesBlocked)
+			);
+
+		FCountersTrace::OutputSetValue(
+			FollowUpTracesId,
+			static_cast<int64>(FollowUpTraceCount)
+			);
+
+		// 일부가 보인 경우에도 0을 기록해 세 카운터의 표본 수를 맞춘다.
+		FCountersTrace::OutputSetValue(
+			AllBlockedFollowUpTracesId,
+			bAllGuardLinesBlocked ? static_cast<int64>(FollowUpTraceCount) : int64(0)
+			);
+	}
 #endif
 }
 
@@ -968,6 +1018,23 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 			
 			RecordGuardOcclusion(GuardOcclusionResult, SavedGuardTraceCount);
+			
+			// 첫 외곽 트레이스가 1층 프레임에 맞은 검사만 집계한다.
+			if (bFirstGuardHitFirstFloorFrame)
+			{
+				// 모든 후보를 실제로 검사했고 한 곳도 보이지 않았는지 확인한다.
+				const bool bAllGuardLinesBlocked =
+					!bInScreen &&
+					GuardTraceCount == GuardLines.Num();
+
+				// 첫 번째 트레이스를 제외하고 실제로 실행한 횟수만 계산한다.
+				const int32 FollowUpTraceCount = GuardTraceCount - 1;
+
+				RecordFirstFloorGuardResult(
+					bAllGuardLinesBlocked,
+					FollowUpTraceCount
+					);
+			}
 		}
 		
 #endif
