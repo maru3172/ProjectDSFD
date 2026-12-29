@@ -667,25 +667,66 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		GuardQueryParams.AddIgnoredActor(&Player);
 
 		TArray<FVector, TInlineAllocator<64>> GuardLines;
-		for (const FVector& GuardPoint : GuardPoints)
+		
+#if COUNTERSTRACE_ENABLED
+		// 시야각 검사 전의 후보 번호를 GuardLines와 같은 순서로 저장한다.
+		TArray<int32, TInlineAllocator<64>> GuardPointNumbers;
+
+		// 현재 마네킹의 외곽 검사에서 실제로 실행한 트레이스 횟수
+		int32 GuardTraceCount = 0;
+#endif
+
+		for (int32 GuardPointIndex = 0; GuardPointIndex < GuardPoints.Num(); ++GuardPointIndex)
 		{
-			const FVector CameraToGuardPoint = (GuardPoint - CameraLocation).GetSafeNormal();
-			if (CameraToGuardPoint.IsNearlyZero() || FVector::DotProduct(CameraForward, CameraToGuardPoint) < ViewConeMinimumDot)
+			const FVector& GuardPoint = GuardPoints[GuardPointIndex];
+
+			const FVector CameraToGuardPoint =
+				(GuardPoint - CameraLocation).GetSafeNormal();
+
+			if (CameraToGuardPoint.IsNearlyZero() ||
+				FVector::DotProduct(CameraForward, CameraToGuardPoint) < ViewConeMinimumDot)
 			{
 				continue;
 			}
 
 			GuardLines.Add(GuardPoint);
+
+#if COUNTERSTRACE_ENABLED
+			// 후보 번호는 1부터 시작한다. 0은 보이는 지점이 없을 때 사용한다.
+			GuardPointNumbers.Add(GuardPointIndex + 1);
+#endif
 		}
-		
-		// 외곽 트레이스: 한 줄이라도 막히지 않으면 보인다.
+
+		// 외곽 트레이스는 한 줄이라도 막히지 않으면 검사를 종료한다.
 		bInScreen = ProjectMannequinSight::AnyLine(GuardLines, [&](const FVector& GuardPoint)
 		{
+#if COUNTERSTRACE_ENABLED
+			// 실제로 트레이스를 호출하는 경우에만 횟수를 늘린다.
+			++GuardTraceCount;
+#endif
+
 			// 실제로 실행한 외곽 트레이스의 시간과 호출 횟수를 측정한다.
 			TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeGuardTrace);
+
 			FHitResult GuardHit;
+
 			return !ProjectMannequinSight::TracePastMannequins(*GetWorld(), GuardHit, CameraLocation, GuardPoint, GuardQueryParams);
 		});
+
+#if COUNTERSTRACE_ENABLED
+		// 처음 보인 지점에서 검사가 끝나므로 마지막 호출의 후보 번호를 가져온다.
+		const int32 FirstVisibleGuardPoint =
+			bInScreen && GuardTraceCount > 0
+				? GuardPointNumbers[GuardTraceCount - 1]
+				: 0;
+
+		// 외곽 검사를 한 번 마칠 때마다 결과를 한 건 기록한다.
+		RecordGuardObservation(
+			GuardLines.Num(),
+			GuardTraceCount,
+			FirstVisibleGuardPoint
+			);
+#endif
 	}
 	
 	return bInScreen;
