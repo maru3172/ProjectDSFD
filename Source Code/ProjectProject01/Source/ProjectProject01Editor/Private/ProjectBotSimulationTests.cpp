@@ -59,6 +59,19 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
     // the three switches above reached the bots - so the ablation test can reuse the 720 all-on games measured that way.
     if(FParse::Param(FCommandLine::Get(),TEXT("BotSimLegacy"))){ProjectBots::ParkOverride()=-1;ProjectBots::HumanTeamOverride()=false;ProjectBots::ReferenceStandIns()=false;}
     {int32 Diag=0;FParse::Value(FCommandLine::Get(),TEXT("BotSimSoloDiag="),Diag);ProjectBots::SoloDiagnostic()=Diag;}
+    // -BotSimSweep=<park|attack|shoulder|bodies>:<lo>:<hi> (2026-12-26 balance sweep): one uniform draw per run for the measured side's knob
+    // (ProjectBots::SweepOverride); the result line records it as "Sweep=<knob>:<value>".
+    ProjectBots::SweepOverride()={};
+    {
+        FString Sweep;TArray<FString> Parts;
+        if(FParse::Value(FCommandLine::Get(),TEXT("BotSimSweep="),Sweep)&&Sweep.ParseIntoArray(Parts,TEXT(":"))==3)
+        {
+            const ProjectBots::SweepKnob Knob=Parts[0]==TEXT("park")?ProjectBots::SweepKnob::ParkShare:Parts[0]==TEXT("attack")?ProjectBots::SweepKnob::AttackScale:
+                Parts[0]==TEXT("shoulder")?ProjectBots::SweepKnob::ShoulderRate:Parts[0]==TEXT("bodies")?ProjectBots::SweepKnob::Bodies:ProjectBots::SweepKnob::None;
+            if(Knob==ProjectBots::SweepKnob::Bodies)ProjectBots::SweepOverride()={Knob,static_cast<float>(FMath::RandRange(FCString::Atoi(*Parts[1]),FCString::Atoi(*Parts[2])))};
+            else if(Knob!=ProjectBots::SweepKnob::None)ProjectBots::SweepOverride()={Knob,FMath::FRandRange(FCString::Atof(*Parts[1]),FCString::Atof(*Parts[2]))};
+        }
+    }
     // -BotSimAblate=Shared,Adapt,Utility,Steer (ablation test, 2026-12-18): switches those algorithms off for every bot in
     // this run (see ProjectBots::Ablate). Without it all stay on. Logged per run so the result line can be checked.
     {
@@ -184,9 +197,11 @@ bool FProjectBotSimulationTest::RunTest(const FString& Parameter)
                 Pair.Value.SurvivorState==EMultiplayTestSurvivorState::Escaped?Pair.Value.EscapeSeconds:Pair.Value.FirstCaptureSeconds);
         const auto Script=Mode->MatchBots->ScriptOf();
         const TCHAR* Result=Escaped==2?TEXT("BothEscaped"):Escaped==1?TEXT("OneEscaped"):TEXT("MannequinWin");
-        UE_LOG(LogTemp,Display,TEXT("[BotSim] Run=%s Level=%d SurvivorLevel=%d Mannequin=%s Survivors=%s Result=%s Escaped=%d Caught=%d MatchSeconds=%.0f Floor=%d%s"),*Parameter,Level,SurvivorLevel,
+        const auto& SweepNow=ProjectBots::SweepOverride();
+        const FString SweepText=SweepNow.Knob==ProjectBots::SweepKnob::None?FString():FString::Printf(TEXT(" Sweep=%d:%.4f"),static_cast<int32>(SweepNow.Knob),SweepNow.Value);
+        UE_LOG(LogTemp,Display,TEXT("[BotSim] Run=%s Level=%d SurvivorLevel=%d Mannequin=%s Survivors=%s Result=%s Escaped=%d Caught=%d MatchSeconds=%.0f Floor=%d%s%s"),*Parameter,Level,SurvivorLevel,
             ANSI_TO_TCHAR(ProjectBots::MatchScript::Name(Script.Mannequin)),ANSI_TO_TCHAR(ProjectBots::MatchScript::Name(Script.Survivors)),Result,Escaped,Caught,
-            Mode->GetElapsedMatchSeconds(),Mode->MatchBots->FloorDepth,*Each);
+            Mode->GetElapsedMatchSeconds(),Mode->MatchBots->FloorDepth,*SweepText,*Each);
         // Behaviour counters per side (ablation test, 2026-12-19). Not a "[BotSim] Run=" line, so win counting is unchanged.
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Survivor")));
         UE_LOG(LogTemp,Display,TEXT("[BotSim] Behaviour Run=%s %s"),*Parameter,*UProjectMatchBots::BehaviourMetricsLine(TEXT("Mannequin")));
