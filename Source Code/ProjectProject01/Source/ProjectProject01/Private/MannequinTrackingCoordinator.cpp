@@ -39,7 +39,7 @@ namespace
 	// 2: 1 층 프레임의 동일 충돌면이 남은 후보를 모두 가리면 후속 검사를 생략한다.
 	TAutoConsoleVariable<int32> GuardOcclusionMode(
 		TEXT("Project.AIGuardOcclusion"),
-		0,
+		2,
 		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
 		);
 	
