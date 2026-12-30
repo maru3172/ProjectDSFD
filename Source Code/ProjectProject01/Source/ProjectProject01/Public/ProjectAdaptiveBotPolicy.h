@@ -1349,13 +1349,13 @@ inline float ParkShare(const Difficulty& D)
 // by 10 points or more; skill, attack interval and stand-in fixes stayed within the error. Level = the mannequin bot's against
 // people (M two people, P one person with a helper), the survivor bots' when a person plays the mannequin (S).
 // Fewer than 3 is never used: the match needs a swarm, and the affixes pick two bodies at once.
-// S row (2026-12-27 F13): random 3-10 bodies per game, 540 games, one body = about 5 points; S5 gave 19.2% at 3 and 21.7% at 4, S3 gave 70.8% at 8, S1 gave 95.4% at 7, S4 gave 39.6% at 5. S3 above S2 is deliberate (user):
+// S row (2026-12-27 F13): random 3-10 bodies per game, 540 games, one body = about 5 points; S5 gave 19.2% at 3 and 21.7% at 4, S3 gave 70.8% at 8, S1 gave 95.4% at 7, S4 gave 39.6% at 5 and 40.8% at 6. S3 above S2 is deliberate (user):
 // hitting the win rate comes before a count that only falls with the level. P1 and P2 did not follow the count and M was not searched, so both keep 10.
 enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
 inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard)
 {
     if(Makeup==BotMakeup::None)return Standard;
-    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,6,5}};
+    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,7,5}};
     const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
         N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
     return std::min(Standard,std::max(3,Wanted));
