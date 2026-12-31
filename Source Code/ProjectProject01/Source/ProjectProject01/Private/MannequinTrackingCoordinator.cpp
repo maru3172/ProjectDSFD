@@ -28,6 +28,7 @@
 
 #include "MannequinAICharacter.h"
 #include "ProjectMannequinSight.h"
+#include "ProjectSearchOrder.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -2556,17 +2557,25 @@ void UMannequinTrackingCoordinator::EvaluateIndirectSearchCandidates(
 			);
 	}
 
-	IndirectSearchCandidates.Sort(
-		[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
+	// 점수가 모두 다르면 비교 없이 순서를 세운다. 같은 점수가 있을 때만 원래 정렬을 써서 수색 순서를 그대로 지킨다.
+	if (!ProjectSearchOrder::OrderByUniqueKey(IndirectSearchCandidates,
+		[](const FMannequinSearchCandidate& Candidate)
 		{
-			if (Left.bSearchCompleted != Right.bSearchCompleted)
+			return ProjectSearchOrder::CandidateKey(Candidate.bSearchCompleted, Candidate.Score);
+		}))
+	{
+		IndirectSearchCandidates.Sort(
+			[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
 			{
-				return !Left.bSearchCompleted;
-			}
+				if (Left.bSearchCompleted != Right.bSearchCompleted)
+				{
+					return !Left.bSearchCompleted;
+				}
 
-			return Left.Score > Right.Score;
-		}
-		);
+				return Left.Score > Right.Score;
+			}
+			);
+	}
 
 	const FMannequinSearchCandidate& BestCandidate = IndirectSearchCandidates[0];
 	FMannequinSharedTrackingInformation NewBestInformation;
@@ -2942,7 +2951,7 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 
 	const double SafeSecondaryClueRadiusSquared =
 		FMath::Square(static_cast<double>(FMath::Max(0.0f, SecondaryClueRadius)));
-	TArray<float> ClueAngles;
+	TArray<float, TInlineAllocator<16>> ClueAngles;
 
 	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : Group.ClueMannequins)
 	{
@@ -2988,19 +2997,8 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 		return true;
 	}
 
-	ClueAngles.Sort();
-	float LargestAngularGap = 0.0f;
-
-	for (int32 AngleIndex = 0; AngleIndex < ClueAngles.Num(); ++AngleIndex)
-	{
-		const float CurrentAngle = ClueAngles[AngleIndex];
-		const float NextAngle = AngleIndex + 1 < ClueAngles.Num()
-			? ClueAngles[AngleIndex + 1]
-			: ClueAngles[0] + 360.0f;
-
-		LargestAngularGap = FMath::Max(LargestAngularGap, NextAngle - CurrentAngle);
-	}
-
+	// 가장 큰 틈만 필요하므로 각도를 정렬하지 않는다.
+	const float LargestAngularGap = ProjectSearchOrder::LargestAngularGap(ClueAngles);
 	const float MinimumRequiredFieldOfView = 360.0f - LargestAngularGap;
 	const float AvailableFieldOfView = FMath::Clamp(PlayerClueSightHalfAngle, 0.0f, 180.0f) * 2.0f;
 
