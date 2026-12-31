@@ -28,6 +28,7 @@
 
 #include "MannequinAICharacter.h"
 #include "ProjectMannequinSight.h"
+#include "ProjectSearchOrder.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -2942,7 +2943,7 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 
 	const double SafeSecondaryClueRadiusSquared =
 		FMath::Square(static_cast<double>(FMath::Max(0.0f, SecondaryClueRadius)));
-	TArray<float> ClueAngles;
+	TArray<float, TInlineAllocator<16>> ClueAngles;
 
 	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : Group.ClueMannequins)
 	{
@@ -2988,19 +2989,8 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 		return true;
 	}
 
-	ClueAngles.Sort();
-	float LargestAngularGap = 0.0f;
-
-	for (int32 AngleIndex = 0; AngleIndex < ClueAngles.Num(); ++AngleIndex)
-	{
-		const float CurrentAngle = ClueAngles[AngleIndex];
-		const float NextAngle = AngleIndex + 1 < ClueAngles.Num()
-			? ClueAngles[AngleIndex + 1]
-			: ClueAngles[0] + 360.0f;
-
-		LargestAngularGap = FMath::Max(LargestAngularGap, NextAngle - CurrentAngle);
-	}
-
+	// 가장 큰 틈만 필요하므로 각도를 정렬하지 않는다.
+	const float LargestAngularGap = ProjectSearchOrder::LargestAngularGap(ClueAngles);
 	const float MinimumRequiredFieldOfView = 360.0f - LargestAngularGap;
 	const float AvailableFieldOfView = FMath::Clamp(PlayerClueSightHalfAngle, 0.0f, 180.0f) * 2.0f;
 
