@@ -68,7 +68,8 @@ namespace ProjectSearchOrder
 		const int32 Count = Items.Num();
 		if (Count < 2) return true;
 
-		constexpr int32 Bits = 8, Passes = 4, Size = 1 << Bits;
+		// Four bits at a time: a search has about 20 places, and clearing a bigger table would cost more than the ordering.
+		constexpr int32 Bits = 4, Passes = 8, Size = 1 << Bits;
 		struct FEntry { uint32 Key; int32 Index; };
 		TArray<FEntry, TInlineAllocator<256>> Room;
 		Room.SetNumUninitialized(Count * 2);
@@ -83,6 +84,8 @@ namespace ProjectSearchOrder
 		}
 		for (int32 Pass = 0; Pass < Passes; ++Pass)
 		{
+			// Every key has the same digit here (the high digits of scores often do): nothing would move.
+			if (Starts[Pass][(From[0].Key >> (Pass * Bits)) & (Size - 1)] == Count) continue;
 			int32 Next = 0;
 			for (int32& Start : Starts[Pass]) { const int32 Here = Start; Start = Next; Next += Here; }
 			for (int32 Index = 0; Index < Count; ++Index)

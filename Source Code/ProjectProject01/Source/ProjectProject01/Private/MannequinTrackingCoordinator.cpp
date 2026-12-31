@@ -2557,17 +2557,25 @@ void UMannequinTrackingCoordinator::EvaluateIndirectSearchCandidates(
 			);
 	}
 
-	IndirectSearchCandidates.Sort(
-		[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
+	// 점수가 모두 다르면 비교 없이 순서를 세운다. 같은 점수가 있을 때만 원래 정렬을 써서 수색 순서를 그대로 지킨다.
+	if (!ProjectSearchOrder::OrderByUniqueKey(IndirectSearchCandidates,
+		[](const FMannequinSearchCandidate& Candidate)
 		{
-			if (Left.bSearchCompleted != Right.bSearchCompleted)
+			return ProjectSearchOrder::CandidateKey(Candidate.bSearchCompleted, Candidate.Score);
+		}))
+	{
+		IndirectSearchCandidates.Sort(
+			[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
 			{
-				return !Left.bSearchCompleted;
-			}
+				if (Left.bSearchCompleted != Right.bSearchCompleted)
+				{
+					return !Left.bSearchCompleted;
+				}
 
-			return Left.Score > Right.Score;
-		}
-		);
+				return Left.Score > Right.Score;
+			}
+			);
+	}
 
 	const FMannequinSearchCandidate& BestCandidate = IndirectSearchCandidates[0];
 	FMannequinSharedTrackingInformation NewBestInformation;
