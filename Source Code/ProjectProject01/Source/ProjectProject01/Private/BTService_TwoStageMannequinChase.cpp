@@ -1228,6 +1228,17 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 		// 첫 외곽 트레이스가 1층 프레임에 맞았을 때만 후속 검사 결과를 기록한다.
 		bool bFirstGuardHitFirstFloorFrame = false;
 		
+		// 외곽 검사 한 건마다 초기화한다.
+		// 이전 마네킹이나 이전 프레임의 결과를 재사용하지 않는다.
+		bool bFirstGuardHitShutter = false;
+		bool bShutterBoxReady = false;
+		bool bShutterTested = false;
+		bool bPredictedShutterBlocked = false;
+		bool bAllHitSameShutterMesh = false;
+
+		// 후속 트레이스가 같은 셔터에 맞았는지 식별 정보만 비교한다.
+		TWeakObjectPtr<UPrimitiveComponent> FirstShutterMesh;
+		
 		// 첫 충돌 결과의 면 번호가 캐시에 존재하는지 확인한다.
 		bool bFirstFloorFaceFound = false;
 #endif
@@ -1300,15 +1311,70 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 			
 #if COUNTERSTRACE_ENABLED
-			// 시야각을 통과한 후보 중 실제로 처음 실행한 트레이스만 기록한다.
-			if (LineIndex == 0 && ObservationFrame.GuardOcclusionMode == 1)
+			
+			if (ObservationFrame.GuardOcclusionMode == 1)
 			{
-				bFirstGuardHitFirstFloorFrame = RecordFirstGuardHit(
-					ObservationFrame,
-					GuardHit,
-					bGuardBlocked
-					);
+			    if (LineIndex == 0)
+			    {
+			        // 기존 1 층 프레임 적중 계측을 유지한다.
+			        bFirstGuardHitFirstFloorFrame = RecordFirstGuardHit(
+			            ObservationFrame,
+			            GuardHit,
+			            bGuardBlocked
+			            );
+
+			        // 첫 선이 셔터 판의 컴포넌트에 맞았을 때만 예측을 준비한다.
+			        // 작업 스레드에서는 충돌한 액터나 메시 에셋을 직접 조회하지 않는다.
+			        if (bGuardBlocked && ObservationFrame.ShutterGuardBoxes.IsValid())
+			        {
+			            const FMannequinGuardBlocker* ShutterBox = ObservationFrame.ShutterGuardBoxes->Find(GuardHit.Component);
+
+			            if (ShutterBox != nullptr)
+			            {
+			                bFirstGuardHitShutter = true;
+			                FirstShutterMesh = GuardHit.Component;
+			                bAllHitSameShutterMesh = true;
+
+			                // 박스 미지원과 가림 예측 실패를 구분한다.
+			                bShutterBoxReady =
+			                    ShutterBox->HalfExtent.GetMin() > 0.0 &&
+			                    !ShutterBox->HalfExtent.ContainsNaN() &&
+			                    ShutterBox->BoxToWorld.IsValid();
+
+			                // 기존 1 층 최적화와 같은 최소 후보 기준을 사용한다.
+			                // 초기 관통 상태의 충돌은 예측에서 제외한다.
+			                if (bShutterBoxReady && GuardHit.IsValidBlockingHit() && RemainingGuardCount >= 8)
+			                {
+			                    bShutterTested = true;
+
+			                    // 첫 선의 결과는 이미 알고 있으므로 나머지만 계산한다.
+			                    const TConstArrayView<FVector> ShutterRemainingLines(
+			                        GuardLines.GetData() + 1,
+			                        RemainingGuardCount
+			                        );
+
+			                    bPredictedShutterBlocked = PredictShutterGuardOcclusion(
+			                        *ShutterBox,
+			                        CameraLocation,
+			                        ShutterRemainingLines
+			                        );
+
+			                    // 모드 1 에서는 예측이 성공해도 break 하지 않는다.
+			                    // 아래의 기존 트레이스 루프가 실제 결과를 확인한다.
+			                }
+			            }
+			        }
+			    }
+			    else if (bFirstGuardHitShutter && bAllHitSameShutterMesh)
+			    {
+			        // 다른 셔터, 옆 벽, 빈 공간 중 하나라도 만나면
+			        // 처음 맞은 셔터 하나가 모든 선을 막은 사례에서 제외한다.
+			        bAllHitSameShutterMesh =
+			            bGuardBlocked &&
+			            FirstShutterMesh.HasSameIndexAndSerialNumber(GuardHit.Component);
+			    }
 			}
+			
 #endif
 			
 			// 한 곳이라도 보이면 기존과 같이 즉시 정지 판정한다.
@@ -1394,6 +1460,30 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 			
 			RecordGuardOcclusion(GuardOcclusionResult, SavedGuardTraceCount);
+			
+			// 첫 외곽 선이 셔터 판에 맞은 검사만 한 건 기록한다.
+			if (bFirstGuardHitShutter)
+			{
+				// 모든 후보에 실제로 선을 쐈고 보이는 곳이 없어야 전체 가림이다.
+				// 마지막 후보에서 보인 경우까지 구분하기 위해 bInScreen 도 확인한다.
+				const bool bActuallyShutterBlocked =
+					!bInScreen &&
+					GuardTraceCount == GuardLines.Num();
+
+				// 첫 선은 어떤 물체가 가렸는지 확인할 때 반드시 실행한다.
+				// 보이는 곳을 발견해 일찍 끝난 경우에는 실제 호출한 수만 센다.
+				const int32 ShutterFollowUpCount = GuardTraceCount - 1;
+
+				RecordShutterGuardComparison(
+					bShutterBoxReady,
+					bShutterTested,
+					bPredictedShutterBlocked,
+					bActuallyShutterBlocked,
+					bInScreen,
+					bAllHitSameShutterMesh,
+					ShutterFollowUpCount
+					);
+			}
 			
 			// 첫 외곽 트레이스가 1층 프레임에 맞은 검사만 집계한다.
 			if (bFirstGuardHitFirstFloorFrame)
