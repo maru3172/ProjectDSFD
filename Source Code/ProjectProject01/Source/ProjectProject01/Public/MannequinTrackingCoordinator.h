@@ -95,12 +95,16 @@ struct FMannequinObservationFrame
 	// 0 은 기존 검사, 1 은 판정 비교, 2 는 전체 가림이 확인되면 검사 생략
 	int32 GuardOcclusionMode = 0;
 	
+	// 모드 2 에서 셔터가 남은 외곽 지점을 모두 가리면 후속 트레이스를 생략한다.
+    // 게임 스레드에서 한 번 설정하고 이번 프레임의 모든 마네킹이 같은 값을 읽는다.
+    bool bSkipShutterGuardTraces = false;
+	
 	// 이번 프레임의 병렬 시선 검사에서 읽을 고정 충돌 정보
 	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> GuardBlockers;
 	
-	// 모드 1 에서만 사용하는 셔터 메시별 가림 박스.
-	// 게임 스레드에서 작성한 뒤 병렬 시선 검사에서는 읽기만 한다.
-	// 목록에 메시가 있어도 박스 추출에 실패하면 HalfExtent 는 0 이다.
+	// 모드 1 의 검증과 모드 2 의 셔터 생략에 사용하는 메시별 가림 박스.
+	// 게임 스레드에서 작성하고 병렬 시선 검사에서는 읽기만 한다.
+	// 박스 추출에 실패한 메시는 HalfExtent 가 0 이므로 생략할 수 없다.
 	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> ShutterGuardBoxes;
 	
 	// 병렬 시선 검사에서 첫 외곽 트레이스가 1층 프레임에 맞았는지 확인할 목록
