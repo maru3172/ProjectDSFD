@@ -997,16 +997,23 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 				ObservationFrame.GuardOcclusionMode == 2 &&
 				ShutterOcclusionMode.GetValueOnGameThread() == 1;
 			
-			// 셔터는 이동하거나 메시가 교체될 수 있어 매 관측 프레임에 갱신한다.
+			// 셔터는 움직일 수 있으므로 매 관측 프레임에 현재 위치를 읽는다.
+			// 스위치를 끈 프레임에는 이전 셔터 위치를 재사용하지 않는다.
 			ObservationFrame.ShutterGuardBoxes.Reset();
 
+			bool bCollectShutterBoxes = ObservationFrame.bSkipShutterGuardTraces;
+
 #if COUNTERSTRACE_ENABLED
-			if (ObservationFrame.GuardOcclusionMode == 1)
+			// 비교 모드는 지원하지 않는 셔터까지 집계해야 한다.
+			bCollectShutterBoxes |= ObservationFrame.GuardOcclusionMode == 1;
+#endif
+
+			if (bCollectShutterBoxes)
 			{
-				auto Boxes = MakeShared<
-					FMannequinGuardBlockerMap,
-					ESPMode::ThreadSafe
-					>();
+				// 액터 순회, 충돌 박스 추출, 맵 생성 비용을 함께 측정한다.
+				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxCollection);
+
+				auto Boxes = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
 
 				for (TActorIterator<AFireShutterActor> It(World); It; ++It)
 				{
@@ -1016,25 +1023,30 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 						continue;
 					}
 
+					// 상호작용 범위와 구분해 실제 셔터 판의 메시만 등록한다.
 					UStaticMeshComponent* Mesh = Shutter->GetShutterMeshForSight();
 					if (!IsValid(Mesh) || !Mesh->IsRegistered())
 					{
 						continue;
 					}
 
-					// 박스 추출에 실패해도 메시 키를 남긴다.
-					// 그래야 셔터에 맞았지만 예측할 수 없었던 경우도 집계된다.
 					FMannequinGuardBlocker Box;
-					TryReadShutterGuardBox(*Mesh, Box);
+					const bool bBoxReady = TryReadShutterGuardBox(*Mesh, Box);
+
+					// 비교 모드에서는 추출 실패도 기록한다.
+					// 실제 생략 모드에서는 유효한 박스만 작업 스레드에 전달한다.
+					if (!bBoxReady && ObservationFrame.bSkipShutterGuardTraces)
+					{
+						continue;
+					}
 
 					Boxes->Add(TWeakObjectPtr<UPrimitiveComponent>(Mesh), Box);
 				}
 
-				// 완성된 목록만 작업 스레드에 전달한다.
+				// 목록을 완성한 뒤 모든 마네킹이 읽을 수 있도록 공유한다.
 				ObservationFrame.ShutterGuardBoxes = Boxes;
 			}
 			
-#endif
 			if (ObservationFrame.GuardOcclusionMode > 0)
 			{
 				// 처음 활성화된 프레임에서만 맵의 고정 충돌체를 검색한다.
