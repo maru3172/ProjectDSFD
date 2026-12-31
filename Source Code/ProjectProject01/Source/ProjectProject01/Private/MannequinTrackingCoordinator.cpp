@@ -18,6 +18,7 @@
 #include "Misc/Optional.h"
 #include "Misc/Parse.h"
 #include "NavMesh/NavMeshPath.h"
+#include "NavMesh/RecastNavMesh.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
@@ -2148,6 +2149,19 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 	}
 }
 
+bool UMannequinTrackingCoordinator::IsSearchPlaceWithinReach(const FVector& Place, const double MaximumReachableDistance)
+{
+	const FSearchPathLength* Known = SearchPathLengths.Find(Place);
+	if (Known == nullptr)
+	{
+		FSearchPathLength NewLength;
+		NewLength.bReachable = UNavigationSystemV1::GetPathLength(
+			GetWorld(), SearchPathStart, Place, NewLength.Length) == ENavigationQueryResult::Success;
+		Known = &SearchPathLengths.Add(Place, NewLength);
+	}
+	return Known->bReachable && Known->Length <= MaximumReachableDistance;
+}
+
 void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
 	float EstimatedMaximumSpeed,
 	float MaximumSearchRadius,
@@ -2214,31 +2228,33 @@ void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
 			MaximumSearchRadius + IndirectSearchRadiusBonus
 			))
 		);
+	// 길 길이는 출발점과 길 지도가 바뀌었을 때만 버린다. 번호를 알 수 없는 길 지도라면 매번 새로 구한다.
+	const ARecastNavMesh* NavMesh = Cast<ARecastNavMesh>(
+		NavigationSystem->GetDefaultNavDataInstance(FNavigationSystem::DontCreate));
+	const uint64 MapVersion = NavMesh != nullptr ? NavMesh->GetTotalUpdatedTilesCount() : 0;
+	if (NavMesh == nullptr || SearchPathNavMesh.Get() != NavMesh || SearchPathMapVersion != MapVersion ||
+		SearchPathStart != NavigationStartLocation.Location || SearchPathLengths.Num() > 4096)
+	{
+		SearchPathLengths.Reset();
+		SearchPathNavMesh = NavMesh;
+		SearchPathMapVersion = MapVersion;
+		SearchPathStart = NavigationStartLocation.Location;
+	}
+
 	TArray<FMannequinSearchCandidate> FilteredCandidates;
 
 	for (const FMannequinSearchCandidate& Candidate : IndirectSearchCandidates)
 	{
-		double NavigationPathLength = 0.0;
-		const ENavigationQueryResult::Type PathResult = UNavigationSystemV1::GetPathLength(
-			World,
-			NavigationStartLocation.Location,
-			Candidate.Location,
-			NavigationPathLength
-			);
-
-		if (PathResult != ENavigationQueryResult::Success ||
-			NavigationPathLength > MaximumReachableDistance)
-		{
-			continue;
-		}
-
 		FMannequinSearchCandidate FilteredCandidate = Candidate;
 
 		// 2 차 단서가 없다면 마지막 관측 정보만을 사용하는 후보로 유지한다.
 		if (SecondaryClueGroups.IsEmpty())
 		{
-			FilteredCandidate.ExplainedClueCount = 0;
-			FilteredCandidates.Add(MoveTemp(FilteredCandidate));
+			if (IsSearchPlaceWithinReach(Candidate.Location, MaximumReachableDistance))
+			{
+				FilteredCandidate.ExplainedClueCount = 0;
+				FilteredCandidates.Add(MoveTemp(FilteredCandidate));
+			}
 			continue;
 		}
 
@@ -2288,7 +2304,8 @@ void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
 			}
 		}
 
-		if (bExplainsSecondaryGroup)
+		// 두 검사를 모두 통과해야 하므로, 비싼 길 검사는 단서 검사를 통과한 후보에게만 한다.
+		if (bExplainsSecondaryGroup && IsSearchPlaceWithinReach(Candidate.Location, MaximumReachableDistance))
 		{
 			FilteredCandidates.Add(MoveTemp(FilteredCandidate));
 		}
