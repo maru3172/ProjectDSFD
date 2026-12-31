@@ -535,6 +535,27 @@ namespace
     Write(PotentialId, bCorrectlyBlocked ? FollowUpCount : 0);
 }
 	
+	// 실제로 외곽 반복문을 종료할 때만 한 건 기록한다.
+	// 동일한 생략 횟수가 연속으로 나와도 각 검사 결과를 남긴다.
+	void RecordShutterGuardSkip(const int32 SkippedTraceCount)
+	{
+		if (SkippedTraceCount <= 0 || !UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+		{
+			return;
+		}
+
+		static const uint16 ShutterSkippedId = FCountersTrace::OutputInitCounter(
+			TEXT("ProjectAI/ShutterSkipped"),
+			TraceCounterType_Int,
+			TraceCounterDisplayHint_None
+		);
+
+		FCountersTrace::OutputSetValue(
+			ShutterSkippedId,
+			static_cast<int64>(SkippedTraceCount)
+		);
+	}
+	
 	// 비교 모드에서는 오판과 생략 가능 횟수를, 생략 모드에서는 실제 생략 횟수를 기록한다.
 	void RecordFirstFloorOcclusion(
 		const bool bSkipMode,
@@ -1389,7 +1410,12 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 						// 현재 마네킹의 외곽 검사만 종료하고 기존 시선 판정을 유지한다.
 						if (ObservationFrame.GuardOcclusionMode == 2 && ObservationFrame.bSkipShutterGuardTraces && bShutterBlocksAll)
 						{
-							// 다음 단계에서 이 위치에 실제 생략 카운터를 추가한다.
+#if COUNTERSTRACE_ENABLED
+							// 첫 선은 실행했으므로 아직 호출하지 않은 후보만 기록한다.
+							RecordShutterGuardSkip(RemainingGuardCount);
+#endif
+
+							// 계측을 꺼도 실제 트레이스 생략은 동작한다.
 							break;
 						}
 					}
