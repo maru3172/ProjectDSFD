@@ -59,6 +59,13 @@ class PROJECTPROJECT01_API AFireShutterActor : public AInteractionActorBase
 public:
 	AFireShutterActor();
 	
+	// 시선 검사에서 셔터 판과 상호작용용 박스를 구분한다.
+	// 게임 스레드에서 관측 프레임을 구성할 때만 사용한다.
+	UStaticMeshComponent* GetShutterMeshForSight() const
+	{
+		return ItemMesh.Get();
+	}
+	
 	virtual void Tick(float DeltaTime) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
