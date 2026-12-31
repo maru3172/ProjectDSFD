@@ -88,8 +88,9 @@ namespace
         uint64 Id=0;
         int32 CascadeSerial=0;
     };
-    // Up to this many bodies every light simply reads them all: looking up places would cost more than it saves.
-    constexpr int32 SmallBodyCount=16;
+    // Up to this many bodies every light simply reads them all: laying them out would cost more than it saves
+    // (measured with 50 lights on 12-31: slower at 10 bodies, 20 % faster at 30, 44 % faster at 99).
+    constexpr int32 SmallBodyCount=24;
     struct FWorldBodies
     {
         double At=-1; FBodyPlaces Places;
