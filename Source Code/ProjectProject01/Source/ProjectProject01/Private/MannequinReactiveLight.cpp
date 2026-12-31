@@ -1,6 +1,5 @@
 // Fixture-local presentation only: no perception, movement, collision or match-rule changes.
 #include "MannequinReactiveLight.h"
-#include "ProjectAIGrid.h"
 #include "ProjectSynthStartGuard.h"
 #include "ProjectLightVariation.h"
 #include "ProjectProject01GameInstance.h"
@@ -32,6 +31,54 @@ namespace
 {
     // One body snapshot per local world, not one world scan per fixture. Weak world keys keep PIE sessions isolated.
     struct FBodySample { FVector Position; float FeetZ, Speed; };
+    /**
+     * The bodies laid out cell by cell in one array, so a light reads a few short runs of it. Laying out N bodies costs
+     * O(N) and one look costs the bodies near the light: all lights together O(lights + bodies). No hash table: for some
+     * tens of bodies looking cells up in one took longer than simply reading every body.
+     */
+    struct FBodyPlaces
+    {
+        TArray<FBodySample> Bodies;
+        void LayOut()
+        {
+            const int32 Count=Bodies.Num();
+            FVector2D High(-MAX_dbl); Low=FVector2D(MAX_dbl);
+            for (const auto& Body:Bodies)
+            {
+                Low=FVector2D::Min(Low,FVector2D(Body.Position)); High=FVector2D::Max(High,FVector2D(Body.Position));
+            }
+            // Wider cells for a very spread-out crowd: never more than a few cells per body.
+            for (Cell=1500;;Cell*=2)
+            {
+                const double Wide=FMath::FloorToDouble((High.X-Low.X)/Cell)+1, Deep=FMath::FloorToDouble((High.Y-Low.Y)/Cell)+1;
+                if (Wide*Deep>4.*Count+16) continue;
+                Columns=static_cast<int32>(Wide); Rows=static_cast<int32>(Deep); break;
+            }
+            Starts.Init(0,Columns*Rows+1);
+            for (const auto& Body:Bodies) ++Starts[CellOf(Body.Position)+1];
+            for (int32 Index=1; Index<Starts.Num(); ++Index) Starts[Index]+=Starts[Index-1];
+            Next=Starts; Ordered.SetNumUninitialized(Count);
+            for (const auto& Body:Bodies) Ordered[Next[CellOf(Body.Position)]++]=Body;
+            Swap(Bodies,Ordered);
+        }
+        template <typename FVisit> void ForEachNear(const FVector& Center,double Radius,FVisit&& Visit) const
+        {
+            Radius+=1; // The caller tests the real distance; this only keeps rounding from dropping a body on the edge.
+            const int32 Left=FMath::Max(0,FMath::FloorToInt32((Center.X-Radius-Low.X)/Cell)), Right=FMath::Min(Columns-1,FMath::FloorToInt32((Center.X+Radius-Low.X)/Cell));
+            const int32 Front=FMath::Max(0,FMath::FloorToInt32((Center.Y-Radius-Low.Y)/Cell)), Back=FMath::Min(Rows-1,FMath::FloorToInt32((Center.Y+Radius-Low.Y)/Cell));
+            if (Left>Right) return;
+            for (int32 Row=Front; Row<=Back; ++Row)
+                for (int32 Index=Starts[Row*Columns+Left], End=Starts[Row*Columns+Right+1]; Index<End; ++Index) Visit(Bodies[Index]);
+        }
+    private:
+        int32 CellOf(const FVector& At) const
+        { return FMath::FloorToInt32((At.Y-Low.Y)/Cell)*Columns+FMath::FloorToInt32((At.X-Low.X)/Cell); }
+        TArray<FBodySample> Ordered;
+        TArray<int32> Starts, Next;
+        FVector2D Low=FVector2D::ZeroVector;
+        double Cell=1500;
+        int32 Columns=0, Rows=0;
+    };
     struct FSharedLightGroup
     {
         ProjectReactiveLight::FSharedFaultSurges Surges;
@@ -45,9 +92,7 @@ namespace
     constexpr int32 SmallBodyCount=16;
     struct FWorldBodies
     {
-        double At=-1; TArray<FBodySample> Bodies;
-        // Body numbers by place, so all lights together cost lights + bodies and not lights x bodies (single player has up to 99).
-        FProjectAIGrid Places{1500.0};
+        double At=-1; FBodyPlaces Places;
         TMap<FIntVector,FSharedLightGroup> Groups;
         double PrunedAt=-1, ViewAt=-1;
         FConvexVolume ViewFrustum;
@@ -55,21 +100,20 @@ namespace
         uint64 NextGroupId=0;
     };
     TMap<TWeakObjectPtr<UWorld>, FWorldBodies> WorldBodies;
-    const FWorldBodies& SampleBodies(UWorld* World)
+    const FBodyPlaces& SampleBodies(UWorld* World)
     {
         for (auto It=WorldBodies.CreateIterator(); It; ++It) if (!It.Key().IsValid()) It.RemoveCurrent();
         auto& Sample=WorldBodies.FindOrAdd(World);
         const double Now=World->GetTimeSeconds();
         if (Sample.At<0 || Now<Sample.At || Now-Sample.At>=.18)
         {
-            Sample.At=Now; Sample.Bodies.Reset(); Sample.Places.Reset();
+            Sample.At=Now; Sample.Places.Bodies.Reset();
             for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
                 if (IsValid(*It) && !It->IsActorBeingDestroyed())
-                    Sample.Bodies.Add({It->GetActorLocation(),static_cast<float>(It->GetActorLocation().Z-It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),static_cast<float>(It->GetVelocity().Size2D())});
-            if (Sample.Bodies.Num()>SmallBodyCount)
-                for (int32 Index=0; Index<Sample.Bodies.Num(); ++Index) Sample.Places.Add(Index,Sample.Bodies[Index].Position);
+                    Sample.Places.Bodies.Add({It->GetActorLocation(),static_cast<float>(It->GetActorLocation().Z-It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),static_cast<float>(It->GetVelocity().Size2D())});
+            if (Sample.Places.Bodies.Num()>SmallBodyCount) Sample.Places.LayOut();
         }
-        return Sample;
+        return Sample.Places;
     }
 }
 
@@ -343,9 +387,9 @@ void AMannequinReactiveLight::RefreshDetectedMannequinsFromWorld()
             Moving=FMath::Max(Moving,Body.Speed);
         };
         // A count, a minimum and a maximum: the order the bodies are read in does not matter.
-        const FWorldBodies& Sample=SampleBodies(World);
-        if (Sample.Bodies.Num()<=SmallBodyCount) for (const auto& Body:Sample.Bodies) CountBody(Body);
-        else Sample.Places.ForEachNear(Origin,DetectionRadius,[&](const int32 Index){CountBody(Sample.Bodies[Index]);return true;});
+        const FBodyPlaces& Places=SampleBodies(World);
+        if (Places.Bodies.Num()<=SmallBodyCount) for (const auto& Body:Places.Bodies) CountBody(Body);
+        else Places.ForEachNear(Origin,DetectionRadius,CountBody);
         TargetThreat=ProjectReactiveLight::Threat(CurrentDetectedMannequinCount,NearestMannequinDistance,DetectionRadius);
         // Motion is only a subtle influence, not a light on/off trigger or an exact movement indicator.
         TargetThreat*=Moving>20 ? 1.f : .93f;
