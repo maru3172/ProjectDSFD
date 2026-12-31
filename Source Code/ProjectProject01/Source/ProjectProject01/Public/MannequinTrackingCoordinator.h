@@ -14,6 +14,7 @@ class AHelperRearGuardCharacter;
 class APlayerCharacter;
 class ARecastNavMesh;
 class UPrimitiveComponent;
+class AFireShutterActor;
 
 // 실제 벽의 박스 충돌에서 복사한 가림 판정 정보
 struct FMannequinGuardBlocker
@@ -125,6 +126,12 @@ class PROJECTPROJECT01_API UMannequinTrackingCoordinator : public UWorldSubsyste
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
+	
+	// 생성, 이동, 메시 교체, 충돌 변경을 이번 프레임의 갱신 목록에 넣는다.
+	void MarkShutterSightDirty(AFireShutterActor& Shutter);
+
+	// EndPlay 중에도 기존 박스를 제거할 수 있도록 셔터의 식별자를 사용한다.
+	void UnregisterShutterSight(AFireShutterActor& Shutter);
 
 	// 중앙 관리 대상에 마네킹을 등록한다.
 	void RegisterMannequin(
@@ -356,6 +363,33 @@ private:
 	
 	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
 	FMannequinObservationFrame ObservationFrame;
+	
+	// 작성은 게임 스레드에서만 한다.
+	// 관측 프레임에 전달할 때는 기존의 const 공유 포인터로 변환한다.
+	TSharedPtr<FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedShutterBoxes;
+
+	// 메시 교체나 액터 제거 시 이전 컴포넌트의 키를 정확히 지우기 위한 목록.
+	TMap<FObjectKey, TWeakObjectPtr<UPrimitiveComponent>> ShutterMeshKeys;
+
+	// 같은 프레임에 위치, 회전, 충돌이 여러 번 바뀌어도 한 번만 처리한다.
+	// 빈 약한 포인터는 해당 셔터를 목록에서 제거하라는 의미다.
+	TMap<FObjectKey, TWeakObjectPtr<AFireShutterActor>> PendingShutterUpdates;
+
+	// 비교 모드는 지원하지 않는 메시도 기록하고 실제 생략 모드는 제외한다.
+	// 두 모드 사이를 전환하면 등록 기준도 다시 적용한다.
+	bool bShutterCacheForComparison = false;
+
+	// 관측 프레임을 만들기 직전에 대기 중인 변경만 반영한다.
+	void RefreshShutterGuardBoxes(UWorld& World, bool bComparison);
+
+	// 이전 박스를 제거한 뒤 지금의 메시와 충돌 상태로 다시 추출한다.
+	void UpdateShutterGuardBox(
+		const FObjectKey& ShutterKey,
+		AFireShutterActor* Shutter
+	);
+
+	// 기능 비활성화와 월드 종료 시 기존 위치와 대기 중인 변경을 버린다.
+	void ResetShutterGuardCache();
 	
 	// 시야 정보를 마지막으로 갱신한 프레임 번호
 	uint64 ObservationFrameNumber = TNumericLimits<uint64>::Max();
