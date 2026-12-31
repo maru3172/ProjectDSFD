@@ -1385,7 +1385,13 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 						}
 #endif
 
-						// 다음 단계에서 실제 생략 분기를 여기에 추가한다.
+						// 첫 선은 셔터에 막혔고 남은 모든 선도 같은 박스 내부를 통과한다.
+						// 현재 마네킹의 외곽 검사만 종료하고 기존 시선 판정을 유지한다.
+						if (ObservationFrame.GuardOcclusionMode == 2 && ObservationFrame.bSkipShutterGuardTraces && bShutterBlocksAll)
+						{
+							// 다음 단계에서 이 위치에 실제 생략 카운터를 추가한다.
+							break;
+						}
 					}
 				}
 			}
