@@ -98,6 +98,11 @@ struct FMannequinObservationFrame
 	// 이번 프레임의 병렬 시선 검사에서 읽을 고정 충돌 정보
 	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> GuardBlockers;
 	
+	// 모드 1 에서만 사용하는 셔터 메시별 가림 박스.
+	// 게임 스레드에서 작성한 뒤 병렬 시선 검사에서는 읽기만 한다.
+	// 목록에 메시가 있어도 박스 추출에 실패하면 HalfExtent 는 0 이다.
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> ShutterGuardBoxes;
+	
 	// 병렬 시선 검사에서 첫 외곽 트레이스가 1층 프레임에 맞았는지 확인할 목록
 	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> FirstFloorFrameComponents;
 	
