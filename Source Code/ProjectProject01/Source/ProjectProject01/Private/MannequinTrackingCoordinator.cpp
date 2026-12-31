@@ -976,6 +976,161 @@ void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
 		);
 }
 
+void UMannequinTrackingCoordinator::MarkShutterSightDirty(
+	AFireShutterActor& Shutter)
+{
+	check(IsInGameThread());
+
+	// 최초 활성화 때 월드 전체를 한 번 읽으므로 비활성 중에는 쌓지 않는다.
+	if (!CachedShutterBoxes.IsValid() || Shutter.GetWorld() != GetWorld())
+	{
+		return;
+	}
+
+	// 같은 셔터의 여러 알림을 마지막 상태 한 건으로 합친다.
+	PendingShutterUpdates.Add(
+		FObjectKey(&Shutter),
+		TWeakObjectPtr<AFireShutterActor>(&Shutter)
+	);
+}
+
+void UMannequinTrackingCoordinator::UnregisterShutterSight(
+	AFireShutterActor& Shutter)
+{
+	check(IsInGameThread());
+
+	if (!CachedShutterBoxes.IsValid())
+	{
+		return;
+	}
+
+	// 액터가 나중에 무효화돼도 FObjectKey로 기존 메시를 찾을 수 있다.
+	// 같은 프레임에 남아 있던 이동 알림도 제거 요청으로 덮어쓴다.
+	PendingShutterUpdates.Add(
+		FObjectKey(&Shutter),
+		TWeakObjectPtr<AFireShutterActor>()
+	);
+}
+
+void UMannequinTrackingCoordinator::ResetShutterGuardCache()
+{
+	check(IsInGameThread());
+
+	CachedShutterBoxes.Reset();
+	ShutterMeshKeys.Reset();
+	PendingShutterUpdates.Reset();
+	bShutterCacheForComparison = false;
+}
+
+void UMannequinTrackingCoordinator::UpdateShutterGuardBox(
+	const FObjectKey& ShutterKey,
+	AFireShutterActor* Shutter)
+{
+	check(IsInGameThread());
+	check(CachedShutterBoxes.IsValid());
+
+	// 먼저 이전 박스를 지운다.
+	// 새 메시의 박스 추출에 실패해도 이전 위치가 남지 않게 한다.
+	TWeakObjectPtr<UPrimitiveComponent> PreviousMesh;
+	if (ShutterMeshKeys.RemoveAndCopyValue(ShutterKey, PreviousMesh))
+	{
+		CachedShutterBoxes->Remove(PreviousMesh);
+	}
+
+	// 제거되거나 충돌이 꺼진 셔터는 이전 박스만 삭제하고 끝낸다.
+	if (!IsValid(Shutter) || Shutter->GetWorld() != GetWorld() || !Shutter->GetActorEnableCollision())
+	{
+		return;
+	}
+
+	// 상호작용용 충돌체와 구분해 실제 셔터 판만 사용한다.
+	UStaticMeshComponent* Mesh = Shutter->GetShutterMeshForSight();
+	if (!IsValid(Mesh) || !Mesh->IsRegistered())
+	{
+		return;
+	}
+
+	FMannequinGuardBlocker Box;
+	if (!TryReadShutterGuardBox(*Mesh, Box))
+	{
+		// 실제 생략 모드는 판단할 수 없으면 기존 트레이스를 계속한다.
+		if (!bShutterCacheForComparison)
+		{
+			return;
+		}
+
+		// 비교 모드에서는 셔터 적중과 박스 추출 실패를 구분한다.
+		// HalfExtent 가 0 인 항목은 실제 생략에 사용할 수 없다.
+		Box = FMannequinGuardBlocker{};
+	}
+
+	const TWeakObjectPtr<UPrimitiveComponent> MeshKey(Mesh);
+	CachedShutterBoxes->Add(MeshKey, Box);
+	ShutterMeshKeys.Add(ShutterKey, MeshKey);
+}
+
+void UMannequinTrackingCoordinator::RefreshShutterGuardBoxes(
+	UWorld& World,
+	const bool bComparison)
+{
+	check(IsInGameThread());
+
+	// 기존 측정과 비교할 수 있도록 최상위 타이머 이름을 유지한다.
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxCollection);
+
+	const bool bNeedFullBuild =
+		!CachedShutterBoxes.IsValid() ||
+		bShutterCacheForComparison != bComparison;
+
+	if (bNeedFullBuild)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxFullBuild);
+
+		// 최초 활성화와 비교/생략 모드 전환 때 현재 월드를 다시 읽는다.
+		ResetShutterGuardCache();
+		bShutterCacheForComparison = bComparison;
+		CachedShutterBoxes =
+			MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
+
+		for (TActorIterator<AFireShutterActor> It(&World); It; ++It)
+		{
+			AFireShutterActor* Shutter = *It;
+			if (IsValid(Shutter))
+			{
+				UpdateShutterGuardBox(FObjectKey(Shutter), Shutter);
+			}
+		}
+		return;
+	}
+
+	// 정지한 프레임에는 액터 순회, 박스 추출, 맵 할당이 모두 필요 없다.
+	if (PendingShutterUpdates.IsEmpty())
+	{
+		return;
+	}
+
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxDirtyUpdate);
+
+	// 이전 관측 자료를 누군가 계속 읽고 있으면 복사본에만 쓴다.
+	// ThreadSafe 는 참조 카운트를 보호한다. 맵의 동시 쓰기는 따로 막아야 한다.
+	if (!CachedShutterBoxes.IsUnique())
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxSnapshotCopy);
+
+		CachedShutterBoxes = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>(*CachedShutterBoxes);
+	}
+
+	// 처리 중 추가로 들어오는 알림은 다음 관측 시점에 처리한다.
+	auto Updates = MoveTemp(PendingShutterUpdates);
+	PendingShutterUpdates.Reset();
+
+	for (const auto& Entry : Updates)
+	{
+		// 약한 참조가 만료됐거나 제거 요청이면 이전 박스만 지운다.
+		UpdateShutterGuardBox(Entry.Key, Entry.Value.Get());
+	}
+}
+
 const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
 {
 	if (ObservationFrameNumber != GFrameCounter)
@@ -997,54 +1152,31 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 				ObservationFrame.GuardOcclusionMode == 2 &&
 				ShutterOcclusionMode.GetValueOnGameThread() == 1;
 			
-			// 셔터는 움직일 수 있으므로 매 관측 프레임에 현재 위치를 읽는다.
-			// 스위치를 끈 프레임에는 이전 셔터 위치를 재사용하지 않는다.
+			// Update() 에서 초기화한 관측 프레임에 이번 프레임이 읽을 목록만 연결한다.
 			ObservationFrame.ShutterGuardBoxes.Reset();
 
 			bool bCollectShutterBoxes = ObservationFrame.bSkipShutterGuardTraces;
 
 #if COUNTERSTRACE_ENABLED
-			// 비교 모드는 지원하지 않는 셔터까지 집계해야 한다.
+			// 모드 1 은 셔터 스위치와 관계없이 예측과 실제 결과를 비교한다.
 			bCollectShutterBoxes |= ObservationFrame.GuardOcclusionMode == 1;
 #endif
 
 			if (bCollectShutterBoxes)
 			{
-				// 액터 순회, 충돌 박스 추출, 맵 생성 비용을 함께 측정한다.
-				TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxCollection);
+				RefreshShutterGuardBoxes(
+					*World,
+					ObservationFrame.GuardOcclusionMode == 1
+				);
 
-				auto Boxes = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
-
-				for (TActorIterator<AFireShutterActor> It(World); It; ++It)
-				{
-					AFireShutterActor* Shutter = *It;
-					if (!IsValid(Shutter) || !Shutter->GetActorEnableCollision())
-					{
-						continue;
-					}
-
-					// 상호작용 범위와 구분해 실제 셔터 판의 메시만 등록한다.
-					UStaticMeshComponent* Mesh = Shutter->GetShutterMeshForSight();
-					if (!IsValid(Mesh) || !Mesh->IsRegistered())
-					{
-						continue;
-					}
-
-					FMannequinGuardBlocker Box;
-					const bool bBoxReady = TryReadShutterGuardBox(*Mesh, Box);
-
-					// 비교 모드에서는 추출 실패도 기록한다.
-					// 실제 생략 모드에서는 유효한 박스만 작업 스레드에 전달한다.
-					if (!bBoxReady && ObservationFrame.bSkipShutterGuardTraces)
-					{
-						continue;
-					}
-
-					Boxes->Add(TWeakObjectPtr<UPrimitiveComponent>(Mesh), Box);
-				}
-
-				// 목록을 완성한 뒤 모든 마네킹이 읽을 수 있도록 공유한다.
-				ObservationFrame.ShutterGuardBoxes = Boxes;
+				// 게임 스레드의 갱신이 끝난 맵을 병렬 검사에 읽기 전용으로 공유한다.
+				ObservationFrame.ShutterGuardBoxes = CachedShutterBoxes;
+			}
+			else if (CachedShutterBoxes.IsValid())
+			{
+				// 비활성 동안에는 변경 알림을 저장하지 않는다.
+				// 다시 켜면 그 시점의 실제 배치와 충돌 상태로 한 번 재구성한다.
+				ResetShutterGuardCache();
 			}
 			
 			if (ObservationFrame.GuardOcclusionMode > 0)
@@ -1094,6 +1226,9 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 		else
 		{
 			ObservationFrame = FMannequinObservationFrame();
+			
+			// PIE 종료 또는 월드 교체 시 현재 월드의 셔터 정보도 정리한다.
+			ResetShutterGuardCache();
 		}
 	}
 	
