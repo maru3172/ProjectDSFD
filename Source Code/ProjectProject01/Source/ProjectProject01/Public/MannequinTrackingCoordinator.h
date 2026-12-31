@@ -12,6 +12,7 @@
 class AMannequinAICharacter;
 class AHelperRearGuardCharacter;
 class APlayerCharacter;
+class ARecastNavMesh;
 class UPrimitiveComponent;
 
 // 실제 벽의 박스 충돌에서 복사한 가림 판정 정보
@@ -384,6 +385,24 @@ private:
 
 	// 간접 수색 후보를 마지막으로 계산한 월드 시각
 	double LastIndirectCandidateRefreshTime = -1.0;
+
+	// 마지막 관측 위치에서 수색 후보까지의 길 길이
+	struct FSearchPathLength
+	{
+		bool bReachable = false;
+		double Length = 0.0;
+	};
+
+	// 이미 구한 길 길이. 출발점과 길 지도가 그대로인 동안에만 다시 쓴다.
+	TMap<FVector, FSearchPathLength> SearchPathLengths;
+
+	// 위 값을 구할 때의 출발점과 길 지도. 길 지도의 조각이 바뀌면(셔터 등) 번호가 올라간다.
+	FVector SearchPathStart = FVector::ZeroVector;
+	TWeakObjectPtr<const ARecastNavMesh> SearchPathNavMesh;
+	uint64 SearchPathMapVersion = 0;
+
+	// 후보까지 길로 갈 수 있고 그 길이가 최대 거리 안인지 확인한다.
+	bool IsSearchPlaceWithinReach(const FVector& Place, double MaximumReachableDistance);
 
 	// 간접 수색 후보를 마지막으로 필터링한 월드 시각
 	double LastIndirectCandidateFilterTime = -1.0;
