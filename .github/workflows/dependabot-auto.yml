@@ -29,6 +29,7 @@ jobs:
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # nothing is checked out here: without it gh issue create looks for a git folder and fails
           PR: ${{ github.event.pull_request.html_url }}
           TITLE: ${{ github.event.pull_request.title }}
           ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
