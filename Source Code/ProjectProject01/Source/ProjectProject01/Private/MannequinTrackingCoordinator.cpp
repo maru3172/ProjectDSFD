@@ -49,6 +49,14 @@ namespace
 		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
 		);
 	
+	// 1 층 최적화를 켠 상태에서 셔터의 추가 효과만 비교한다.
+	// 모드 1 에서는 이 값과 관계없이 실제 후속 검사를 실행해 예측을 검증한다.
+	TAutoConsoleVariable<int32> ShutterOcclusionMode(
+		TEXT("Project.AIShutterOcclusion"),
+		0,
+		TEXT("Shutter occlusion in guard mode 2: 0=off, 1=skip.")
+	);
+	
 	// 한 번의 가림 충돌체 수집에서 유형별 개수와 최초 탈락 사유를 기록한다.
 	struct FGuardBlockerCollectionStats
 	{
@@ -982,6 +990,12 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 			
 			// 게임 스레드에서 실행 모드를 읽고 한 프레임 동안 같은 값을 사용한다.
 			ObservationFrame.GuardOcclusionMode = FMath::Clamp(GuardOcclusionMode.GetValueOnGameThread(), 0, 2);
+			
+			// 콘솔 변수는 게임 스레드에서만 읽는다.
+			// 모드 0 과 1 에서는 셔터 예측으로 실제 검사를 중단할 수 없다.
+			ObservationFrame.bSkipShutterGuardTraces =
+				ObservationFrame.GuardOcclusionMode == 2 &&
+				ShutterOcclusionMode.GetValueOnGameThread() == 1;
 			
 			// 셔터는 이동하거나 메시가 교체될 수 있어 매 관측 프레임에 갱신한다.
 			ObservationFrame.ShutterGuardBoxes.Reset();
