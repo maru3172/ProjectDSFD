@@ -126,10 +126,8 @@ namespace
 		return true;
 	}
 	
-#if COUNTERSTRACE_ENABLED
-	
-	// 첫 검사선이 맞은 셔터에 대해 남은 외곽 지점의 전체 가림을 예측한다.
-	// 모드 1 에서만 호출하며 실제 라인 트레이스는 추가로 실행하지 않는다.
+	// 첫 외곽 선이 맞은 셔터의 기존 충돌 박스로 남은 지점 전체의 가림을 예측한다.
+	// 모드 1 은 실제 결과와 대조하고 모드 2 는 예측 성공 시 후속 검사를 생략한다.
 	bool PredictShutterGuardOcclusion(
 		const FMannequinGuardBlocker& Box,
 		const FVector& Camera,
@@ -193,8 +191,6 @@ namespace
 		// 같은 셔터의 기존 박스 하나가 남은 모든 선을 막는다고 예측한다.
 		return true;
 	}
-
-#endif
 	
 	// 첫 충돌 삼각형이 남은 외곽 지점을 모두 가리는지 확인한다.
 	bool AreFirstFloorGuardLinesBlocked(
@@ -1311,71 +1307,88 @@ bool UBTService_TwoStageMannequinChase::IsObservedByPlayer(const APlayerCharacte
 			}
 			
 #if COUNTERSTRACE_ENABLED
-			
 			if (ObservationFrame.GuardOcclusionMode == 1)
 			{
-			    if (LineIndex == 0)
-			    {
-			        // 기존 1 층 프레임 적중 계측을 유지한다.
-			        bFirstGuardHitFirstFloorFrame = RecordFirstGuardHit(
-			            ObservationFrame,
-			            GuardHit,
-			            bGuardBlocked
-			            );
-
-			        // 첫 선이 셔터 판의 컴포넌트에 맞았을 때만 예측을 준비한다.
-			        // 작업 스레드에서는 충돌한 액터나 메시 에셋을 직접 조회하지 않는다.
-			        if (bGuardBlocked && ObservationFrame.ShutterGuardBoxes.IsValid())
-			        {
-			            const FMannequinGuardBlocker* ShutterBox = ObservationFrame.ShutterGuardBoxes->Find(GuardHit.Component);
-
-			            if (ShutterBox != nullptr)
-			            {
-			                bFirstGuardHitShutter = true;
-			                FirstShutterMesh = GuardHit.Component;
-			                bAllHitSameShutterMesh = true;
-
-			                // 박스 미지원과 가림 예측 실패를 구분한다.
-			                bShutterBoxReady =
-			                    ShutterBox->HalfExtent.GetMin() > 0.0 &&
-			                    !ShutterBox->HalfExtent.ContainsNaN() &&
-			                    ShutterBox->BoxToWorld.IsValid();
-
-			                // 기존 1 층 최적화와 같은 최소 후보 기준을 사용한다.
-			                // 초기 관통 상태의 충돌은 예측에서 제외한다.
-			                if (bShutterBoxReady && GuardHit.IsValidBlockingHit() && RemainingGuardCount >= 8)
-			                {
-			                    bShutterTested = true;
-
-			                    // 첫 선의 결과는 이미 알고 있으므로 나머지만 계산한다.
-			                    const TConstArrayView<FVector> ShutterRemainingLines(
-			                        GuardLines.GetData() + 1,
-			                        RemainingGuardCount
-			                        );
-
-			                    bPredictedShutterBlocked = PredictShutterGuardOcclusion(
-			                        *ShutterBox,
-			                        CameraLocation,
-			                        ShutterRemainingLines
-			                        );
-
-			                    // 모드 1 에서는 예측이 성공해도 break 하지 않는다.
-			                    // 아래의 기존 트레이스 루프가 실제 결과를 확인한다.
-			                }
-			            }
-			        }
-			    }
-			    else if (bFirstGuardHitShutter && bAllHitSameShutterMesh)
-			    {
-			        // 다른 셔터, 옆 벽, 빈 공간 중 하나라도 만나면
-			        // 처음 맞은 셔터 하나가 모든 선을 막은 사례에서 제외한다.
-			        bAllHitSameShutterMesh =
-			            bGuardBlocked &&
-			            FirstShutterMesh.HasSameIndexAndSerialNumber(GuardHit.Component);
-			    }
+				if (LineIndex == 0)
+				{
+					// 기존 1 층 첫 적중 계측은 셔터 검증과 함께 유지한다.
+					bFirstGuardHitFirstFloorFrame = RecordFirstGuardHit(
+						ObservationFrame,
+						GuardHit,
+						bGuardBlocked
+					);
+				}
+				else if (bFirstGuardHitShutter && bAllHitSameShutterMesh)
+				{
+					// 첫 셔터와 다른 충돌체에 맞거나 빈 공간이 보이면
+					// 같은 셔터 한 장이 모든 선을 막은 사례에서 제외한다.
+					bAllHitSameShutterMesh =
+						bGuardBlocked &&
+						FirstShutterMesh.HasSameIndexAndSerialNumber(GuardHit.Component);
+				}
 			}
 			
 #endif
+			
+			// 첫 외곽 선이 막혔을 때만 해당 컴포넌트의 셔터 박스를 찾는다.
+			// 셔터를 끈 모드 2 에서는 목록이 비어 있어 조회와 예측을 건너뛴다.
+			if (LineIndex == 0 && bGuardBlocked &&
+				ObservationFrame.ShutterGuardBoxes.IsValid())
+			{
+				const FMannequinGuardBlocker* ShutterBox =
+					ObservationFrame.ShutterGuardBoxes->Find(GuardHit.Component);
+
+				if (ShutterBox != nullptr)
+				{
+					// 박스가 지원되지 않거나 초기 관통 상태라면 실제 검사를 계속한다.
+					const bool bBoxReady =
+						ShutterBox->HalfExtent.GetMin() > 0.0 &&
+						!ShutterBox->HalfExtent.ContainsNaN() &&
+						ShutterBox->BoxToWorld.IsValid();
+
+					const bool bCanTestShutter =
+						bBoxReady &&
+						GuardHit.IsValidBlockingHit() &&
+						RemainingGuardCount >= 8;
+
+#if COUNTERSTRACE_ENABLED
+					if (ObservationFrame.GuardOcclusionMode == 1)
+					{
+						// 후속 후보가 적어 예측을 시도하지 않은 사례도 기록한다.
+						bFirstGuardHitShutter = true;
+						FirstShutterMesh = GuardHit.Component;
+						bAllHitSameShutterMesh = true;
+						bShutterBoxReady = bBoxReady;
+						bShutterTested = bCanTestShutter;
+					}
+#endif
+
+					if (bCanTestShutter)
+					{
+						// 첫 선은 이미 실행했다. 남은 후보만 같은 셔터 박스로 검사한다.
+						const TConstArrayView<FVector> ShutterRemainingLines(
+							GuardLines.GetData() + 1,
+							RemainingGuardCount
+						);
+
+						const bool bShutterBlocksAll = PredictShutterGuardOcclusion(
+							*ShutterBox,
+							CameraLocation,
+							ShutterRemainingLines
+						);
+
+#if COUNTERSTRACE_ENABLED
+						if (ObservationFrame.GuardOcclusionMode == 1)
+						{
+							// 비교 모드는 예측을 기록한 뒤 실제로 보이는 지점이 있는지 확인한다.
+							bPredictedShutterBlocked = bShutterBlocksAll;
+						}
+#endif
+
+						// 다음 단계에서 실제 생략 분기를 여기에 추가한다.
+					}
+				}
+			}
 			
 			// 한 곳이라도 보이면 기존과 같이 즉시 정지 판정한다.
 			if (!bGuardBlocked)
