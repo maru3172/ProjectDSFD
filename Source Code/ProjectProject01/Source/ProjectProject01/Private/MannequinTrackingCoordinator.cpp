@@ -1,5 +1,7 @@
 #include "MannequinTrackingCoordinator.h"
 
+#include "FireShutterActor.h"
+
 #include "Engine/World.h"
 
 #include "Components/BoxComponent.h"
@@ -33,6 +35,8 @@
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+#include "ProfilingDebugging/CountersTrace.h"
 
 namespace
 {
@@ -414,6 +418,98 @@ namespace
 		
 		OutBlocker.SourceType = 2;
 		
+		return true;
+	}
+	
+	// 셔터 판의 기존 단순 충돌에서 박스 하나를 읽는다.
+	// 움직이는 셔터이므로 호출 시점의 메시 변환을 사용한다.
+	bool TryReadShutterGuardBox(
+		UStaticMeshComponent& Mesh,
+		FMannequinGuardBlocker& OutBox
+		)
+	{
+		check(IsInGameThread());
+		
+		// 마네킹 시선 검사 채널을 실제로 막을 수 있어야 한다.
+		if (!Mesh.IsRegistered() || !Mesh.IsQueryCollisionEnabled() || Mesh.IsWelded() || Mesh.GetCollisionResponseToChannel(ECC_GameTraceChannel1) != ECR_Block)
+		{
+			return false;
+		}
+
+		UStaticMesh* Asset = Mesh.GetStaticMesh();
+		UBodySetup* Setup = Mesh.GetBodySetup();
+		
+		// 현재 셔터가 사용하는 메시와 충돌 데이터가 일치해야 한다.
+		if (!IsValid(Asset) || !IsValid(Setup) || Setup != Asset->GetBodySetup())
+		{
+			return false;
+		}
+
+		// 기존 외곽 트레이스가 단순 충돌을 사용하는 경우만 비교한다.
+		const ECollisionTraceFlag TraceFlag = Setup->GetCollisionTraceFlag();
+		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
+		{
+			return false;
+		}
+		
+		// 볼록 충돌체가 함께 있어도 박스가 하나라면 그 박스를 사용한다.
+		// 박스가 여러 개이면 어느 것이 셔터 판인지 확정할 수 없어 제외한다.
+		if (Setup->AggGeom.BoxElems.Num() != 1)
+		{
+			return false;
+		}
+
+		const FKBoxElem& Box = Setup->AggGeom.BoxElems[0];
+
+		// 실제 충돌 질의에 참여하는 박스인지 확인한다.
+		if (Box.GetCollisionEnabled() != ECollisionEnabled::QueryOnly && Box.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics)
+		{
+			return false;
+		}
+		
+		const FTransform ComponentToWorld = Mesh.GetComponentTransform();
+		const FVector Scale = ComponentToWorld.GetScale3D();
+		const FTransform BoxToMesh = Box.GetTransform();
+
+		if (!ComponentToWorld.IsValid() || !BoxToMesh.IsValid() || Scale.GetMin() <= 0.0)
+		{
+			return false;
+		}
+
+		// 비균일 스케일과 박스 자체 회전이 겹치면 직육면체로 정확히 표현하기 어려울 수 있다. 이 조합은 기존 검사로 돌린다.
+		const bool bUniformScale =
+			FMath::IsNearlyEqual(Scale.X, Scale.Y) &&
+			FMath::IsNearlyEqual(Scale.X, Scale.Z);
+
+		if (!bUniformScale &&
+			!BoxToMesh.GetRotation().Equals(FQuat::Identity, 1.e-6))
+		{
+			return false;
+		}
+		
+		// 메시 피벗과 충돌 박스 중심이 다를 수 있으므로 메시 위치를 그대로 쓰지 않고 박스 중심까지 변환한다.
+		const FVector WorldCenter = ComponentToWorld.TransformPosition(BoxToMesh.GetLocation());
+
+		const FQuat WorldRotation = ComponentToWorld.GetRotation() * BoxToMesh.GetRotation();
+		
+		// FKBoxElem의 X/Y/Z는 전체 길이이므로 절반으로 바꾼다.
+		// 크기는 HalfExtent에 반영하고 변환의 스케일은 1로 둔다.
+		const FVector HalfExtent = FVector(Box.X, Box.Y, Box.Z) * Scale * 0.5;
+
+		const FTransform BoxToWorld(
+			WorldRotation,
+			WorldCenter,
+			FVector::OneVector
+			);
+
+		if (!BoxToWorld.IsValid() || HalfExtent.ContainsNaN() || HalfExtent.GetMin() <= 0.0)
+		{
+			return false;
+		}
+
+		OutBox.BoxToWorld = BoxToWorld;
+		OutBox.HalfExtent = HalfExtent;
+		OutBox.SourceType = 2; // 스태틱 메시 에셋의 단순 충돌 박스
 		return true;
 	}
 }
@@ -887,6 +983,44 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 			// 게임 스레드에서 실행 모드를 읽고 한 프레임 동안 같은 값을 사용한다.
 			ObservationFrame.GuardOcclusionMode = FMath::Clamp(GuardOcclusionMode.GetValueOnGameThread(), 0, 2);
 			
+			// 셔터는 이동하거나 메시가 교체될 수 있어 매 관측 프레임에 갱신한다.
+			ObservationFrame.ShutterGuardBoxes.Reset();
+
+#if COUNTERSTRACE_ENABLED
+			if (ObservationFrame.GuardOcclusionMode == 1)
+			{
+				auto Boxes = MakeShared<
+					FMannequinGuardBlockerMap,
+					ESPMode::ThreadSafe
+					>();
+
+				for (TActorIterator<AFireShutterActor> It(World); It; ++It)
+				{
+					AFireShutterActor* Shutter = *It;
+					if (!IsValid(Shutter) || !Shutter->GetActorEnableCollision())
+					{
+						continue;
+					}
+
+					UStaticMeshComponent* Mesh = Shutter->GetShutterMeshForSight();
+					if (!IsValid(Mesh) || !Mesh->IsRegistered())
+					{
+						continue;
+					}
+
+					// 박스 추출에 실패해도 메시 키를 남긴다.
+					// 그래야 셔터에 맞았지만 예측할 수 없었던 경우도 집계된다.
+					FMannequinGuardBlocker Box;
+					TryReadShutterGuardBox(*Mesh, Box);
+
+					Boxes->Add(TWeakObjectPtr<UPrimitiveComponent>(Mesh), Box);
+				}
+
+				// 완성된 목록만 작업 스레드에 전달한다.
+				ObservationFrame.ShutterGuardBoxes = Boxes;
+			}
+			
+#endif
 			if (ObservationFrame.GuardOcclusionMode > 0)
 			{
 				// 처음 활성화된 프레임에서만 맵의 고정 충돌체를 검색한다.
