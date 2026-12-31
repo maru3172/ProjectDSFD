@@ -319,7 +319,7 @@ private:
 	void InitializeRoleSpawnPoints();
 	void InitializeMannequinSpawns();
 	/** Sets how many mannequins this match has from its frozen bot roster (difficulty lever, 2026-12-26). Custom games keep their own. */
-	void SetBotMannequinCount(const TArray<struct FProjectMatchBotSpec>& Bots);
+	void SetBotMannequinCount(const FString& Match, const TArray<struct FProjectMatchBotSpec>& Bots);
 	/** Picks this floor's survivor starts once (each survivor in a different area, 25 m or more apart) so mannequins
 	 *  can be placed away from them before anyone spawns (user, 2026-11-22). */
 	void EnsureSurvivorStartPlan();

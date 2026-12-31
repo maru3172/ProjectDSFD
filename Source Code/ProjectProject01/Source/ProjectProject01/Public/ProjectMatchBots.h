@@ -133,7 +133,8 @@ class PROJECTPROJECT01_API UProjectMatchBots final : public UObject
     friend class FProjectRescueRulesTest; // Sets a roster to make a bot match.
 public:
     // Mannequins this match puts on the map for the frozen bot roster (ProjectBots::MannequinsFor); Standard without a bot makeup.
-    static int32 MannequinCountFor(const TArray<FProjectMatchBotSpec>& Bots,int32 Standard);
+    // Match decides between two neighbouring numbers where a level asks for something in between: the same on every floor.
+    static int32 MannequinCountFor(const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,int32 Standard);
     bool AcceptRoster(const FString& Room,const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,FString& Error);
     void Tick(float Delta);
     const TArray<FProjectMatchBotSpec>& GetRoster()const{return Specs;}

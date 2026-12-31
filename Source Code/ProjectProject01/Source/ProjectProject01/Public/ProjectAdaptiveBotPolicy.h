@@ -1339,10 +1339,12 @@ inline float ParkShare(const Difficulty& D)
     // M1 87.5% (target 80) -> -.6 and M4 21.7% (target 35) -> .6 (2026-12-29 F15): sized with the M3 effect of one parked body.
     // F16 (2026-12-29), sized with the games of the same cell where they exist: M1 -.6 gave 66.7% (target 80), M5 0 gave 30% (20), P2 -.45 gave 64.6% (70), M4 .6 gave 42.5% (35),
     // P4 -.6 gave 45% (40).
+    // F18 (2026-12-31), 240 games a cell on F17: M2 0 gave 71.3% (65) -> -.15, P3 -.5 gave 50.4% (55) -> -.4, P5 0 gave 33.8% (25) -> -.25. Slope: the
+    // middle of the five cells measured at two or more shares (1.7 logits a whole body).
     // P (2026-12-27 F13): random share per game on the build where a helper left alone opens its shutter, 60-180 games a cell.
     // P2 86.7% at 0 -> -.45 for 70; P3 58% at any share -> -.5 for 55; P4 -> -.6 for 40 (F13 check: -1 gave 30.8%); P5 24.2% at any
     // share, target 25 -> 0. P1 parks 9 of 9 already.
-    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.25f,0,.35f,.4f,-.3f},{0,-.3f,-.5f,-.75f,0},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
+    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.25f,-.15f,.35f,.4f,-.3f},{0,-.3f,-.4f,-.75f,-.25f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
     return TeamCell(S,D);
 }
 // Mannequins on the map (cell tier, 2026-12-26; user: "마네킹 수를 난이도에 따라 바꾸자"). Only the number of bodies ever moved a cell
@@ -1351,13 +1353,18 @@ inline float ParkShare(const Difficulty& D)
 // Fewer than 3 is never used: the match needs a swarm, and the affixes pick two bodies at once.
 // S row (2026-12-27 F13): random 3-10 bodies per game, 540 games, one body = about 5 points; S5 gave 19.2% at 3 and 21.7% at 4, S3 gave 70.8% at 8, S1 gave 95.4% at 7, S4 gave 39.6% at 5 and 40.8% at 6. S3 above S2 is deliberate (user):
 // hitting the win rate comes before a count that only falls with the level. P1 and P2 did not follow the count and M was not searched, so both keep 10.
+// F18 (2026-12-31): a count between two whole numbers is mixed over matches, e.g. 6.2 = one match in five has 7, the others 6. About 250 games each:
+// S4 40% at 5, 41% at 6, 54% at 7, target 45 -> 6.2; S5 22% at 4, 35% at 5, target 30 -> 4.6.
+// Roll is 0 to 1 and comes from the match id, so every floor of a match has the same number.
 enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
-inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard)
+inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard,float Roll=1.f)
 {
     if(Makeup==BotMakeup::None)return Standard;
-    static constexpr int N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,7,5}};
+    static constexpr float N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,6.2f,4.6f}};
+    const float Mean=N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
+    const int Whole=static_cast<int>(Mean);
     const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
-        N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
+        Whole+(Roll<Mean-static_cast<float>(Whole)?1:0);
     return std::min(Standard,std::max(3,Wanted));
 }
 // Mannequin bot's own attack-try interval multiplier (cell tier, 2026-12-26) for cells that already park every other body
