@@ -594,9 +594,16 @@ void UMannequinTrackingCoordinator::Deinitialize()
 	}
 	ActorSpawnedHandle.Reset();
 	FrameMannequinActors.Reset();
+	
+	// 현재 관측 프레임이 보관한 읽기 전용 맵 참조를 먼저 해제한다.
 	ObservationFrame = FMannequinObservationFrame();
+	
+	// 월드 종료 시 셔터 박스, 이전 메시 키, 대기 중인 변경을 함께 정리한다.
+	ResetShutterGuardCache();
+	
 	ObservationFrameNumber = TNumericLimits<uint64>::Max();
 	RegisteredMannequinKeys.Reset();
+	
 	Super::Deinitialize();
 }
 
@@ -1227,7 +1234,7 @@ const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationF
 		{
 			ObservationFrame = FMannequinObservationFrame();
 			
-			// PIE 종료 또는 월드 교체 시 현재 월드의 셔터 정보도 정리한다.
+			// 유효한 월드 없이 관측 정보를 요청한 경우 이전 셔터 위치를 폐기한다.
 			ResetShutterGuardCache();
 		}
 	}
