@@ -2,6 +2,8 @@
 
 
 #include "FireShutterActor.h"
+#include "MannequinTrackingCoordinator.h"
+
 #include "ProjectGamepad.h"
 
 #include "Components/StaticMeshComponent.h"
@@ -54,6 +56,100 @@ void AFireShutterActor::OnConstruction(const FTransform& Transform)
     if(ItemMesh&&LayoutRole!=EProjectShutterLayoutRole::None)ItemMesh->SetCanEverAffectNavigation(false);
 }
 
+void AFireShutterActor::NotifyShutterSightChanged()
+{
+    check(IsInGameThread());
+
+    if (UWorld* World = GetWorld())
+    {
+        if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>())
+        {
+            // 콜백 안에서는 박스를 추출하지 않는다.
+            // 다음 관측 시점에 셔터의 최종 위치와 충돌 상태를 읽는다.
+            Coordinator->MarkShutterSightDirty(*this);
+        }
+    }
+}
+
+void AFireShutterActor::BindShutterSightEvents()
+{
+    UStaticMeshComponent* Mesh = GetShutterMeshForSight();
+
+    // 같은 컴포넌트에 중복 등록하지 않는다.
+    if (IsValid(Mesh) && BoundShutterSightMesh.Get() == Mesh && ShutterSightTransformHandle.IsValid())
+    {
+        return;
+    }
+
+    UnbindShutterSightEvents();
+
+    if (!IsValid(Mesh))
+    {
+        return;
+    }
+
+    BoundShutterSightMesh = Mesh;
+
+    // 월드 변환이 바뀌면 싱글 이동, 복제 이동, 부모 이동을 함께 감지한다.
+    ShutterSightTransformHandle = Mesh->TransformUpdated.AddUObject(
+        this, &AFireShutterActor::HandleShutterSightTransformChanged
+    );
+
+    Mesh->OnComponentCollisionSettingsChangedEvent.AddUniqueDynamic(
+        this, &AFireShutterActor::HandleShutterSightCollisionChanged
+    );
+
+    Mesh->OnComponentPhysicsStateChanged.AddUniqueDynamic(
+        this, &AFireShutterActor::HandleShutterSightPhysicsChanged
+    );
+}
+
+void AFireShutterActor::UnbindShutterSightEvents()
+{
+    if (UStaticMeshComponent* Mesh = BoundShutterSightMesh.Get())
+    {
+        if (ShutterSightTransformHandle.IsValid())
+        {
+            Mesh->TransformUpdated.Remove(ShutterSightTransformHandle);
+        }
+
+        Mesh->OnComponentCollisionSettingsChangedEvent.RemoveDynamic(
+            this, &AFireShutterActor::HandleShutterSightCollisionChanged
+        );
+
+        Mesh->OnComponentPhysicsStateChanged.RemoveDynamic(
+            this, &AFireShutterActor::HandleShutterSightPhysicsChanged
+        );
+    }
+
+    ShutterSightTransformHandle.Reset();
+    BoundShutterSightMesh.Reset();
+}
+
+void AFireShutterActor::HandleShutterSightTransformChanged(
+    USceneComponent* UpdatedComponent,
+    EUpdateTransformFlags UpdateFlags,
+    ETeleportType Teleport)
+{
+    // 부모가 움직여도 셔터 판의 월드 위치가 달라진다.
+    NotifyShutterSightChanged();
+}
+
+void AFireShutterActor::HandleShutterSightCollisionChanged(
+    UPrimitiveComponent* ChangedComponent)
+{
+    // 판의 위치가 같아도 시선 채널을 막는지 여부가 달라질 수 있다.
+    NotifyShutterSightChanged();
+}
+
+void AFireShutterActor::HandleShutterSightPhysicsChanged(
+    UPrimitiveComponent* ChangedComponent,
+    EComponentPhysicsStateChange StateChange)
+{
+    // 생성과 해제를 모두 받아 다음 관측 시점에 최종 상태로 판단한다.
+    NotifyShutterSightChanged();
+}
+
 void AFireShutterActor::BeginPlay()
 {
 	Super::BeginPlay();
@@ -80,6 +176,28 @@ void AFireShutterActor::BeginPlay()
     bMotionReady=true;
     if(GetNetMode()!=NM_Standalone)OnRep_Motion();
     if(LayoutState!=EProjectShutterLayoutState::Default)ShowLayoutState(); // Layout replicated before BeginPlay.
+	
+	// 초기 위치와 복제된 배치를 적용한 뒤 최종 상태를 등록한다.
+	// 이미 캐시가 만들어진 뒤 생성된 셔터도 다음 관측에 포함한다.
+	BindShutterSightEvents();
+	NotifyShutterSightChanged();
+}
+
+void AFireShutterActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// 종료 중 발생하는 물리 상태 변경이 셔터를 다시 등록하지 않도록 먼저 해제한다.
+	UnbindShutterSightEvents();
+
+	if (UWorld* World = GetWorld())
+	{
+		if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>())
+		{
+			// 컴포넌트가 이미 해제됐어도 액터 키로 이전 박스를 지울 수 있다.
+			Coordinator->UnregisterShutterSight(*this);
+		}
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
 
 void AFireShutterActor::Tick(float DeltaTime)
@@ -266,7 +384,15 @@ void AFireShutterActor::ShowLayoutState()
         ItemMesh->SetRelativeLocation(ItemMesh->GetRelativeLocation()+Step);
         ItemMesh->SetRelativeRotation(Tilted);
     }
-    RefreshNavCut();
+	RefreshNavCut(); // 기존 호출은 한 번만 유지한다.
+
+	// 같은 위치에서 메시만 바뀌는 경우에도 충돌 박스를 다시 읽는다.
+	// BeginPlay 이전에 복제된 배치는 BeginPlay 마지막에서 등록한다.
+	if (bMotionReady)
+	{
+		BindShutterSightEvents();
+		NotifyShutterSightChanged();
+	}
 }
 void AFireShutterActor::RefreshNavCut()
 {
