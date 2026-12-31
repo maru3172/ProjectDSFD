@@ -474,6 +474,71 @@ namespace
 			);
 	}
 	
+	// 첫 외곽 트레이스가 셔터 판에 맞은 검사 한 건을 기록한다.
+	// 비교 모드에서는 기존 검사 결과를 정답으로 사용한다.
+	void RecordShutterGuardComparison(
+    const bool bHasBox,
+    const bool bTested,
+    const bool bPredictedBlocked,
+    const bool bActuallyBlocked,
+    const bool bVisible,
+    const bool bAllHitSameMesh,
+    const int32 FollowUpCount
+    )
+{
+    if (!UE_TRACE_CHANNELEXPR_IS_ENABLED(CountersChannel))
+    {
+        return;
+    }
+
+    // 각 카운터에 같은 건수의 표본을 넣는다.
+    // 값이 연속으로 같아도 각 검사 결과를 개별 기록한다.
+    const auto InitCounter = [](const TCHAR* Name) -> uint16
+    {
+        return FCountersTrace::OutputInitCounter(
+            Name,
+            TraceCounterType_Int,
+            TraceCounterDisplayHint_None
+            );
+    };
+
+    static const uint16 HitId = InitCounter(TEXT("ProjectAI/ShutterFirstHit"));
+    static const uint16 BoxId = InitCounter(TEXT("ProjectAI/ShutterBoxReady"));
+    static const uint16 TestedId = InitCounter(TEXT("ProjectAI/ShutterTested"));
+    static const uint16 PredictedId = InitCounter(TEXT("ProjectAI/ShutterPredictedBlocked"));
+    static const uint16 ActualId = InitCounter(TEXT("ProjectAI/ShutterAllBlocked"));
+    static const uint16 SameMeshId = InitCounter(TEXT("ProjectAI/ShutterSameMeshAllBlocked"));
+    static const uint16 FalseId = InitCounter(TEXT("ProjectAI/ShutterFalseBlocked"));
+    static const uint16 FollowUpId = InitCounter(TEXT("ProjectAI/ShutterFollowUpTraces"));
+    static const uint16 PotentialId = InitCounter(TEXT("ProjectAI/ShutterPotentialSaved"));
+
+    // 가렸다고 예측했는데 실제로 보이는 지점이 있으면 오판이다.
+    const bool bFalseBlocked = bPredictedBlocked && bVisible;
+
+    // 실제로 전부 가려졌고 예측도 성공한 경우만 절감량에 포함한다.
+    const bool bCorrectlyBlocked = bPredictedBlocked && bActuallyBlocked;
+
+    // 반드시 같은 셔터 판이 모든 선을 막았는지도 별도로 확인한다.
+    const bool bSameMeshBlocked = bActuallyBlocked && bAllHitSameMesh;
+
+    const auto Write = [](uint16 Id, int64 Value)
+    {
+        FCountersTrace::OutputSetValue(Id, Value);
+    };
+
+    Write(HitId, 1);
+    Write(BoxId, bHasBox ? 1 : 0);
+    Write(TestedId, bTested ? 1 : 0);
+    Write(PredictedId, bPredictedBlocked ? 1 : 0);
+    Write(ActualId, bActuallyBlocked ? 1 : 0);
+    Write(SameMeshId, bSameMeshBlocked ? 1 : 0);
+    Write(FalseId, bFalseBlocked ? 1 : 0);
+    Write(FollowUpId, FollowUpCount);
+
+    // 오판이거나 예측하지 못한 경우에는 생략 가능량을 0 으로 기록한다.
+    Write(PotentialId, bCorrectlyBlocked ? FollowUpCount : 0);
+}
+	
 	// 비교 모드에서는 오판과 생략 가능 횟수를, 생략 모드에서는 실제 생략 횟수를 기록한다.
 	void RecordFirstFloorOcclusion(
 		const bool bSkipMode,
