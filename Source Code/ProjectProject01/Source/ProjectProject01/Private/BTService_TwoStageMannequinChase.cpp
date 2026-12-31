@@ -126,6 +126,76 @@ namespace
 		return true;
 	}
 	
+#if COUNTERSTRACE_ENABLED
+	
+	// 첫 검사선이 맞은 셔터에 대해 남은 외곽 지점의 전체 가림을 예측한다.
+	// 모드 1 에서만 호출하며 실제 라인 트레이스는 추가로 실행하지 않는다.
+	bool PredictShutterGuardOcclusion(
+		const FMannequinGuardBlocker& Box,
+		const FVector& Camera,
+		const TConstArrayView<FVector> RemainingLines
+		)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterOcclusionTest);
+
+		// 기존 1 층 기준과 동일하게 후속 후보가 8 개 이상일 때만 시도한다.
+		if (RemainingLines.Num() < 8 ||
+			!Box.BoxToWorld.IsValid() ||
+			Box.HalfExtent.ContainsNaN() ||
+			Box.HalfExtent.GetMin() <= 0.0)
+		{
+			return false;
+		}
+
+		// 셔터 판의 월드 크기에서 가장 얇은 축을 찾는다.
+		// 메시마다 두께 방향이 다를 수 있어 Y 축으로 고정하지 않는다.
+		int32 ThinAxis = 0;
+		for (int32 Axis = 1; Axis < 3; ++Axis)
+		{
+			if (Box.HalfExtent[Axis] < Box.HalfExtent[ThinAxis])
+			{
+				ThinAxis = Axis;
+			}
+		}
+
+		// 가장자리에는 2 cm, 얇은 축에는 0.5 cm 의 여유를 둔다.
+		FVector Margin(2.0);
+		Margin[ThinAxis] = 0.5;
+
+		const FVector InnerExtent = Box.HalfExtent - Margin;
+
+		// 두께가 너무 얇으면 기존 교차 함수의 1 cm 통과 조건을
+		// 정면에서 충족하기 어려우므로 보수적으로 예측을 포기한다.
+		if (InnerExtent.GetMin() <= 0.0 || InnerExtent[ThinAxis] * 2.0 < 1.0)
+		{
+			return false;
+		}
+
+		// 셔터가 기울어져 있어도 셔터의 로컬 좌표계에서 검사한다.
+		const FVector LocalCamera = Box.BoxToWorld.InverseTransformPosition(Camera);
+
+		if (LocalCamera.ContainsNaN())
+		{
+			return false;
+		}
+
+		for (const FVector& Point : RemainingLines)
+		{
+			const FVector LocalPoint = Box.BoxToWorld.InverseTransformPosition(Point);
+
+			// 하나라도 확실히 가려지지 않으면 전체 생략을 예측하지 않는다.
+			if (LocalPoint.ContainsNaN() || !DoesGuardLineCrossBox(LocalCamera, LocalPoint, InnerExtent))
+			{
+				return false;
+			}
+		}
+
+		// 같은 셔터의 기존 박스 하나가 남은 모든 선을 막는다고 예측한다.
+		return true;
+	}
+
+#endif
+	
 	// 첫 충돌 삼각형이 남은 외곽 지점을 모두 가리는지 확인한다.
 	bool AreFirstFloorGuardLinesBlocked(
 		const FMannequinObservationFrame& ObservationFrame,
