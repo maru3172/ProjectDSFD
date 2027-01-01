@@ -49,11 +49,12 @@ namespace
 		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
 		);
 	
-	// 1 층 최적화를 켠 상태에서 셔터의 추가 효과만 비교한다.
-	// 모드 1 에서는 이 값과 관계없이 실제 후속 검사를 실행해 예측을 검증한다.
+	// 모드 2 에서는 셔터가 남은 외곽 지점을 모두 가리면 후속 트레이스를 생략한다.
+	// 0 으로 설정하면 1 층 최적화를 유지한 채 셔터 생략만 끌 수 있다.
+	// 모드 1 에서는 이 값과 관계없이 후속 트레이스를 실행해 가림 예측을 검증한다.
 	TAutoConsoleVariable<int32> ShutterOcclusionMode(
 		TEXT("Project.AIShutterOcclusion"),
-		0,
+		1,
 		TEXT("Shutter occlusion in guard mode 2: 0=off, 1=skip.")
 	);
 	
