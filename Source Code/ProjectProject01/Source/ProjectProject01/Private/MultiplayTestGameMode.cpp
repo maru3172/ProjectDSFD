@@ -375,7 +375,7 @@ void AMultiplayTestGameMode::BeginPlay()
         if(AcceptMatchMode(Instance->ServerMatchCarryover->MatchId,Instance->ServerMatchCarryover->Rogue.Mode,Error)&&ItemRoguelike)
             ItemRoguelike->Import(Instance->ServerMatchCarryover->Rogue);
         // Later floors know the roster already: set the count before the bodies exist, so no viewed body is removed afterwards.
-        SetBotMannequinCount(Instance->ServerMatchCarryover->Bots);}
+        SetBotMannequinCount(Instance->ServerMatchCarryover->MatchId,Instance->ServerMatchCarryover->Bots);}
 	InitializeRoleSpawnPoints();
 	if (!AProjectProject01TutorialGameMode::IsTutorialWorld(GetWorld())) BindEscapeTriggers();
 	if (UWorld* World = GetWorld(); IsValid(World))
@@ -653,12 +653,12 @@ void AMultiplayTestGameMode::InitializeMannequinSpawns()
 		bHasCompleteSpawnPointSet ? TEXT("random") : TEXT("legacy"), SpawnPoints.Num());
 }
 
-void AMultiplayTestGameMode::SetBotMannequinCount(const TArray<FProjectMatchBotSpec>& Bots)
+void AMultiplayTestGameMode::SetBotMannequinCount(const FString& Match,const TArray<FProjectMatchBotSpec>& Bots)
 {
     if(!HasAuthority()||Bots.IsEmpty()||CustomMatchRules.bEnabled||AProjectProject01TutorialGameMode::IsTutorialWorld(GetWorld()))return;
     if(!bCustomDefaultsCaptured)
     {StandardMannequinCount=MannequinSpawnCount;StandardTimeLimit=MatchTimeLimitSeconds;bCustomDefaultsCaptured=true;}
-    const int32 Count=UProjectMatchBots::MannequinCountFor(Bots,StandardMannequinCount);
+    const int32 Count=UProjectMatchBots::MannequinCountFor(Match,Bots,StandardMannequinCount);
     if(Count==MannequinSpawnCount)return;
     MannequinSpawnCount=Count;
     // First floor: tickets arrive after BeginPlay, before any pawn (same as AcceptCustomRules).

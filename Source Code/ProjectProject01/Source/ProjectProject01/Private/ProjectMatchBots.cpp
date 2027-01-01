@@ -298,7 +298,7 @@ void UProjectMatchBots::ImportLearning(const FProjectBotLearning& Learning)
     }
 }
 
-int32 UProjectMatchBots::MannequinCountFor(const TArray<FProjectMatchBotSpec>& Bots,int32 Standard)
+int32 UProjectMatchBots::MannequinCountFor(const FString& Match,const TArray<FProjectMatchBotSpec>& Bots,int32 Standard)
 {
     using namespace ProjectBots;
     int32 MannequinBots=0,SurvivorBots=0,MannequinLevel=0,SurvivorLevels=0;
@@ -312,7 +312,8 @@ int32 UProjectMatchBots::MannequinCountFor(const TArray<FProjectMatchBotSpec>& B
     else if(MannequinBots==1&&SurvivorBots==1)Makeup=BotMakeup::OnePerson;
     else if(MannequinBots==0&&SurvivorBots==2)Makeup=BotMakeup::BotSurvivors;
     const int32 Level=Makeup==BotMakeup::BotSurvivors?(SurvivorLevels+1)/2:MannequinLevel;
-    const int32 Count=MannequinsFor(Makeup,Level,Standard);
+    const float Roll=static_cast<float>(HashCombine(GetTypeHash(Match),31u)%1000u)/1000.f;
+    const int32 Count=MannequinsFor(Makeup,Level,Standard,Roll);
     UE_LOG(LogTemp,Display,TEXT("[BotRoster] Makeup=%d Level=%d Mannequins=%d Standard=%d"),static_cast<int32>(Makeup),Level,Count,Standard);
     return Count;
 }
@@ -342,7 +343,7 @@ bool UProjectMatchBots::AcceptRoster(const FString& Room,const FString& Match,co
     auto Sorted=Bots;Sorted.Sort([](const auto& A,const auto& B){return A.BotId<B.BotId;});
     if(!Specs.IsEmpty())
     {if(SourceRoom!=Room||MatchId!=Match||Specs!=Sorted){Error=TEXT("Bot roster changed after admission.");return false;}return true;}
-    SourceRoom=Room;MatchId=Match;Specs=MoveTemp(Sorted);Error.Reset();GM->SetBotMannequinCount(Specs);return true;
+    SourceRoom=Room;MatchId=Match;Specs=MoveTemp(Sorted);Error.Reset();GM->SetBotMannequinCount(MatchId,Specs);return true;
 }
 
 bool UProjectMatchBots::SpawnParticipants()
