@@ -6,9 +6,107 @@
 
 #include "MannequinTrackingTypes.h"
 
+#include "ProjectAIGrid.h"
 #include "MannequinTrackingCoordinator.generated.h"
 
 class AMannequinAICharacter;
+class AHelperRearGuardCharacter;
+class APlayerCharacter;
+class ARecastNavMesh;
+class UPrimitiveComponent;
+
+// 실제 벽의 박스 충돌에서 복사한 가림 판정 정보
+struct FMannequinGuardBlocker
+{
+	// 박스 중심과 회전을 월드 좌표로 변환한다. 크기는 별도로 저장한다.
+	FTransform BoxToWorld = FTransform::Identity;
+	
+	// 박스 중심에서 각 면까지의 월드 거리(cm)
+	FVector HalfExtent = FVector::ZeroVector;
+	
+	// 박스 컴포넌트는 1, 스태틱 메시의 단순 박스 충돌은 2
+	int32 SourceType = 0;
+};
+
+// 첫 트레이스에 맞은 컴포넌트로 박스 충돌 정보를 찾는다.
+// TMap 을 사용하는 이유는 첫 트레이스에서 벽을 맞힌 뒤 등록된 벽 전체를 순회하는 비용을 줄이기 위해서이다.
+using FMannequinGuardBlockerMap = TMap<
+	TWeakObjectPtr<UPrimitiveComponent>,
+	FMannequinGuardBlocker,
+	FDefaultSetAllocator,
+	TWeakObjectPtrMapKeyFuncs<
+		TWeakObjectPtr<UPrimitiveComponent>,
+		FMannequinGuardBlocker
+		>
+	>;
+
+// 1층 프레임 메시를 사용하는 컴포넌트를 충돌 결과와 비교하기 위한 목록
+using FMannequinFirstFloorFrameSet = TSet<
+	TWeakObjectPtr<UPrimitiveComponent>,
+	TWeakObjectPtrSetKeyFuncs<TWeakObjectPtr<UPrimitiveComponent>>
+	>;
+
+// 1 층 프레임의 실제 충돌 삼각형을 월드 좌표로 저장한다.
+struct FMannequinFirstFloorFace
+{
+	// 충돌 삼각형을 구성하는 세 꼭짓점
+	FVector A = FVector::ZeroVector;
+	FVector B = FVector::ZeroVector;
+	FVector C = FVector::ZeroVector;
+};
+
+// 첫 외곽 트레이스에 맞은 컴포넌트와 면 번호로 충돌 삼각형을 찾는다.
+struct FMannequinFirstFloorCollision
+{
+	// 같은 메시가 다른 위치에 배치된 경우를 구분한다.
+	TWeakObjectPtr<UPrimitiveComponent> Component;
+
+	// 충돌 정보를 수집할 당시의 컴포넌트 위치, 회전, 크기
+	FTransform ComponentToWorld = FTransform::Identity;
+
+	// FHitResult의 외부 면 번호와 실제 충돌 삼각형을 연결한다.
+	TMap<int32, FMannequinFirstFloorFace> Faces;
+};
+
+// 이번 프레임에 모든 마네킹이 공유할 플레이어 시야 확보
+struct FMannequinObservationFrame
+{
+	// 이번 프레임에 관측할 플레이어
+	TWeakObjectPtr<APlayerCharacter> Player;
+
+	// 플레이어의 후방을 감시하는 조력자
+	TWeakObjectPtr<AHelperRearGuardCharacter> HelperRearGuard;
+
+	// 플레이어 카메라의 월드 위치
+	FVector CameraLocation = FVector::ZeroVector;
+
+	// 플레이어 카메라가 바라보는 정규화된 방향
+	FVector CameraForward = FVector::ForwardVector;
+
+	// 기존 시야각 여유를 적용한 카메라의 반시야각
+	double HalfViewAngleRadians = 0.0;
+
+	// 세부 검사 지점이 시야각 안에 있는지 판단하는 최소 내적값
+	float ViewConeMinimumDot = 1.0f;
+
+	// 이번 프레임에 카메라 정보를 정상적으로 가져왔는지 여부
+	bool bHasValidCamera = false;
+	
+	// 0 은 기존 검사, 1 은 판정 비교, 2 는 전체 가림이 확인되면 검사 생략
+	int32 GuardOcclusionMode = 0;
+	
+	// 이번 프레임의 병렬 시선 검사에서 읽을 고정 충돌 정보
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> GuardBlockers;
+	
+	// 병렬 시선 검사에서 첫 외곽 트레이스가 1층 프레임에 맞았는지 확인할 목록
+	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> FirstFloorFrameComponents;
+	
+	// 이번 프레임의 병렬 시선 검사에서 읽을 1층 프레임 충돌면
+	TSharedPtr<const FMannequinFirstFloorCollision, ESPMode::ThreadSafe> FirstFloorCollision;
+	
+	// 플레이어와 조력자를 찾고 현재 카메라 정보를 계산한다.
+	void Update(UWorld& World);
+};
 
 UCLASS()
 class PROJECTPROJECT01_API UMannequinTrackingCoordinator : public UWorldSubsystem
@@ -31,6 +129,21 @@ public:
 	// 추격 서비스가 마네킹마다 매 프레임 액터 검색을 되풀이하던 O(N²)를 프레임당 한 번(O(N))으로 줄인다.
 	// 프레임 중간에 마네킹이 새로 생기면 다음 호출에서 다시 만든다.
 	const TArray<AActor*>& GetMannequinActorsThisFrame();
+
+	/** 이 자리에서 Radius 안에 있을 수 있는 마네킹(칸 단위로 조금 넓게, 순서는 정해지지 않음). 정확한 거리는 부르는 쪽이 확인한다. */
+	void GetMannequinsNear(const FVector& Center, double Radius, TArray<AMannequinAICharacter*>& OutMannequins);
+
+	/** 마네킹이 3 차 수색을 끝냈다고 알린다. 알림이 있을 때만 결과를 훑는다. */
+	void NotifyTertiarySearchCompleted() { bTertiaryResultPending = true; }
+	
+	// 이번 프레임의 플레이어와 조력자 및 카메라 정보를 반환한다.
+	const FMannequinObservationFrame& GetObservationFrame();
+
+	/**
+	 * 플레이어가 이 마네킹을 보고 있는가. 프레임의 첫 질문 때 모든 마네킹의 답을 한꺼번에 구해 여러 코어에 나누고, 뒤의 질문은 그 답을 쓴다.
+	 * 전에는 마네킹마다 코어를 깨워 프레임에 N번 깨웠다. MayBeSeen은 게임 스레드에서, IsSeen은 여러 스레드에서 동시에 불린다(읽기만 해야 한다).
+	 */
+	bool IsGazedThisFrame(AMannequinAICharacter& Mannequin, TFunctionRef<bool(const AMannequinAICharacter&)> MayBeSeen, TFunctionRef<bool(AMannequinAICharacter&)> IsSeen);
 
 	// 지정한 역할에 해당하는 마네킹들을 반환한다.
 	void GetMannequinsByTier(
@@ -140,6 +253,9 @@ public:
 private:
 	// 등록된 모든 마네킹의 3 차 탐색 배정을 제거한다.
 	void ClearTertiaryAssignments();
+
+	const FProjectAIGrid& GetRoamingTargetGridThisFrame(double CurrentTime);
+	void ReserveRoamingTarget(AMannequinAICharacter& Mannequin, const FMannequinRoamingDistributionAssignment& Assignment, double CurrentTime);
 	
 	// 현재 마네킹이 분산 배회 대상이 될 수 있는 0 차인지 검사한다.
 	bool IsEligibleRoamingMannequin(
@@ -152,14 +268,14 @@ private:
 		const AMannequinAICharacter& CurrentMannequin,
 		double CurrentTime,
 		bool bCountReservedNeighbours
-		) const;
+		);
 	
 	// 분산 후보가 다른 마네킹이나 예약 목적지와 충분히 떨어져 있는지 검사한다.
 	bool IsRoamingDistributionCandidateValid(
 		const AMannequinAICharacter& CurrentMannequin,
 		const FVector& CandidateLocation,
 		double CurrentTime
-		) const;
+		);
 	
 	// 후보 위치에서 지정한 2 차 단서 그룹을 설명할 수 있는지 검사한다.
 	bool DoesCandidateExplainSecondaryGroup(
@@ -200,6 +316,41 @@ private:
 	uint64 FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
 	FDelegateHandle ActorSpawnedHandle;
 
+	/** 칸표를 만든 뒤 같은 프레임 안에 마네킹이 움직일 수 있는 거리(cm). 찾는 범위를 이만큼 넓힌다. */
+	static constexpr double GridMoveSlack = 300.0;
+	/** 이번 프레임 마네킹 위치의 칸표와, 액터가 목록의 몇 번째인지(FrameMannequinActors와 함께 만든다). */
+	FProjectAIGrid MannequinGrid;
+	TMap<FObjectKey, int32> FrameMannequinIndices;
+	/** IsGazedThisFrame의 답(FrameMannequinActors와 같은 순서). 목록을 다시 만들면 답도 다시 구한다. */
+	TArray<bool> FrameGazes;
+	bool bFrameGazesReady = false;
+	/** 분산 배회 예약 목적지의 칸표. 필요한 프레임에만 만든다. */
+	FProjectAIGrid RoamingTargetGrid;
+	uint64 RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
+	/** 2 차 단서 무리 중심의 칸표. */
+	FProjectAIGrid ClueGroupGrid;
+	bool bTertiaryResultPending = true;
+	
+	// 현재 월드에서 시선을 차단하는 고정 박스 충돌 정보를 수집한다.
+	void CollectGuardBlockers(
+		UWorld& World
+		);
+	
+	// 게임 스레드에서 만든 고정 장애물 정보를 여러 마네킹이 공유한다.
+	TSharedPtr<const FMannequinGuardBlockerMap, ESPMode::ThreadSafe> CachedGuardBlockers;
+	
+	// 비교 모드가 활성화될 때 수집한 1층 프레임 컴포넌트 목록
+	TSharedPtr<const FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe> CachedFirstFloorFrameComponents;
+	
+	// 고정된 1층 프레임의 충돌면을 한 번 수집해 여러 프레임에서 재사용한다.
+	TSharedPtr<const FMannequinFirstFloorCollision, ESPMode::ThreadSafe> CachedFirstFloorCollision;
+	
+	// 여러 마네킹의 같은 프레임에 공유하는 시야 정보
+	FMannequinObservationFrame ObservationFrame;
+	
+	// 시야 정보를 마지막으로 갱신한 프레임 번호
+	uint64 ObservationFrameNumber = TNumericLimits<uint64>::Max();
+
 	// 현재 직접 관측 중인 마네킹 중 가장 최신 정보
 	UPROPERTY(Transient)
 	FMannequinSharedTrackingInformation LatestDirectInformation;
@@ -234,6 +385,24 @@ private:
 
 	// 간접 수색 후보를 마지막으로 계산한 월드 시각
 	double LastIndirectCandidateRefreshTime = -1.0;
+
+	// 마지막 관측 위치에서 수색 후보까지의 길 길이
+	struct FSearchPathLength
+	{
+		bool bReachable = false;
+		double Length = 0.0;
+	};
+
+	// 이미 구한 길 길이. 출발점과 길 지도가 그대로인 동안에만 다시 쓴다.
+	TMap<FVector, FSearchPathLength> SearchPathLengths;
+
+	// 위 값을 구할 때의 출발점과 길 지도. 길 지도의 조각이 바뀌면(셔터 등) 번호가 올라간다.
+	FVector SearchPathStart = FVector::ZeroVector;
+	TWeakObjectPtr<const ARecastNavMesh> SearchPathNavMesh;
+	uint64 SearchPathMapVersion = 0;
+
+	// 후보까지 길로 갈 수 있고 그 길이가 최대 거리 안인지 확인한다.
+	bool IsSearchPlaceWithinReach(const FVector& Place, double MaximumReachableDistance);
 
 	// 간접 수색 후보를 마지막으로 필터링한 월드 시각
 	double LastIndirectCandidateFilterTime = -1.0;

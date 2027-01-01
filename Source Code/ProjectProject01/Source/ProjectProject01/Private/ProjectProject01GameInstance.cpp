@@ -142,7 +142,7 @@ void UProjectProject01GameUserSettings::SetToDefaults()
 	LocationPingKeyName = EKeys::T.GetFName();
 	FlashlightKeyName = EKeys::F.GetFName();
 	ResetPadSettings();
-	SetFrameRateLimit(120.0f);
+	SetFrameRateLimit(60.0f);
 	SetResolutionScaleValueEx(100.0f);
 	SetOverallScalabilityLevel(3);
 }
@@ -616,7 +616,7 @@ void UProjectProject01GameInstance::Init()
 			Settings->SetScreenResolution(FIntPoint(1280, 720));
 			Settings->SetFullscreenMode(EWindowMode::Windowed);
 			Settings->SetVSyncEnabled(false);
-			Settings->SetFrameRateLimit(120.0f);
+			Settings->SetFrameRateLimit(60.0f);
 			Settings->ConfirmVideoMode();
 			Settings->ApplySettings(false);
 		}

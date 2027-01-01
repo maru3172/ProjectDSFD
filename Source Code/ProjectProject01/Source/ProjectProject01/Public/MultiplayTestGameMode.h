@@ -334,7 +334,8 @@ private:
 		const FVector& SearchOrigin, FVector& OutTarget);
 	void MoveMannequinToPatrolTarget(class AMannequinAICharacter* Mannequin, class AAIController* AIController);
 	void MoveMannequinToFollowTarget(class AMannequinAICharacter* Mannequin, class AAIController* AIController,
-		class AMannequinAICharacter* Leader, const TArray<class AMannequinAICharacter*>& Followers);
+		class AMannequinAICharacter* Leader, const TArray<class AMannequinAICharacter*>& Followers,
+		const TMap<const class AMannequinAICharacter*, int32>& FollowerIndices, const class FProjectAIGrid& FollowerGrid);
 	void StopMannequinAI(class AMannequinAICharacter* Mannequin) const;
 	bool FindSupportedMannequinLocation(const class AMannequinAICharacter* Mannequin,
 		const FVector& DesiredCenter, FVector& OutCenter) const;

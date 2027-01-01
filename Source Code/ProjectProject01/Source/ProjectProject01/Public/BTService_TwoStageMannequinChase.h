@@ -10,6 +10,10 @@
 class AMannequinAICharacter;
 class APlayerCharacter;
 class UBlackboardComponent;
+class UCapsuleComponent;
+class USkeletalMeshComponent;
+
+struct FMannequinObservationFrame;
 
 /**
  * 
@@ -26,19 +30,25 @@ protected:
 	virtual void TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
 	
 private:
-	// 플레이어 또는 조력자가 현재 마네킹을 바라보고 있는지 검사한다.
-	bool IsObservedByPlayerOrHelper(
+	// 마네킹의 몸과 외곽 판정 범위가 플레이어 시야각에 걸칠 수 있는지 검사한다.
+	bool MayOverlapPlayerViewCone(
+		const FMannequinObservationFrame& ObservationFrame,
+		const UCapsuleComponent& MannequinCapsule,
+		const USkeletalMeshComponent& MannequinMesh,
+		float DetectionMargin
+		) const;
+	
+	// 플레이어가 현재 마네킹을 보고 있는지 검사한다.
+	bool IsObservedByPlayer(
 		const APlayerCharacter& Player,
 		AMannequinAICharacter& CurrentMannequin,
-		const TArray<AActor*>& AllMannequins,
-		bool& bOutObservedByPlayer
+		const FMannequinObservationFrame& ObservationFrame
 		) const;
 	
 	// 현재 마네킹이 플레이어를 직접 볼 수 있는지 검사한다.
 	bool CanMannequinSeePlayer(
 		const AMannequinAICharacter& CurrentMannequin,
-		const APlayerCharacter& Player,
-		const TArray<AActor*>& AllMannequins
+		const APlayerCharacter& Player
 		) const;
 	
 	// 현재 마네킹이 0·1·2·3 차 중 어떤 역할인지 판단한다.
