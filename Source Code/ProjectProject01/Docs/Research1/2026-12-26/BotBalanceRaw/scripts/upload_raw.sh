@@ -1,0 +1,15 @@
+#!/bin/bash
+# Adds one pack to Data/MannequinCountLogs without personal data: upload_raw.sh <archive> <Logs dir> <folder>...
+# copy -> secret scan -> redact -> pack -> verify -> commit -> push -> compare the pushed copy
+T="$(cygpath "$CLAUDE_JOB_DIR")/tmp"; C="$T/raw/clean"; B=Data/MannequinCountLogs; D="Source Code/ProjectProject01/Docs/Research1/2026-12-26/BotBalanceRaw"; a=$1; d=$2; shift 2
+X="$T/raw/up"; rm -rf "$X"; mkdir -p "$X"; for n in "$@"; do [ -e "$d/$n" ] && cp -r "$d/$n" "$X/"; done; [ -n "$(ls "$X")" ] || { echo "nothing to pack"; exit 1; }
+node "$T/secretscan.js" "$(cygpath -m "$X")" | tee "$T/raw/scan.txt" | tail -1; grep -q "nothing found" "$T/raw/scan.txt" || { echo "SECRET-LIKE TEXT FOUND - not uploaded"; exit 1; }
+(cd "$X" && find . -type f | sed 's#^\./##' | sort) > "$T/raw/u.txt"; H='const fs=require("fs"),c=require("crypto"),p=require("path");const [x,l]=process.argv.slice(1);for(const f of fs.readFileSync(l,"utf8").trim().split("\n")){const b=fs.readFileSync(p.join(x,f));console.log([f,b.length,c.createHash("sha256").update(b).digest("hex")].join("\t"));}'
+node -e "$H" "$(cygpath -m "$X")" "$(cygpath -m "$T")/raw/u.txt" > "$T/raw/u0.txt"; node "$T/redact.js" "$(cygpath -m "$X")" "$(whoami | sed 's/.*[\/]//')" "$(hostname)" || exit 1; node -e "$H" "$(cygpath -m "$X")" "$(cygpath -m "$T")/raw/u.txt" > "$T/raw/u1.txt"
+grep -v "^$a	" "$C/MANIFEST.tsv" > "$T/mf.new"; paste "$T/raw/u1.txt" "$T/raw/u0.txt" | awk -F'\t' -v a="$a" 'BEGIN{OFS="\t"}{print a,$1,$2,$3,$5,$6}' >> "$T/mf.new"; mv "$T/mf.new" "$C/MANIFEST.tsv"
+(cd "$X" && nice tar --force-local -cJf "$C/$a.tar.xz" -T "$T/raw/u.txt") || exit 1
+V="$T/raw/one"; rm -rf "$V"; mkdir -p "$V"; cp "$C/$a.tar.xz" "$V/"; { head -1 "$C/MANIFEST.tsv"; grep "^$a	" "$C/MANIFEST.tsv"; } > "$V/MANIFEST.tsv"; node "$T/verify_raw.js" "$(cygpath -m "$V")" "$(cygpath -m "$T")/raw/chk" || exit 1
+cp "/c/DSFD/ProjectDSFD/Source Code/ProjectProject01/Saved/LadderScripts/queue.log" "$C/scripts/queue.log"; node "$T/redact.js" "$(cygpath -m "$C")/scripts" "$(whoami | sed 's/.*[\/]//')" "$(hostname)" >/dev/null || exit 1
+cd /c/DSFD/ProjectDSFD || exit 1; export GIT_INDEX_FILE="$T/raw.index"; rm -f "$GIT_INDEX_FILE"; git read-tree "$B"; for f in "$a.tar.xz" MANIFEST.tsv README.md scripts/queue.log; do printf '100644 %s\t%s\n' "$(git hash-object -w --no-filters "$(cygpath -m "$C")/$f")" "$D/$f"; done | git update-index --add --index-info; TREE=$(git write-tree); unset GIT_INDEX_FILE
+s="docs(BotBalance): Add the $a logs"; [ ${#s} -le 50 ] || s="docs(BotBalance): Add more logs"; N=$(git commit-tree "$TREE" -p "$B" -m "$s" -m "Personal data masked; every file matches its sha256 in MANIFEST.tsv."); git update-ref "refs/heads/$B" "$N"; git push -q origin "$B" 2>&1 | grep -v "^remote:" | tail -1; git fetch -q origin "$B"
+[ "$(git rev-parse "origin/$B:$D/$a.tar.xz")" = "$(git hash-object --no-filters "$(cygpath -m "$C")/$a.tar.xz")" ] && echo "$a on GitHub, identical" || { echo "$a UPLOAD MISMATCH"; exit 1; }; rm -rf "$X" "$V" "$T/raw/chk"
