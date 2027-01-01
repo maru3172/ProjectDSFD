@@ -1,6 +1,18 @@
 #include "MannequinTrackingCoordinator.h"
 
+#include "FireShutterActor.h"
+
 #include "Engine/World.h"
+
+#include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "PhysicsEngine/BoxElem.h"
+#include "Chaos/TriangleMeshImplicitObject.h"
+
 #include "Components/SkeletalMeshComponent.h"
 #include "NavigationSystem.h"
 #include "NavigationData.h"
@@ -8,11 +20,551 @@
 #include "Misc/Optional.h"
 #include "Misc/Parse.h"
 #include "NavMesh/NavMeshPath.h"
+#include "NavMesh/RecastNavMesh.h"
+
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+
+#include "HelperRearGuardCharacter.h"
+#include "PlayerCharacter.h"
 
 #include "MannequinAICharacter.h"
+#include "ProjectMannequinSight.h"
+#include "ProjectSearchOrder.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+
+#include "ProfilingDebugging/CountersTrace.h"
+
+namespace
+{
+	// 0: 기존 시선 검사만 실행한다.
+	// 1: 사전 판정 후 기존 검사도 실행해 오판과 생략 가능 횟수를 비교한다.
+	// 2: 1 층 프레임의 동일 충돌면이 남은 후보를 모두 가리면 후속 검사를 생략한다.
+	TAutoConsoleVariable<int32> GuardOcclusionMode(
+		TEXT("Project.AIGuardOcclusion"),
+		2,
+		TEXT("Guard occlusion: 0=off, 1=compare, 2=skip.")
+		);
+	
+	// 모드 2 에서는 셔터가 남은 외곽 지점을 모두 가리면 후속 트레이스를 생략한다.
+	// 0 으로 설정하면 1 층 최적화를 유지한 채 셔터 생략만 끌 수 있다.
+	// 모드 1 에서는 이 값과 관계없이 후속 트레이스를 실행해 가림 예측을 검증한다.
+	TAutoConsoleVariable<int32> ShutterOcclusionMode(
+		TEXT("Project.AIShutterOcclusion"),
+		1,
+		TEXT("Shutter occlusion in guard mode 2: 0=off, 1=skip.")
+	);
+	
+	// 한 번의 가림 충돌체 수집에서 유형별 개수와 최초 탈락 사유를 기록한다.
+	struct FGuardBlockerCollectionStats
+	{
+		// 현재 월드에서 순회한 액터 수
+		int32 ActorCount = 0;
+
+		// 유효하지 않거나 플레이어 또는 마네킹이어서 제외한 액터 수
+		int32 SkippedActorCount = 0;
+
+		// 제외되지 않은 액터에서 가져온 전체 프리미티브 컴포넌트 수
+		int32 ComponentCount = 0;
+
+		// 최종 등록 조건을 통과한 컴포넌트 수
+		int32 AcceptedCount = 0;
+
+		// 등록 조건을 통과하지 못한 컴포넌트 수
+		int32 RejectedCount = 0;
+
+		// 필터 적용 전 컴포넌트 유형별 개수
+		TMap<FName, int32> TypeCounts;
+
+		// 컴포넌트가 처음 탈락한 조건별 개수
+		TMap<FName, int32> RejectionCounts;
+
+		// 컴포넌트 유형과 최초 탈락 사유를 조합한 건수
+		TMap<FString, int32> RejectionsByType;
+
+		// 유형과 탈락 사유별로 처음 확인한 컴포넌트 경로
+		TMap<FString, FString> RejectionExamples;
+
+		// 컴포넌트 한 개의 최초 탈락 사유와 대표 사례를 기록한다.
+		void RecordRejection(
+			const FName ComponentType,
+			const FName Reason,
+			const UPrimitiveComponent* Component
+			)
+		{
+			++RejectedCount;
+			++RejectionCounts.FindOrAdd(Reason);
+
+			const FString Key =
+				ComponentType.ToString() + TEXT("/") + Reason.ToString();
+
+			++RejectionsByType.FindOrAdd(Key);
+
+			// 같은 이유로 여러 개가 제외돼도 대표 사례는 한 건만 보관한다.
+			if (!RejectionExamples.Contains(Key))
+			{
+				RejectionExamples.Add(
+					Key,
+					IsValid(Component) ? Component->GetPathName() : TEXT("Invalid")
+					);
+			}
+		}
+	};
+
+	// 공통 충돌 조건을 적용하기 전에 컴포넌트의 종류를 구분한다.
+	[[maybe_unused]] FName GetGuardComponentType(const UPrimitiveComponent& Component)
+	{
+		if (Component.IsA<UBoxComponent>())
+		{
+			return TEXT("BoxComponent");
+		}
+
+		// 인스턴스 메시는 스태틱 메시의 자식이므로 먼저 확인한다.
+		if (Component.IsA<UInstancedStaticMeshComponent>())
+		{
+			return TEXT("InstancedMesh");
+		}
+
+		if (Component.GetClass() == UStaticMeshComponent::StaticClass())
+		{
+			return TEXT("StaticMesh");
+		}
+
+		if (Component.IsA<UStaticMeshComponent>())
+		{
+			return TEXT("StaticMeshSubclass");
+		}
+
+		return TEXT("Other");
+	}
+
+
+	// 고정 충돌 컴포넌트의 공통 조건을 순서대로 검사하고 최초 탈락 사유를 반환한다.
+	bool IsGuardBlockerEligible(
+		const UPrimitiveComponent& Component,
+		FName& OutReason
+		)
+	{
+		OutReason = NAME_None;
+
+		if (!Component.IsRegistered())
+		{
+			OutReason = TEXT("NotRegistered");
+			return false;
+		}
+
+		if (Component.Mobility != EComponentMobility::Static)
+		{
+			OutReason = TEXT("NotStatic");
+			return false;
+		}
+
+		if (!Component.IsQueryCollisionEnabled())
+		{
+			OutReason = TEXT("QueryDisabled");
+			return false;
+		}
+
+		// 다른 물체에 용접된 충돌체는 독립된 가림 박스로 사용하지 않는다.
+		if (Component.IsWelded())
+		{
+			OutReason = TEXT("Welded");
+			return false;
+		}
+
+		// 실제 시선 트레이스 채널을 차단하는 컴포넌트만 사용한다.
+		if (Component.GetCollisionResponseToChannel(ECC_GameTraceChannel1) != ECR_Block)
+		{
+			OutReason = TEXT("DoesNotBlockAngel");
+			return false;
+		}
+
+		return true;
+	}
+	
+	// 게임 스레드에서 1 층 프레임의 실제 충돌 삼각형을 한 번 복사한다.
+	bool TryCollectFirstFloorCollision(
+		UStaticMeshComponent& Mesh,
+		FMannequinFirstFloorCollision& OutCollision
+		)
+	{
+		check(IsInGameThread());
+		
+		// 인스턴스별 변환이 필요한 메시와 별도 충돌을 가진 자식은 제외한다.
+		if (Mesh.GetClass() != UStaticMeshComponent::StaticClass())
+		{
+			return false;
+		}
+		
+		// 고정 상태와 시선 채널 차단 여부는 기존 공통 검사를 재사용한다.
+		FName RejectionReason = NAME_None;
+		if (!IsGuardBlockerEligible(Mesh, RejectionReason))
+		{
+			return false;
+		}
+		
+		UStaticMesh* StaticMesh = Mesh.GetStaticMesh();
+		UBodySetup* BodySetup = Mesh.GetBodySetup();
+		
+		// 현재 컴포넌트가 메시 에셋의 충돌 정보를 그대로 사용하는지 확인한다.
+		if (!IsValid(StaticMesh) || !IsValid(BodySetup) || BodySetup != StaticMesh->GetBodySetup())
+		{
+			return false;
+		}
+		
+		// 현재 1층 프레임처럼 단순 질의에도 복합 충돌을 쓰는 경우만 지원한다.
+		if (BodySetup->GetCollisionTraceFlag() != CTF_UseComplexAsSimple || BodySetup->TriMeshGeometries.Num() != 1)
+		{
+			return false;
+		}
+		
+		const FTransform ComponentTransform = Mesh.GetComponentTransform();
+		
+		// 반전된 메시나 유효하지 않은 변환은 기존 트레이스로 처리한다.
+		if (!ComponentTransform.IsValid() || ComponentTransform.GetScale3D().GetMin() <= 0.0)
+		{
+			return false;
+		}
+		
+		const auto& TriMesh = BodySetup->TriMeshGeometries[0];
+		if (!TriMesh)
+		{
+			return false;
+		}
+
+		const int32 TriangleCount = TriMesh->Elements().GetNumTriangles();
+		if (TriangleCount <= 0)
+		{
+			return false;
+		}
+
+		// 수집이 끝난 뒤 유효한 결과만 외부에 전달한다.
+		FMannequinFirstFloorCollision Collision;
+		Collision.Component = &Mesh;
+		Collision.ComponentToWorld = ComponentTransform;
+		Collision.Faces.Reserve(TriangleCount);
+
+		const Chaos::FRigidTransform3 MeshToWorld(ComponentTransform);
+
+		for (int32 TriangleIndex = 0; TriangleIndex < TriangleCount; ++TriangleIndex)
+		{
+			// Chaos 내부 삼각형 번호를 트레이스가 반환하는 외부 면 번호로 변환한다.
+			const int32 FaceIndex =
+				TriMesh->GetExternalFaceIndexFromInternal(TriangleIndex);
+
+			if (FaceIndex < 0)
+			{
+				continue;
+			}
+
+			// 하나의 면 번호가 여러 삼각형을 가리키면 잘못된 면을 사용할 수 있다.
+			if (Collision.Faces.Contains(FaceIndex))
+			{
+				return false;
+			}
+
+			Chaos::FTriangle Triangle;
+			int32 VertexIndex0 = INDEX_NONE;
+			int32 VertexIndex1 = INDEX_NONE;
+			int32 VertexIndex2 = INDEX_NONE;
+
+			// 실제 충돌 메시의 꼭짓점에 컴포넌트 변환을 적용한다.
+			TriMesh->GetTransformedTriangle(
+				TriangleIndex,
+				MeshToWorld,
+				Triangle,
+				VertexIndex0,
+				VertexIndex1,
+				VertexIndex2
+				);
+
+			FMannequinFirstFloorFace Face;
+			Face.A = FVector(Triangle[0]);
+			Face.B = FVector(Triangle[1]);
+			Face.C = FVector(Triangle[2]);
+
+			if (Face.A.ContainsNaN() || Face.B.ContainsNaN() || Face.C.ContainsNaN())
+			{
+				continue;
+			}
+
+			Collision.Faces.Add(FaceIndex, Face);
+		}
+
+		if (Collision.Faces.IsEmpty())
+		{
+			return false;
+		}
+
+		OutCollision = MoveTemp(Collision);
+		return true;
+	}
+	
+	// 단순 충돌이 박스 하나인 일반 스태틱 메시만 사용한다.
+	bool TryReadGuardMeshBox(
+		UStaticMeshComponent& Mesh,
+		FMannequinGuardBlocker& OutBlocker,
+		FName& OutReason
+		)
+	{
+		OutReason = NAME_None;
+
+		// 인스턴스 메시나 별도 충돌 방식을 가진 자식 컴포넌트는 제외한다.
+		if (Mesh.GetClass() != UStaticMeshComponent::StaticClass())
+		{
+			OutReason = TEXT("UnsupportedMeshClass");
+			return false;
+		}
+		
+		UStaticMesh* StaticMesh = Mesh.GetStaticMesh();
+		if (!IsValid(StaticMesh))
+		{
+			OutReason = TEXT("MissingMesh");
+			return false;
+		}
+		
+		UBodySetup* BodySetup = Mesh.GetBodySetup();
+		
+		if (!IsValid(BodySetup))
+		{
+			OutReason = TEXT("MissingBodySetup");
+			return false;
+		}
+
+		// 메시 에셋과 다른 충돌 정보를 쓰면 기존 검사를 유지한다.
+		if (BodySetup != StaticMesh->GetBodySetup())
+		{
+			OutReason = TEXT("BodySetupMismatch");
+			return false;
+		}
+		
+		// 단순 트레이스가 실제 박스 충돌을 사용하는 설정만 허용한다.
+		const ECollisionTraceFlag TraceFlag = BodySetup->GetCollisionTraceFlag();
+		
+		if (TraceFlag == CTF_UseComplexAsSimple)
+		{
+			OutReason = TEXT("ComplexAsSimple");
+			return false;
+		}
+
+		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
+		{
+			OutReason = TEXT("UnsupportedTraceFlag");
+			return false;
+		}
+
+		// 단순 충돌이 없는 경우와 박스 이외의 모양을 사용하는 경우를 구분한다.
+		const int32 ElementCount = BodySetup->AggGeom.GetElementCount();
+		const int32 BoxCount = BodySetup->AggGeom.BoxElems.Num();
+
+		if (ElementCount == 0)
+		{
+			OutReason = TEXT("NoSimpleCollision");
+			return false;
+		}
+
+		if (BoxCount == 0)
+		{
+			OutReason = BodySetup->AggGeom.ConvexElems.Num() > 0
+				? FName(TEXT("ConvexWithoutBox"))
+				: FName(TEXT("OtherShapeWithoutBox"));
+			return false;
+		}
+
+		// 박스가 여러 개인 경우와 다른 형태가 섞인 경우를 구분한다.
+		if (ElementCount != 1 || BoxCount != 1)
+		{
+			OutReason = ElementCount == BoxCount
+				? FName(TEXT("MultipleBoxes"))
+				: FName(TEXT("MixedCollisionShapes"));
+			return false;
+		}
+		
+		const FKBoxElem& Box = BodySetup->AggGeom.BoxElems[0];
+		
+		if (Box.GetCollisionEnabled() != ECollisionEnabled::QueryOnly && Box.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics)
+		{
+			OutReason = TEXT("BoxQueryDisabled");
+			return false;
+		}
+		
+		const FTransform& ComponentTransform = Mesh.GetComponentTransform();
+		const FVector Scale = ComponentTransform.GetScale3D();
+		
+		if (!ComponentTransform.IsValid())
+		{
+			OutReason = TEXT("InvalidMeshTransform");
+			return false;
+		}
+
+		// 첫 버전은 균일한 양수 스케일만 허용해 회전된 충돌 박스의 오차를 줄인다.
+		if (Scale.X <= 0.0)
+		{
+			OutReason = TEXT("NonPositiveScaleX");
+			return false;
+		}
+
+		if (Scale.X != Scale.Y || Scale.X != Scale.Z)
+		{
+			OutReason = TEXT("NonUniformScale");
+			return false;
+		}
+
+		// 메시 원점과 충돌 박스 중심이 다른 경우를 반영한다.
+		const FTransform BoxTransform = Box.GetTransform() * ComponentTransform;
+		
+		OutBlocker.BoxToWorld = FTransform(
+			BoxTransform.GetRotation(),
+			BoxTransform.GetLocation(),
+			FVector::OneVector
+			);
+		
+		// FKBoxElem 의 X, Y, Z 는 전체 길이이므로 절반으로 변환한다.
+		OutBlocker.HalfExtent = FVector(Box.X, Box.Y, Box.Z) * (0.5 * Scale.X);
+		
+		OutBlocker.SourceType = 2;
+		
+		return true;
+	}
+	
+	// 셔터 판의 기존 단순 충돌에서 박스 하나를 읽는다.
+	// 움직이는 셔터이므로 호출 시점의 메시 변환을 사용한다.
+	bool TryReadShutterGuardBox(
+		UStaticMeshComponent& Mesh,
+		FMannequinGuardBlocker& OutBox
+		)
+	{
+		check(IsInGameThread());
+		
+		// 마네킹 시선 검사 채널을 실제로 막을 수 있어야 한다.
+		if (!Mesh.IsRegistered() || !Mesh.IsQueryCollisionEnabled() || Mesh.IsWelded() || Mesh.GetCollisionResponseToChannel(ECC_GameTraceChannel1) != ECR_Block)
+		{
+			return false;
+		}
+
+		UStaticMesh* Asset = Mesh.GetStaticMesh();
+		UBodySetup* Setup = Mesh.GetBodySetup();
+		
+		// 현재 셔터가 사용하는 메시와 충돌 데이터가 일치해야 한다.
+		if (!IsValid(Asset) || !IsValid(Setup) || Setup != Asset->GetBodySetup())
+		{
+			return false;
+		}
+
+		// 기존 외곽 트레이스가 단순 충돌을 사용하는 경우만 비교한다.
+		const ECollisionTraceFlag TraceFlag = Setup->GetCollisionTraceFlag();
+		if (TraceFlag != CTF_UseSimpleAndComplex && TraceFlag != CTF_UseSimpleAsComplex)
+		{
+			return false;
+		}
+		
+		// 볼록 충돌체가 함께 있어도 박스가 하나라면 그 박스를 사용한다.
+		// 박스가 여러 개이면 어느 것이 셔터 판인지 확정할 수 없어 제외한다.
+		if (Setup->AggGeom.BoxElems.Num() != 1)
+		{
+			return false;
+		}
+
+		const FKBoxElem& Box = Setup->AggGeom.BoxElems[0];
+
+		// 실제 충돌 질의에 참여하는 박스인지 확인한다.
+		if (Box.GetCollisionEnabled() != ECollisionEnabled::QueryOnly && Box.GetCollisionEnabled() != ECollisionEnabled::QueryAndPhysics)
+		{
+			return false;
+		}
+		
+		const FTransform ComponentToWorld = Mesh.GetComponentTransform();
+		const FVector Scale = ComponentToWorld.GetScale3D();
+		const FTransform BoxToMesh = Box.GetTransform();
+
+		if (!ComponentToWorld.IsValid() || !BoxToMesh.IsValid() || Scale.GetMin() <= 0.0)
+		{
+			return false;
+		}
+
+		// 비균일 스케일과 박스 자체 회전이 겹치면 직육면체로 정확히 표현하기 어려울 수 있다. 이 조합은 기존 검사로 돌린다.
+		const bool bUniformScale =
+			FMath::IsNearlyEqual(Scale.X, Scale.Y) &&
+			FMath::IsNearlyEqual(Scale.X, Scale.Z);
+
+		if (!bUniformScale &&
+			!BoxToMesh.GetRotation().Equals(FQuat::Identity, 1.e-6))
+		{
+			return false;
+		}
+		
+		// 메시 피벗과 충돌 박스 중심이 다를 수 있으므로 메시 위치를 그대로 쓰지 않고 박스 중심까지 변환한다.
+		const FVector WorldCenter = ComponentToWorld.TransformPosition(BoxToMesh.GetLocation());
+
+		const FQuat WorldRotation = ComponentToWorld.GetRotation() * BoxToMesh.GetRotation();
+		
+		// FKBoxElem의 X/Y/Z는 전체 길이이므로 절반으로 바꾼다.
+		// 크기는 HalfExtent에 반영하고 변환의 스케일은 1로 둔다.
+		const FVector HalfExtent = FVector(Box.X, Box.Y, Box.Z) * Scale * 0.5;
+
+		const FTransform BoxToWorld(
+			WorldRotation,
+			WorldCenter,
+			FVector::OneVector
+			);
+
+		if (!BoxToWorld.IsValid() || HalfExtent.ContainsNaN() || HalfExtent.GetMin() <= 0.0)
+		{
+			return false;
+		}
+
+		OutBox.BoxToWorld = BoxToWorld;
+		OutBox.HalfExtent = HalfExtent;
+		OutBox.SourceType = 2; // 스태틱 메시 에셋의 단순 충돌 박스
+		return true;
+	}
+}
+
+void FMannequinObservationFrame::Update(UWorld& World)
+{
+	// 이전 프레임의 카메라 정보가 남지 않도록 초기화한다.
+	*this = FMannequinObservationFrame();
+	
+	Player = Cast<APlayerCharacter>(UGameplayStatics::GetActorOfClass(&World, APlayerCharacter::StaticClass()));
+	HelperRearGuard = Cast<AHelperRearGuardCharacter>(UGameplayStatics::GetActorOfClass(&World, AHelperRearGuardCharacter::StaticClass()));
+	
+	APlayerCharacter *CurrentPlayer = Player.Get();
+	if (!IsValid(CurrentPlayer))
+	{
+		return;
+	}
+	
+	APlayerController *PlayerController = Cast<APlayerController>(CurrentPlayer->GetController());
+	if (!IsValid(PlayerController))
+	{
+		return;
+	}
+	
+	FRotator CameraRotation = FRotator::ZeroRotator;
+	
+	PlayerController->GetPlayerViewPoint(CameraLocation, CameraRotation);
+	
+	if (CameraLocation.ContainsNaN() || CameraRotation.ContainsNaN())
+	{
+		return;
+	}
+	
+	APlayerCameraManager* CameraManager = PlayerController->PlayerCameraManager;
+	
+	const float CameraFOVDegrees = IsValid(CameraManager) ? CameraManager->GetFOVAngle() : 90.0f;
+	
+	const float ExpandedHalfFOVDegrees = FMath::Max(0.0f, CameraFOVDegrees * 0.5f * 1.15f);
+	
+	HalfViewAngleRadians = FMath::DegreesToRadians(ExpandedHalfFOVDegrees);
+	
+	ViewConeMinimumDot = FMath::Cos(HalfViewAngleRadians);
+	CameraForward = CameraRotation.Vector().GetSafeNormal();
+	
+	bHasValidCamera = !CameraForward.IsNearlyZero();
+}
 
 void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -26,6 +578,11 @@ void UMannequinTrackingCoordinator::Initialize(FSubsystemCollectionBase& Collect
 			{
 				FrameMannequinActorsFrame = TNumericLimits<uint64>::Max();
 			}
+			
+			if (IsValid(SpawnedActor) && (SpawnedActor->IsA<APlayerCharacter>() || SpawnedActor->IsA<AHelperRearGuardCharacter>()))
+			{
+				ObservationFrameNumber = TNumericLimits<uint64>::Max();
+			}
 		}));
 	}
 }
@@ -38,7 +595,16 @@ void UMannequinTrackingCoordinator::Deinitialize()
 	}
 	ActorSpawnedHandle.Reset();
 	FrameMannequinActors.Reset();
+	
+	// 현재 관측 프레임이 보관한 읽기 전용 맵 참조를 먼저 해제한다.
+	ObservationFrame = FMannequinObservationFrame();
+	
+	// 월드 종료 시 셔터 박스, 이전 메시 키, 대기 중인 변경을 함께 정리한다.
+	ResetShutterGuardCache();
+	
+	ObservationFrameNumber = TNumericLimits<uint64>::Max();
 	RegisteredMannequinKeys.Reset();
+	
 	Super::Deinitialize();
 }
 
@@ -48,13 +614,633 @@ const TArray<AActor*>& UMannequinTrackingCoordinator::GetMannequinActorsThisFram
 	{
 		FrameMannequinActorsFrame = GFrameCounter;
 		FrameMannequinActors.Reset();
+		FrameMannequinIndices.Reset();
+		bFrameGazesReady = false;
+		MannequinGrid.Reset();
+		RoamingTargetGridFrame = TNumericLimits<uint64>::Max();
 		// UGameplayStatics::GetAllActorsOfClass와 같은 순회(TActorIterator, 파괴 대기 액터 제외)다.
 		for (TActorIterator<AMannequinAICharacter> It(GetWorld()); It; ++It)
 		{
-			FrameMannequinActors.Add(*It);
+			const int32 Index = FrameMannequinActors.Add(*It);
+			FrameMannequinIndices.Add(FObjectKey(*It), Index);
+			MannequinGrid.Add(Index, It->GetActorLocation());
+			ProjectMannequinSight::Mark(**It);
 		}
 	}
 	return ToRawPtrTArrayUnsafe(FrameMannequinActors);
+}
+
+bool UMannequinTrackingCoordinator::IsGazedThisFrame(AMannequinAICharacter& Mannequin, const TFunctionRef<bool(const AMannequinAICharacter&)> MayBeSeen,
+	const TFunctionRef<bool(AMannequinAICharacter&)> IsSeen)
+{
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	if (!bFrameGazesReady)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_PlayerGazeFrame);
+		bFrameGazesReady = true;
+		FrameGazes.Init(false, Actors.Num());
+		// 시야각 밖은 값싼 계산으로 먼저 거른다. 선 검사가 필요한 마네킹만 나눈다.
+		TArray<int32, TInlineAllocator<128>> Candidates;
+		for (int32 Index = 0; Index < Actors.Num(); ++Index)
+			if (const auto* Each = Cast<AMannequinAICharacter>(Actors[Index]); IsValid(Each) && MayBeSeen(*Each)) Candidates.Add(Index);
+		ProjectMannequinSight::ForEachShared(Candidates.Num(), [&](const int32 Order)
+		{
+			const int32 Index = Candidates[Order];
+			FrameGazes[Index] = IsSeen(*CastChecked<AMannequinAICharacter>(Actors[Index]));
+		});
+	}
+	const int32* const Index = FrameMannequinIndices.Find(FObjectKey(&Mannequin));
+	return Index ? FrameGazes[*Index] : IsSeen(Mannequin);
+}
+
+void UMannequinTrackingCoordinator::GetMannequinsNear(const FVector& Center, const double Radius, TArray<AMannequinAICharacter*>& OutMannequins)
+{
+	OutMannequins.Reset();
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	MannequinGrid.ForEachNear(Center, Radius + GridMoveSlack, [&](const int32 Index)
+	{
+		if (auto* Mannequin = Cast<AMannequinAICharacter>(Actors[Index]); IsValid(Mannequin)) OutMannequins.Add(Mannequin);
+		return true;
+	});
+}
+
+const FProjectAIGrid& UMannequinTrackingCoordinator::GetRoamingTargetGridThisFrame(const double CurrentTime)
+{
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	if (RoamingTargetGridFrame != GFrameCounter)
+	{
+		RoamingTargetGridFrame = GFrameCounter;
+		RoamingTargetGrid.Reset();
+		for (int32 Index = 0; Index < Actors.Num(); ++Index)
+		{
+			const auto* Mannequin = Cast<AMannequinAICharacter>(Actors[Index]);
+			if (IsValid(Mannequin) && Mannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				RoamingTargetGrid.Add(Index, Mannequin->GetRoamingDistributionAssignment().TargetLocation);
+			}
+		}
+	}
+	return RoamingTargetGrid;
+}
+
+void UMannequinTrackingCoordinator::CollectGuardBlockers(UWorld& World)
+{
+	check(IsInGameThread());
+
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_GuardBlockerCollection);
+
+	// 수집이 끝난 목록만 병렬 검사에 전달한다.
+	auto NewBlockers = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
+
+	// 기존 가림 박스 등록 조건과 별개로 1층 프레임을 수집한다.
+	auto NewFirstFloorFrameComponents = MakeShared<FMannequinFirstFloorFrameSet, ESPMode::ThreadSafe>();
+	
+	// 1층 프레임의 복합 충돌면을 게임 스레드에서 한 번만 수집한다.
+	auto NewFirstFloorCollision = MakeShared<FMannequinFirstFloorCollision, ESPMode::ThreadSafe>();
+
+	// 레벨에 배치된 액터 이름이 달라도 같은 메시 에셋이면 측정에 포함한다.
+	const FString FirstFloorFramePath = TEXT("/Game/MyProject/Map/v2/1f_frame.1f_frame");
+	
+	// 이번 월드 수집 한 번에 대한 통계만 저장한다.
+	FGuardBlockerCollectionStats Stats;
+
+	int32 BoxComponentCount = 0;
+	int32 MeshBoxCount = 0;
+
+	for (TActorIterator<AActor> It(&World); It; ++It)
+	{
+		AActor* Actor = *It;
+		++Stats.ActorCount;
+
+		// 플레이어와 마네킹은 기존 수집 대상에서 제외한다.
+		if (!IsValid(Actor) ||
+			Actor->IsA<AMannequinAICharacter>() ||
+			Actor->IsA<APlayerCharacter>())
+		{
+			++Stats.SkippedActorCount;
+			continue;
+		}
+
+		TInlineComponentArray<UPrimitiveComponent*> Components;
+		Actor->GetComponents(Components);
+
+		for (UPrimitiveComponent* Component : Components)
+		{
+			++Stats.ComponentCount;
+
+			// 유효하지 않은 컴포넌트는 유형을 조회하기 전에 따로 기록한다.
+			if (!IsValid(Component))
+			{
+				const FName InvalidType = TEXT("InvalidComponent");
+
+				++Stats.TypeCounts.FindOrAdd(InvalidType);
+
+				Stats.RecordRejection(
+					InvalidType,
+					TEXT("InvalidComponent"),
+					nullptr
+					);
+
+				continue;
+			}
+
+			// 공통 필터를 적용하기 전에 원래 컴포넌트 유형을 기록한다.
+			const FName ComponentType = GetGuardComponentType(*Component);
+			++Stats.TypeCounts.FindOrAdd(ComponentType);
+			
+			// Mobility 또는 복합 충돌 설정으로 탈락하는 메시도 측정 대상에 포함한다.
+			if (UStaticMeshComponent* FrameMeshComponent = Cast<UStaticMeshComponent>(Component))
+			{
+				const UStaticMesh* FrameMesh = FrameMeshComponent->GetStaticMesh();
+
+				// 게임 스레드에서 수집할 때만 메시 경로를 확인한다.
+				if (IsValid(FrameMesh) && FrameMesh->GetPathName() == FirstFloorFramePath)
+				{
+					NewFirstFloorFrameComponents->Add(TWeakObjectPtr<UPrimitiveComponent>(Component));
+					
+					// 첫 버전은 1층 프레임이 한 개 배치된 레벨만 지원한다.
+					if (NewFirstFloorFrameComponents->Num() == 1)
+					{
+						TryCollectFirstFloorCollision(
+							*FrameMeshComponent,
+							*NewFirstFloorCollision
+							);
+					}
+				}
+			}
+
+			// 현재 컴포넌트가 처음 탈락한 조건
+			FName RejectionReason = NAME_None;
+
+			if (!IsGuardBlockerEligible(*Component, RejectionReason))
+			{
+				Stats.RecordRejection(ComponentType, RejectionReason, Component);
+				continue;
+			}
+
+			FMannequinGuardBlocker Blocker;
+
+			if (UBoxComponent* Box = Cast<UBoxComponent>(Component))
+			{
+				const FTransform& Transform = Box->GetComponentTransform();
+
+				// 박스의 위치와 회전 정보가 유효한지 확인한다.
+				if (!Transform.IsValid())
+				{
+					Stats.RecordRejection(
+						ComponentType,
+						TEXT("InvalidBoxTransform"),
+						Component
+						);
+
+					continue;
+				}
+
+				// 박스에 0 또는 음수 스케일이 적용되었는지 확인한다.
+				if (Transform.GetScale3D().GetMin() <= 0.0)
+				{
+					Stats.RecordRejection(
+						ComponentType,
+						TEXT("NonPositiveBoxScale"),
+						Component
+						);
+
+					continue;
+				}
+
+				Blocker.BoxToWorld = FTransform(
+					Transform.GetRotation(),
+					Transform.GetLocation(),
+					FVector::OneVector
+					);
+
+				Blocker.HalfExtent = Box->GetScaledBoxExtent();
+				Blocker.SourceType = 1;
+			}
+			else if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
+			{
+				// 메시의 충돌 정보를 읽지 못한 이유를 기록한다.
+				if (!TryReadGuardMeshBox(*Mesh, Blocker, RejectionReason))
+				{
+					Stats.RecordRejection(ComponentType, RejectionReason, Component);
+					continue;
+				}
+			}
+			else
+			{
+				// 박스와 스태틱 메시 이외의 충돌 컴포넌트
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("UnsupportedComponent"),
+					Component
+					);
+
+				continue;
+			}
+
+			// 변환 결과 또는 충돌 박스 크기가 유효하지 않은 경우
+			if (!Blocker.BoxToWorld.IsValid() || Blocker.HalfExtent.ContainsNaN())
+			{
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("InvalidBlockerData"),
+					Component
+					);
+
+				continue;
+			}
+
+			// 사전 판정에서 각 면을 2cm 줄이면 남는 두께가 없는 박스
+			if (Blocker.HalfExtent.GetMin() <= 2.0)
+			{
+				Stats.RecordRejection(
+					ComponentType,
+					TEXT("HalfExtentTooSmall"),
+					Component
+					);
+
+				continue;
+			}
+
+			// 모든 조건을 통과한 컴포넌트만 기존 목록에 등록한다.
+			NewBlockers->Add(TWeakObjectPtr<UPrimitiveComponent>(Component), Blocker);
+			++Stats.AcceptedCount;
+
+			if (Blocker.SourceType == 1)
+			{
+				++BoxComponentCount;
+			}
+			else
+			{
+				++MeshBoxCount;
+			}
+		}
+	}
+
+	// 비교 모드에서 사용할 수집 결과를 먼저 저장한다.
+	CachedGuardBlockers = NewBlockers;
+	
+	// 수집이 끝난 목록을 다음 프레임에서도 재사용한다.
+	CachedFirstFloorFrameComponents = NewFirstFloorFrameComponents;
+	
+	// 대상이 여러 개이거나 충돌면을 읽지 못했다면 기존 검사로 처리한다.
+	CachedFirstFloorCollision.Reset();
+
+	if (NewFirstFloorFrameComponents->Num() == 1 &&
+		!NewFirstFloorCollision->Faces.IsEmpty())
+	{
+		CachedFirstFloorCollision = NewFirstFloorCollision;
+	}
+
+	// 기존 박스 등록 수와 별개로 실제 사용할 수 있는 삼각형 수를 확인한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][FirstFloor] CachedFaces=%d"),
+		CachedFirstFloorCollision.IsValid()
+			? CachedFirstFloorCollision->Faces.Num()
+			: 0
+		);
+
+	// 측정 대상이 실제 테스트 월드에 배치되어 있는지 확인한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][FirstFloor] Components=%d"),
+		NewFirstFloorFrameComponents->Num()
+		);
+
+	// 전체 조사 건수와 유형별 등록 결과를 출력한다.
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion] Actors=%d SkippedActors=%d Components=%d Accepted=%d Rejected=%d"),
+		Stats.ActorCount,
+		Stats.SkippedActorCount,
+		Stats.ComponentCount,
+		Stats.AcceptedCount,
+		Stats.RejectedCount
+		);
+
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion] BoxComponents=%d MeshBoxes=%d Registered=%d"),
+		BoxComponentCount,
+		MeshBoxCount,
+		NewBlockers->Num()
+		);
+
+	// 수집 전의 유형별 컴포넌트 개수를 출력한다.
+	for (const TPair<FName, int32>& Entry : Stats.TypeCounts)
+	{
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Type] %s=%d"),
+			*Entry.Key.ToString(),
+			Entry.Value
+			);
+	}
+
+	// 최초 탈락 사유별 전체 건수를 출력한다.
+	for (const TPair<FName, int32>& Entry : Stats.RejectionCounts)
+	{
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Rejected] %s=%d"),
+			*Entry.Key.ToString(),
+			Entry.Value
+			);
+	}
+
+	// 컴포넌트 유형별 탈락 사유와 해당하는 첫 사례를 출력한다.
+	for (const TPair<FString, int32>& Entry : Stats.RejectionsByType)
+	{
+		const FString& Example = Stats.RejectionExamples.FindChecked(Entry.Key);
+
+		UE_LOG(
+			LogTemp,
+			Display,
+			TEXT("[GuardOcclusion][Detail] %s=%d Example=%s"),
+			*Entry.Key,
+			Entry.Value,
+			*Example
+			);
+	}
+
+	// 누락되거나 중복 집계된 컴포넌트가 있는지 확인한다.
+	const bool bCountsMatch =
+		Stats.ComponentCount == Stats.AcceptedCount + Stats.RejectedCount &&
+		Stats.AcceptedCount == BoxComponentCount + MeshBoxCount &&
+		Stats.AcceptedCount == NewBlockers->Num();
+
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("[GuardOcclusion][Check] CountsMatch=%s"),
+		bCountsMatch ? TEXT("true") : TEXT("false")
+		);
+}
+
+void UMannequinTrackingCoordinator::MarkShutterSightDirty(
+	AFireShutterActor& Shutter)
+{
+	check(IsInGameThread());
+
+	// 최초 활성화 때 월드 전체를 한 번 읽으므로 비활성 중에는 쌓지 않는다.
+	if (!CachedShutterBoxes.IsValid() || Shutter.GetWorld() != GetWorld())
+	{
+		return;
+	}
+
+	// 같은 셔터의 여러 알림을 마지막 상태 한 건으로 합친다.
+	PendingShutterUpdates.Add(
+		FObjectKey(&Shutter),
+		TWeakObjectPtr<AFireShutterActor>(&Shutter)
+	);
+}
+
+void UMannequinTrackingCoordinator::UnregisterShutterSight(
+	AFireShutterActor& Shutter)
+{
+	check(IsInGameThread());
+
+	if (!CachedShutterBoxes.IsValid())
+	{
+		return;
+	}
+
+	// 액터가 나중에 무효화돼도 FObjectKey로 기존 메시를 찾을 수 있다.
+	// 같은 프레임에 남아 있던 이동 알림도 제거 요청으로 덮어쓴다.
+	PendingShutterUpdates.Add(
+		FObjectKey(&Shutter),
+		TWeakObjectPtr<AFireShutterActor>()
+	);
+}
+
+void UMannequinTrackingCoordinator::ResetShutterGuardCache()
+{
+	check(IsInGameThread());
+
+	CachedShutterBoxes.Reset();
+	ShutterMeshKeys.Reset();
+	PendingShutterUpdates.Reset();
+	bShutterCacheForComparison = false;
+}
+
+void UMannequinTrackingCoordinator::UpdateShutterGuardBox(
+	const FObjectKey& ShutterKey,
+	AFireShutterActor* Shutter)
+{
+	check(IsInGameThread());
+	check(CachedShutterBoxes.IsValid());
+
+	// 먼저 이전 박스를 지운다.
+	// 새 메시의 박스 추출에 실패해도 이전 위치가 남지 않게 한다.
+	TWeakObjectPtr<UPrimitiveComponent> PreviousMesh;
+	if (ShutterMeshKeys.RemoveAndCopyValue(ShutterKey, PreviousMesh))
+	{
+		CachedShutterBoxes->Remove(PreviousMesh);
+	}
+
+	// 제거되거나 충돌이 꺼진 셔터는 이전 박스만 삭제하고 끝낸다.
+	if (!IsValid(Shutter) || Shutter->GetWorld() != GetWorld() || !Shutter->GetActorEnableCollision())
+	{
+		return;
+	}
+
+	// 상호작용용 충돌체와 구분해 실제 셔터 판만 사용한다.
+	UStaticMeshComponent* Mesh = Shutter->GetShutterMeshForSight();
+	if (!IsValid(Mesh) || !Mesh->IsRegistered())
+	{
+		return;
+	}
+
+	FMannequinGuardBlocker Box;
+	if (!TryReadShutterGuardBox(*Mesh, Box))
+	{
+		// 실제 생략 모드는 판단할 수 없으면 기존 트레이스를 계속한다.
+		if (!bShutterCacheForComparison)
+		{
+			return;
+		}
+
+		// 비교 모드에서는 셔터 적중과 박스 추출 실패를 구분한다.
+		// HalfExtent 가 0 인 항목은 실제 생략에 사용할 수 없다.
+		Box = FMannequinGuardBlocker{};
+	}
+
+	const TWeakObjectPtr<UPrimitiveComponent> MeshKey(Mesh);
+	CachedShutterBoxes->Add(MeshKey, Box);
+	ShutterMeshKeys.Add(ShutterKey, MeshKey);
+}
+
+void UMannequinTrackingCoordinator::RefreshShutterGuardBoxes(
+	UWorld& World,
+	const bool bComparison)
+{
+	check(IsInGameThread());
+
+	// 기존 측정과 비교할 수 있도록 최상위 타이머 이름을 유지한다.
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxCollection);
+
+	const bool bNeedFullBuild =
+		!CachedShutterBoxes.IsValid() ||
+		bShutterCacheForComparison != bComparison;
+
+	if (bNeedFullBuild)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxFullBuild);
+
+		// 최초 활성화와 비교/생략 모드 전환 때 현재 월드를 다시 읽는다.
+		ResetShutterGuardCache();
+		bShutterCacheForComparison = bComparison;
+		CachedShutterBoxes =
+			MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>();
+
+		for (TActorIterator<AFireShutterActor> It(&World); It; ++It)
+		{
+			AFireShutterActor* Shutter = *It;
+			if (IsValid(Shutter))
+			{
+				UpdateShutterGuardBox(FObjectKey(Shutter), Shutter);
+			}
+		}
+		return;
+	}
+
+	// 정지한 프레임에는 액터 순회, 박스 추출, 맵 할당이 모두 필요 없다.
+	if (PendingShutterUpdates.IsEmpty())
+	{
+		return;
+	}
+
+	TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxDirtyUpdate);
+
+	// 이전 관측 자료를 누군가 계속 읽고 있으면 복사본에만 쓴다.
+	// ThreadSafe 는 참조 카운트를 보호한다. 맵의 동시 쓰기는 따로 막아야 한다.
+	if (!CachedShutterBoxes.IsUnique())
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(ProjectAI_ShutterBoxSnapshotCopy);
+
+		CachedShutterBoxes = MakeShared<FMannequinGuardBlockerMap, ESPMode::ThreadSafe>(*CachedShutterBoxes);
+	}
+
+	// 처리 중 추가로 들어오는 알림은 다음 관측 시점에 처리한다.
+	auto Updates = MoveTemp(PendingShutterUpdates);
+	PendingShutterUpdates.Reset();
+
+	for (const auto& Entry : Updates)
+	{
+		// 약한 참조가 만료됐거나 제거 요청이면 이전 박스만 지운다.
+		UpdateShutterGuardBox(Entry.Key, Entry.Value.Get());
+	}
+}
+
+const FMannequinObservationFrame& UMannequinTrackingCoordinator::GetObservationFrame()
+{
+	if (ObservationFrameNumber != GFrameCounter)
+	{
+		ObservationFrameNumber = GFrameCounter;
+		
+		UWorld* World = GetWorld();
+		
+		if (IsValid(World))
+		{
+			ObservationFrame.Update(*World);
+			
+			// 게임 스레드에서 실행 모드를 읽고 한 프레임 동안 같은 값을 사용한다.
+			ObservationFrame.GuardOcclusionMode = FMath::Clamp(GuardOcclusionMode.GetValueOnGameThread(), 0, 2);
+			
+			// 콘솔 변수는 게임 스레드에서만 읽는다.
+			// 모드 0 과 1 에서는 셔터 예측으로 실제 검사를 중단할 수 없다.
+			ObservationFrame.bSkipShutterGuardTraces =
+				ObservationFrame.GuardOcclusionMode == 2 &&
+				ShutterOcclusionMode.GetValueOnGameThread() == 1;
+			
+			// Update() 에서 초기화한 관측 프레임에 이번 프레임이 읽을 목록만 연결한다.
+			ObservationFrame.ShutterGuardBoxes.Reset();
+
+			bool bCollectShutterBoxes = ObservationFrame.bSkipShutterGuardTraces;
+
+#if COUNTERSTRACE_ENABLED
+			// 모드 1 은 셔터 스위치와 관계없이 예측과 실제 결과를 비교한다.
+			bCollectShutterBoxes |= ObservationFrame.GuardOcclusionMode == 1;
+#endif
+
+			if (bCollectShutterBoxes)
+			{
+				RefreshShutterGuardBoxes(
+					*World,
+					ObservationFrame.GuardOcclusionMode == 1
+				);
+
+				// 게임 스레드의 갱신이 끝난 맵을 병렬 검사에 읽기 전용으로 공유한다.
+				ObservationFrame.ShutterGuardBoxes = CachedShutterBoxes;
+			}
+			else if (CachedShutterBoxes.IsValid())
+			{
+				// 비활성 동안에는 변경 알림을 저장하지 않는다.
+				// 다시 켜면 그 시점의 실제 배치와 충돌 상태로 한 번 재구성한다.
+				ResetShutterGuardCache();
+			}
+			
+			if (ObservationFrame.GuardOcclusionMode > 0)
+			{
+				// 처음 활성화된 프레임에서만 맵의 고정 충돌체를 검색한다.
+				if (!CachedGuardBlockers.IsValid())
+				{
+					CollectGuardBlockers(*World);
+				}
+				
+				// 작업 스레드에서는 수집된 정보를 읽기만 한다.
+				ObservationFrame.GuardBlockers = CachedGuardBlockers;
+				
+				// 모든 마네킹이 이번 프레임에 같은 1층 프레임 목록을 참조한다.
+				ObservationFrame.FirstFloorFrameComponents = CachedFirstFloorFrameComponents;
+				
+				// 게임 스레드에서 고정 메시의 현재 변환을 확인한 뒤 병렬 검사에 전달한다.
+				if (CachedFirstFloorCollision.IsValid())
+				{
+					const UPrimitiveComponent* FrameComponent = CachedFirstFloorCollision->Component.Get();
+
+					FName FrameRejectionReason = NAME_None;
+
+					if (IsValid(FrameComponent) &&
+						IsGuardBlockerEligible(*FrameComponent, FrameRejectionReason) &&
+						FrameComponent->GetComponentTransform().Equals(
+							CachedFirstFloorCollision->ComponentToWorld,
+							0.0
+							))
+					{
+						ObservationFrame.FirstFloorCollision = CachedFirstFloorCollision;
+					}
+				}
+			}
+			else
+			{
+				// 모드를 껐다가 다시 켜면 현재 맵의 충돌 정보를 새로 수집한다.
+				CachedGuardBlockers.Reset();
+				
+				// 비교 모드를 다시 켜면 현재 월드에서 측정 대상을 새로 찾는다.
+				CachedFirstFloorFrameComponents.Reset();
+				
+				// 다음 활성화 시 현재 월드의 충돌면을 다시 수집한다.
+				CachedFirstFloorCollision.Reset();
+			}
+		}
+		else
+		{
+			ObservationFrame = FMannequinObservationFrame();
+			
+			// 유효한 월드 없이 관측 정보를 요청한 경우 이전 셔터 위치를 폐기한다.
+			ResetShutterGuardCache();
+		}
+	}
+	
+	return ObservationFrame;
 }
 
 void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Mannequin)
@@ -65,6 +1251,7 @@ void UMannequinTrackingCoordinator::RegisterMannequin(AMannequinAICharacter& Man
 	{
 		RegisteredMannequinKeys.Add(FObjectKey(&Mannequin));
 		RegisteredMannequins.Add(MannequinPointer);
+		bTertiaryResultPending = true;
 
 		// 새 마네킹이 추가된 프레임에는 중앙 정보와 2 차 단서 그룹을 다시 계산한다.
 		LastRefreshTime = -1.0;
@@ -127,7 +1314,7 @@ bool UMannequinTrackingCoordinator::IsEligibleRoamingMannequin(const AMannequinA
 }
 
 bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter& CurrentMannequin,
-	double CurrentTime, bool bCountReservedNeighbours) const
+	double CurrentTime, bool bCountReservedNeighbours)
 {
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
@@ -158,11 +1345,13 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	// 현재 마네킹을 포함하여 군집 수를 계산한다.
 	int32 NearbyRoamingMannequinCount = 1;
 
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		const AMannequinAICharacter* Mannequin = MannequinPointer.Get();
+	// 무리 판정 거리 안의 칸만 본다. 거리 · 높이 · 상태는 아래에서 지금 값으로 다시 확인한다.
+	TArray<AMannequinAICharacter*> NearMannequins;
+	GetMannequinsNear(CurrentLocation, FMath::Max(0.0f, Settings.CrowdDetectionRadius), NearMannequins);
 
-		if (!IsValid(Mannequin) || Mannequin == &CurrentMannequin)
+	for (const AMannequinAICharacter* Mannequin : NearMannequins)
+	{
+		if (Mannequin == &CurrentMannequin || !RegisteredMannequinKeys.Contains(FObjectKey(Mannequin)))
 		{
 			continue;
 		}
@@ -212,7 +1401,7 @@ bool UMannequinTrackingCoordinator::IsRoamingCrowded(const AMannequinAICharacter
 	return NearbyRoamingMannequinCount >= SafeCrowdThreshold;
 }
 
-bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime) const
+bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AMannequinAICharacter& CurrentMannequin, const FVector& CandidateLocation, double CurrentTime)
 {
 	const FMannequinRoamingDistributionSettings& Settings = CurrentMannequin.GetRoamingDistributionSettings();
 
@@ -238,54 +1427,57 @@ bool UMannequinTrackingCoordinator::IsRoamingDistributionCandidateValid(const AM
 		return false;
 	}
 
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		const AMannequinAICharacter* OtherMannequin = MannequinPointer.Get();
+	const double SeparationRadius = FMath::Max(0.0f, Settings.MinimumSeparationDistance);
 
-		if (!IsValid(OtherMannequin) || OtherMannequin == &CurrentMannequin)
+	// 다른 마네킹의 현재 위치와 가까우면 제외한다.
+	TArray<AMannequinAICharacter*> NearMannequins;
+	GetMannequinsNear(CandidateLocation, SeparationRadius, NearMannequins);
+	for (const AMannequinAICharacter* OtherMannequin : NearMannequins)
+	{
+		if (OtherMannequin == &CurrentMannequin || !RegisteredMannequinKeys.Contains(FObjectKey(OtherMannequin)))
 		{
 			continue;
 		}
 
 		const FVector OtherLocation = OtherMannequin->GetActorLocation();
 
-		const double OtherHeightDifference = FMath::Abs(CandidateLocation.Z - OtherLocation.Z);
-
-		if (OtherHeightDifference <= SafeMaximumHeightDifference)
-		{
-			const double DistanceFromOtherSquared = FVector::DistSquared2D(CandidateLocation, OtherLocation);
-
-			// 다른 마네킹의 현재 위치와 가까우면 제외한다.
-			if (DistanceFromOtherSquared < SafeMinimumSeparationDistanceSquared)
-			{
-				return false;
-			}
-		}
-
-		if (!OtherMannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
-		{
-			continue;
-		}
-
-		const FVector& OtherAssignedLocation = OtherMannequin->GetRoamingDistributionAssignment().TargetLocation;
-
-		const double AssignmentHeightDifference = FMath::Abs(CandidateLocation.Z - OtherAssignedLocation.Z);
-
-		if (AssignmentHeightDifference > SafeMaximumHeightDifference)
-		{
-			continue;
-		}
-
-		const double DistanceFromAssignmentSquared = FVector::DistSquared2D(CandidateLocation, OtherAssignedLocation);
-
-		// 다른 마네킹이 이동 중인 예약 목적지와 가까우면 제외한다.
-		if (DistanceFromAssignmentSquared < SafeMinimumSeparationDistanceSquared)
+		if (FMath::Abs(CandidateLocation.Z - OtherLocation.Z) <= SafeMaximumHeightDifference &&
+			FVector::DistSquared2D(CandidateLocation, OtherLocation) < SafeMinimumSeparationDistanceSquared)
 		{
 			return false;
 		}
 	}
 
-	return true;
+	// 다른 마네킹이 이동 중인 예약 목적지와 가까우면 제외한다.
+	bool bNearReservedTarget = false;
+	const TArray<AActor*>& Actors = GetMannequinActorsThisFrame();
+	GetRoamingTargetGridThisFrame(CurrentTime).ForEachNear(CandidateLocation, SeparationRadius,
+		[&](const int32 Index)
+		{
+			const auto* OtherMannequin = Cast<AMannequinAICharacter>(Actors[Index]);
+			if (!IsValid(OtherMannequin) || OtherMannequin == &CurrentMannequin ||
+				!RegisteredMannequinKeys.Contains(FObjectKey(OtherMannequin)) ||
+				!OtherMannequin->HasActiveRoamingDistributionAssignment(CurrentTime))
+			{
+				return true;
+			}
+
+			const FVector& OtherAssignedLocation = OtherMannequin->GetRoamingDistributionAssignment().TargetLocation;
+			bNearReservedTarget = FMath::Abs(CandidateLocation.Z - OtherAssignedLocation.Z) <= SafeMaximumHeightDifference &&
+				FVector::DistSquared2D(CandidateLocation, OtherAssignedLocation) < SafeMinimumSeparationDistanceSquared;
+			return !bNearReservedTarget;
+		});
+
+	return !bNearReservedTarget;
+}
+
+void UMannequinTrackingCoordinator::ReserveRoamingTarget(AMannequinAICharacter& Mannequin,
+	const FMannequinRoamingDistributionAssignment& Assignment, const double CurrentTime)
+{
+	Mannequin.SetRoamingDistributionAssignment(Assignment);
+	// 같은 프레임에 뒤이어 목적지를 고르는 마네킹도 이 예약을 보게 한다.
+	GetRoamingTargetGridThisFrame(CurrentTime);
+	if (const int32* Index = FrameMannequinIndices.Find(FObjectKey(&Mannequin))) RoamingTargetGrid.Add(*Index, Assignment.TargetLocation);
 }
 
 bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AMannequinAICharacter& CurrentMannequin, const FVector& DistributionCenter, FVector& OutLocation)
@@ -520,7 +1712,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 				FMannequinRoamingDistributionAssignment NewAssignment;
 				NewAssignment.TargetLocation = CandidateLocation;
 				NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
-				CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+				ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 				OutLocation = CandidateLocation;
 				return true;
 			}
@@ -584,7 +1776,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 			FMannequinRoamingDistributionAssignment NewAssignment;
 			NewAssignment.TargetLocation = Candidate.Location;
 			NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
-			CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+			ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 			OutLocation = Candidate.Location;
 			return true;
 		}
@@ -712,7 +1904,7 @@ bool UMannequinTrackingCoordinator::TryGetOrAssignRoamingDistributionLocation(AM
 	NewAssignment.TargetLocation = ChosenLocation.GetValue();
 	NewAssignment.ExpirationTime = CurrentTime + static_cast<double>(Settings.AssignmentLifetime);
 	NewAssignment.ReservedPath = MoveTemp(ChosenPath);
-	CurrentMannequin.SetRoamingDistributionAssignment(NewAssignment);
+	ReserveRoamingTarget(CurrentMannequin, NewAssignment, CurrentTime);
 	OutLocation = NewAssignment.TargetLocation;
 	return true;
 }
@@ -899,6 +2091,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 	LastSecondaryClueRefreshTime = CurrentTime;
 	RemoveInvalidMannequins();
 	SecondaryClueGroups.Reset();
+	ClueGroupGrid.Reset();
 
 	const double SafeClueLifetime = static_cast<double>(FMath::Max(0.0f, ClueLifetime));
 	const double SafeMaximumGroupTimeDifference =
@@ -949,24 +2142,26 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 		}
 
 		const FVector MannequinLocation = Mannequin->GetActorLocation();
-		FMannequinSecondaryClueGroup* BestGroup = nullptr;
+		int32 BestGroupIndex = INDEX_NONE;
 		double BestGroupDistanceSquared = TNumericLimits<double>::Max();
 
-		for (FMannequinSecondaryClueGroup& Group : SecondaryClueGroups)
+		// 묶을 수 있는 거리 안에 중심이 있는 무리만 비교한다.
+		ClueGroupGrid.ForEachNear(MannequinLocation, FMath::Max(0.0f, MaximumGroupDistance), [&](const int32 GroupIndex)
 		{
+			const FMannequinSecondaryClueGroup& Group = SecondaryClueGroups[GroupIndex];
 			const double DifferenceFromEarliestStop = FMath::Abs(StopStartTime - Group.EarliestStopTime);
 			const double DifferenceFromLatestStop = FMath::Abs(StopStartTime - Group.LatestStopTime);
 
 			if (DifferenceFromEarliestStop > SafeMaximumGroupTimeDifference ||
 				DifferenceFromLatestStop > SafeMaximumGroupTimeDifference)
 			{
-				continue;
+				return true;
 			}
 
 			const float HeightDifference = FMath::Abs(MannequinLocation.Z - Group.CenterLocation.Z);
 			if (HeightDifference > SafeMaximumHeightDifference)
 			{
-				continue;
+				return true;
 			}
 
 			const double GroupDistanceSquared = FVector::DistSquared2D(
@@ -974,17 +2169,20 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 				Group.CenterLocation
 				);
 
+			// 거리가 같으면 먼저 만든 무리를 고른다.
 			if (GroupDistanceSquared > SafeMaximumGroupDistanceSquared ||
-				GroupDistanceSquared >= BestGroupDistanceSquared)
+				GroupDistanceSquared > BestGroupDistanceSquared ||
+				(GroupDistanceSquared == BestGroupDistanceSquared && GroupIndex > BestGroupIndex))
 			{
-				continue;
+				return true;
 			}
 
-			BestGroup = &Group;
+			BestGroupIndex = GroupIndex;
 			BestGroupDistanceSquared = GroupDistanceSquared;
-		}
+			return true;
+		});
 
-		if (BestGroup == nullptr)
+		if (BestGroupIndex == INDEX_NONE)
 		{
 			FMannequinSecondaryClueGroup NewGroup;
 			NewGroup.ClueMannequins.Add(Mannequin);
@@ -992,10 +2190,12 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 			NewGroup.EarliestStopTime = StopStartTime;
 			NewGroup.LatestStopTime = StopStartTime;
 
-			SecondaryClueGroups.Add(MoveTemp(NewGroup));
+			ClueGroupGrid.Add(SecondaryClueGroups.Add(MoveTemp(NewGroup)), MannequinLocation);
 			continue;
 		}
 
+		FMannequinSecondaryClueGroup* const BestGroup = &SecondaryClueGroups[BestGroupIndex];
+		const FVector PreviousCenter = BestGroup->CenterLocation;
 		const int32 ExistingMannequinCount = BestGroup->ClueMannequins.Num();
 		BestGroup->CenterLocation =
 			(BestGroup->CenterLocation * static_cast<float>(ExistingMannequinCount) + MannequinLocation) /
@@ -1003,6 +2203,7 @@ void UMannequinTrackingCoordinator::RefreshSecondaryClueGroups(
 		BestGroup->EarliestStopTime = FMath::Min(BestGroup->EarliestStopTime, StopStartTime);
 		BestGroup->LatestStopTime = FMath::Max(BestGroup->LatestStopTime, StopStartTime);
 		BestGroup->ClueMannequins.Add(Mannequin);
+		ClueGroupGrid.Move(BestGroupIndex, PreviousCenter, BestGroup->CenterLocation);
 	}
 }
 
@@ -1105,11 +2306,23 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 	const double MinimumCandidateSeparationSquared =
 		FMath::Square(static_cast<double>(SafeCandidateSpacing * 0.25f));
 
+	// 새 후보와 지난 후보를 칸표에 넣어, 겹치는지 볼 때 가까운 후보만 비교한다.
+	const double CandidateOverlapRadius = SafeCandidateSpacing * 0.25f;
+	FProjectAIGrid CandidateGrid(SafeCandidateSpacing);
+	FProjectAIGrid PreviousCandidateGrid(SafeCandidateSpacing);
+	for (int32 Index = 0; Index < PreviousCandidates.Num(); ++Index)
+	{
+		PreviousCandidateGrid.Add(Index, PreviousCandidates[Index].Location);
+	}
+
 	auto AddProjectedCandidate =
 		[this,
 		 NavigationSystem,
 		 &SafeNavigationExtent,
 		 &PreviousCandidates,
+		 &CandidateGrid,
+		 &PreviousCandidateGrid,
+		 CandidateOverlapRadius,
 		 MinimumCandidateSeparationSquared]
 		(const FVector& CandidateLocation, int32 SecondaryGroupIndex)
 		{
@@ -1124,15 +2337,18 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 				return;
 			}
 
-			for (const FMannequinSearchCandidate& ExistingCandidate : IndirectSearchCandidates)
+			bool bOverlaps = false;
+			CandidateGrid.ForEachNear(NavigationLocation.Location, CandidateOverlapRadius, [&](const int32 Index)
 			{
-				if (FVector::DistSquared2D(
-					ExistingCandidate.Location,
+				bOverlaps = FVector::DistSquared2D(
+					IndirectSearchCandidates[Index].Location,
 					NavigationLocation.Location
-					) <= MinimumCandidateSeparationSquared)
-				{
-					return;
-				}
+					) <= MinimumCandidateSeparationSquared;
+				return !bOverlaps;
+			});
+			if (bOverlaps)
+			{
+				return;
 			}
 
 			FMannequinSearchCandidate NewCandidate;
@@ -1141,14 +2357,15 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 			NewCandidate.ReferenceInformationId = LastKnownInformation.InformationId;
 			NewCandidate.Confidence = LastKnownInformation.Confidence;
 
-			const FMannequinSearchCandidate* PreviousCandidate = nullptr;
+			int32 PreviousCandidateIndex = INDEX_NONE;
 			double PreviousCandidateDistanceSquared = TNumericLimits<double>::Max();
 
-			for (const FMannequinSearchCandidate& Candidate : PreviousCandidates)
+			PreviousCandidateGrid.ForEachNear(NewCandidate.Location, CandidateOverlapRadius, [&](const int32 Index)
 			{
+				const FMannequinSearchCandidate& Candidate = PreviousCandidates[Index];
 				if (Candidate.ReferenceInformationId != NewCandidate.ReferenceInformationId)
 				{
-					continue;
+					return true;
 				}
 
 				const double CandidateDistanceSquared = FVector::DistSquared2D(
@@ -1157,17 +2374,20 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 					);
 
 				if (CandidateDistanceSquared > MinimumCandidateSeparationSquared ||
-					CandidateDistanceSquared >= PreviousCandidateDistanceSquared)
+					CandidateDistanceSquared > PreviousCandidateDistanceSquared ||
+					(CandidateDistanceSquared == PreviousCandidateDistanceSquared && Index > PreviousCandidateIndex))
 				{
-					continue;
+					return true;
 				}
 
-				PreviousCandidate = &Candidate;
+				PreviousCandidateIndex = Index;
 				PreviousCandidateDistanceSquared = CandidateDistanceSquared;
-			}
+				return true;
+			});
 
-			if (PreviousCandidate != nullptr)
+			if (PreviousCandidateIndex != INDEX_NONE)
 			{
+				const FMannequinSearchCandidate* const PreviousCandidate = &PreviousCandidates[PreviousCandidateIndex];
 				NewCandidate.SearchConfidenceMultiplier =
 					PreviousCandidate->SearchConfidenceMultiplier;
 				NewCandidate.SearchFailureCount = PreviousCandidate->SearchFailureCount;
@@ -1175,7 +2395,7 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 				NewCandidate.bSearchCompleted = PreviousCandidate->bSearchCompleted;
 			}
 
-			IndirectSearchCandidates.Add(MoveTemp(NewCandidate));
+			CandidateGrid.Add(IndirectSearchCandidates.Add(MoveTemp(NewCandidate)), NavigationLocation.Location);
 		};
 
 	// 마지막 직접 관측 위치와 속도 예측 위치는 항상 기본 후보로 사용한다.
@@ -1230,6 +2450,19 @@ void UMannequinTrackingCoordinator::RefreshIndirectSearchCandidates(
 			}
 		}
 	}
+}
+
+bool UMannequinTrackingCoordinator::IsSearchPlaceWithinReach(const FVector& Place, const double MaximumReachableDistance)
+{
+	const FSearchPathLength* Known = SearchPathLengths.Find(Place);
+	if (Known == nullptr)
+	{
+		FSearchPathLength NewLength;
+		NewLength.bReachable = UNavigationSystemV1::GetPathLength(
+			GetWorld(), SearchPathStart, Place, NewLength.Length) == ENavigationQueryResult::Success;
+		Known = &SearchPathLengths.Add(Place, NewLength);
+	}
+	return Known->bReachable && Known->Length <= MaximumReachableDistance;
 }
 
 void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
@@ -1298,31 +2531,33 @@ void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
 			MaximumSearchRadius + IndirectSearchRadiusBonus
 			))
 		);
+	// 길 길이는 출발점과 길 지도가 바뀌었을 때만 버린다. 번호를 알 수 없는 길 지도라면 매번 새로 구한다.
+	const ARecastNavMesh* NavMesh = Cast<ARecastNavMesh>(
+		NavigationSystem->GetDefaultNavDataInstance(FNavigationSystem::DontCreate));
+	const uint64 MapVersion = NavMesh != nullptr ? NavMesh->GetTotalUpdatedTilesCount() : 0;
+	if (NavMesh == nullptr || SearchPathNavMesh.Get() != NavMesh || SearchPathMapVersion != MapVersion ||
+		SearchPathStart != NavigationStartLocation.Location || SearchPathLengths.Num() > 4096)
+	{
+		SearchPathLengths.Reset();
+		SearchPathNavMesh = NavMesh;
+		SearchPathMapVersion = MapVersion;
+		SearchPathStart = NavigationStartLocation.Location;
+	}
+
 	TArray<FMannequinSearchCandidate> FilteredCandidates;
 
 	for (const FMannequinSearchCandidate& Candidate : IndirectSearchCandidates)
 	{
-		double NavigationPathLength = 0.0;
-		const ENavigationQueryResult::Type PathResult = UNavigationSystemV1::GetPathLength(
-			World,
-			NavigationStartLocation.Location,
-			Candidate.Location,
-			NavigationPathLength
-			);
-
-		if (PathResult != ENavigationQueryResult::Success ||
-			NavigationPathLength > MaximumReachableDistance)
-		{
-			continue;
-		}
-
 		FMannequinSearchCandidate FilteredCandidate = Candidate;
 
 		// 2 차 단서가 없다면 마지막 관측 정보만을 사용하는 후보로 유지한다.
 		if (SecondaryClueGroups.IsEmpty())
 		{
-			FilteredCandidate.ExplainedClueCount = 0;
-			FilteredCandidates.Add(MoveTemp(FilteredCandidate));
+			if (IsSearchPlaceWithinReach(Candidate.Location, MaximumReachableDistance))
+			{
+				FilteredCandidate.ExplainedClueCount = 0;
+				FilteredCandidates.Add(MoveTemp(FilteredCandidate));
+			}
 			continue;
 		}
 
@@ -1372,7 +2607,8 @@ void UMannequinTrackingCoordinator::FilterIndirectSearchCandidates(
 			}
 		}
 
-		if (bExplainsSecondaryGroup)
+		// 두 검사를 모두 통과해야 하므로, 비싼 길 검사는 단서 검사를 통과한 후보에게만 한다.
+		if (bExplainsSecondaryGroup && IsSearchPlaceWithinReach(Candidate.Location, MaximumReachableDistance))
 		{
 			FilteredCandidates.Add(MoveTemp(FilteredCandidate));
 		}
@@ -1393,6 +2629,13 @@ void UMannequinTrackingCoordinator::ProcessTertiarySearchResults(
 	{
 		return;
 	}
+
+	// 끝난 수색이 새로 생겼을 때만 전체를 훑는다(판단마다 불리므로 매번 훑으면 N x N이다).
+	if (!bTertiaryResultPending)
+	{
+		return;
+	}
+	bTertiaryResultPending = false;
 
 	const double CurrentTime = World->GetTimeSeconds();
 	const double SafeMatchToleranceSquared = FMath::Square(
@@ -1634,17 +2877,25 @@ void UMannequinTrackingCoordinator::EvaluateIndirectSearchCandidates(
 			);
 	}
 
-	IndirectSearchCandidates.Sort(
-		[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
+	// 점수가 모두 다르면 비교 없이 순서를 세운다. 같은 점수가 있을 때만 원래 정렬을 써서 수색 순서를 그대로 지킨다.
+	if (!ProjectSearchOrder::OrderByUniqueKey(IndirectSearchCandidates,
+		[](const FMannequinSearchCandidate& Candidate)
 		{
-			if (Left.bSearchCompleted != Right.bSearchCompleted)
+			return ProjectSearchOrder::CandidateKey(Candidate.bSearchCompleted, Candidate.Score);
+		}))
+	{
+		IndirectSearchCandidates.Sort(
+			[](const FMannequinSearchCandidate& Left, const FMannequinSearchCandidate& Right)
 			{
-				return !Left.bSearchCompleted;
-			}
+				if (Left.bSearchCompleted != Right.bSearchCompleted)
+				{
+					return !Left.bSearchCompleted;
+				}
 
-			return Left.Score > Right.Score;
-		}
-		);
+				return Left.Score > Right.Score;
+			}
+			);
+	}
 
 	const FMannequinSearchCandidate& BestCandidate = IndirectSearchCandidates[0];
 	FMannequinSharedTrackingInformation NewBestInformation;
@@ -1779,6 +3030,13 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 		AssignmentAnchorLocations.Add(AssignmentInformation.PlayerLocation);
 	}
 
+	// 기준점도 칸표에 넣어 배정 반경 안의 것만 비교한다. 반경 밖이면 어차피 배정하지 않는다.
+	FProjectAIGrid AnchorGrid;
+	for (int32 Index = 0; Index < AssignmentAnchorLocations.Num(); ++Index)
+	{
+		AnchorGrid.Add(Index, AssignmentAnchorLocations[Index]);
+	}
+
 	struct FTertiaryAssignmentCandidate
 	{
 		AMannequinAICharacter* Mannequin = nullptr;
@@ -1815,22 +3073,22 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 		const FVector MannequinLocation = Mannequin->GetActorLocation();
 		double ClosestAnchorDistanceSquared = TNumericLimits<double>::Max();
 
-		for (const FVector& AnchorLocation : AssignmentAnchorLocations)
+		AnchorGrid.ForEachNear(MannequinLocation, FMath::Max(0.0f, AssignmentRadius), [&](const int32 AnchorIndex)
 		{
+			const FVector& AnchorLocation = AssignmentAnchorLocations[AnchorIndex];
 			const float HeightDifference = FMath::Abs(
 				MannequinLocation.Z - AnchorLocation.Z
 				);
 
-			if (HeightDifference > SafeMaximumHeightDifference)
+			if (HeightDifference <= SafeMaximumHeightDifference)
 			{
-				continue;
+				ClosestAnchorDistanceSquared = FMath::Min(
+					ClosestAnchorDistanceSquared,
+					FVector::DistSquared2D(MannequinLocation, AnchorLocation)
+					);
 			}
-
-			ClosestAnchorDistanceSquared = FMath::Min(
-				ClosestAnchorDistanceSquared,
-				FVector::DistSquared2D(MannequinLocation, AnchorLocation)
-				);
-		}
+			return true;
+		});
 
 		if (ClosestAnchorDistanceSquared > SafeAssignmentRadiusSquared)
 		{
@@ -1846,7 +3104,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			);
 	}
 
-	AssignmentCandidates.Sort(
+	const auto ComesFirst =
 		[](const FTertiaryAssignmentCandidate& Left, const FTertiaryAssignmentCandidate& Right)
 		{
 			if (!FMath::IsNearlyEqual(Left.DistanceToAnchorSquared, Right.DistanceToAnchorSquared))
@@ -1863,8 +3121,7 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 				IsValid(Left.Mannequin) &&
 				IsValid(Right.Mannequin) &&
 				Left.Mannequin->GetUniqueID() < Right.Mannequin->GetUniqueID();
-		}
-		);
+		};
 
 	int32 AssignmentCount = FMath::Min(
 		SafeMaximumAssignedMannequins,
@@ -1878,6 +3135,17 @@ void UMannequinTrackingCoordinator::RefreshTertiaryAssignments(
 			AssignmentCount,
 			IndirectSearchCandidates.Num()
 			);
+	}
+
+	// 배정할 수(설정값, 기본 3)만큼만 앞에서부터 고른다. 전체를 정렬하지 않는다.
+	for (int32 PickIndex = 0; PickIndex < AssignmentCount; ++PickIndex)
+	{
+		int32 FirstIndex = PickIndex;
+		for (int32 Index = PickIndex + 1; Index < AssignmentCandidates.Num(); ++Index)
+		{
+			if (ComesFirst(AssignmentCandidates[Index], AssignmentCandidates[FirstIndex])) FirstIndex = Index;
+		}
+		AssignmentCandidates.Swap(PickIndex, FirstIndex);
 	}
 
 	const double SafeAssignmentLifetime =
@@ -2003,7 +3271,7 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 
 	const double SafeSecondaryClueRadiusSquared =
 		FMath::Square(static_cast<double>(FMath::Max(0.0f, SecondaryClueRadius)));
-	TArray<float> ClueAngles;
+	TArray<float, TInlineAllocator<16>> ClueAngles;
 
 	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : Group.ClueMannequins)
 	{
@@ -2049,19 +3317,8 @@ bool UMannequinTrackingCoordinator::DoesCandidateExplainSecondaryGroup(
 		return true;
 	}
 
-	ClueAngles.Sort();
-	float LargestAngularGap = 0.0f;
-
-	for (int32 AngleIndex = 0; AngleIndex < ClueAngles.Num(); ++AngleIndex)
-	{
-		const float CurrentAngle = ClueAngles[AngleIndex];
-		const float NextAngle = AngleIndex + 1 < ClueAngles.Num()
-			? ClueAngles[AngleIndex + 1]
-			: ClueAngles[0] + 360.0f;
-
-		LargestAngularGap = FMath::Max(LargestAngularGap, NextAngle - CurrentAngle);
-	}
-
+	// 가장 큰 틈만 필요하므로 각도를 정렬하지 않는다.
+	const float LargestAngularGap = ProjectSearchOrder::LargestAngularGap(ClueAngles);
 	const float MinimumRequiredFieldOfView = 360.0f - LargestAngularGap;
 	const float AvailableFieldOfView = FMath::Clamp(PlayerClueSightHalfAngle, 0.0f, 180.0f) * 2.0f;
 
@@ -2088,24 +3345,8 @@ bool UMannequinTrackingCoordinator::CanCandidateSeeSecondaryClue(
 		TraceEnd = MannequinMesh->GetBoneLocation(TEXT("head"));
 	}
 
-	FCollisionQueryParams QueryParams;
-
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		if (const AMannequinAICharacter* Mannequin = MannequinPointer.Get())
-		{
-			QueryParams.AddIgnoredActor(Mannequin);
-		}
-	}
-
 	FHitResult HitResult;
-	const bool bBlocked = World->LineTraceSingleByChannel(
-		HitResult,
-		TraceStart,
-		TraceEnd,
-		ECC_GameTraceChannel1,
-		QueryParams
-		);
+	const bool bBlocked = ProjectMannequinSight::TracePastMannequins(*World, HitResult, TraceStart, TraceEnd, FCollisionQueryParams());
 
 	return !bBlocked;
 }
@@ -2156,24 +3397,8 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 	}
 
 	const FVector TraceEnd = CandidateLocation + FVector::UpVector * 80.0f;
-	FCollisionQueryParams QueryParams;
-
-	for (const TWeakObjectPtr<AMannequinAICharacter>& MannequinPointer : RegisteredMannequins)
-	{
-		if (const AMannequinAICharacter* Mannequin = MannequinPointer.Get())
-		{
-			QueryParams.AddIgnoredActor(Mannequin);
-		}
-	}
-
 	FHitResult HitResult;
-	const bool bBlocked = World->LineTraceSingleByChannel(
-		HitResult,
-		TraceStart,
-		TraceEnd,
-		ECC_GameTraceChannel1,
-		QueryParams
-		);
+	const bool bBlocked = ProjectMannequinSight::TracePastMannequins(*World, HitResult, TraceStart, TraceEnd, FCollisionQueryParams());
 
 	return !bBlocked;
 }
@@ -2181,6 +3406,7 @@ bool UMannequinTrackingCoordinator::CanSecondaryClueSeeCandidate(
 SIZE_T UMannequinTrackingCoordinator::GetDebugAllocatedSize() const
 {
 	SIZE_T Bytes = RegisteredMannequins.GetAllocatedSize() + RegisteredMannequinKeys.GetAllocatedSize()
+		+ MannequinGrid.GetAllocatedSize() + RoamingTargetGrid.GetAllocatedSize() + ClueGroupGrid.GetAllocatedSize()
 		+ FrameMannequinActors.GetAllocatedSize() + SecondaryClueGroups.GetAllocatedSize() + IndirectSearchCandidates.GetAllocatedSize();
 	for (const FMannequinSecondaryClueGroup& Group : SecondaryClueGroups)
 	{

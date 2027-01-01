@@ -1033,7 +1033,7 @@ private:
 	float PendingSFXVolume = 1.0f;
 	float PendingMusicVolume = 1.0f;
 	float PendingUIVolume = 1.0f;
-	float PendingFrameRate = 120.0f;
+	float PendingFrameRate = 60.0f;
 	float PendingResolutionScale = 100.0f;
 	float PendingBrightness = 2.2f;
 	float PendingSensitivity = 1.0f;

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "InteractionActorBase.h"
+#include "Components/PrimitiveComponent.h"
 #include "FireShutterActor.generated.h"
 
 class APawn;
@@ -59,6 +60,13 @@ class PROJECTPROJECT01_API AFireShutterActor : public AInteractionActorBase
 public:
 	AFireShutterActor();
 	
+	// 시선 검사에서 셔터 판과 상호작용용 박스를 구분한다.
+	// 게임 스레드에서 관측 프레임을 구성할 때만 사용한다.
+	UStaticMeshComponent* GetShutterMeshForSight() const
+	{
+		return ItemMesh.Get();
+	}
+	
 	virtual void Tick(float DeltaTime) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -85,6 +93,9 @@ public:
 	
 protected:
 	virtual void BeginPlay() override;
+	
+	// 파괴, 레벨 스트리밍 해제, PIE 종료 때 알림을 해제한다.
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	
 	// 상호작용이 허용된 후 셔터의 이동 방향을 전환한다.
 	virtual void HandleInteraction(APawn* Interactor) override;
@@ -143,4 +154,33 @@ private:
 	// 현재 이동 목표
 	// 0.0 이면 닫기, 1.0 이면 열기
 	float TargetOpenAlpha = 0.0f;
+	
+private:
+	// 실제 셔터 판의 월드 변환 변경을 구독한 핸들.
+	FDelegateHandle ShutterSightTransformHandle;
+
+	// 컴포넌트 교체나 종료 시 실제로 바인딩한 대상에서 해제한다.
+	TWeakObjectPtr<UStaticMeshComponent> BoundShutterSightMesh;
+
+	void BindShutterSightEvents();
+	void UnbindShutterSightEvents();
+	void NotifyShutterSightChanged();
+
+	// 셔터 자체의 이동과 부모 컴포넌트의 이동을 모두 받는다.
+	void HandleShutterSightTransformChanged(
+		USceneComponent* UpdatedComponent,
+		EUpdateTransformFlags UpdateFlags,
+		ETeleportType Teleport
+	);
+
+	// 채널 응답 변경과 액터 충돌 활성화 변경에 대응한다.
+	UFUNCTION()
+	void HandleShutterSightCollisionChanged(UPrimitiveComponent* ChangedComponent);
+
+	// 메시 교체 등으로 물리 상태가 재생성된 경우에도 박스를 다시 읽는다.
+	UFUNCTION()
+	void HandleShutterSightPhysicsChanged(
+		UPrimitiveComponent* ChangedComponent,
+		EComponentPhysicsStateChange StateChange
+	);
 };

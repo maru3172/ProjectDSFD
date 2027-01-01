@@ -342,3 +342,272 @@ done96
 12-26 22:03 F11 built, unit tests passed
 12-26 22:04 F11 regressions:  26 Result={Success}  failed: 
 12-26 22:28 S5 bodies-60 par3 fit BXS5 n=60 range 3.000~10.000 | slope 0.310 (SE 0.127, z 2.4) | target 30% at 3.861 +- 2.249 (90%) | USE | thirds: 3.00~5.33: 22.7% (22) | 5.33~7.67: 70.6% (17) | 7.67~10.00: 57.1% (21)
+12-26 22:59 S3 bodies-60 par3 fit BXS3 n=60 range 3.000~10.000 | slope -0.016 (SE 0.128, z -0.1) | target 60% at -18.290 +- 320.621 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 47.4% (19) | 5.33~7.67: 52.4% (21) | 7.67~10.00: 50.0% (20)
+12-27 00:04 M3 f11-120 par3 F11M3+F11M3c 61/120 = 50.8% (unfinished 0) band 50-50 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 45.3~54.7 | gap 0.8 | within E -> confirmed (real value recorded)
+12-27 01:39 P1 bodies-60 par3 fit BXP1 n=60 range 3.000~10.000 | slope -0.046 (SE 0.128, z -0.4) | target 85% at -12.996 +- 90.351 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 72.7% (22) | 5.33~7.67: 76.5% (17) | 7.67~10.00: 61.9% (21)
+12-27 02:04 S4 bodies-60 par3 fit BXS4 n=60 range 3.000~10.000 | slope 0.074 (SE 0.122, z 0.6) | target 45% at 3.426 +- 9.324 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 50.0% (24) | 5.33~7.67: 44.4% (18) | 7.67~10.00: 55.6% (18)
+12-27 02:37 S2 bodies-60 par3 fit BXS2 n=60 range 3.000~10.000 | slope 0.195 (SE 0.147, z 1.3) | target 75% at 4.750 +- 2.805 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 76.7% (30) | 5.33~7.67: 72.7% (11) | 7.67~10.00: 84.2% (19)
+12-27 03:17 S1 bodies-60 par3 fit BXS1 n=60 range 3.000~10.000 | slope 0.366 (SE 0.185, z 2.0) | target 90% at 6.815 +- 2.206 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 75.0% (20) | 5.33~7.67: 81.3% (16) | 7.67~10.00: 100.0% (24)
+12-27 03:17 P2 STOP: BXP2 already exists
+12-27 03:17 start body3_queue (8b32e521 fix(Bots): Free a helper stuck at a shutter)
+12-27 03:19 F12 built, unit tests passed
+12-27 03:20 F12 regressions:  26 Result={Success} 
+12-27 03:23 body3 stopped by the system (low memory: 3 editors 22 GB, 4.4 GB free); leftovers killed, P1 F12 to be started again only when the user asks
+12-27 10:28 start body4_queue (F12 8b32e521, 2 editors)
+12-27 11:52 P1 F12 bodies-60 par2 fit BZP1 n=60 range 3.000~10.000 | slope 0.195 (SE 0.167, z 1.2) | target 85% at 7.999 +- 3.942 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 70.0% (20) | 5.33~7.67: 85.7% (21) | 7.67~10.00: 84.2% (19)
+12-27 11:52    P1 losses: 60 games, win 80.0% | lost: time ran out 3 (5.0%), caught 9 (15.0%) | at time-out {"Helper:Other Lead:Other":1,"Lead:Other Helper:Other":1,"Helper:Caught Lead:Other":1} floor {"2":2,"3":1}
+12-27 12:47 P4 f12-60 par2 F12P4 35/60 = 58.3% (unfinished 0) band 40-40 | SE 6.4 EU 0.0 ED 1.5 EX 0.0 -> E 6.5 | range 33.5~46.5 | gap 18.3 | beyond E -> fix (value check)
+12-27 12:47    P4 losses: 60 games, win 58.3% | lost: time ran out 0 (0.0%), caught 25 (41.7%)
+12-27 14:08 P2 F12 bodies-60 par2 fit BZP2 n=60 range 3.000~10.000 | slope -0.012 (SE 0.160, z -0.1) | target 70% at 93.203 +- 1911.229 (90%) | NOT REACHABLE / WEAK | thirds: 3.00~5.33: 83.3% (18) | 5.33~7.67: 93.8% (16) | 7.67~10.00: 84.6% (26)
+12-27 14:08    P2 losses: 60 games, win 86.7% | lost: time ran out 1 (1.7%), caught 7 (11.7%) | at time-out {"Lead:Other Helper:Other":1} floor {"2":1}
+12-27 14:08 P5 STOP: F12P5 already exists
+12-27 14:08 start body5_queue (F12 8b32e521, 2 editors)
+12-27 15:02 P4 F12 park-60 par2 fit PKP4 n=60 range -0.995~0.184 | slope 0.735 (SE 0.778, z 0.9) | target 40% at -0.687 +- 0.875 (90%) | NOT REACHABLE / WEAK | thirds: -1.00~-0.60: 46.7% (15) | -0.60~-0.21: 20.0% (15) | -0.21~0.18: 60.0% (30)
+12-27 15:02    P4 losses: 60 games, win 46.7% | lost: time ran out 1 (1.7%), caught 31 (51.7%) | at time-out {"Helper:Caught Lead:Other":1} floor {"1":1}
+12-27 15:34 P5 F12 park-60 par2 fit PKP5 n=60 range -0.987~0.968 | slope 0.414 (SE 0.525, z 0.8) | target 25% at 0.289 +- 1.275 (90%) | NOT REACHABLE / WEAK | thirds: -0.99~-0.34: 26.3% (19) | -0.34~0.32: 6.3% (16) | 0.32~0.97: 32.0% (25)
+12-27 15:34    P5 losses: 60 games, win 23.3% | lost: time ran out 0 (0.0%), caught 46 (76.7%)
+12-27 16:30 P3 F12 park-60 par2 fit PKP3 n=60 range -0.966~-0.012 | slope -0.308 (SE 0.839, z -0.4) | target 55% at -0.033 +- 2.406 (90%) | NOT REACHABLE / WEAK | thirds: -0.97~-0.65: 60.9% (23) | -0.65~-0.33: 53.8% (13) | -0.33~-0.01: 60.9% (23)
+12-27 16:30    P3 losses: 60 games, win 58.3% | lost: time ran out 0 (0.0%), caught 25 (41.7%)
+12-27 16:30 done body5_queue
+12-27 16:31 start body6_queue (F12 8b32e521, 2 editors)
+12-27 17:20 P2 F12 park-60 par2 fit PKP2 n=60 range -0.997~-0.229 | slope 0.787 (SE 1.141, z 0.7) | target 70% at 0.032 +- 1.651 (90%) | NOT REACHABLE / WEAK | thirds: -1.00~-0.74: 64.7% (17) | -0.74~-0.48: 40.0% (20) | -0.48~-0.23: 68.2% (22)
+12-27 17:20    P2 losses: 60 games, win 58.3% | lost: time ran out 0 (0.0%), caught 25 (41.7%)
+12-27 17:20 done body6_queue
+12-27 17:21 start body7_queue (F12 8b32e521, 2 editors)
+12-27 18:09 P4 F12 park-60 par2 fit PKP4c n=60 range -0.999~0.120 | slope 0.584 (SE 0.815, z 0.7) | target 40% at -1.123 +- 1.753 (90%) | NOT REACHABLE / WEAK | thirds: -1.00~-0.63: 47.1% (17) | -0.63~-0.25: 50.0% (24) | -0.25~0.12: 52.6% (19)
+12-27 18:09    P4 losses: 60 games, win 50.0% | lost: time ran out 0 (0.0%), caught 30 (50.0%)
+12-27 18:42 P5 F12 park-60 par2 fit PKP5c n=60 range -0.989~0.986 | slope -0.168 (SE 0.484, z -0.3) | target 25% at -0.098 +- 2.915 (90%) | NOT REACHABLE / WEAK | thirds: -0.99~-0.33: 25.9% (27) | -0.33~0.33: 28.6% (14) | 0.33~0.99: 22.2% (18)
+12-27 18:42    P5 losses: 60 games, win 25.0% | lost: time ran out 0 (0.0%), caught 45 (75.0%)
+12-27 18:42 done body7_queue
+12-27 18:46 start final_queue (7b49e04f feat(BotBalance): Set S counts and P parking)
+12-27 18:52 F13 built, unit tests passed
+12-27 18:53 F13 regressions:  26 Result={Success} 
+12-27 20:20 P4 f13-120 F13P4+F13P4c 37/120 = 30.8% (unfinished 0) band 40-40 | SE 4.2 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 35.7~44.3 | gap 9.2 | beyond E -> fix
+12-27 20:20    P4 losses: 120 games, win 30.8% | lost: time ran out 1 (0.8%), caught 82 (68.3%) | at time-out {"Helper:Caught Lead:Other":1} floor {"3":1}
+12-27 20:20    P4 verdict: fix
+12-27 21:38 S5 f13-120 F13S5+F13S5c 23/120 = 19.2% (unfinished 0) band 30-30 | SE 3.6 EU 0.0 ED 1.1 EX 0.0 -> E 3.7 | range 26.3~33.7 | gap 10.8 | beyond E -> fix
+12-27 21:38    S5 losses: 120 games, win 80.8% | lost: time ran out 0 (0.0%), caught 23 (19.2%)
+12-27 21:38    S5 verdict: fix
+12-27 23:01 F13P1 final FAILED
+12-27 23:01 final_queue stopped by the system (low memory: 2 editors 15.3 GB plus the user's programs, 2.5 GB free); leftovers killed, 0 left. P4 S5 done, P1 60 of 120. Start again only when the user asks
+12-27 23:44 start final2_queue (5e930efc fix(BotBalance): Retune P4 and S5)
+12-27 23:46 F14 built, unit tests passed
+12-28 01:02 P1 f14-120 F13P1+F14P1c 103/120 = 85.8% (unfinished 0) band 85-85 | SE 3.2 EU 0.0 ED 1.1 EX 0.0 -> E 3.4 | range 81.6~88.4 | gap 0.8 | within E -> confirmed (real value recorded)
+12-28 01:02    P1 losses: 120 games, win 85.8% | lost: time ran out 0 (0.0%), caught 17 (14.2%)
+12-28 01:02    P1 verdict: ok
+12-28 02:35 P4 f14-120 F14P4+F14P4c 59/120 = 49.2% (unfinished 0) band 40-40 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 35.3~44.7 | gap 9.2 | beyond E -> fix
+12-28 02:35    P4 losses: 120 games, win 49.2% | lost: time ran out 0 (0.0%), caught 61 (50.8%)
+12-28 02:35    P4 verdict: more
+12-28 03:58 S5 f14-120 F14S5+F14S5c 26/120 = 21.7% (unfinished 0) band 30-30 | SE 3.8 EU 0.0 ED 1.1 EX 0.0 -> E 3.9 | range 26.1~33.9 | gap 8.3 | beyond E -> fix
+12-28 03:58    S5 losses: 120 games, win 78.3% | lost: time ran out 1 (0.8%), caught 25 (20.8%) | at time-out {"Lead:Other Lead:Caught":1} floor {"2":1}
+12-28 03:58    S5 verdict: fix
+12-28 06:02 P2 f14-120 F14P2+F14P2c 75/120 = 62.5% (unfinished 0) band 70-70 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 65.5~74.5 | gap 7.5 | beyond E -> fix
+12-28 06:02    P2 losses: 120 games, win 62.5% | lost: time ran out 0 (0.0%), caught 45 (37.5%)
+12-28 06:02    P2 verdict: more
+12-28 07:15 S3 f14-120 F14S3+F14S3c 85/120 = 70.8% (unfinished 0) band 60-60 | SE 4.1 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 55.7~64.3 | gap 10.8 | beyond E -> fix
+12-28 07:15    S3 losses: 120 games, win 29.2% | lost: time ran out 0 (0.0%), caught 85 (70.8%)
+12-28 07:15    S3 verdict: fix
+12-28 09:09 P3 f14-120 F14P3+F14P3c 61/120 = 50.8% (unfinished 0) band 55-55 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 50.3~59.7 | gap 4.2 | within E -> confirmed (real value recorded)
+12-28 09:09    P3 losses: 120 games, win 50.8% | lost: time ran out 0 (0.0%), caught 59 (49.2%)
+12-28 09:09    P3 verdict: ok
+12-28 10:55 S1 f14-120 F14S1+F14S1c 112/120 = 93.3% (unfinished 0) band 90-90 | SE 2.3 EU 0.0 ED 1.1 EX 0.0 -> E 2.5 | range 87.5~92.5 | gap 3.3 | beyond E -> fix
+12-28 10:55    S1 losses: 120 games, win 6.7% | lost: time ran out 2 (1.7%), caught 110 (91.7%) | at time-out {"Lead:Caught Lead:Other":1,"Lead:Other Lead:Caught":1} floor {"0":1,"2":1}
+12-28 10:55    S1 verdict: more
+12-28 12:31 S2 f14-120 F14S2+F14S2c 88/120 = 73.3% (unfinished 0) band 75-75 | SE 4.0 EU 0.0 ED 1.1 EX 0.0 -> E 4.2 | range 70.8~79.2 | gap 1.7 | within E -> confirmed (real value recorded)
+12-28 12:31    S2 losses: 120 games, win 26.7% | lost: time ran out 1 (0.8%), caught 87 (72.5%) | at time-out {"Lead:Caught Lead:Other":1} floor {"1":1}
+12-28 12:31    S2 verdict: ok
+12-28 13:42 S4 f14-120 F14S4+F14S4c 48/120 = 40.0% (unfinished 0) band 45-45 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 40.4~49.6 | gap 5.0 | beyond E -> fix
+12-28 13:42    S4 losses: 120 games, win 60.0% | lost: time ran out 0 (0.0%), caught 48 (40.0%)
+12-28 13:42    S4 verdict: more
+12-28 14:53 P5 f14-120 F14P5+F14P5c 35/120 = 29.2% (unfinished 0) band 25-25 | SE 4.1 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 20.7~29.3 | gap 4.2 | within E -> confirmed (real value recorded)
+12-28 14:53    P5 losses: 120 games, win 29.2% | lost: time ran out 0 (0.0%), caught 85 (70.8%)
+12-28 14:53    P5 verdict: ok
+12-28 16:27 M3 f14-120 F14M3+F14M3c 56/120 = 46.7% (unfinished 0) band 50-50 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 45.3~54.7 | gap 3.3 | within E -> confirmed (real value recorded)
+12-28 16:27    M3 losses: 120 games, win 46.7% | lost: time ran out 0 (0.0%), caught 64 (53.3%)
+12-28 16:27    M3 verdict: ok
+12-28 18:52 M1 f14-120 F14M1+F14M1c 105/120 = 87.5% (unfinished 0) band 80-80 | SE 3.0 EU 0.0 ED 1.1 EX 0.0 -> E 3.2 | range 76.8~83.2 | gap 7.5 | beyond E -> fix
+12-28 18:52    M1 losses: 120 games, win 87.5% | lost: time ran out 2 (1.7%), caught 13 (10.8%) | at time-out {"Lead:Other Lead:Caught":1,"Lead:Other Lead:Other":1} floor {"2":1,"3":1}
+12-28 18:52    M1 verdict: fix
+12-28 20:36 M2 f14-120 F14M2+F14M2c 83/120 = 69.2% (unfinished 0) band 65-65 | SE 4.2 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 60.7~69.3 | gap 4.2 | within E -> confirmed (real value recorded)
+12-28 20:36    M2 losses: 120 games, win 69.2% | lost: time ran out 0 (0.0%), caught 37 (30.8%)
+12-28 20:36    M2 verdict: ok
+12-28 21:41 M4 f14-120 F14M4+F14M4c 26/120 = 21.7% (unfinished 0) band 35-35 | SE 3.8 EU 0.0 ED 1.1 EX 0.0 -> E 3.9 | range 31.1~38.9 | gap 13.3 | beyond E -> fix
+12-28 21:41    M4 losses: 120 games, win 21.7% | lost: time ran out 0 (0.0%), caught 94 (78.3%)
+12-28 21:41    M4 verdict: fix
+12-28 22:08 final2_queue paused by the user (AI complexity work first). Done: P1 P2 P3 P4 P5 S1-S5 M1-M4 at 120, M5 60 (F14M5+b). Left: M5 60 more; 120 more for P2 P4 S1 S4; retune M1 -.6, M4 +.6, S3 7, S5 5
+12-28 22:08 final2 STOP: paused by the user, resume later
+12-29 06:09 start final3_queue (ad565c91 fix(BotBalance): Retune M1 M4 S3 S5)
+12-29 06:13 F15 built, unit tests passed
+12-29 06:19 final3 STOP: paused by the user, body overlap work first
+12-29 10:32 start final4_queue (ad565c91 fix(BotBalance): Retune M1 M4 S3 S5)
+12-29 10:36 F15 built, unit tests passed
+12-29 11:11 M5 f15-120 F14M5+F15M5c 36/120 = 30.0% (unfinished 0) band 20-20 | SE 4.2 EU 0.0 ED 1.1 EX 0.0 -> E 4.3 | range 15.7~24.3 | gap 10.0 | beyond E -> fix
+12-29 11:11    M5 losses: 120 games, win 30.0% | lost: time ran out 0 (0.0%), caught 84 (70.0%)
+12-29 11:11    M5 verdict: fix
+12-29 12:34 M4 f15-120 F15M4+F15M4c 49/120 = 40.8% (unfinished 0) band 35-35 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 30.4~39.6 | gap 5.8 | beyond E -> fix
+12-29 12:34    M4 losses: 120 games, win 40.8% | lost: time ran out 0 (0.0%), caught 71 (59.2%)
+12-29 12:34    M4 verdict: more
+12-29 14:19 M1 f15-120 F15M1+F15M1c 80/120 = 66.7% (unfinished 0) band 80-80 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 75.6~84.4 | gap 13.3 | beyond E -> fix
+12-29 14:19    M1 losses: 120 games, win 66.7% | lost: time ran out 0 (0.0%), caught 40 (33.3%)
+12-29 14:19    M1 verdict: fix
+12-29 15:22 S5 f15-120 F15S5+F15S5c 39/120 = 32.5% (unfinished 0) band 30-30 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 25.6~34.4 | gap 2.5 | within E -> confirmed (real value recorded)
+12-29 15:22    S5 losses: 120 games, win 67.5% | lost: time ran out 0 (0.0%), caught 39 (32.5%)
+12-29 15:22    S5 verdict: ok
+12-29 16:40 S3 f15-120 F15S3+F15S3c 70/120 = 58.3% (unfinished 0) band 60-60 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 55.4~64.6 | gap 1.7 | within E -> confirmed (real value recorded)
+12-29 16:40    S3 losses: 120 games, win 41.7% | lost: time ran out 0 (0.0%), caught 70 (58.3%)
+12-29 16:40    S3 verdict: ok
+12-29 16:40 final4 first pass done, 120 more for: P2 P2S3 P 70 F14P2+F14P2c; P4 P4S3 P 40 F14P4+F14P4c; S1 H3S1 S 90 F14S1+F14S1c; S4 H3S4 S 45 F14S4+F14S4c; M4 M4S3 M 35 F15M4+F15M4c; 
+12-29 18:43 P2 f15-240 F14P2+F14P2c+F15P2d+F15P2e 155/240 = 64.6% (unfinished 0) band 70-70 | SE 3.1 EU 0.0 ED 0.8 EX 0.0 -> E 3.2 | range 66.8~73.2 | gap 5.4 | beyond E -> fix
+12-29 20:12 P4 f15-240 F14P4+F14P4c+F15P4d+F15P4e 108/240 = 45.0% (unfinished 0) band 40-40 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 36.7~43.3 | gap 5.0 | beyond E -> fix
+12-29 21:58 S1 f15-240 F14S1+F14S1c+F15S1d+F15S1e 229/240 = 95.4% (unfinished 0) band 90-90 | SE 1.3 EU 0.0 ED 0.8 EX 0.0 -> E 1.5 | range 88.5~91.5 | gap 5.4 | beyond E -> fix
+12-29 23:21 S4 f15-240 F14S4+F14S4c+F15S4d+F15S4e 95/240 = 39.6% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.2 | range 41.8~48.2 | gap 5.4 | beyond E -> fix
+12-30 00:59 M4 f15-240 F15M4+F15M4c+F15M4d+F15M4e 102/240 = 42.5% (unfinished 0) band 35-35 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 31.7~38.3 | gap 7.5 | beyond E -> fix
+12-30 00:59 done final4_queue
+12-30 01:00 start final5_queue (698ee2e2 fix(BotBalance): Retune the seven missed cells)
+12-30 01:03 F16 built, unit tests passed
+12-30 02:14 M4 f16-120 F16M4+F16M4c 42/120 = 35.0% (unfinished 0) band 35-35 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 30.5~39.5 | gap 0.0 | in band -> confirmed
+12-30 02:14    M4 losses: 120 games, win 35.0% | lost: time ran out 0 (0.0%), caught 78 (65.0%)
+12-30 02:14    M4 verdict: ok
+12-30 04:13 M1 f16-120 F16M1+F16M1c 96/120 = 80.0% (unfinished 0) band 80-80 | SE 3.7 EU 0.0 ED 1.1 EX 0.0 -> E 3.8 | range 76.2~83.8 | gap 0.0 | in band -> confirmed
+12-30 04:13    M1 losses: 120 games, win 80.0% | lost: time ran out 0 (0.0%), caught 24 (20.0%)
+12-30 04:13    M1 verdict: ok
+12-30 06:14 P2 f16-120 F16P2+F16P2c 82/120 = 68.3% (unfinished 0) band 70-70 | SE 4.2 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 65.6~74.4 | gap 1.7 | within E -> confirmed (real value recorded)
+12-30 06:14    P2 losses: 120 games, win 68.3% | lost: time ran out 0 (0.0%), caught 38 (31.7%)
+12-30 06:14    P2 verdict: ok
+12-30 07:34 P4 f16-120 F16P4+F16P4c 39/120 = 32.5% (unfinished 0) band 40-40 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 35.6~44.4 | gap 7.5 | beyond E -> fix
+12-30 07:34    P4 losses: 120 games, win 32.5% | lost: time ran out 0 (0.0%), caught 81 (67.5%)
+12-30 07:34    P4 verdict: more
+12-30 08:31 M5 f16-120 F16M5+F16M5c 22/120 = 18.3% (unfinished 0) band 20-20 | SE 3.5 EU 0.0 ED 1.1 EX 0.0 -> E 3.7 | range 16.3~23.7 | gap 1.7 | within E -> confirmed (real value recorded)
+12-30 08:31    M5 losses: 120 games, win 18.3% | lost: time ran out 0 (0.0%), caught 98 (81.7%)
+12-30 08:31    M5 verdict: ok
+12-30 10:39 S1 f16-120 F16S1+F16S1c 106/120 = 88.3% (unfinished 0) band 90-90 | SE 2.9 EU 0.0 ED 1.1 EX 0.0 -> E 3.1 | range 86.9~93.1 | gap 1.7 | within E -> confirmed (real value recorded)
+12-30 10:39    S1 losses: 120 games, win 11.7% | lost: time ran out 1 (0.8%), caught 105 (87.5%) | at time-out {"Lead:Caught Lead:Other":1} floor {"2":1}
+12-30 10:39    S1 verdict: ok
+12-30 11:59 S4 f16-120 F16S4+F16S4c 44/120 = 36.7% (unfinished 0) band 45-45 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 40.5~49.5 | gap 8.3 | beyond E -> fix
+12-30 11:59    S4 losses: 120 games, win 63.3% | lost: time ran out 0 (0.0%), caught 44 (36.7%)
+12-30 11:59    S4 verdict: more
+12-30 11:59 final5 first pass done, 120 more for: P4 P4S3 P 40 F16P4+F16P4c; S4 H3S4 S 45 F16S4+F16S4c; 
+12-30 13:28 P4 f16-240 F16P4+F16P4c+F16P4d+F16P4e 92/240 = 38.3% (unfinished 0) band 40-40 | SE 3.1 EU 0.0 ED 0.8 EX 0.0 -> E 3.2 | range 36.8~43.2 | gap 1.7 | within E -> confirmed (real value recorded)
+12-30 14:37 S4 f16-240 F16S4+F16S4c+F16S4d+F16S4e 98/240 = 40.8% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 41.7~48.3 | gap 4.2 | beyond E -> fix
+12-30 14:37 done final5_queue
+12-30 14:39 start final6_queue (85ee7361 fix(BotBalance): Play S4 with seven mannequins)
+12-30 14:46 F17 checks: 58 passed, 0 not
+12-30 14:46 F17 built, unit tests passed
+12-30 15:50 S4 f17-120 F17S4+F17S4c 63/120 = 52.5% (unfinished 0) band 45-45 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 40.3~49.7 | gap 7.5 | beyond E -> fix
+12-30 15:50    S4 losses: 120 games, win 47.5% | lost: time ran out 0 (0.0%), caught 63 (52.5%)
+12-30 15:50    S4 verdict: more
+12-30 18:13 start final6_queue again as final7_queue (85ee7361 fix(BotBalance): Play S4 with seven mannequins), 2 editors from 16 GB
+12-30 18:42 P1 f17-120 F17P1+F17P1c 103/120 = 85.8% (unfinished 0) band 85-85 | SE 3.2 EU 0.0 ED 1.1 EX 0.0 -> E 3.4 | range 81.6~88.4 | gap 0.8 | within E -> confirmed (real value recorded)
+12-30 18:42    P1 losses: 120 games, win 85.8% | lost: time ran out 3 (2.5%), caught 14 (11.7%) | at time-out {"Helper:Other Lead:Other":2,"Helper:Caught Lead:Other":1} floor {"3":1,"8":1,"11":1}
+12-30 18:42    P1 verdict: ok
+12-30 20:48 M1 f17-120 F17M1+F17M1c 96/120 = 80.0% (unfinished 0) band 80-80 | SE 3.7 EU 0.0 ED 1.1 EX 0.0 -> E 3.8 | range 76.2~83.8 | gap 0.0 | in band -> confirmed
+12-30 20:48    M1 losses: 120 games, win 80.0% | lost: time ran out 0 (0.0%), caught 24 (20.0%)
+12-30 20:48    M1 verdict: ok
+12-30 22:41 S1 f17-120 F17S1+F17S1c 106/120 = 88.3% (unfinished 0) band 90-90 | SE 2.9 EU 0.0 ED 1.1 EX 0.0 -> E 3.1 | range 86.9~93.1 | gap 1.7 | within E -> confirmed (real value recorded)
+12-30 22:41    S1 losses: 120 games, win 11.7% | lost: time ran out 0 (0.0%), caught 106 (88.3%)
+12-30 22:41    S1 verdict: ok
+12-31 00:52 P2 f17-120 F17P2+F17P2c 80/120 = 66.7% (unfinished 0) band 70-70 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 65.6~74.4 | gap 3.3 | within E -> confirmed (real value recorded)
+12-31 00:52    P2 losses: 120 games, win 66.7% | lost: time ran out 0 (0.0%), caught 40 (33.3%)
+12-31 00:52    P2 verdict: ok
+12-31 02:40 M2 f17-120 F17M2+F17M2c 88/120 = 73.3% (unfinished 0) band 65-65 | SE 4.0 EU 0.0 ED 1.1 EX 0.0 -> E 4.2 | range 60.8~69.2 | gap 8.3 | beyond E -> fix
+12-31 02:40    M2 losses: 120 games, win 73.3% | lost: time ran out 0 (0.0%), caught 32 (26.7%)
+12-31 02:40    M2 verdict: more
+12-31 04:25 S2 f17-120 F17S2+F17S2c 87/120 = 72.5% (unfinished 0) band 75-75 | SE 4.1 EU 0.0 ED 1.1 EX 0.0 -> E 4.2 | range 70.8~79.2 | gap 2.5 | within E -> confirmed (real value recorded)
+12-31 04:25    S2 losses: 120 games, win 27.5% | lost: time ran out 1 (0.8%), caught 86 (71.7%) | at time-out {"Lead:Caught Lead:Other":1} floor {"2":1}
+12-31 04:25    S2 verdict: ok
+12-31 06:22 P3 f17-120 F17P3+F17P3c 60/120 = 50.0% (unfinished 0) band 55-55 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 50.3~59.7 | gap 5.0 | beyond E -> fix
+12-31 06:22    P3 losses: 120 games, win 50.0% | lost: time ran out 0 (0.0%), caught 60 (50.0%)
+12-31 06:22    P3 verdict: more
+12-31 07:59 M3 f17-120 F17M3+F17M3c 68/120 = 56.7% (unfinished 0) band 50-50 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 45.4~54.6 | gap 6.7 | beyond E -> fix
+12-31 07:59    M3 losses: 120 games, win 56.7% | lost: time ran out 0 (0.0%), caught 52 (43.3%)
+12-31 07:59    M3 verdict: more
+12-31 09:12 S3 f17-120 F17S3+F17S3c 76/120 = 63.3% (unfinished 0) band 60-60 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 55.5~64.5 | gap 3.3 | within E -> confirmed (real value recorded)
+12-31 09:12    S3 losses: 120 games, win 36.7% | lost: time ran out 0 (0.0%), caught 76 (63.3%)
+12-31 09:12    S3 verdict: ok
+12-31 10:45 P4 f17-120 F17P4+F17P4c 48/120 = 40.0% (unfinished 0) band 40-40 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 35.4~44.6 | gap 0.0 | in band -> confirmed
+12-31 10:45    P4 losses: 120 games, win 40.0% | lost: time ran out 1 (0.8%), caught 71 (59.2%) | at time-out {"Lead:Other Helper:Caught":1} floor {"3":1}
+12-31 10:45    P4 verdict: ok
+12-31 11:58 M4 f17-120 F17M4+F17M4c 41/120 = 34.2% (unfinished 0) band 35-35 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 30.5~39.5 | gap 0.8 | within E -> confirmed (real value recorded)
+12-31 11:58    M4 losses: 120 games, win 34.2% | lost: time ran out 1 (0.8%), caught 78 (65.0%) | at time-out {"Lead:Other Lead:Caught":1} floor {"1":1}
+12-31 11:58    M4 verdict: ok
+12-31 13:16 P5 f17-120 F17P5+F17P5c 46/120 = 38.3% (unfinished 0) band 25-25 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 20.4~29.6 | gap 13.3 | beyond E -> fix
+12-31 13:16    P5 losses: 120 games, win 38.3% | lost: time ran out 0 (0.0%), caught 74 (61.7%)
+12-31 13:16    P5 verdict: fix
+12-31 13:56 paused by the user (search order first). Finished games kept: M5 88 of 120. Play the F17 cells again with the seventh script.
+12-31 15:37 search sorts, light lookup and search paths are finished; F17 dll put back (same sha)
+12-31 15:37 start final7 cells again as final9_queue (85ee7361 fix(BotBalance): Play S4 with seven mannequins), 2 editors from 16 GB
+12-31 15:37 P1 f17-120 F17P1+F17P1c 103/120 = 85.8% (unfinished 0) band 85-85 | SE 3.2 EU 0.0 ED 1.1 EX 0.0 -> E 3.4 | range 81.6~88.4 | gap 0.8 | within E -> confirmed (real value recorded)
+12-31 15:37    P1 losses: 120 games, win 85.8% | lost: time ran out 3 (2.5%), caught 14 (11.7%) | at time-out {"Helper:Other Lead:Other":2,"Helper:Caught Lead:Other":1} floor {"3":1,"8":1,"11":1}
+12-31 15:37    P1 verdict: ok
+12-31 15:37 M1 f17-120 F17M1+F17M1c 96/120 = 80.0% (unfinished 0) band 80-80 | SE 3.7 EU 0.0 ED 1.1 EX 0.0 -> E 3.8 | range 76.2~83.8 | gap 0.0 | in band -> confirmed
+12-31 15:38    M1 losses: 120 games, win 80.0% | lost: time ran out 0 (0.0%), caught 24 (20.0%)
+12-31 15:38    M1 verdict: ok
+12-31 15:38 S1 f17-120 F17S1+F17S1c 106/120 = 88.3% (unfinished 0) band 90-90 | SE 2.9 EU 0.0 ED 1.1 EX 0.0 -> E 3.1 | range 86.9~93.1 | gap 1.7 | within E -> confirmed (real value recorded)
+12-31 15:38    S1 losses: 120 games, win 11.7% | lost: time ran out 0 (0.0%), caught 106 (88.3%)
+12-31 15:38    S1 verdict: ok
+12-31 15:38 P2 f17-120 F17P2+F17P2c 80/120 = 66.7% (unfinished 0) band 70-70 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.4 | range 65.6~74.4 | gap 3.3 | within E -> confirmed (real value recorded)
+12-31 15:38    P2 losses: 120 games, win 66.7% | lost: time ran out 0 (0.0%), caught 40 (33.3%)
+12-31 15:38    P2 verdict: ok
+12-31 15:38 M2 f17-120 F17M2+F17M2c 88/120 = 73.3% (unfinished 0) band 65-65 | SE 4.0 EU 0.0 ED 1.1 EX 0.0 -> E 4.2 | range 60.8~69.2 | gap 8.3 | beyond E -> fix
+12-31 15:38    M2 losses: 120 games, win 73.3% | lost: time ran out 0 (0.0%), caught 32 (26.7%)
+12-31 15:38    M2 verdict: more
+12-31 15:38 S2 f17-120 F17S2+F17S2c 87/120 = 72.5% (unfinished 0) band 75-75 | SE 4.1 EU 0.0 ED 1.1 EX 0.0 -> E 4.2 | range 70.8~79.2 | gap 2.5 | within E -> confirmed (real value recorded)
+12-31 15:38    S2 losses: 120 games, win 27.5% | lost: time ran out 1 (0.8%), caught 86 (71.7%) | at time-out {"Lead:Caught Lead:Other":1} floor {"2":1}
+12-31 15:38    S2 verdict: ok
+12-31 15:38 P3 f17-120 F17P3+F17P3c 60/120 = 50.0% (unfinished 0) band 55-55 | SE 4.6 EU 0.0 ED 1.1 EX 0.0 -> E 4.7 | range 50.3~59.7 | gap 5.0 | beyond E -> fix
+12-31 15:38    P3 losses: 120 games, win 50.0% | lost: time ran out 0 (0.0%), caught 60 (50.0%)
+12-31 15:38    P3 verdict: more
+12-31 15:38 M3 f17-120 F17M3+F17M3c 68/120 = 56.7% (unfinished 0) band 50-50 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 45.4~54.6 | gap 6.7 | beyond E -> fix
+12-31 15:38    M3 losses: 120 games, win 56.7% | lost: time ran out 0 (0.0%), caught 52 (43.3%)
+12-31 15:38    M3 verdict: more
+12-31 15:39 S3 f17-120 F17S3+F17S3c 76/120 = 63.3% (unfinished 0) band 60-60 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 55.5~64.5 | gap 3.3 | within E -> confirmed (real value recorded)
+12-31 15:39    S3 losses: 120 games, win 36.7% | lost: time ran out 0 (0.0%), caught 76 (63.3%)
+12-31 15:39    S3 verdict: ok
+12-31 15:39 P4 f17-120 F17P4+F17P4c 48/120 = 40.0% (unfinished 0) band 40-40 | SE 4.5 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 35.4~44.6 | gap 0.0 | in band -> confirmed
+12-31 15:39    P4 losses: 120 games, win 40.0% | lost: time ran out 1 (0.8%), caught 71 (59.2%) | at time-out {"Lead:Other Helper:Caught":1} floor {"3":1}
+12-31 15:39    P4 verdict: ok
+12-31 15:39 M4 f17-120 F17M4+F17M4c 41/120 = 34.2% (unfinished 0) band 35-35 | SE 4.3 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 30.5~39.5 | gap 0.8 | within E -> confirmed (real value recorded)
+12-31 15:39    M4 losses: 120 games, win 34.2% | lost: time ran out 1 (0.8%), caught 78 (65.0%) | at time-out {"Lead:Other Lead:Caught":1} floor {"1":1}
+12-31 15:39    M4 verdict: ok
+12-31 15:39 P5 f17-120 F17P5+F17P5c 46/120 = 38.3% (unfinished 0) band 25-25 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.6 | range 20.4~29.6 | gap 13.3 | beyond E -> fix
+12-31 15:39    P5 losses: 120 games, win 38.3% | lost: time ran out 0 (0.0%), caught 74 (61.7%)
+12-31 15:39    P5 verdict: fix
+12-31 15:59 M5 f17-120 F17M5+F17M5c 27/120 = 22.5% (unfinished 0) band 20-20 | SE 3.8 EU 0.0 ED 1.1 EX 0.0 -> E 4.0 | range 16.0~24.0 | gap 2.5 | within E -> confirmed (real value recorded)
+12-31 15:59    M5 losses: 120 games, win 22.5% | lost: time ran out 0 (0.0%), caught 93 (77.5%)
+12-31 15:59    M5 verdict: ok
+12-31 16:14 queue held for the main check and the shutter map (after F17S5)
+12-31 16:25 F17 is back (same dll), queue goes on
+12-31 17:16 S5 f17-120 F17S5+F17S5c 45/120 = 37.5% (unfinished 0) band 30-30 | SE 4.4 EU 0.0 ED 1.1 EX 0.0 -> E 4.5 | range 25.5~34.5 | gap 7.5 | beyond E -> fix
+12-31 17:16    S5 losses: 120 games, win 62.5% | lost: time ran out 0 (0.0%), caught 45 (37.5%)
+12-31 17:16    S5 verdict: more
+12-31 17:16 final7 STOP: 15 cells done with 120 games each, no extra games for S4
+12-31 17:17 that stop was an old watcher of mine (10:42 rule); S5 is complete, S4 and P4 go on
+12-31 17:17 start final11_queue
+12-31 18:21 S4 f17-240 F17S4+F17S4c+F17S4d+F17S4e 129/240 = 53.8% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 41.7~48.3 | gap 8.8 | beyond E -> fix
+12-31 19:42 P4 f17-240 F17P4+F17P4c+F17P4d+F17P4e 103/240 = 42.9% (unfinished 0) band 40-40 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 36.7~43.3 | gap 2.9 | within E -> confirmed (real value recorded)
+12-31 19:42 done final11_queue
+12-31 19:52 start final12_queue
+12-31 22:21 P5 f18-240 F18P5+F18P5c+F18P5d+F18P5e 67/240 = 27.9% (unfinished 0) band 25-25 | SE 2.9 EU 0.0 ED 0.8 EX 0.0 -> E 3.0 | range 22.0~28.0 | gap 2.9 | within E -> confirmed (real value recorded)
+12-31 22:21    P5 losses: 240 games, win 27.9% | lost: time ran out 0 (0.0%), caught 173 (72.1%)
+01-01 00:31 S4 f18-240 F18S4+F18S4c+F18S4d+F18S4e 118/240 = 49.2% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 41.7~48.3 | gap 4.2 | beyond E -> fix
+01-01 00:31    S4 losses: 240 games, win 50.8% | lost: time ran out 0 (0.0%), caught 118 (49.2%)
+01-01 04:01 M2 f18-240 F18M2+F18M2c+F18M2d+F18M2e 154/240 = 64.2% (unfinished 0) band 65-65 | SE 3.1 EU 0.0 ED 0.8 EX 0.0 -> E 3.2 | range 61.8~68.2 | gap 0.8 | within E -> confirmed (real value recorded)
+01-01 04:01    M2 losses: 240 games, win 64.2% | lost: time ran out 0 (0.0%), caught 86 (35.8%)
+01-01 06:29 S5 f18-240 F18S5+F18S5c+F18S5d+F18S5e 78/240 = 32.5% (unfinished 0) band 30-30 | SE 3.0 EU 0.0 ED 0.8 EX 0.0 -> E 3.1 | range 26.9~33.1 | gap 2.5 | within E -> confirmed (real value recorded)
+01-01 06:29    S5 losses: 240 games, win 67.5% | lost: time ran out 1 (0.4%), caught 77 (32.1%) | at time-out {"Lead:Other Lead:Other":1} floor {"1":1}
+01-01 10:24 P3 f18-240 F18P3+F18P3c+F18P3d+F18P3e 150/240 = 62.5% (unfinished 0) band 55-55 | SE 3.1 EU 0.0 ED 0.8 EX 0.0 -> E 3.2 | range 51.8~58.2 | gap 7.5 | beyond E -> fix
+01-01 10:24    P3 losses: 240 games, win 62.5% | lost: time ran out 1 (0.4%), caught 89 (37.1%) | at time-out {"Lead:Caught Helper:Other":1} floor {"5":1}
+01-01 10:24 done final12_queue
+01-01 10:29 start final13_queue
+01-01 12:52 S4 f19-240 F19S4+F19S4c+F19S4d+F19S4e 116/240 = 48.3% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 41.7~48.3 | gap 3.3 | beyond E -> fix
+01-01 12:52    S4 losses: 240 games, win 51.7% | lost: time ran out 0 (0.0%), caught 116 (48.3%)
+01-01 16:37 P3 f19-240 F19P3+F19P3c+F19P3d+F19P3e 124/240 = 51.7% (unfinished 0) band 55-55 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 51.7~58.3 | gap 3.3 | beyond E -> fix
+01-01 16:37    P3 losses: 240 games, win 51.7% | lost: time ran out 1 (0.4%), caught 115 (47.9%) | at time-out {"Lead:Other Helper:Caught":1} map moves before the end {"1":1}
+01-01 16:37 done final13_queue
+01-01 16:42 start final14_queue
+01-01 19:06 S4 f20-240 F20S4+F20S4c+F20S4d+F20S4e 106/240 = 44.2% (unfinished 0) band 45-45 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 41.7~48.3 | gap 0.8 | within E -> confirmed (real value recorded)
+01-01 19:06    S4 losses: 240 games, win 55.8% | lost: time ran out 0 (0.0%), caught 106 (44.2%)
+01-01 21:18 guard: 2.2 GB left, stopping one of 2 editors
+01-01 23:08 P3 f20-240 F20P3+F20P3c+F20P3d+F20P3e 139/240 = 57.9% (unfinished 0) band 55-55 | SE 3.2 EU 0.0 ED 0.8 EX 0.0 -> E 3.3 | range 51.7~58.3 | gap 2.9 | within E -> confirmed (real value recorded)
+01-01 23:08    P3 losses: 240 games, win 57.9% | lost: time ran out 1 (0.4%), caught 100 (41.7%) | at time-out {"Helper:Caught Lead:Other":1} map moves before the end {"2":1}
+01-01 23:08 done final14_queue

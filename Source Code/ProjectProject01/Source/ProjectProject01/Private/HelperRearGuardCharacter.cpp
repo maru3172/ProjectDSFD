@@ -14,6 +14,8 @@
 #include "FootstepSynthComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "MannequinAICharacter.h"
+#include "MannequinTrackingCoordinator.h"
+#include "ProjectMannequinSight.h"
 #include "PlayerCharacter.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -554,27 +556,10 @@ bool AHelperRearGuardCharacter::HasClearLineTo(const AActor* TargetActor) const
 	QueryParams.AddIgnoredActor(this);
 	QueryParams.AddIgnoredActor(GuardedPlayer.Get());
 
-	// 마네킹마다 매 틱 호출되므로 임시 배열 없이 순회한다. 무시 대상은 이전과 같다.
-	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
-	{
-		AMannequinAICharacter* OtherMannequin = *It;
-		if (IsValid(OtherMannequin) && OtherMannequin != TargetActor)
-		{
-			QueryParams.AddIgnoredActor(OtherMannequin);
-		}
-	}
-
-	FHitResult HitResult;
+	// 마네킹마다 매 틱 호출된다. 다른 마네킹은 목록 없이 몸의 표시로 지나친다(표시는 프레임당 한 번 확인).
+	if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>()) Coordinator->GetMannequinActorsThisFrame();
 	DiagnosticWork.AddLineTrace();
-	const bool bHit = World->LineTraceSingleByChannel(
-		HitResult,
-		ViewOrigin,
-		TargetActor->GetActorLocation(),
-		ECC_GameTraceChannel1,
-		QueryParams
-	);
-
-	return bHit && HitResult.GetActor() == TargetActor;
+	return ProjectMannequinSight::ReachesMannequin(*World, ViewOrigin, TargetActor->GetActorLocation(), *TargetActor, QueryParams);
 }
 
 FVector AHelperRearGuardCharacter::GetGuardViewOrigin() const
@@ -647,13 +632,11 @@ bool AHelperRearGuardCharacter::CalculateGuardViewDirection(FVector& OutViewDire
 		return false;
 	}
 
-	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+	// 시야 거리 안에 있을 수 있는 마네킹만 본다.
+	TArray<AMannequinAICharacter*> NearMannequins;
+	if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>()) Coordinator->GetMannequinsNear(ViewOrigin, GuardSightRadius, NearMannequins);
+	for (const AMannequinAICharacter* CandidateActor : NearMannequins)
 	{
-		const AActor* CandidateActor = *It;
-		if (!IsValid(CandidateActor))
-		{
-			continue;
-		}
 
 		FVector ToCandidate = CandidateActor->GetActorLocation() - ViewOrigin;
 		ToCandidate.Z = 0.0f;
@@ -722,9 +705,10 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 		double PlayerDistanceSquared = 0.0;
 	};
 	TArray<FCandidate, TInlineAllocator<8>> Candidates;
-	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+	TArray<AMannequinAICharacter*> NearMannequins;
+	if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>()) Coordinator->GetMannequinsNear(ViewOrigin, GuardSightRadius, NearMannequins);
+	for (const AMannequinAICharacter* Mannequin : NearMannequins)
 	{
-		const AMannequinAICharacter* Mannequin = *It;
 		// 플레이어가 보고 있는 마네킹은 이미 멈춰 있으니 사각지대가 아니다.
 		if (!IsValid(Mannequin) || Mannequin->IsObservedByPlayer())
 		{
@@ -744,10 +728,15 @@ bool AHelperRearGuardCharacter::FindPlayerBlindThreatDirection(FVector& OutDirec
 	{
 		return false;
 	}
-	Candidates.Sort([](const FCandidate& A, const FCandidate& B) { return A.PlayerDistanceSquared < B.PlayerDistanceSquared; });
-	// 플레이어에게 가까운 순서로 최대 3개만 벽 검사를 해서 매 틱 비용을 묶어 둔다.
+	// 플레이어에게 가까운 순서로 최대 3개만 벽 검사를 해서 매 틱 비용을 묶어 둔다. 전체를 정렬하지 않고 3개만 앞으로 고른다.
 	for (int32 Index = 0; Index < FMath::Min(3, Candidates.Num()); ++Index)
 	{
+		int32 Closest = Index;
+		for (int32 Other = Index + 1; Other < Candidates.Num(); ++Other)
+		{
+			if (Candidates[Other].PlayerDistanceSquared < Candidates[Closest].PlayerDistanceSquared) Closest = Other;
+		}
+		Candidates.Swap(Index, Closest);
 		if (HasClearLineTo(Candidates[Index].Mannequin))
 		{
 			OutDirection = (Candidates[Index].Mannequin->GetActorLocation() - ViewOrigin).GetSafeNormal2D();
@@ -1198,10 +1187,11 @@ void AHelperRearGuardCharacter::UpdatePartnerMetrics(const float DeltaTime)
 
 	// 사각지대: 플레이어가 보고 있지 않은(그래서 움직일 수 있는) 가까운 마네킹, 그리고 그것을 파트너 시야가 멈춰 두는지.
 	const FVector PlayerLocation = Player->GetActorLocation();
-	for (TActorIterator<AMannequinAICharacter> It(World); It; ++It)
+	TArray<AMannequinAICharacter*> NearMannequins;
+	if (auto* Coordinator = World->GetSubsystem<UMannequinTrackingCoordinator>()) Coordinator->GetMannequinsNear(PlayerLocation, BlindThreatRadius, NearMannequins);
+	for (const AMannequinAICharacter* Mannequin : NearMannequins)
 	{
-		const AMannequinAICharacter* Mannequin = *It;
-		if (!IsValid(Mannequin) || Mannequin->IsObservedByPlayer())
+		if (Mannequin->IsObservedByPlayer())
 		{
 			continue;
 		}
