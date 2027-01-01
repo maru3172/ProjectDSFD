@@ -1,0 +1,3 @@
+#!/bin/bash
+# Brings one code commit from the measuring branch into the draft PR branch (three-way, on top of main's changes): sync_code.sh <commit>
+cd /c/DSFD/ProjectDSFD || exit 1; T="$(cygpath "$CLAUDE_JOB_DIR")/tmp"; NB=Fix/MannequinCount; c=$(git rev-parse "$1"); out=$(git merge-tree --write-tree --messages --merge-base="$c^" "$NB" "$c"); rc=$?; t=$(echo "$out" | head -1); [ $rc -eq 0 ] || { echo "$out" | grep CONFLICT; exit 1; }; git log -1 --format=%B "$c" > "$T/sc.msg"; N=$(git commit-tree "$t" -p "$NB" -F "$T/sc.msg"); git diff --stat "$NB" "$N" | cat; git update-ref "refs/heads/$NB" "$N"; git push -q origin "$NB" 2>&1 | grep -v "^remote:" | tail -1
