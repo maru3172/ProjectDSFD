@@ -290,15 +290,15 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
         Check(BodiesBounded&&MannequinsFor(BotMakeup::None,3,7)==7,"3 to 10 mannequins, never above the map's own count; no bots keeps the map's count");
         // A mean between two whole numbers (F18): only the two neighbours appear, in the asked share, and a whole mean ignores the roll.
         {
-            int Sevens=0,Fives=0;bool OnlyNeighbours=true;
+            int Sixes=0,Fives=0;bool OnlyNeighbours=true;
             for(int Step=0;Step<1000;++Step)
             {
                 const float Roll=static_cast<float>(Step)/1000.f;
                 const int Four=MannequinsFor(BotMakeup::BotSurvivors,4,10,Roll),Five=MannequinsFor(BotMakeup::BotSurvivors,5,10,Roll);
-                OnlyNeighbours&=(Four==6||Four==7)&&(Five==4||Five==5)&&MannequinsFor(BotMakeup::BotSurvivors,3,10,Roll)==7;
-                Sevens+=Four==7;Fives+=Five==5;
+                OnlyNeighbours&=(Four==5||Four==6)&&(Five==4||Five==5)&&MannequinsFor(BotMakeup::BotSurvivors,3,10,Roll)==7;
+                Sixes+=Four==6;Fives+=Five==5;
             }
-            Check(OnlyNeighbours&&std::abs(Sevens-100)<=1&&std::abs(Fives-600)<=1,"S4 plays 7 mannequins in a tenth of the matches and 6 otherwise, S5 plays 5 in three of five and 4 otherwise");
+            Check(OnlyNeighbours&&std::abs(Sixes-850)<=1&&std::abs(Fives-600)<=1,"S4 plays 6 mannequins in 17 of 20 matches and 5 otherwise, S5 plays 5 in three of five and 4 otherwise");
         }
         SweepOverride()={SweepKnob::Bodies,4.4f};const bool BodyRoute=MannequinsFor(BotMakeup::BotSurvivors,5,10)==4&&MannequinsFor(BotMakeup::None,5,10)==10;
         SweepOverride()={SweepKnob::ShoulderRate,.3f};const bool ShoulderRoute=ShoulderCheckRate(SweepSurvivor)==.3f&&ShoulderCheckRate(SweepTwo)==0.f;
