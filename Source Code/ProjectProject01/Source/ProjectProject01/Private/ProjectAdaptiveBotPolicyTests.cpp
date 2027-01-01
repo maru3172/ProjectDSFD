@@ -298,7 +298,7 @@ static int RunAdaptiveBotChecks(const std::function<void(bool,const char*)>& Ver
                 OnlyNeighbours&=(Four==6||Four==7)&&(Five==4||Five==5)&&MannequinsFor(BotMakeup::BotSurvivors,3,10,Roll)==7;
                 Sevens+=Four==7;Fives+=Five==5;
             }
-            Check(OnlyNeighbours&&std::abs(Sevens-200)<=1&&std::abs(Fives-600)<=1,"S4 plays 7 mannequins in a fifth of the matches and 6 otherwise, S5 plays 5 in three of five and 4 otherwise");
+            Check(OnlyNeighbours&&std::abs(Sevens-100)<=1&&std::abs(Fives-600)<=1,"S4 plays 7 mannequins in a tenth of the matches and 6 otherwise, S5 plays 5 in three of five and 4 otherwise");
         }
         SweepOverride()={SweepKnob::Bodies,4.4f};const bool BodyRoute=MannequinsFor(BotMakeup::BotSurvivors,5,10)==4&&MannequinsFor(BotMakeup::None,5,10)==10;
         SweepOverride()={SweepKnob::ShoulderRate,.3f};const bool ShoulderRoute=ShoulderCheckRate(SweepSurvivor)==.3f&&ShoulderCheckRate(SweepTwo)==0.f;

@@ -1341,10 +1341,11 @@ inline float ParkShare(const Difficulty& D)
     // P4 -.6 gave 45% (40).
     // F18 (2026-12-31), 240 games a cell on F17: M2 0 gave 71.3% (65) -> -.15, P3 -.5 gave 50.4% (55) -> -.4, P5 0 gave 33.8% (25) -> -.25. Slope: the
     // middle of the five cells measured at two or more shares (1.7 logits a whole body).
+    // F19 (2027-01-01): P3 -.4 gave 62.5% (55) and -.5 had given 50.4%, 240 games each -> -.47 (54 to 56% by either value and by the usual slope).
     // P (2026-12-27 F13): random share per game on the build where a helper left alone opens its shutter, 60-180 games a cell.
     // P2 86.7% at 0 -> -.45 for 70; P3 58% at any share -> -.5 for 55; P4 -> -.6 for 40 (F13 check: -1 gave 30.8%); P5 24.2% at any
     // share, target 25 -> 0. P1 parks 9 of 9 already.
-    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.25f,-.15f,.35f,.4f,-.3f},{0,-.3f,-.4f,-.75f,-.25f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
+    static constexpr float S[TeamCount][5]={{0,0,0,0,0},{0,0,0,0,0},{-.25f,-.15f,.35f,.4f,-.3f},{0,-.3f,-.47f,-.75f,-.25f},{0,0,0,0,0},{0,0,0,0,0},{0,0,0,0,0}};
     return TeamCell(S,D);
 }
 // Mannequins on the map (cell tier, 2026-12-26; user: "마네킹 수를 난이도에 따라 바꾸자"). Only the number of bodies ever moved a cell
@@ -1355,12 +1356,13 @@ inline float ParkShare(const Difficulty& D)
 // hitting the win rate comes before a count that only falls with the level. P1 and P2 did not follow the count and M was not searched, so both keep 10.
 // F18 (2026-12-31): a count between two whole numbers is mixed over matches, e.g. 6.2 = one match in five has 7, the others 6. About 250 games each:
 // S4 40% at 5, 41% at 6, 54% at 7, target 45 -> 6.2; S5 22% at 4, 35% at 5, target 30 -> 4.6.
+// F19 (2027-01-01): S4 6.2 gave 49.2% -> 6.1. Its matches with 6 gave 44.8% (192) and with 7 gave 66.7% (48).
 // Roll is 0 to 1 and comes from the match id, so every floor of a match has the same number.
 enum class BotMakeup:int{None=0,TwoPeople=1,OnePerson=2,BotSurvivors=3};
 inline int MannequinsFor(BotMakeup Makeup,int Level,int Standard,float Roll=1.f)
 {
     if(Makeup==BotMakeup::None)return Standard;
-    static constexpr float N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,6.2f,4.6f}};
+    static constexpr float N[3][5]={{10,10,10,10,10},{10,10,10,10,10},{5,5,7,6.1f,4.6f}};
     const float Mean=N[static_cast<int>(Makeup)-1][std::max(1,std::min(5,Level))-1];
     const int Whole=static_cast<int>(Mean);
     const int Wanted=SweepOverride().Knob==SweepKnob::Bodies?static_cast<int>(std::lround(SweepOverride().Value)):
