@@ -1242,7 +1242,8 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UButton> MatchBackButton;
     UPROPERTY(Transient) TObjectPtr<class UButton> MatchLogoutButton;
     UPROPERTY(Transient) TObjectPtr<class UButton> ModesLogoutButton;
-    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchStatusText;
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchStatusText; // Elapsed time only, in the place of the start button (user, 2027-01-02).
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchNoticeText; // Empty unless the search cannot go on.
     UFUNCTION() void HandleLobbySettingsClicked();
     UPROPERTY(Transient) TObjectPtr<class UButton> LobbySettingsButton;
     UPROPERTY(Transient) TObjectPtr<UProjectProject01SettingsWidget> LobbySettingsWidget;

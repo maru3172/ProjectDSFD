@@ -311,7 +311,9 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     State->CurrentRoom.Members.SetNum(1);
     State->bMatchmaking=true;State->MatchmakingWaiting=1;State->MatchmakingSeconds=175;State->MatchmakingStartedAtSeconds=FPlatformTime::Seconds();
     Lobby->RefreshMatchmakingView();
-    TestTrue(TEXT("Waiting shows elapsed time from zero, not the expiry countdown"),Lobby->MatchStatusText->GetText().ToString().Contains(TEXT("매칭 경과 시간: 0분 00초")) && !Lobby->MatchStatusText->GetText().ToString().Contains(TEXT("남은 대기 시간")));
+    TestTrue(TEXT("Waiting shows elapsed time from zero, not the expiry countdown"),Lobby->MatchStatusText->GetText().ToString()==TEXT("경과 시간 0분 00초"));
+    TestTrue(TEXT("While searching the page says nothing but the elapsed time"),Lobby->MatchNoticeText->GetText().IsEmpty()&&Lobby->MatchNoticeText->GetParent()->GetVisibility()==ESlateVisibility::Collapsed);
+    TestTrue(TEXT("The time takes the start button's place, so nothing moves under the pointer"),Lobby->MatchStartButton->GetVisibility()==ESlateVisibility::Hidden&&Lobby->MatchBackButton->GetVisibility()==ESlateVisibility::Collapsed&&Lobby->MatchCancelButton->IsVisible());
     TestFalse(TEXT("Role preference is locked while searching"),Lobby->RandomMatchRole->GetIsEnabled());
     for(const int32 Elapsed:{59,60,125})
     {
@@ -333,6 +335,7 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     Lobby->RefreshCurrentRoomView();Render(Lobby,TEXT("RandomConfirmed"));
     TestFalse(TEXT("Confirmed match disables cancel and back"),Lobby->MatchCancelButton->GetIsEnabled()||Lobby->MatchBackButton->GetIsEnabled());
     TestFalse(TEXT("Confirmed random match also locks logout until entering gameplay"),Lobby->MatchLogoutButton->GetIsEnabled());
+    TestTrue(TEXT("The lobby is dark behind the count from the first number"),Lobby->StartCountdownPanel->GetBrushColor().A>.85f);
     TestTrue(TEXT("Confirmed countdown reveals only own role"),Lobby->StartCountdownText->GetText().ToString().Contains(TEXT("생존자"))&&!Lobby->StartCountdownText->GetText().ToString().Contains(TEXT("마네킹")));
     TestEqual(TEXT("Random countdown begins at five"),Lobby->GameStartCountdownNumber,5);
     Lobby->CancelGameStartCountdown();State->ForceClearLocalSession();Lobby->HandleOpenMatchClicked();Lobby->RefreshCurrentRoomView();

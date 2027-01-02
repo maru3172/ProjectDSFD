@@ -136,6 +136,11 @@ namespace ProjectProject01LoginUI
 			(A == 192 && B == 168) || A == 127;
 	}
 
+	/** Nobody caught (or not everybody) leaves the time at zero: a dash, not "0.00 s". */
+	FString SecondsOrNone(const double Seconds) { return Seconds > 0 ? FString::Printf(TEXT("%.2f초"), Seconds) : FString(TEXT("—")); }
+	/** How dark the lobby is behind the start countdown. */
+	constexpr float CountdownShade = .92f;
+
 	UTextBlock* AddLabel(UWidgetTree* WidgetTree, UVerticalBox* Root, const FString& Text, const float FontSize)
 	{
 		UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>();
@@ -962,6 +967,7 @@ bool UProjectProject01SurveyWidget::Initialize()
 	SetIsFocusable(true);
 	BuildWidgetTree();
 	ProjectDFSDUI::ApplyTree(WidgetTree);
+	ProjectDFSDUI::Apply(SubmitButton,ProjectDFSDUI::EButtonKind::Main);
 	ProjectDFSDUI::FramePage(WidgetTree,1080);
 	return true;
 }
@@ -1201,6 +1207,8 @@ bool UProjectProject01TitleWidget::Initialize()
 	BuildWidgetTree();
 	ProjectDFSDUI::ApplyTree(WidgetTree);
 	for(const auto& Buttons:{SaveSlotPlayButtons,SaveSlotNewGameButtons,SaveSlotDeleteButtons})for(UButton* Button:Buttons)ProjectProject01LoginUI::CompactControls(Button);
+	for(UButton* Button:SaveSlotPlayButtons)ProjectDFSDUI::Apply(Button,ProjectDFSDUI::EButtonKind::Main);
+	for(UButton* Button:SaveSlotDeleteButtons)ProjectDFSDUI::Apply(Button,ProjectDFSDUI::EButtonKind::Risk);
 	// Only the home menu keeps its original subtle surface; save-slot and other windows use readable panels.
 	for (UButton* Button : {SinglePlayerButton.Get(), ContinueSinglePlayerButton.Get(), MultiplayerButton.Get(),
 		SettingsButton.Get(), SurveyButton.Get(), QuitButton.Get()})
@@ -2191,6 +2199,7 @@ bool UProjectProject01LoginWidget::Initialize()
 	}
 	BuildWidgetTree();
 	ProjectDFSDUI::ApplyTree(WidgetTree);
+	ProjectDFSDUI::Apply(LoginButton,ProjectDFSDUI::EButtonKind::Main);ProjectDFSDUI::Apply(RegistrationSubmitButton,ProjectDFSDUI::EButtonKind::Main);
 	ProjectDFSDUI::FramePage(WidgetTree,620);
 	return true;
 }
@@ -2777,6 +2786,8 @@ bool UProjectProject01SessionMenuWidget::Initialize()
 	ProjectDFSDUI::ApplyTree(WidgetTree);
 	ProjectProject01LoginUI::CompactControls(ManualSaveSlotPanel);
 	ProjectProject01LoginUI::CompactControls(LoadSaveSlotPanel);
+	ProjectDFSDUI::Apply(ContinueButton,ProjectDFSDUI::EButtonKind::Main);
+	for(UButton* Button:{ReturnToTitleButton.Get(),QuitGameButton.Get(),ForfeitConfirmButton.Get()})ProjectDFSDUI::Apply(Button,ProjectDFSDUI::EButtonKind::Risk);
 	ProjectDFSDUI::FramePage(WidgetTree,960);
 	return true;
 }
@@ -4541,7 +4552,7 @@ void UProjectProject01MatchResultWidget::RefreshResultText()
                 const bool Mannequin=Player.Role==TEXT("Mannequin");
                 const FString Outcome=Player.Outcome==TEXT("Forfeited")?TEXT("기권"):Player.bSuccess?TEXT("성공"):TEXT("실패");
                 Details+=FString::Printf(TEXT("\n\n[%s] %s — %s"),Mannequin?TEXT("마네킹"):TEXT("생존자"),*Player.Name,*Outcome);
-                Details+=Mannequin?FString::Printf(TEXT("\n포획 %d회 · 첫 포획 %.2f초 · 전원 포획 %.2f초"),Player.CaptureCount,Player.FirstCaptureSeconds,Player.AllCapturedSeconds):
+                Details+=Mannequin?FString::Printf(TEXT("\n포획 %d회 · 첫 포획 %s · 전원 포획 %s"),Player.CaptureCount,*ProjectProject01LoginUI::SecondsOrNone(Player.FirstCaptureSeconds),*ProjectProject01LoginUI::SecondsOrNone(Player.AllCapturedSeconds)):
                     FString::Printf(TEXT("\n구출 %d회 · 탈출 시간 %s"),Player.RescueCount,Player.bSuccess?*FString::Printf(TEXT("%.2f초"),Player.EscapeSeconds):TEXT("—"));
                 if(const FString Cards=ProjectRoguePickSummary(Player.RoguePicks,true);!Cards.IsEmpty())Details+=TEXT("\n")+Cards; // Item roguelike: everyone's cards.
             }
@@ -4552,13 +4563,13 @@ void UProjectProject01MatchResultWidget::RefreshResultText()
 		// Custom game infinite lives: nobody is eliminated, so the catches replace the elimination lines (same line count).
 		if (Result.Role.Equals(TEXT("Mannequin"), ESearchCase::IgnoreCase) && Result.bPlaygroundInfiniteLives)
 		{
-			Details += FString::Printf(TEXT("\n무한 목숨 · 잡은 횟수: %d\n첫 포획 시간: %.2f초"),
-				Result.PlaygroundCatchCount, Result.FirstCaptureSeconds);
+			Details += FString::Printf(TEXT("\n무한 목숨 · 잡은 횟수: %d\n첫 포획 시간: %s"),
+				Result.PlaygroundCatchCount, *ProjectProject01LoginUI::SecondsOrNone(Result.FirstCaptureSeconds));
 		}
 		else if (Result.Role.Equals(TEXT("Mannequin"), ESearchCase::IgnoreCase))
 		{
-			Details += FString::Printf(TEXT("\n붙잡은 횟수: %d\n첫 포획 시간: %.2f초\n전원 제거 시간: %.2f초"),
-				Result.CaptureCount, Result.FirstCaptureSeconds, Result.AllCapturedSeconds);
+			Details += FString::Printf(TEXT("\n붙잡은 횟수: %d\n첫 포획 시간: %s\n전원 제거 시간: %s"),
+				Result.CaptureCount, *ProjectProject01LoginUI::SecondsOrNone(Result.FirstCaptureSeconds), *ProjectProject01LoginUI::SecondsOrNone(Result.AllCapturedSeconds));
 		}
 		else if(Result.Role!=TEXT("Observer"))
 		{
@@ -4835,6 +4846,7 @@ bool UProjectProject01SettingsWidget::Initialize()
 	SetIsFocusable(true);
 	BuildWidgetTree();
 	ProjectDFSDUI::ApplyTree(WidgetTree);
+	ProjectDFSDUI::Apply(ApplyButton,ProjectDFSDUI::EButtonKind::Main);ProjectDFSDUI::Apply(DefaultsButton,ProjectDFSDUI::EButtonKind::Risk);
 	ProjectDFSDUI::FramePage(WidgetTree,1120);
 	return true;
 }
@@ -5931,6 +5943,9 @@ bool UProjectProject01LobbyWidget::Initialize()
 	ProjectProject01LoginUI::CompactControls(CopyJoinCodeButton);
 	ProjectProject01LoginUI::CompactControls(RoomToolsToggleButton);
 	HandleRoomBotsTabClicked();
+	using ProjectDFSDUI::EButtonKind;
+	for(UButton* Button:{JoinRoomButton.Get(),CreateRoomButton.Get(),CodeJoinButton.Get(),ReadyButton.Get(),StartRoomButton.Get(),MatchStartButton.Get(),BotMatchCreateButton.Get()})ProjectDFSDUI::Apply(Button,EButtonKind::Main);
+	for(UButton* Button:{LogoutButton.Get(),MatchLogoutButton.Get(),ModesLogoutButton.Get(),LeaveRoomButton.Get(),DeleteRoomButton.Get(),RemoveRoomBotButton.Get(),MatchCancelButton.Get(),BotMatchCancelButton.Get()})ProjectDFSDUI::Apply(Button,EButtonKind::Risk);
 	ProjectDFSDUI::FramePage(WidgetTree,1120);
 	return true;
 }
@@ -6127,7 +6142,7 @@ void UProjectProject01LobbyWidget::NativeTick(const FGeometry& MyGeometry, const
 		? GameStartFadeElapsedSeconds / GameStartFadeDurationSeconds
 		: 1.0f;
 	StartCountdownPanel->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f,
-		FMath::Clamp(FadeAlpha, 0.0f, 1.0f)));
+		FMath::Lerp(ProjectProject01LoginUI::CountdownShade, 1.0f, FMath::Clamp(FadeAlpha, 0.0f, 1.0f))));
 }
 
 void UProjectProject01LobbyWidget::MaybeShowInitialTutorial()
@@ -6551,19 +6566,25 @@ void UProjectProject01LobbyWidget::RefreshMatchmakingView()
     if(MatchCancelButton)MatchCancelButton->SetIsEnabled(!Matched&&Leader&&Waiting&&!Lobby->IsCancellingMatchmaking());
     if(MatchBackButton)MatchBackButton->SetIsEnabled(!Matched&&!Waiting&&!Busy);
     if(MinimizeMatchButton)MinimizeMatchButton->SetIsEnabled(Waiting&&!Matched);
-    FString Text=Matched?(Lobby->GetCurrentRoom().bReturnedToRoom?TEXT("경기 종료 정리 중 — 개인 대기 상태로 돌아갑니다."):TEXT("매칭 완료 (3/3) — 매칭 취소 불가")):Waiting
-        ? (Lobby->MatchmakingWaiting>=3?TEXT("매칭 확정 대기 중 — 방 또는 서버 공간을 기다리고 있습니다.")
-           :FString::Printf(TEXT("인원 모집 중 (%d/3)"),FMath::Clamp(Lobby->MatchmakingWaiting,1,2)))
-        :!Party?TEXT("랜덤 매칭을 준비 중입니다. 실패했다면 뒤로가기 후 다시 시도하세요."):Lobby->GetCurrentRoom().Members.Num()!=1?TEXT("솔로 전용입니다. 뒤로가기 후 다시 입장하세요."):TEXT("시작을 누르면 개인 신청자 3명으로 랜덤 매칭합니다.");
     DisplayedMatchmakingElapsedSeconds=Waiting?Lobby->GetMatchmakingElapsedSeconds():INDEX_NONE;
-    if(Waiting)Text+=FString::Printf(TEXT("\n매칭 경과 시간: %d분 %02d초"),DisplayedMatchmakingElapsedSeconds/60,DisplayedMatchmakingElapsedSeconds%60);
-    if(!Waiting&&!Matched&&!Lobby->MatchmakingMessage.IsEmpty())Text+=TEXT("\n")+Lobby->MatchmakingMessage;
     RefreshRoleSelection();
-    if(Party)
+    // Only what can be used is shown. While searching the page says one thing: how long it has been (user, 2027-01-02).
+    const bool Idle=!Waiting&&!Matched;
+    auto Show=[](UWidget* Widget,bool bShow){if(Widget)Widget->SetVisibility(bShow?ESlateVisibility::Visible:ESlateVisibility::Collapsed);};
+    if(MatchStartButton)MatchStartButton->SetVisibility(Idle?ESlateVisibility::Visible:ESlateVisibility::Hidden); // Keeps its place for the time.
+    Show(MatchCancelButton,Waiting&&!Matched);Show(MinimizeMatchButton,Waiting&&!Matched);Show(MatchBackButton,Idle);
+    if(MatchStatusText)MatchStatusText->SetText(FText::FromString(!Waiting?FString():
+        FString::Printf(TEXT("경과 시간 %d분 %02d초"),DisplayedMatchmakingElapsedSeconds/60,DisplayedMatchmakingElapsedSeconds%60)));
+    FString Notice;
+    if(Matched&&Lobby->GetCurrentRoom().bReturnedToRoom)Notice=TEXT("지난 경기를 정리하고 있습니다. 끝나면 다시 시작할 수 있습니다.");
+    else if(Idle&&!Lobby->MatchmakingMessage.IsEmpty())Notice=Lobby->MatchmakingMessage;
+    else if(Idle&&Party&&Lobby->GetCurrentRoom().Members.Num()!=1)Notice=TEXT("혼자일 때만 신청할 수 있습니다. 뒤로 갔다가 다시 들어와 주세요.");
+    else if(Idle&&!Party&&!Busy)Notice=TEXT("아직 준비되지 않았습니다. 계속 이 상태라면 뒤로 갔다가 다시 들어와 주세요.");
+    if(MatchNoticeText)
     {
-        if(Matched)for(const auto& M:Lobby->GetCurrentRoom().Members)Text+=TEXT("\n")+M.DisplayName;
+        MatchNoticeText->SetText(FText::FromString(Notice));
+        Show(MatchNoticeText->GetParent(),!Notice.IsEmpty());
     }
-    if(MatchStatusText)MatchStatusText->SetText(FText::FromString(Text));
 }
 
 void UProjectProject01LobbyWidget::HandleCancelCreateRoomClicked()
@@ -7618,7 +7639,8 @@ void UProjectProject01LobbyWidget::BeginGameStartCountdown()
 	if (bCountedAway) GameStartCountdownNumber = 1;
 	if (IsValid(StartCountdownPanel))
 	{
-		StartCountdownPanel->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f));
+		// Dark from the first number on: the count used to be drawn straight over the buttons and could not be read.
+		StartCountdownPanel->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f, ProjectProject01LoginUI::CountdownShade));
 		StartCountdownPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
 	}
 	if (IsValid(StartCountdownText))
@@ -8128,15 +8150,27 @@ void UProjectProject01LobbyWidget::BuildWidgetTree()
 	LeaveRoomButton=ProjectProject01LoginUI::AddTabButton(WidgetTree,RoomActions,TEXT("방 나가기"));
 	for(UWidget* Control:TArray<UWidget*>{ReadyButton.Get(),StartRoomButton.Get(),LeaveRoomButton.Get(),CopyJoinCodeButton.Get(),HostTransferFrame.Get(),TransferHostButton.Get(),DeleteRoomButton.Get()})Control->SetVisibility(ESlateVisibility::Collapsed);
     UVerticalBox* Matching=MakeScrollablePanel(); // 3: explicit random-match consent, readiness and queue.
-    ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT("랜덤 매칭 (솔로 전용)"),26);
+    ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT("랜덤 매칭"),26);
+    ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT("역할"),16)->SetColorAndOpacity(FSlateColor(ProjectDFSDUI::Muted()));
     RandomMatchRole=WidgetTree->ConstructWidget<UProjectDFSDComboBox>();for(const FString& Role:{FString(TEXT("무작위")),FString(TEXT("생존자")),FString(TEXT("마네킹"))})RandomMatchRole->AddOption(Role);RandomMatchRole->SetSelectedIndex(0);
     RandomMatchRole->OnSelectionChanged.AddUniqueDynamic(this,&ThisClass::HandleMatchRoleChanged);Matching->AddChildToVerticalBox(RandomMatchRole)->SetPadding(FMargin(6,4));
+    ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT("모드"),16)->SetColorAndOpacity(FSlateColor(ProjectDFSDUI::Muted()));
     // Each mode has its own queue: pick before 시작 (locked while searching).
     RandomMatchMode=WidgetTree->ConstructWidget<UProjectDFSDComboBox>();for(const TCHAR* Mode:{TEXT("일반"),TEXT("아이템 로그라이크")})RandomMatchMode->AddOption(Mode);RandomMatchMode->SetSelectedIndex(0);
     RandomMatchMode->SetToolTipText(FText::FromString(TEXT("같은 모드를 고른 사람끼리만 매칭됩니다. 아이템 로그라이크는 공식 기록에 남지 않습니다.")));
     RandomMatchMode->OnSelectionChanged.AddUniqueDynamic(this,&ThisClass::HandleMatchModeChanged);Matching->AddChildToVerticalBox(RandomMatchMode)->SetPadding(FMargin(6,4));
-    MatchStatusText=ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT("시작 → 매칭 중…"),22);
-    MatchStartButton=ProjectProject01LoginUI::AddButton(WidgetTree,Matching,TEXT("시작"));MatchStartButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleMatchStartClicked);
+    MatchNoticeText=ProjectProject01LoginUI::AddLabel(WidgetTree,Matching,TEXT(""),18);MatchNoticeText->SetAutoWrapText(true);
+    MatchStartButton=ProjectProject01LoginUI::AddButton(WidgetTree,Matching,TEXT("시작"));
+    {
+        // The elapsed time takes the place of the start button while searching, so no other button moves under the pointer.
+        auto* Place=WidgetTree->ConstructWidget<UOverlay>();Matching->RemoveChild(MatchStartButton);
+        auto* StartSlot=Place->AddChildToOverlay(MatchStartButton);StartSlot->SetHorizontalAlignment(HAlign_Fill);StartSlot->SetVerticalAlignment(VAlign_Fill);
+        MatchStatusText=WidgetTree->ConstructWidget<UTextBlock>();MatchStatusText->SetColorAndOpacity(FSlateColor(ProjectDFSDUI::Text()));
+        MatchStatusText->SetFont(ProjectDFSDUI::Mono(22));MatchStatusText->SetVisibility(ESlateVisibility::HitTestInvisible);
+        auto* TimeSlot=Place->AddChildToOverlay(MatchStatusText);TimeSlot->SetHorizontalAlignment(HAlign_Center);TimeSlot->SetVerticalAlignment(VAlign_Center);
+        Matching->AddChildToVerticalBox(Place)->SetPadding(FMargin(6));
+    }
+    MatchStartButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleMatchStartClicked);
     MatchCancelButton=ProjectProject01LoginUI::AddButton(WidgetTree,Matching,TEXT("매칭 취소"));MatchCancelButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleMatchCancelClicked);
     MinimizeMatchButton=ProjectProject01LoginUI::AddButton(WidgetTree,Matching,TEXT("로비로 (매칭 유지)"));MinimizeMatchButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleMinimizeMatchView);
     MatchBackButton=ProjectProject01LoginUI::AddButton(WidgetTree,Matching,TEXT("뒤로가기"));MatchBackButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleLobbyModesClicked);
