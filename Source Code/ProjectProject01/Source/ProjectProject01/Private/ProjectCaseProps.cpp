@@ -4,10 +4,14 @@
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
+#include "ProjectCasePaper.h"
 #include "ProjectDFSDUITheme.h"
 #include "Rendering/DrawElements.h"
 #include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/SLeafWidget.h"
@@ -385,18 +389,66 @@ TSharedRef<SWidget> ProjectCaseProps::LabelTape(TSharedRef<SWidget> Content, con
 	return SNew(SProjectCaseLabelTape).Padding(Padding)[Content];
 }
 
-class SProjectCaseSheet final : public SCompoundWidget
+class SProjectCaseEvidenceCard final : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SProjectCaseSheet) : _Padding(FMargin(24)), _Seed(1), _Depth(7.f) {} SLATE_ARGUMENT(FMargin, Padding) SLATE_ARGUMENT(int32, Seed) SLATE_ARGUMENT(float, Depth) SLATE_DEFAULT_SLOT(FArguments, Content) SLATE_END_ARGS()
-	void Construct(const FArguments& Args) { Seed = Args._Seed; Depth = Args._Depth; ChildSlot.Padding(Args._Padding)[Args._Content.Widget]; }
+	SLATE_BEGIN_ARGS(SProjectCaseEvidenceCard) : _Seed(1) {} SLATE_ARGUMENT(int32, Seed) SLATE_DEFAULT_SLOT(FArguments, Content) SLATE_END_ARGS()
+	void Construct(const FArguments& Args) { Seed = Args._Seed; ChildSlot[Args._Content.Widget]; }
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& G, const FSlateRect& Rect, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override
 	{
-		ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D::ZeroVector, FVector2D(G.GetLocalSize()), 1.f, FLinearColor(.030f, .030f, .030f, 1), Style.GetColorAndOpacityTint(), Seed, Depth);
-		return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 1, Style, bEnabled);
+		const FLinearColor Tint = Style.GetColorAndOpacityTint();
+		const FVector2D Size(G.GetLocalSize());
+		ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D::ZeroVector, Size, 1.f, FLinearColor(.062f, .062f, .062f, 1), Tint, Seed, 7.f);
+		ProjectCaseProps::PaintDust(Out, G, Layer + 1, FVector2D(8, 8), Size - FVector2D(16, 16), 1.f, Tint, Seed + 1);
+		const int32 Top = SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 3, Style, bEnabled);
+		ProjectCaseProps::PaintTapeStrip(Out, G, Top + 1, FVector2D(Size.X * .5, 1), FVector2D(84, 22), Seed % 2 ? -3.f : 2.f, Tint);
+		return Top + 2;
 	}
-private: int32 Seed = 1; float Depth = 7.f;
+private: int32 Seed = 1;
 };
+
+TSharedRef<SWidget> ProjectCaseProps::EvidenceCard(TSharedRef<SWidget> Button, const int32 Seed) { return SNew(SProjectCaseEvidenceCard).Seed(Seed)[Button]; }
+
+TSharedRef<SWidget> ProjectCaseProps::BallotBoxes(const int32 Votes, const int32 Voters)
+{
+	static const FSlateRoundedBoxBrush Empty(FLinearColor(.012f, .012f, .012f), 0.f, FLinearColor(.36f, .36f, .36f), 1.5f), Filled(StampPale(), 0.f, StampPale(), 1.5f);
+	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	for (int32 Index = 0; Index < FMath::Clamp(FMath::Max(Voters, Votes), 0, 12); ++Index)
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 5, 0)[SNew(SBox).WidthOverride(15).HeightOverride(15)[SNew(SImage).Image(Index < Votes ? &Filled : &Empty)]];
+	return Row;
+}
+
+class SProjectCaseTapeLabel final : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SProjectCaseTapeLabel) : _Number(1) {} SLATE_ARGUMENT(int32, Number) SLATE_DEFAULT_SLOT(FArguments, Content) SLATE_END_ARGS()
+	void Construct(const FArguments& Args) { Number = Args._Number; ChildSlot.Padding(FMargin(96, 10, 16, 10))[Args._Content.Widget]; }
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& G, const FSlateRect& Rect, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override
+	{
+		const FLinearColor Tint = Style.GetColorAndOpacityTint();
+		const double W = G.GetLocalSize().X, H = G.GetLocalSize().Y;
+		const auto* White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		auto Box = [&](const FVector2D& At, const FVector2D& Extent, const FLinearColor& Colour) { FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(Extent, FSlateLayoutTransform(At)), White, ESlateDrawEffect::None, Colour * Tint); };
+		// The cassette's black shell, then the paper label on it with a red band and two ruled lines.
+		Box(FVector2D::ZeroVector, FVector2D(W, H), FLinearColor(.007f, .007f, .0075f, 1));
+		Box(FVector2D(6, 5), FVector2D(W - 12, H - 10), FLinearColor(.046f, .046f, .045f, 1));
+		Box(FVector2D(6, 5), FVector2D(74, H - 10), FLinearColor(.080f, .079f, .077f, 1));
+		Box(FVector2D(80, 5), FVector2D(3, H - 10), StampBand());
+		for (const double Y : {H * .5, H - 12}) Box(FVector2D(92, Y), FVector2D(W - 112, 1), FLinearColor(.11f, .11f, .11f, .7f));
+		const FSlateFontInfo Small = FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 11);
+		FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(60, 16), FSlateLayoutTransform(FVector2D(15, H * .5 - 21))), FString(TEXT("녹화 기록")), Small, ESlateDrawEffect::None, FLinearColor(.62f, .62f, .62f) * Tint);
+		FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(60, 26), FSlateLayoutTransform(FVector2D(15, H * .5 - 5))), FString::Printf(TEXT("%02d"), Number), ProjectDFSDUI::Mono(19), ESlateDrawEffect::None, FLinearColor(.88f, .88f, .88f) * Tint);
+		return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 2, Style, bEnabled);
+	}
+private:
+	static FLinearColor StampBand() { return FLinearColor(.36f, .10f, .07f, 1); }
+	int32 Number = 1;
+};
+
+TSharedRef<SWidget> ProjectCaseProps::TapeLabel(const int32 Number, TSharedRef<SWidget> Content)
+{
+	return SNew(SProjectCaseTapeLabel).Number(Number)[Content];
+}
 
 TSharedRef<SWidget> ProjectCaseProps::Sheet(TSharedRef<SWidget> Content, const FMargin Padding, const int32 Seed, const float Depth)
 {

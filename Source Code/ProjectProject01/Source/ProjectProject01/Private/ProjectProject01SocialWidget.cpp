@@ -4,6 +4,7 @@
 #include "ProjectConfirmDialog.h"
 #include "ProjectCasePresentation.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCasePaper.h"
 #include "ProjectProject01SocialSubsystem.h"
 #include "ProjectProject01LobbySubsystem.h"
 #include "ProjectProject01Localization.h"
@@ -217,7 +218,7 @@ void UProjectProject01SocialWidget::BuildPanel()
           for(const FString& V:TArray<FString>{TEXT("Online"),TEXT("Offline"),TEXT("Away"),TEXT("DoNotDisturb")})Choices->AddSlot().AutoHeight()[Btn(PresenceName(V),[this,V]{FSlateApplication::Get().DismissAllMenus();if(auto* SocialPtr=SocialSubsystem())SocialPtr->SetPresence(V);})];
           return Choices;
       })];
-    Panel->AddSlot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(ProjectDFSDUI::Panel()).Padding(12)[Body]];
+    Panel->AddSlot().AutoHeight()[SNew(SProjectCaseSheet).Seed(1310).Padding(FMargin(18,16))[Body]];
     RefreshView();S->Refresh();
 }
 void UProjectProject01SocialWidget::FriendMenu(const FString& Account,const FPointerEvent& Event)
@@ -395,7 +396,7 @@ void UProjectProject01SocialWidget::ShowModal(const FString& Kind,const FString&
     }
     Body->AddSlot().AutoHeight()[SNew(STextBlock).Text_Lambda([this]{const auto* SocialPtr=SocialSubsystem();return FProjectProject01Localization::StatusText(SocialPtr?SocialPtr->Status:FString());}).AutoWrapText(true).ColorAndOpacity(FLinearColor::White)];
     Body->AddSlot().AutoHeight()[Btn(TEXT("닫기"),[this]{CloseModal();RefreshView();})];
-    Modal->AddSlot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(ProjectDFSDUI::Panel()).Padding(18)[Body]];
+    Modal->AddSlot().AutoHeight()[SNew(SProjectCaseSheet).Seed(1342).Depth(8.f).Padding(FMargin(26,24))[Body]];
 }
 void UProjectProject01SocialWidget::RefreshView()
 {

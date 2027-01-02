@@ -7,6 +7,7 @@
 #include "ProjectCaseAchievementPresentation.h"
 #include "ProjectMatchReplay.h"
 #include "ProjectCaseFileStack.h"
+#include "ProjectCaseProps.h"
 #include "ProjectDFSDUITheme.h"
 #include "ProjectPhoneMessenger.h"
 #include "ProjectMailboxWidget.h"
@@ -249,7 +250,7 @@ TSharedRef<SWidget> UProjectCaseRecordWidget::RebuildWidget()
                 .OnMouseDoubleClick_Lambda([](const FGeometry&,const FPointerEvent&){return FReply::Handled();})]]]
           +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(20).Visibility_Lambda([this]{return Page==TEXT("Shop")?EVisibility::Collapsed:EVisibility::Visible;})[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Text_Lambda([this]{const auto* R=Records(this);return FProjectProject01Localization::StatusText(R&&!InsufficientPoints(R->Status)?R->Status:FString());}).ToolTipText_Lambda([this]{const auto* R=Records(this);return FProjectProject01Localization::StatusText(R&&!InsufficientPoints(R->Status)?R->Status:FString());}).ColorAndOpacity(ProjectDFSDUI::Muted())]]
-          +SVerticalBox::Slot().AutoHeight().Padding(0,8)[Button(TEXT("돌아가기"),[this]{Close();})]];
+          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0,8)[Button(TEXT("돌아가기"),[this]{Close();})]];
     return SNew(SBorder).Padding(0).OnMouseButtonDown_Lambda([](const FGeometry&,const FPointerEvent&){return FReply::Handled();})
         [SNew(SOverlay)+SOverlay::Slot()[ProjectDFSDUI::FrameBare(SAssignNew(FileStack,SProjectCaseFileStack).Files(FileNames)
             .Selected_Lambda([this]{return CaseFileIndex(Page);}).Motion_Lambda([]{return ProjectDFSDUI::MenuMotion();})
@@ -405,14 +406,19 @@ void UProjectCaseRecordWidget::RefreshPanel()
         auto* Replays=GetGameInstance()->GetSubsystem<UProjectMatchReplay>();if(!Replays)return;
         Add(TEXT("저장된 경기 리플레이"),24);Add(TEXT("자동 녹화를 켠 뒤 진행한 경기를 로비에서 재생할 수 있습니다. 보관 한도 10개 / 2GB, 경기당 최대 512MB / 60분입니다."));
         Add(Replays->GetStatus());
-        Body->AddSlot().AutoHeight()[Button(Replays->IsRecordingEnabled()?TEXT("경기 자동 녹화: 켜짐"):TEXT("경기 자동 녹화: 꺼짐"),[Replays]{Replays->SetRecordingEnabled(!Replays->IsRecordingEnabled());},!Replays->IsBusy())];
-        Body->AddSlot().AutoHeight()[Button(TEXT("목록 새로고침"),[Replays]{Replays->RefreshList();},!Replays->IsBusy())];
+        Body->AddSlot().AutoHeight().Padding(0,4,0,10)[SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[Button(Replays->IsRecordingEnabled()?TEXT("● 경기 자동 녹화: 켜짐"):TEXT("경기 자동 녹화: 꺼짐"),[Replays]{Replays->SetRecordingEnabled(!Replays->IsRecordingEnabled());},!Replays->IsBusy())]
+            +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("목록 새로고침"),[Replays]{Replays->RefreshList();},!Replays->IsBusy())]];
+        int32 TapeNumber=0;
         for(const auto& Entry:Replays->GetEntries())
         {
-            Add(FString::Printf(TEXT("%s · %d분 %02d초 · %.1f MB"),*Entry.Description,Entry.DurationMs/60000,(Entry.DurationMs/1000)%60,Entry.Bytes/1048576.));
             auto Actions=SNew(SHorizontalBox);
-            Actions->AddSlot().FillWidth(1)[Button(TEXT("재생"),[this,Replays,Name=Entry.Name]{if(Replays->Play(Name))RemoveFromParent();},!Replays->IsBusy()&&Entry.DurationMs>0)];
-            Actions->AddSlot().AutoWidth()[Button(TEXT("삭제"),[Replays,Name=Entry.Name]{Replays->Delete(Name);},!Replays->IsBusy())];Body->AddSlot().AutoHeight()[Actions];
+            Actions->AddSlot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
+                +SVerticalBox::Slot().AutoHeight()[Label(Entry.Description,19)]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)[Label(FString::Printf(TEXT("%d분 %02d초 · %.1f MB"),Entry.DurationMs/60000,(Entry.DurationMs/1000)%60,Entry.Bytes/1048576.),15)]];
+            Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8,0,4,0)[Button(TEXT("재생"),[this,Replays,Name=Entry.Name]{if(Replays->Play(Name))RemoveFromParent();},!Replays->IsBusy()&&Entry.DurationMs>0)];
+            Actions->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("삭제"),[Replays,Name=Entry.Name]{Replays->Delete(Name);},!Replays->IsBusy())];
+            Body->AddSlot().AutoHeight().Padding(0,5)[ProjectCaseProps::TapeLabel(++TapeNumber,Actions)];
         }return;
     }
     if(Page==TEXT("Archive"))

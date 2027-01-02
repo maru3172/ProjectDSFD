@@ -374,6 +374,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> Heading;
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> Body;
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> PracticeStatus;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCasePanel> ObjectiveNote;
 	UPROPERTY(Transient) TObjectPtr<class UVerticalBox> ObjectiveStack;
 	UPROPERTY(Transient) TObjectPtr<class UButton> ContinueButton;
 	UPROPERTY(Transient) TObjectPtr<class UButton> RestartButton;

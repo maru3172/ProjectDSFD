@@ -1,6 +1,7 @@
 #include "ProjectDFSDUITheme.h"
 #include "ProjectCaseProps.h"
 #include "ProjectProject01LoginWidget.h"
+#include "ProjectProject01VoiceSettingsWidget.h"
 #include "ProjectStoreBackdrop.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -226,6 +227,20 @@ namespace ProjectDFSDUI
 			 .SetNormalPadding(FMargin(16,11)).SetPressedPadding(FMargin(17,12));return S;
 		}();
 		return Style;
+	}
+	const FButtonStyle& CardStyle(const bool bChosen)
+	{
+		// The paper is drawn behind the button, so only the frame changes: red while pointed at, heavy and pale once chosen.
+		auto Make=[](const FLinearColor& Rest,const float Width)
+		{
+			auto S=ButtonStyle();const FLinearColor Clear(0,0,0,0);
+			S.SetNormal(FSlateRoundedBoxBrush(Clear,0.f,Rest,Width)).SetDisabled(FSlateRoundedBoxBrush(Clear,0.f,Rest,Width))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.16f,.05f,.035f,.35f),0.f,ProjectCaseProps::StampRed(),3.f))
+			 .SetPressed(FSlateRoundedBoxBrush(FLinearColor(0,0,0,.35f),0.f,ProjectCaseProps::StampRed(),3.f))
+			 .SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0,1,0,-1));return S;
+		};
+		static const FButtonStyle Rest=Make(FLinearColor(0,0,0,0),0.f),Chosen=Make(ProjectCaseProps::StampPale(),3.5f);
+		return bChosen?Chosen:Rest;
 	}
 	void Apply(UButton* B,EButtonKind Kind)
 	{
@@ -493,7 +508,7 @@ public:
 		const float Left=FMath::Max(16.f/Dpi,(static_cast<float>(Size.X)-Width*Fit)/2);
 		if(Bare){ProjectDFSDUI::PaintVignette(Out,G,Layer+1,Size,Tint);return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+2,Style,bEnabled);}
 		// Dossiers carry the recording dot in their tab instead of the short accent rule.
-		if(!Dossier&&!Manual)FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(64*Fit,2*Fit),FSlateLayoutTransform(FVector2D(Left+6*Fit,28*Fit))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
+		if(!Dossier&&!Manual&&Heading.IsEmpty())FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(64*Fit,2*Fit),FSlateLayoutTransform(FVector2D(Left+6*Fit,28*Fit))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
         // Restrained file-folder rules and a document header, not a bright paper texture.
         const float Right=FMath::Min(float(Size.X)-16.f/Dpi,Left+Width*Fit);
         // The manual keeps a wider binding margin for its punched holes when the screen has room for it.
@@ -615,6 +630,7 @@ TSharedRef<SWidget> UProjectDFSDPageFrame::RebuildWidget()
 		{UProjectProject01SettingsWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  4장 설비 점검표"),TEXT("서식 4-12")},
 		{UProjectProject01SessionMenuWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  2장 근무 중 확인"),TEXT("서식 2-03")},
 		{UProjectProject01SurveyWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  9장 의견 접수"),TEXT("서식 9-01")},
+		{UProjectProject01VoiceSettingsWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  5장 무전기와 방송"),TEXT("서식 5-02")},
 		{UProjectProject01LoginWidget::StaticClass(),false,TEXT("직원 출입 기록"),TEXT("서식 1-01")},
 		{UProjectProject01LeaderboardWidget::StaticClass(),false,TEXT("탈출 기록 대장"),TEXT("서식 7-05")}};
 	FString PaperHeading=Heading,PaperForm=FormNumber;bool bPaperManual=bManual;

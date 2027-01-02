@@ -15,16 +15,20 @@ class SProjectCasePanel final : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SProjectCasePanel) : _Kind(EProjectCasePanel::Tape), _Padding(FMargin(16, 9)) {}
-		SLATE_ARGUMENT(EProjectCasePanel, Kind) SLATE_ARGUMENT(FMargin, Padding) SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_ARGUMENT(EProjectCasePanel, Kind) SLATE_ARGUMENT(FString, Heading) SLATE_ARGUMENT(FString, FormNumber) SLATE_ARGUMENT(FMargin, Padding) SLATE_DEFAULT_SLOT(FArguments, Content)
 	SLATE_END_ARGS()
 	void Construct(const FArguments& Args)
 	{
 		Kind = Args._Kind;
+		Heading = Args._Heading.IsEmpty() ? FString(TEXT("시설 운영 매뉴얼  ·  6장 비상시 행동 요령")) : Args._Heading;
+		FormNumber = Args._FormNumber.IsEmpty() ? FString(TEXT("서식 6-01")) : Args._FormNumber;
 		FMargin Inner = Args._Padding;
 		if (Kind == EProjectCasePanel::Cassette) Inner.Left += 52;
 		if (Kind == EProjectCasePanel::Checklist) Inner.Left += 8;
+		if (Kind == EProjectCasePanel::Pass) Inner.Left += 20;
 		ChildSlot.Padding(Inner)[Args._Content.Widget];
-		SetVisibility(EVisibility::HitTestInvisible);
+		// A room card carries the role choice, so only the card itself lets the pointer through.
+		SetVisibility(Kind == EProjectCasePanel::Pass || Kind == EProjectCasePanel::Manual ? EVisibility::SelfHitTestInvisible : EVisibility::HitTestInvisible);
 	}
 	void SetState(const UProjectCasePanel::EState InState) { if (State != InState) { State = InState; Invalidate(EInvalidateWidgetReason::Paint); } }
 
@@ -41,17 +45,33 @@ public:
 		{
 			ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D::ZeroVector, Size, 1.f, FLinearColor(.017f, .016f, .016f, .90f), Tint, 411, 6.f);
 			ProjectCaseProps::PaintClip(Out, G, Layer + 1, FVector2D(W - 30, -9), .8f, 5.f, Tint);
+			if (State == UProjectCasePanel::EState::Live)
+			{
+				Line({{5, 5}, {W - 5, 5}, {W - 5, H - 5}, {5, H - 5}, {5, 5}}, ProjectCaseProps::StampRed(), 3.f);
+				Fill(FVector2D(5, 5), FVector2D(6, H - 10), ProjectCaseProps::StampRed());
+			}
 			return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 3, Style, bEnabled);
 		}
-		if (Kind == EProjectCasePanel::Notice)
+		if (Kind == EProjectCasePanel::Pass)
+		{
+			const bool bReady = State == UProjectCasePanel::EState::Live;
+			FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), White, ESlateDrawEffect::None, FLinearColor(.058f, .058f, .058f, 1) * Tint);
+			// Clocked in: holes down the left edge, the top right corner cut off.
+			for (float Y = 5; Y < H - 6; Y += 9) Fill(FVector2D(7, Y), FVector2D(6, 4), FLinearColor(.006f, .006f, .006f));
+			const TArray<FVector2D> Card{{0, 0}, {W - 9, 0}, {W, 9}, {W, H}, {0, H}, {0, 0}};
+			Line(Card, bReady ? ProjectCaseProps::StampPale() : FLinearColor(.19f, .19f, .19f), bReady ? 2.5f : 1.f);
+			if (bReady) Fill(FVector2D(0, 0), FVector2D(4, H), ProjectCaseProps::StampPale());
+			return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 2, Style, bEnabled);
+		}
+		if (Kind == EProjectCasePanel::Notice || Kind == EProjectCasePanel::Manual)
 		{
 			ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D(8, 7), Size, 1.f, FLinearColor(.017f, .017f, .017f, 1), Tint, 655, 13.f, .6f);
 			ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D::ZeroVector, Size, 1.f, FLinearColor(.030f, .030f, .030f, 1), Tint, 612, 12.f);
 			ProjectCaseProps::PaintDust(Out, G, Layer + 1, FVector2D(16, 16), Size - FVector2D(32, 32), 1.f, Tint, 613);
 			const FSlateFontInfo Small = FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 14);
 			const FLinearColor Ink = FLinearColor(.58f, .58f, .58f) * Tint;
-			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(420, 22), FSlateLayoutTransform(FVector2D(62, 30))), FString(TEXT("시설 운영 매뉴얼  ·  6장 비상시 행동 요령")), Small, ESlateDrawEffect::None, Ink);
-			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(90, 22), FSlateLayoutTransform(FVector2D(W - 138, 31))), FString(TEXT("서식 6-01")), ProjectDFSDUI::Mono(13), ESlateDrawEffect::None, Ink);
+			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(420, 22), FSlateLayoutTransform(FVector2D(62, 30))), Heading, Small, ESlateDrawEffect::None, Ink);
+			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(90, 22), FSlateLayoutTransform(FVector2D(W - 138, 31))), FormNumber, ProjectDFSDUI::Mono(13), ESlateDrawEffect::None, Ink);
 			Line({{60, 54}, {W - 60, 54}}, FLinearColor(.20f, .20f, .20f, .8f), 1.f);
 			ProjectCaseProps::PaintTapeStrip(Out, G, Layer + 2, FVector2D(26, 14), FVector2D(118, 30), -36.f, Tint);
 			ProjectCaseProps::PaintTapeStrip(Out, G, Layer + 2, FVector2D(W - 26, 14), FVector2D(118, 30), 34.f, Tint);
@@ -84,6 +104,7 @@ public:
 	}
 private:
 	EProjectCasePanel Kind = EProjectCasePanel::Tape;
+	FString Heading, FormNumber;
 	UProjectCasePanel::EState State = UProjectCasePanel::EState::Idle;
 };
 
@@ -95,7 +116,7 @@ void UProjectCasePanel::SetState(const EState InState)
 
 TSharedRef<SWidget> UProjectCasePanel::RebuildWidget()
 {
-	SAssignNew(Box, SProjectCasePanel).Kind(Kind).Padding(Padding)[GetContent() ? GetContent()->TakeWidget() : SNullWidget::NullWidget];
+	SAssignNew(Box, SProjectCasePanel).Kind(Kind).Heading(Heading).FormNumber(FormNumber).Padding(Padding)[GetContent() ? GetContent()->TakeWidget() : SNullWidget::NullWidget];
 	Box->SetState(State);
 	return Box.ToSharedRef();
 }

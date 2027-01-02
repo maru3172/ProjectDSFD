@@ -41,6 +41,12 @@ namespace ProjectCaseProps
 	PROJECTPROJECT01_API TSharedRef<SWidget> KeyCap(const TAttribute<FText>& Text, int32 FontSize = 14);
 	/** Embossed label tape: white raised letters on a dark strip, readable over any scene. */
 	PROJECTPROJECT01_API TSharedRef<SWidget> LabelTape(TSharedRef<SWidget> Content, FMargin Padding = FMargin(16, 7));
+	/** The label on the spine of a video tape: number, hand-ruled lines, and what was recorded. */
+	PROJECTPROJECT01_API TSharedRef<SWidget> TapeLabel(int32 Number, TSharedRef<SWidget> Content);
+	/** A card of evidence to choose from: burnt paper held by tape, lit frame on hover, heavy pale frame once chosen. */
+	PROJECTPROJECT01_API TSharedRef<SWidget> EvidenceCard(TSharedRef<SWidget> Button, int32 Seed);
+	/** Votes as boxes on a ballot: one box per voter, the filled ones are votes. */
+	PROJECTPROJECT01_API TSharedRef<SWidget> BallotBoxes(int32 Votes, int32 Voters);
 	/** One burnt sheet around a widget. */
 	PROJECTPROJECT01_API TSharedRef<SWidget> Sheet(TSharedRef<SWidget> Content, FMargin Padding, int32 Seed, float Depth = 7.f);
 }

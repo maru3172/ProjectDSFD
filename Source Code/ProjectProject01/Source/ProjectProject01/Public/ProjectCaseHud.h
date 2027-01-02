@@ -12,6 +12,8 @@ enum class EProjectCasePanel : uint8
 	Tape,      // one typed line on label tape: notices
 	Cassette,  // voice: a cassette beside the words, its frame says whether it is recording
 	Checklist, // the mannequin player's status sheet
+	Manual,    // a taped-up page of the manual that can be clicked through to, with its own heading
+	Pass,      // a punched entry card: one person in a room
 	Notice,    // a page of the staff manual taped up: game rules
 };
 
@@ -26,6 +28,7 @@ class PROJECTPROJECT01_API UProjectCasePanel final : public UContentWidget
 public:
 	EProjectCasePanel Kind = EProjectCasePanel::Tape;
 	FMargin Padding = FMargin(16, 9);
+	FString Heading, FormNumber; // Manual only.
 
 	enum class EState : uint8 { Idle, Live, Waiting };
 	/** Live: a heavy bright frame and a filled mark. Waiting: a broken frame. Idle: a thin one. */

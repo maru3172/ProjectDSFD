@@ -2,6 +2,7 @@
 // Target: ProjectProject01 / ProjectProject01Editor Win64 Development, Unreal Engine 5.9
 #include "ProjectRuleVote.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCaseProps.h"
 #include "ProjectCustomMatchRules.h"
 #include "MultiplayTestGameMode.h"
 #include "MultiplayTestPlayerController.h"
@@ -18,7 +19,7 @@
 
 namespace ProjectRuleVoteUI
 {
-    const FLinearColor Ink(.9f,.88f,.84f),Faint(.55f,.53f,.5f),Paper(.035f,.033f,.03f,1.f),Mark(.86f,.72f,.42f);
+    const FLinearColor Ink(.9f,.89f,.87f),Faint(.62f,.62f,.61f),Paper(.035f,.033f,.03f,1.f);
 }
 
 /** Full-screen vote panel: the same dark blackout as the item card pick, three rule cards with live vote counts. */
@@ -43,20 +44,20 @@ public:
         [
             SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(40,96,40,32)) // Top clear for match notices.
             [
-                SNew(SBox).WidthOverride_Lambda([this]{const float W=GetCachedGeometry().GetLocalSize().X;return FOptionalSize(FMath::Clamp(W-80.f,560.f,1080.f));})
+                SNew(SBox).WidthOverride_Lambda([this]{const float W=GetCachedGeometry().GetLocalSize().X;return FOptionalSize(FMath::Clamp(W-80.f,560.f,1320.f));})
                 [
                     SNew(SVerticalBox)
                     +SVerticalBox::Slot().AutoHeight()
                     [
                         SNew(SHorizontalBox)
-                        +SHorizontalBox::Slot().FillWidth(1.f)[Text(FText::FromString(TEXT("규칙 카드 투표")),26,ProjectRuleVoteUI::Ink,TEXT("Bold"))]
+                        +SHorizontalBox::Slot().FillWidth(1.f)[Text(FText::FromString(TEXT("규칙 카드 투표")),32,ProjectRuleVoteUI::Ink,TEXT("Bold"))]
                         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-                        [SNew(STextBlock).Text(TAttribute<FText>::CreateSP(this,&SProjectRuleVotePanel::StatusText)).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),16)).ColorAndOpacity(ProjectRuleVoteUI::Faint)]
+                        [SNew(STextBlock).Text(TAttribute<FText>::CreateSP(this,&SProjectRuleVotePanel::StatusText)).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),20)).ColorAndOpacity(ProjectRuleVoteUI::Ink)]
                     ]
                     +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,22)
                     [Text(FText::FromString(View.MyVote>=0?TEXT("투표했습니다. 시간이 끝나기 전에는 다른 카드로 바꿀 수 있습니다."):
-                        TEXT("이번 경기에 더할 규칙 하나를 고르세요. 가장 많이 받은 카드가 켜지고, 같으면 무작위입니다.")),16,ProjectRuleVoteUI::Faint)]
-                    +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(240.f)[Cards]]
+                        TEXT("이번 경기에 더할 규칙 하나를 고르세요. 가장 많이 받은 카드가 켜지고, 같으면 무작위입니다.")),19,ProjectRuleVoteUI::Faint)]
+                    +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(300.f)[Cards]]
                 ]
             ]
         ];
@@ -98,20 +99,23 @@ private:
         const bool bMine=View.MyVote==Index;
         auto Line=[](const FString& S,int32 Size,const FLinearColor& C,const TCHAR* Face=TEXT("Regular"))
         {return SNew(STextBlock).Text(FText::FromString(S)).Font(FCoreStyle::GetDefaultFontStyle(Face,Size)).ColorAndOpacity(C).AutoWrapText(true);};
-        return SNew(SButton).ButtonStyle(&ProjectDFSDUI::ButtonStyle(bMine)).ContentPadding(FMargin(18,16)).IsFocusable(false)
+        const TSharedRef<SWidget> Mark=bMine?StaticCastSharedRef<SWidget>(Line(TEXT("내 표"),17,ProjectRuleVoteUI::Ink,TEXT("Bold"))):ProjectCaseProps::KeyCap(FText::AsNumber(Index+1),16);
+        const TSharedRef<SWidget> Button=SNew(SButton).ButtonStyle(&ProjectDFSDUI::CardStyle(bMine)).ContentPadding(FMargin(22,24,22,18)).IsFocusable(false)
             .OnClicked_Lambda([this,Index]{if(auto* O=Owner.Get())O->VoteLocal(Index);return FReply::Handled();})
             [
                 SNew(SVerticalBox)
                 +SVerticalBox::Slot().AutoHeight()
                 [
                     SNew(SHorizontalBox)
-                    +SHorizontalBox::Slot().FillWidth(1.f)[Line(FString::Printf(TEXT("%d표"),Count),18,ProjectRuleVoteUI::Mark,TEXT("Bold"))]
-                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Line(bMine?FString(TEXT("내 표")):FString::Printf(TEXT("[%d]"),Index+1),14,ProjectRuleVoteUI::Faint)]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,12,0)[SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("%d표"),Count))).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"),21)).ColorAndOpacity(ProjectRuleVoteUI::Ink)]
+                    +SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ProjectCaseProps::BallotBoxes(Count,View.Voters)]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Mark]
                 ]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,16,0,0)[Line(Name,22,ProjectRuleVoteUI::Ink,TEXT("Bold"))]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[Line(Explain,16,ProjectRuleVoteUI::Ink)]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,16,0,0)[Line(Name,26,ProjectRuleVoteUI::Ink,TEXT("Bold"))]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[Line(Explain,19,ProjectRuleVoteUI::Ink)]
                 +SVerticalBox::Slot().FillHeight(1.f)[SNew(SSpacer)]
             ];
+        return ProjectCaseProps::EvidenceCard(Button,733+Index*7);
     }
 };
 

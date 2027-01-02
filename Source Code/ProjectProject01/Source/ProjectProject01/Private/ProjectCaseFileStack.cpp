@@ -52,7 +52,8 @@ void SProjectCaseFileStack::Construct(const FArguments& Args)
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(TabHeight)[Tabs]]
-		+ SVerticalBox::Slot().FillHeight(1)[SAssignNew(Page, SBox).Padding(Args._ContentPadding)[Args._Content.Widget]]
+		// While a file rises its content sits lower; what would hang below the paper is cut off.
+		+ SVerticalBox::Slot().FillHeight(1)[SNew(SBox).Clipping(EWidgetClipping::ClipToBounds)[SAssignNew(Page, SBox).Padding(Args._ContentPadding)[Args._Content.Widget]]]
 	];
 }
 

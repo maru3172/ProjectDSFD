@@ -2,6 +2,8 @@
 // Target: ProjectProject01 / ProjectProject01Editor Win64 Development, Unreal Engine 5.9
 #include "ProjectRoguePick.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCaseProps.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "ProjectItemRoguelikeRuntime.h"
 #include "MultiplayTestGameMode.h"
 #include "MultiplayTestPlayerController.h"
@@ -20,7 +22,8 @@
 
 namespace ProjectRogueUI
 {
-    const FLinearColor ItemInk(.86f,.72f,.42f),BuffInk(.62f,.78f,.92f),Ink(.9f,.88f,.84f),Faint(.55f,.53f,.5f),Paper(.035f,.033f,.03f,1.f);
+    // A gift to the other side is written in the warning ink; the words beside it say the same.
+    const FLinearColor ItemInk(.86f,.85f,.82f),BuffInk(1.f,.50f,.40f),Ink(.9f,.89f,.87f),Faint(.62f,.62f,.61f),Paper(.035f,.033f,.03f,1.f);
     bool PickerIsSurvivor(const FProjectRogueOffer& O,const FString& Role)
     {
         if(!Role.IsEmpty())return ProjectItemRoguelike::IsSurvivorRole(Role);
@@ -69,30 +72,30 @@ public:
         [
             SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(40,96,40,32)) // Top clear for match notices.
             [
-                SNew(SBox).WidthOverride_Lambda([this]{const float W=GetCachedGeometry().GetLocalSize().X;return FOptionalSize(FMath::Clamp(W-80.f,560.f,1080.f));})
+                SNew(SBox).WidthOverride_Lambda([this]{const float W=GetCachedGeometry().GetLocalSize().X;return FOptionalSize(FMath::Clamp(W-80.f,560.f,1320.f));})
                 [
                     SNew(SVerticalBox)
                     +SVerticalBox::Slot().AutoHeight()
                     [
                         SNew(SHorizontalBox)
-                        +SHorizontalBox::Slot().FillWidth(1.f)[Text(FText::FromString(FString::Printf(TEXT("카드 선택 · %s"),*ProjectRogueUI::FloorTitle(Offer.Floor))),26,ProjectRogueUI::Ink,TEXT("Bold"))]
+                        +SHorizontalBox::Slot().FillWidth(1.f)[Text(FText::FromString(FString::Printf(TEXT("카드 선택 · %s"),*ProjectRogueUI::FloorTitle(Offer.Floor))),32,ProjectRogueUI::Ink,TEXT("Bold"))]
                         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-                        [Text(TAttribute<FText>::CreateSP(this,&SProjectRoguePickPanel::StatusText),16,ProjectRogueUI::Faint)]
+                        [Text(TAttribute<FText>::CreateSP(this,&SProjectRoguePickPanel::StatusText),20,ProjectRogueUI::Ink)]
                     ]
                     +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,22)
                     [Text(FText::FromString(Offer.bPicked?TEXT("선택을 마쳤습니다. 다른 플레이어가 고르면 경기가 이어집니다."):
-                        TEXT("내 아이템을 고르거나 상대 진영에 줄 버프를 고르세요. 고른 효과는 경기가 끝날 때까지 이어집니다.")),16,ProjectRogueUI::Faint)]
-                    +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(300.f)[Cards]]
+                        TEXT("내 아이템을 고르거나 상대 진영에 줄 버프를 고르세요. 고른 효과는 경기가 끝날 때까지 이어집니다.")),19,ProjectRogueUI::Faint)]
+                    +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(360.f)[Cards]]
                     +SVerticalBox::Slot().AutoHeight().Padding(10,22,10,0)
                     [
                         SNew(SHorizontalBox)
-                        +SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(FText::FromString(ProjectRogueUI::OwnedLine(Offer.Owned)),14,ProjectRogueUI::Faint)]
+                        +SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(FText::FromString(ProjectRogueUI::OwnedLine(Offer.Owned)),17,ProjectRogueUI::Faint)]
                         +SHorizontalBox::Slot().AutoWidth().Padding(16,0,0,0)
                         [
                             SNew(SButton).ButtonStyle(&ProjectDFSDUI::ButtonStyle()).ContentPadding(FMargin(18,8))
                             .IsEnabled(!Offer.bRerollUsed&&!Offer.bPicked).IsFocusable(false)
                             .OnClicked_Lambda([this]{if(auto* O=Owner.Get())O->RerollLocal();return FReply::Handled();})
-                            [Text(FText::FromString(Offer.bRerollUsed?TEXT("새로고침 사용함"):TEXT("새로고침 (R) · 1회")),15,ProjectDFSDUI::Text())]
+                            [Text(FText::FromString(Offer.bRerollUsed?TEXT("새로고침 사용함"):TEXT("새로고침 (R) · 1회")),18,ProjectDFSDUI::Text())]
                         ]
                     ]
                 ]
@@ -141,7 +144,9 @@ private:
         const bool bChosen=Offer.bPicked&&Offer.PickedId==Id;
         auto Line=[](const FString& S,int32 Size,const FLinearColor& C,const TCHAR* Face=TEXT("Regular"))
         {return SNew(STextBlock).Text(FText::FromString(S)).Font(FCoreStyle::GetDefaultFontStyle(Face,Size)).ColorAndOpacity(C).AutoWrapText(true);};
-        return SNew(SButton).ButtonStyle(&ProjectDFSDUI::ButtonStyle(bChosen)).ContentPadding(FMargin(18,16)).IsFocusable(false)
+        static const FSlateRoundedBoxBrush ItemFrame(FLinearColor(.02f,.02f,.02f),0.f,ProjectRogueUI::ItemInk,1.5f),BuffFrame(FLinearColor(.02f,.02f,.02f),0.f,ProjectRogueUI::BuffInk,2.5f);
+        const TSharedRef<SWidget> Mark=bChosen?StaticCastSharedRef<SWidget>(Line(TEXT("선택함"),17,ProjectRogueUI::Ink,TEXT("Bold"))):ProjectCaseProps::KeyCap(FText::AsNumber(Index+1),16);
+        const TSharedRef<SWidget> Button=SNew(SButton).ButtonStyle(&ProjectDFSDUI::CardStyle(bChosen)).ContentPadding(FMargin(22,24,22,18)).IsFocusable(false)
             .IsEnabled(!Offer.bPicked||bChosen)
             .OnClicked_Lambda([this,Index]{if(auto* O=Owner.Get())O->ChooseLocal(Index);return FReply::Handled();})
             [
@@ -151,17 +156,20 @@ private:
                     SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().AutoWidth()
                     [
-                        SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(Tone*FLinearColor(1,1,1,.85f)).Padding(FMargin(10,4))
-                        [SNew(STextBlock).Text(FText::FromString(Glyph)).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"),18)).ColorAndOpacity(FLinearColor(.05f,.04f,.03f))]
+                        SNew(SBorder).BorderImage(bBuff?&BuffFrame:&ItemFrame).Padding(FMargin(11,5))
+                        [SNew(STextBlock).Text(FText::FromString(Glyph)).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"),20)).ColorAndOpacity(Tone)]
                     ]
-                    +SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12,0,0,0)[Line(ProjectRogueUI::KindLabel(Id,bSurvivor),14,Tone,TEXT("Bold"))]
-                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Line(bChosen?FString(TEXT("선택함")):FString::Printf(TEXT("[%d]"),Index+1),14,ProjectRogueUI::Faint)]
+                    +SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12,0,0,0)[Line(ProjectRogueUI::KindLabel(Id,bSurvivor),17,Tone,TEXT("Bold"))]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Mark]
                 ]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,16,0,0)[Line(Name,22,ProjectRogueUI::Ink,TEXT("Bold"))]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[Line(Effect,16,ProjectRogueUI::Ink)]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,16,0,0)[Line(Name,26,ProjectRogueUI::Ink,TEXT("Bold"))]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,10,0,0)[Line(Effect,19,ProjectRogueUI::Ink)]
                 +SVerticalBox::Slot().FillHeight(1.f)[SNew(SSpacer)]
-                +SVerticalBox::Slot().AutoHeight()[Line(Detail,13,ProjectRogueUI::Faint)]
+                +SVerticalBox::Slot().AutoHeight()[Line(Detail,16,ProjectRogueUI::Faint)]
             ];
+        const TSharedRef<SWidget> Card=ProjectCaseProps::EvidenceCard(Button,611+Index*7);
+        if(Offer.bPicked&&!bChosen)Card->SetRenderOpacity(.45f);
+        return Card;
     }
 };
 

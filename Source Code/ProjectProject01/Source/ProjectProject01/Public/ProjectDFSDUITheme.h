@@ -85,6 +85,7 @@ namespace ProjectDFSDUI
 	PROJECTPROJECT01_API FLinearColor RiskText();
 	/** A line of a table of contents: plain paper until the pointer or focus is on it. */
 	PROJECTPROJECT01_API const FButtonStyle& IndexStyle();
+	PROJECTPROJECT01_API const FButtonStyle& CardStyle(bool bChosen);
 	PROJECTPROJECT01_API const FEditableTextBoxStyle& InputStyle();
 	PROJECTPROJECT01_API const FComboButtonStyle& ComboButtonStyle();
 	PROJECTPROJECT01_API const FTableRowStyle& RowStyle();

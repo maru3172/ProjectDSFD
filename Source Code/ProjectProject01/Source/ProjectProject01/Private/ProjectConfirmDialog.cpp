@@ -1,5 +1,6 @@
 #include "ProjectConfirmDialog.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCasePaper.h"
 #include "InputCoreTypes.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Widgets/SOverlay.h"
@@ -75,7 +76,7 @@ TSharedRef<SWidget> UProjectConfirmDialogWidget::RebuildWidget()
         [
             SNew(SBox).WidthOverride(520)
             [
-                SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(ProjectDFSDUI::Panel()).Padding(32)
+                SNew(SProjectCaseSheet).Seed(881).Depth(9.f).Padding(FMargin(38,34))
                 [
                     SNew(SVerticalBox)
                     +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,24)[Label(TAttribute<FText>::CreateWeakLambda(this,[this](){return FText::FromString(Text);}),20)]

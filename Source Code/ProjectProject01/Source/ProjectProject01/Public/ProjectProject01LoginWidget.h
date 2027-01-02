@@ -1086,6 +1086,7 @@ class PROJECTPROJECT01_API UProjectProject01RoomProfileBinding final : public UO
 {
     GENERATED_BODY()
 public:
+    UPROPERTY(Transient) TObjectPtr<class UProjectCasePanel> Pass; // Heavy frame once this person is ready.
     UPROPERTY(Transient) TObjectPtr<UProjectProject01LobbyWidget> Owner;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> Label;
     FString UserId;
@@ -1101,6 +1102,8 @@ public:
     UPROPERTY(Transient) TObjectPtr<class UButton> Button;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> Label;
     FString Key, Caption;
+    TArray<FString> Columns; // Public rooms: one value per column of the register.
+    UPROPERTY(Transient) TArray<TObjectPtr<class UTextBlock>> Cells;
     bool bHost=false;
     bool bSelected=false,bStyled=false;
     UFUNCTION() void HandleClicked();
@@ -1248,6 +1251,13 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UButton> MatchLogoutButton;
     UPROPERTY(Transient) TObjectPtr<class UButton> ModesLogoutButton;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchStatusText; // Elapsed time only, in the place of the start button (user, 2027-01-02).
+    UPROPERTY(Transient) TObjectPtr<class UButton> PublicRoomChoice;
+    UPROPERTY(Transient) TObjectPtr<class UButton> PrivateRoomChoice;
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> RoomVisibilityHint;
+    UFUNCTION() void HandlePublicRoomChosen() { ChooseRoomVisibility(true); }
+    UFUNCTION() void HandlePrivateRoomChosen() { ChooseRoomVisibility(false); }
+    void ChooseRoomVisibility(bool bPublic);
+    TMap<FString,TArray<FString>> PublicRoomColumns;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchNoticeText; // Empty unless the search cannot go on.
     UFUNCTION() void HandleLobbySettingsClicked();
     UPROPERTY(Transient) TObjectPtr<class UButton> LobbySettingsButton;
@@ -1574,6 +1584,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UButton> RefreshButton;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseLedger> Ledger; // LeaderboardText, printed in columns.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UMultiLineEditableTextBox> LeaderboardText;

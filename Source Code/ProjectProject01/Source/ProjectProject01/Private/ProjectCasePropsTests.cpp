@@ -164,7 +164,7 @@ bool FProjectCaseHudTest::RunTest(const FString&)
 	auto* Live = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Live, TEXT("보이스: 활성"));
 	auto* Idle = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Idle, TEXT("보이스: 비활성"));
 	auto* Waiting = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Waiting, TEXT("보이스: 비활성\n연결 중"));
-	auto* Sheet = Panel(EProjectCasePanel::Checklist, UProjectCasePanel::EState::Idle, TEXT("현재 빙의한 마네킹: 3번\n현재 상태: 생존자 추격\n명령 상태: 감지 범위 추격\n전체 AI 데스카운트 소모: 활성\n\n생존자 추격 중: 3번, 7번\n생존자 시야로 정지: 없음"));
+	auto* Sheet = Panel(EProjectCasePanel::Checklist, UProjectCasePanel::EState::Live, TEXT("현재 빙의한 마네킹: 3번\n현재 상태: 생존자 추격\n명령 상태: 감지 범위 추격\n전체 AI 데스카운트 소모: 활성\n\n생존자 추격 중: 3번, 7번\n생존자 시야로 정지: 없음"));
 	const FString Directory = FPaths::ProjectSavedDir() / TEXT("UIThemeQA"); IFileManager::Get().MakeDirectory(*Directory, true);
 	FWidgetRenderer Renderer(false);
 	for (const bool bBright : {false, true}) for (const FIntPoint Size : {FIntPoint(1280, 720), FIntPoint(800, 600)})
@@ -212,6 +212,65 @@ bool FProjectCaseKeyTableTest::RunTest(const FString&)
 	TestFalse(TEXT("Files move by default"), Settings->IsMenuMotionReduced());
 	Settings->SetMenuMotionReduced(true); TestTrue(TEXT("Menu motion can be turned off on its own"), Settings->IsMenuMotionReduced() && Settings->GetScreenShakeScale() > 0);
 	Settings->SetToDefaults(); TestFalse(TEXT("Resetting the settings brings it back"), Settings->IsMenuMotionReduced());
+	return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "ProjectCaseHud.h"
+#include "ProjectCaseLedger.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectCaseRegisterTest, "ProjectProject01.UITheme.Registers",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter | EAutomationTestFlags::NonNullRHI)
+bool FProjectCaseRegisterTest::RunTest(const FString&)
+{
+	const FString Lines = TEXT("순위 | 이름 | 방 이름 | 역할 | 개인 종합점수 | 구출 | 탈출(초)\n1 | 서지우 | 지하 1층 수색조 | 생존자 | 92.4 | 2 | 231.40\n2 | 민하 | 밤샘 근무 | 생존자 | 88.1 | 1 | 244.02\n3 | 아주 긴 이름을 쓰는 참가자 | 아주 긴 이름을 붙인 공개 방 | 생존자 | 80.0 | 0 | 260.75\n4 | 도윤 | 폐점 정리 | 생존자 | 71.6 | 1 | 283.11\n");
+	const auto Rows = UProjectCaseLedger::Parse(Lines);
+	if (!TestEqual(TEXT("The head and every record become a line"), Rows.Num(), 5)) return false;
+	for (const auto& Row : Rows) TestEqual(TEXT("Every line has the same columns"), Row.Num(), 7);
+	TestEqual(TEXT("A cell loses the spaces around it"), Rows[1][1], FString(TEXT("서지우")));
+	auto* Ledger = NewObject<UProjectCaseLedger>(); Ledger->SetLines(Lines);
+	auto Pass = [](const TCHAR* Words, const bool bReady)
+	{
+		auto* P = NewObject<UProjectCasePanel>(); P->Kind = EProjectCasePanel::Pass; P->Padding = FMargin(7, 4, 12, 4);
+		auto* Label = NewObject<UTextBlock>(P); Label->SetText(FText::FromString(Words)); auto Font = Label->GetFont(); Font.Size = 18; Label->SetFont(Font);
+		P->AddChild(Label); P->SetState(bReady ? UProjectCasePanel::EState::Live : UProjectCasePanel::EState::Idle); return P;
+	};
+	// The page that teaches, over a scene: its heading, its words and its button.
+	auto* Lesson = NewObject<UProjectCasePanel>(); Lesson->Kind = EProjectCasePanel::Manual; Lesson->Padding = FMargin(62, 68, 62, 34);
+	Lesson->Heading = TEXT("시설 운영 매뉴얼  ·  3장 신입 직원 교육"); Lesson->FormNumber = TEXT("서식 3-01");
+	auto* LessonWords = NewObject<UTextBlock>(Lesson); LessonWords->SetText(FText::FromString(TEXT("걷기 연습: 주변을 10 m 걸어 보세요. 마네킹은 보고 있는 동안 움직이지 못합니다.")));
+	{ auto Font = LessonWords->GetFont(); Font.Size = 20; LessonWords->SetFont(Font); } Lesson->AddChild(LessonWords);
+	{
+		auto* Target = ProjectUIRenderCapture::Create(FIntPoint(1280, 720)); FWidgetRenderer Single(false);
+		const TSharedRef<SWidget> Scene = SNew(SOverlay) + SOverlay::Slot()[SNew(SProjectCaseScene)] + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Lesson->TakeWidget()];
+		for (int32 Frame = 0; Frame < 3; ++Frame) Single.DrawWidget(Target, Scene, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(1280, 720)), FVector2D(1280, 720), 0);
+		FlushRenderingCommands(); TArray<FColor> Pixels; if (TestTrue(TEXT("The lesson picture can be read"), ProjectUIRenderCapture::Read(Target, Pixels)))
+		{ TArray64<uint8> PNG; FImageUtils::PNGCompressImageArray(1280, 720, Pixels, PNG); FFileHelper::SaveArrayToFile(PNG, *(FPaths::ProjectSavedDir() / TEXT("UIThemeQA/Lesson_1280x720.png"))); }
+		Target->ReleaseResource();
+	}
+	TArray<UProjectCasePanel*> Cards{Pass(TEXT("서지우 [방장] — 시작 대기"), false), Pass(TEXT("민하 — 준비"), true), Pass(TEXT("도윤 — 대기"), false)};
+	const auto Words = [](const TCHAR* Text, const int32 Size) { return SNew(STextBlock).Text(FText::FromString(Text)).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), Size)); };
+	const TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
+	for (auto* Card : Cards) Right->AddSlot().AutoHeight().Padding(0, 3)[Card->TakeWidget()];
+	for (int32 Number = 1; Number < 4; ++Number) Right->AddSlot().AutoHeight().Padding(0, 6)[ProjectCaseProps::TapeLabel(Number, SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Words(TEXT("2027-01-02 21:54 · 일반 경기"), 18)] + SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[Words(TEXT("4분 12초 · 38.5 MB"), 15)])];
+	const FString Directory = FPaths::ProjectSavedDir() / TEXT("UIThemeQA"); IFileManager::Get().MakeDirectory(*Directory, true);
+	FWidgetRenderer Renderer(false);
+	for (const FIntPoint Size : {FIntPoint(1280, 720), FIntPoint(800, 600)})
+	{
+		const TSharedRef<SWidget> Board = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.7f).Padding(18)[Ledger->TakeWidget()] + SHorizontalBox::Slot().FillWidth(1).Padding(6, 18, 18, 18)[Right];
+		auto* Target = ProjectUIRenderCapture::Create(Size);
+		const float Dpi = GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(Size);
+		for (int32 Frame = 0; Frame < 3; ++Frame) Renderer.DrawWidget(Target, Board, Dpi, FVector2D(Size), 0);
+		FlushRenderingCommands(); TArray<FColor> Pixels;
+		if (TestTrue(TEXT("The register picture can be read"), ProjectUIRenderCapture::Read(Target, Pixels)))
+		{
+			TArray64<uint8> PNG; FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, PNG);
+			FFileHelper::SaveArrayToFile(PNG, *(Directory / FString::Printf(TEXT("Registers_%dx%d.png"), Size.X, Size.Y)));
+		}
+		Target->ReleaseResource();
+	}
 	return true;
 }
 #endif

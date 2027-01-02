@@ -82,6 +82,12 @@ bool FProjectLoadingRenderTest::RunTest(const FString&)
         if(!TestTrue(TEXT("Peer panel and local title are measurable"),Peers.IsValid()&&OwnTitle.IsValid()))return false;
         const FGeometry& PeerGeometry=Peers->GetCachedGeometry();
         const float PeerBottom=PeerGeometry.LocalToAbsolute(FVector2D(0,PeerGeometry.GetLocalSize().Y)).Y;
+        auto Tip=FindTag(TEXT("ProjectLoadingTip"));
+        if(TestTrue(TEXT("A line of the manual is shown while waiting"),Tip.IsValid()&&!StaticCastSharedPtr<STextBlock>(Tip)->GetText().IsEmpty()))
+        {
+            const FSlateRect TipRect=Tip->GetCachedGeometry().GetLayoutBoundingRect(),PeerRect=PeerGeometry.GetLayoutBoundingRect();
+            TestTrue(TEXT("The manual line stays clear of the people list and the gauge"),TipRect.Left>=PeerRect.Left+FMath::Min(260.f,Size.X*.23f)&&TipRect.Bottom<OwnTitle->GetCachedGeometry().GetAbsolutePosition().Y);
+        }
         const float PeerGap=OwnTitle->GetCachedGeometry().GetAbsolutePosition().Y-PeerBottom;
         const FString GapDescription=FString::Printf(TEXT("Peer panel leaves 12px above local loading title (%dx%d: %.1fpx)"),Size.X,Size.Y,PeerGap);
         AddInfo(GapDescription);

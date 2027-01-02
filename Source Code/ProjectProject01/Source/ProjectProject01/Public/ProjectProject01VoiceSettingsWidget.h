@@ -46,6 +46,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UButton> ParticipantMuteButton;
 	UPROPERTY(Transient) TObjectPtr<class USizeBox> ContentFrame;
 	UPROPERTY(Transient) TObjectPtr<class UProgressBar> Meter;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCasePanel> MicrophoneTape;
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> VolumeText;
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> Status;
 	UPROPERTY(Transient) TObjectPtr<class UTextBlock> MuteText;
