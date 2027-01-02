@@ -264,6 +264,15 @@ bool FProjectCaseRegisterTest::RunTest(const FString&)
 		const float Dpi = GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(Size);
 		for (int32 Frame = 0; Frame < 3; ++Frame) Renderer.DrawWidget(Target, Board, Dpi, FVector2D(Size), 0);
 		FlushRenderingCommands(); TArray<FColor> Pixels;
+		// Names may be shortened on a narrow screen. Figures may not: half a number is a wrong number.
+		int32 Figures = 0;
+		TFunction<void(TSharedRef<SWidget>)> Visit = [&](const TSharedRef<SWidget> Node)
+		{
+			if (Node->GetType() == TEXT("STextBlock")) if (const FString Words = StaticCastSharedRef<STextBlock>(Node)->GetText().ToString(); Words.IsNumeric() && Words.Contains(TEXT(".")))
+			{ ++Figures; TestTrue(FString::Printf(TEXT("%s is printed whole at %dx%d"), *Words, Size.X, Size.Y), Node->GetCachedGeometry().GetLocalSize().X >= Node->GetDesiredSize().X - .5f); }
+			if (FChildren* Children = Node->GetChildren()) for (int32 Index = 0; Index < Children->Num(); ++Index) Visit(Children->GetChildAt(Index));
+		};
+		Visit(Board); TestEqual(TEXT("Every score and time was looked at"), Figures, 8);
 		if (TestTrue(TEXT("The register picture can be read"), ProjectUIRenderCapture::Read(Target, Pixels)))
 		{
 			TArray64<uint8> PNG; FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, PNG);

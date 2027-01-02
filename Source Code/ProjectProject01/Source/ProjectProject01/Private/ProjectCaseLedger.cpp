@@ -6,6 +6,7 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SGridPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SCompoundWidget.h"
@@ -67,26 +68,20 @@ void UProjectCaseLedger::Fill()
 {
 	if (!Host) return;
 	const TArray<TArray<FString>> Rows = Parse(Source);
-	TArray<float> Widths;
-	for (const TArray<FString>& Row : Rows) if (Row.Num() > 1) for (int32 Index = 0; Index < Row.Num(); ++Index)
-	{
-		if (!Widths.IsValidIndex(Index)) Widths.SetNumZeroed(Index + 1);
-		float Typed = 0;
-		for (const TCHAR Letter : Row[Index]) Typed += Letter > 0x10FF ? 2.f : 1.35f;
-		// The head is set smaller, so it asks for less room than the figures below it.
-		Widths[Index] = FMath::Clamp(FMath::Max(Widths[Index], Typed * (&Row == &Rows[0] ? .7f : 1.f) + 2.f), 6.f, 22.f);
-	}
-	const TSharedRef<SVerticalBox> Table = SNew(SVerticalBox);
-	for (int32 Line = 0; Line < Rows.Num(); ++Line)
+	// Figures and short words take the room they need and are never cut; only the name columns share, and give up, the rest.
+	const TSharedRef<SGridPanel> Table = SNew(SGridPanel);
+	int32 Columns = 1;
+	for (const TArray<FString>& Row : Rows) Columns = FMath::Max(Columns, Row.Num());
+	if (Rows.Num()) for (int32 Index = 0; Index < Rows[0].Num(); ++Index) if (Rows[0][Index].Contains(TEXT("이름"))) Table->SetColumnFill(Index, 1.f);
+	for (int32 Line = 0; Line < Rows.Num(); ++Line) for (int32 Index = 0; Index < Rows[Line].Num(); ++Index)
 	{
 		const bool bHead = Line == 0;
-		const TSharedRef<SHorizontalBox> Cells = SNew(SHorizontalBox);
-		for (int32 Index = 0; Index < Rows[Line].Num(); ++Index)
-			Cells->AddSlot().FillWidth(Rows[Line].Num() > 1 ? Widths[Index] : 1.f).Padding(8, bHead ? 5 : 7)
-				[SNew(STextBlock).Text(FText::FromString(Rows[Line][Index])).Font(bHead ? FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 14) : ProjectDFSDUI::Mono(17))
-					.ColorAndOpacity(bHead ? ProjectDFSDUI::Muted() : ProjectDFSDUI::Text()).OverflowPolicy(ETextOverflowPolicy::Ellipsis).ToolTipText(FText::FromString(Rows[Line][Index]))];
-		// Every other line sits on a pale band, so the eye stays on its line across a wide table.
-		Table->AddSlot().AutoHeight()[SNew(SBorder).Padding(0).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(!bHead && Line % 2 ? FLinearColor(.052f, .052f, .054f, 1) : FLinearColor::Transparent)[Cells]];
+		const FText Words = FText::FromString(Rows[Line][Index]);
+		// Every other line sits on a pale band, so the eye stays on its line across a wide table. A single sentence spans the page.
+		Table->AddSlot(Index, Line).ColumnSpan(Rows[Line].Num() == 1 ? Columns : 1)
+			[SNew(SBorder).Padding(FMargin(8, bHead ? 5 : 7)).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(!bHead && Line % 2 ? FLinearColor(.052f, .052f, .054f, 1) : FLinearColor::Transparent)
+				[SNew(STextBlock).Text(Words).ToolTipText(Words).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+					.Font(bHead ? FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 14) : ProjectDFSDUI::Mono(17)).ColorAndOpacity(bHead ? ProjectDFSDUI::Muted() : ProjectDFSDUI::Text())]];
 	}
 	Host->SetContent(SNew(SProjectCasePrinterPaper)[SNew(SScrollBox) + SScrollBox::Slot()[Table]]);
 }
