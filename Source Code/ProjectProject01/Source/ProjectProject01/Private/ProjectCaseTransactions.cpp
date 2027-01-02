@@ -1,5 +1,6 @@
 #include "ProjectCaseRecords.h"
 #include "ProjectCaseProfileSlate.h"
+#include "ProjectCasePaper.h"
 #include "ProjectProject01AuthSubsystem.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
@@ -24,7 +25,7 @@ namespace
     TSharedRef<SWidget> Modal(TSharedRef<SWidget> Content)
     {return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(FLinearColor(0,0,0,.72f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
         .OnMouseButtonDown_Lambda([](const FGeometry&,const FPointerEvent&){return FReply::Handled();})
-        [SNew(SBox).WidthOverride(460)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(ProjectDFSDUI::Canvas()).Padding(28)[Content]]];}
+        [SNew(SBox).WidthOverride(460)[SNew(SProjectCaseSheet).Seed(934).Depth(9.f).Padding(FMargin(34,30))[Content]]];}
     UProjectCaseRecords* Records(const UUserWidget* W){const auto* GI=W->GetGameInstance();return GI?GI->GetSubsystem<UProjectCaseRecords>():nullptr;}
 }
 FString UProjectCaseRecords::ConfirmationScope()const

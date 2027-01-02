@@ -2,6 +2,7 @@
 #include "ProjectGamepad.h"
 #include "ProjectPracticeEnvironment.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCaseHud.h"
 #include "ProjectProject01AuthSubsystem.h"
 #include "ProjectCaseRecords.h"
 #include "ProjectProject01LoginWidget.h"
@@ -143,6 +144,8 @@ void UProjectProject01ObjectiveComponent::OnRep_State()
 		FString Notice=(State.bCompleted ? FString(TEXT("목표를 달성했습니다.")) : FString(TEXT("목표가 갱신되었습니다.")))+TEXT("\n")+State.Title.ToString();
 		if (!AProjectProject01TutorialGameMode::IsTutorialWorld(GetWorld()) && !State.Instructions.IsEmpty()) Notice+=TEXT("\n")+State.Instructions.ToString();
 		HUD->ShowNotice(Notice,2.5f,1.5f);
+		// Below the mannequin player's status board, where notices of a match sit as well.
+		if (const auto* Player=Cast<AMultiplayTestPlayerController>(PC); Player && Player->IsLocalMannequinPlayer()) HUD->SetTopOffset(Player->GetMannequinStatusBottom()+12.f);
 		HUD->AddToViewport(935);
 	}
 }
@@ -1200,9 +1203,11 @@ bool UProjectProject01TutorialWidget::Initialize()
 	ScreenButton=WidgetTree->ConstructWidget<UButton>();
 	ScreenButton->SetBackgroundColor(FLinearColor(0,0,0,0.55f));
 	auto* BackSlot=Canvas->AddChildToCanvas(ScreenButton); BackSlot->SetAnchors(FAnchors(0,0,1,1)); BackSlot->SetOffsets(FMargin(0));
-	Panel=WidgetTree->ConstructWidget<UBorder>(); Panel->SetPadding(FMargin(24)); Panel->SetBrushColor(ProjectDFSDUI::Panel().CopyWithNewOpacity(.96f));
+	Panel=WidgetTree->ConstructWidget<UBorder>(); Panel->SetPadding(FMargin(0)); Panel->SetBrushColor(FLinearColor::Transparent);
+	auto* Paper=WidgetTree->ConstructWidget<UProjectCasePanel>(); Paper->Kind=EProjectCasePanel::Manual; Paper->Padding=FMargin(62,68,62,34);
+	Paper->Heading=TEXT("시설 운영 매뉴얼  ·  3장 신입 직원 교육"); Paper->FormNumber=TEXT("서식 3-01"); Paper->SetVisibility(ESlateVisibility::SelfHitTestInvisible); Panel->AddChild(Paper); // A click on the paper still turns the page.
 	auto* CanvasSlot=Canvas->AddChildToCanvas(Panel); CanvasSlot->SetAnchors(FAnchors(0.5f,0.5f)); CanvasSlot->SetAlignment(FVector2D(0.5f,0.5f)); CanvasSlot->SetAutoSize(true);
-	auto* Bounds=WidgetTree->ConstructWidget<USizeBox>(); Bounds->SetWidthOverride(660); Bounds->SetMaxDesiredHeight(620); Panel->AddChild(Bounds);
+	auto* Bounds=WidgetTree->ConstructWidget<USizeBox>(); Bounds->SetWidthOverride(660); Bounds->SetMaxDesiredHeight(620); Paper->AddChild(Bounds);
 	auto* Root=WidgetTree->ConstructWidget<UVerticalBox>(); Bounds->AddChild(Root);
 	Heading=ProjectTutorial::Label(WidgetTree,Root,26);
 	// Only the explanation scrolls; confirmation/return controls never move out of view.
@@ -1215,10 +1220,12 @@ bool UProjectProject01TutorialWidget::Initialize()
 	ObjectiveStack=WidgetTree->ConstructWidget<UVerticalBox>();
 	ObjectiveWidth->AddChild(ObjectiveStack);
 	PracticeStatus=WidgetTree->ConstructWidget<UTextBlock>(); PracticeStatus->SetColorAndOpacity(ProjectDFSDUI::Text()); PracticeStatus->SetAutoWrapText(true);
-	PracticeStatus->SetWrapTextAt(560);
+	PracticeStatus->SetWrapTextAt(500);
 	auto StatusFont=PracticeStatus->GetFont();StatusFont.Size=17;PracticeStatus->SetFont(StatusFont);PracticeStatus->SetShadowOffset(FVector2D(1,1));PracticeStatus->SetShadowColorAndOpacity(FLinearColor::Black);
-	ObjectiveStack->AddChildToVerticalBox(PracticeStatus);
-	ContinueButton=ProjectTutorial::Button(WidgetTree,Root,TEXT("확인"));
+	// The goal is a clipped note, so it reads over a bright floor as well as a dark one.
+	ObjectiveNote=WidgetTree->ConstructWidget<UProjectCasePanel>(); ObjectiveNote->Kind=EProjectCasePanel::Checklist; ObjectiveNote->Padding=FMargin(18,15,34,16); ObjectiveNote->AddChild(PracticeStatus);
+	ObjectiveStack->AddChildToVerticalBox(ObjectiveNote)->SetHorizontalAlignment(HAlign_Left);
+	ContinueButton=ProjectTutorial::Button(WidgetTree,Root,TEXT("확인")); ProjectDFSDUI::Apply(ContinueButton,ProjectDFSDUI::EButtonKind::Main);
 	ContinueButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleContinue);
 	RestartButton=ProjectTutorial::Button(WidgetTree,Root,TEXT("실전 연습")); RestartButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleRestart);
 	FullRestartButton=ProjectTutorial::Button(WidgetTree,Root,TEXT("튜토리얼 처음부터 다시하기")); FullRestartButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleRestartFromBeginning);
@@ -1243,9 +1250,11 @@ void UProjectProject01TutorialWidget::NativeTick(const FGeometry& G,float Delta)
 	FullRestartButton->SetVisibility(Result ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	const bool Show=Mode->IsAwaitingRead() || Finish;
 	const auto* Controller=Mode->GetLearnerController();
-	const float Top=Mode->IsMannequinTutorial() && Controller ? Controller->GetMannequinStatusBottom()+16.f : 180.f;
+	// Board, then notice, then goal, one below the other. The notice keeps its room while hidden, so the goal never jumps.
+	const bool bBoard=Mode->IsMannequinTutorial() && Controller;
+	const float Top=bBoard ? Controller->GetMannequinStatusBottom()+124.f : 180.f;
 	if (auto* ObjectiveSlot=Cast<UCanvasPanelSlot>(ObjectiveStack->GetParent()->Slot)) ObjectiveSlot->SetPosition(FVector2D(28,Top));
-	PracticeStatus->SetText(Mode->GetPracticeStatusText());ObjectiveStack->SetVisibility(!Show ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	PracticeStatus->SetText(Mode->GetPracticeStatusText());ObjectiveNote->SetVisibility(PracticeStatus->GetText().IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);ObjectiveStack->SetVisibility(!Show ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	Panel->SetVisibility(Show ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 	ScreenButton->SetVisibility(Show ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 }

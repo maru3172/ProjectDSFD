@@ -6,6 +6,8 @@
 #include "Widgets/Input/SMultiLineEditableTextBox.h"
 #include "ProjectCaseAchievementPresentation.h"
 #include "ProjectMatchReplay.h"
+#include "ProjectCaseFileStack.h"
+#include "ProjectCaseProps.h"
 #include "ProjectDFSDUITheme.h"
 #include "ProjectPhoneMessenger.h"
 #include "ProjectMailboxWidget.h"
@@ -192,20 +194,39 @@ bool FProjectShopFundsNoticeFadeTest::RunTest(const FString&)
     for(int32 I=0;I<15;++I)Notice->Tick(FGeometry(),0,.1f);TestEqual(TEXT("Funds feedback finishes fading"),Notice->Opacity(),0.f);Notice->Show();TestEqual(TEXT("Another purchase attempt can show the feedback again"),Notice->Opacity(),1.f);return true;
 }
 #endif
+/** Which of the seven files a page belongs to. Their order is fixed. */
+static int32 CaseFileIndex(const FString& Page)
+{
+    if(Page.StartsWith(TEXT("Profile")))return 0;
+    if(Page.StartsWith(TEXT("Collection"))||Page.StartsWith(TEXT("Draw")))return 1;
+    if(Page.StartsWith(TEXT("Track")))return 3;
+    if(Page==TEXT("Events"))return 4;
+    if(Page==TEXT("Replays"))return 5;
+    if(Page==TEXT("Archive")||Page.StartsWith(TEXT("Lore")))return 6;
+    return 2; // 성장 기록: achievements, quests, missions and the shop.
+}
+FReply UProjectCaseRecordWidget::NativeOnKeyDown(const FGeometry& Geometry,const FKeyEvent& Key)
+{
+    if(FileStack&&(Key.GetKey()==EKeys::PageUp||Key.GetKey()==EKeys::PageDown)){FileStack->Flip(Key.GetKey()==EKeys::PageDown?1:-1);return FReply::Handled();}
+    return Super::NativeOnKeyDown(Geometry,Key);
+}
 TSharedRef<SWidget> UProjectCaseRecordWidget::RebuildWidget()
 {
     RetiringBody.Reset();bBodySwapTimer=false;BodySwapFrames=0; // A swap of the old Slate tree never finishes there.
     ShopFundsNotice=SNew(SProjectShopFundsNotice);
-    auto Tabs=SNew(SWrapBox).UseAllottedSize(true);
+    NavigationButtons.Reset();
     auto NavigationButton=[this](const FString& Caption,const FString& Id)
     {
         auto Text=Label(Caption,16);Text->SetAutoWrapText(false);
         auto Control=SNew(SButton).ContentPadding(FMargin(10,6)).ButtonStyle(&ProjectDFSDUI::ButtonStyle())
           .OnClicked_Lambda([this,Id]{if(Page==TEXT("Draw")&&Id!=Page){bDrawResultOpen=false;bDrawRequestedHere=false;RareRevealQueue.Reset();if(RarePresentationLayer)RarePresentationLayer->ClearChildren();}Page=Id;if(Page==TEXT("Replays"))if(auto* R=GetGameInstance()->GetSubsystem<UProjectMatchReplay>())R->RefreshList();if(Page==TEXT("Archive"))if(auto* R=Records(this))R->RefreshStoryArchives();RefreshPanel();return FReply::Handled();})[Text];
-        if(Page==TEXT("Track"))Compact(Control,16);return Control;
+        if(Page==TEXT("Track"))Compact(Control,16);
+        NavigationButtons.Emplace(Id,Control);return Control;
     };
+    // Seven files in a fixed order; the picked one comes up out of the pile (user, 2027-01-02).
+    TArray<FText> FileNames;TArray<TSharedRef<SButton>> FileButtons;
     for(const auto& Entry:TArray<TPair<FString,FString>>{{TEXT("개인 기록"),TEXT("Profile")},{TEXT("컬렉션"),TEXT("Collection")},{TEXT("성장 기록"),TEXT("Achievements")},{TEXT("배틀패스"),TEXT("Track")},{TEXT("이벤트"),TEXT("Events")},{TEXT("리플레이"),TEXT("Replays")},{TEXT("사건 보관함"),TEXT("Lore")}})
-        Tabs->AddSlot().Padding(3)[NavigationButton(Entry.Key,Entry.Value)];
+        {FileNames.Add(FText::FromString(Entry.Key));FileButtons.Add(NavigationButton(Entry.Key,Entry.Value));}
     auto GrowthTabs=SNew(SWrapBox).UseAllottedSize(true).Visibility_Lambda([this]{return Page==TEXT("Achievements")||Page==TEXT("OnlineAchievements")||Page==TEXT("Quest")||Page==TEXT("Import")||Page==TEXT("Pvp")||Page==TEXT("Bot")||Page==TEXT("Shop")?EVisibility::Visible:EVisibility::Collapsed;});
     for(const auto& Entry:TArray<TPair<FString,FString>>{{TEXT("업적·도전과제"),TEXT("Achievements")},{TEXT("퀘스트"),TEXT("Quest")},{TEXT("PvP 미션"),TEXT("Pvp")},{TEXT("봇전 미션"),TEXT("Bot")},{TEXT("보관소 상점"),TEXT("Shop")}})
         GrowthTabs->AddSlot().Padding(3)[NavigationButton(Entry.Key,Entry.Value)];
@@ -214,12 +235,11 @@ TSharedRef<SWidget> UProjectCaseRecordWidget::RebuildWidget()
     auto RecordTabs=SNew(SWrapBox).UseAllottedSize(true).Visibility_Lambda([this]{return Page==TEXT("Archive")||Page==TEXT("Lore")?EVisibility::Visible:EVisibility::Collapsed;});
     for(const auto& Entry:TArray<TPair<FString,FString>>{{TEXT("사건 기록"),TEXT("Lore")},{TEXT("지난 날의 기록"),TEXT("Archive")}})
         RecordTabs->AddSlot().Padding(3)[NavigationButton(Entry.Key,Entry.Value)];
-    auto Content=SNew(SBorder).BorderBackgroundColor(ProjectDFSDUI::Panel()).Padding(22)
+    auto Content=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("NoBrush"))).Padding(0)
          [SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight().Padding(0,0,0,10)
           [SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Visibility_Lambda([this]{return Page==TEXT("Track")?EVisibility::Collapsed:EVisibility::Visible;}).Text(FText::FromString(TEXT("사건 기록 / 개인 조사 파일"))).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),28)).ColorAndOpacity(ProjectDFSDUI::Text())]
            +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Visibility_Lambda([this]{return Page==TEXT("Track")?EVisibility::Visible:EVisibility::Collapsed;}).Text(FText::FromString(TEXT("[RECORD 0] 202X-XX-XX 18:24:01 _OMINOUS ENTRY"))).Font(ProjectDFSDUI::Mono(22)).ColorAndOpacity(ProjectDFSDUI::Text()).AutoWrapText(true)]
            +SVerticalBox::Slot().AutoHeight().Padding(0,5)[SNew(STextBlock).Visibility_Lambda([this]{return Page==TEXT("Track")?EVisibility::Visible:EVisibility::Collapsed;}).Text(FText::FromString(TEXT("(~ 정식 출시 전까지)"))).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),16)).ColorAndOpacity(ProjectDFSDUI::Muted())]]
-          +SVerticalBox::Slot().AutoHeight()[Tabs]
           +SVerticalBox::Slot().AutoHeight()[GrowthTabs]
           +SVerticalBox::Slot().AutoHeight()[RecordTabs]
           +SVerticalBox::Slot().FillHeight(1).Padding(0,14)[SAssignNew(RecordsScroll,SScrollBox)+SScrollBox::Slot()
@@ -230,15 +250,17 @@ TSharedRef<SWidget> UProjectCaseRecordWidget::RebuildWidget()
                 .OnMouseDoubleClick_Lambda([](const FGeometry&,const FPointerEvent&){return FReply::Handled();})]]]
           +SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(20).Visibility_Lambda([this]{return Page==TEXT("Shop")?EVisibility::Collapsed:EVisibility::Visible;})[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Text_Lambda([this]{const auto* R=Records(this);return FProjectProject01Localization::StatusText(R&&!InsufficientPoints(R->Status)?R->Status:FString());}).ToolTipText_Lambda([this]{const auto* R=Records(this);return FProjectProject01Localization::StatusText(R&&!InsufficientPoints(R->Status)?R->Status:FString());}).ColorAndOpacity(ProjectDFSDUI::Muted())]]
-          +SVerticalBox::Slot().AutoHeight().Padding(0,8)[Button(TEXT("돌아가기"),[this]{Close();})]];
+          +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0,8)[Button(TEXT("돌아가기"),[this]{Close();})]];
     return SNew(SBorder).Padding(0).OnMouseButtonDown_Lambda([](const FGeometry&,const FPointerEvent&){return FReply::Handled();})
-        [SNew(SOverlay)+SOverlay::Slot()[ProjectDFSDUI::FrameSlate(Content,Page==TEXT("Track")?1180:1080)]
+        [SNew(SOverlay)+SOverlay::Slot()[ProjectDFSDUI::FrameBare(SAssignNew(FileStack,SProjectCaseFileStack).Files(FileNames)
+            .Selected_Lambda([this]{return CaseFileIndex(Page);}).Motion_Lambda([]{return ProjectDFSDUI::MenuMotion();})
+            .OnPicked_Lambda([FileButtons](int32 Index){if(FileButtons.IsValidIndex(Index))FileButtons[Index]->SimulateClick();})[Content],Page==TEXT("Track")?1180:1080)]
          +SOverlay::Slot()[SAssignNew(RarePresentationLayer,SOverlay).Visibility(EVisibility::SelfHitTestInvisible)]
          +SOverlay::Slot()[SAssignNew(TransactionLayer,SOverlay).Visibility(EVisibility::SelfHitTestInvisible)]];
 }
 void UProjectCaseRecordWidget::NativeConstruct(){Super::NativeConstruct();SetIsFocusable(true);if(auto* R=Records(this)){bOpenedOnline=R->IsAuthenticated();bShopFundsMessageHandled=InsufficientPoints(R->Status);R->OnChanged.AddUObject(this,&ThisClass::RefreshPanel);R->OnReceipt.AddUObject(this,&ThisClass::ShowReceipt);R->Refresh();R->RefreshStoryArchives();}if(auto* GI=GetGameInstance())if(auto* R=GI->GetSubsystem<UProjectMatchReplay>())R->OnChanged.AddUObject(this,&ThisClass::RefreshPanel);RefreshPanel();}
 void UProjectCaseRecordWidget::NativeDestruct(){if(auto* R=Records(this)){R->OnChanged.RemoveAll(this);R->OnReceipt.RemoveAll(this);}ConfirmedAction=nullptr;if(auto* GI=GetGameInstance())if(auto* R=GI->GetSubsystem<UProjectMatchReplay>())R->OnChanged.RemoveAll(this);Super::NativeDestruct();}
-void UProjectCaseRecordWidget::ReleaseSlateResources(bool Children){Super::ReleaseSlateResources(Children);Body.Reset();RequestShield.Reset();RecordsScroll.Reset();ShopFundsNotice.Reset();RarePresentationLayer.Reset();TransactionLayer.Reset();ConfirmedAction=nullptr;RenderedFingerprint.Reset();}
+void UProjectCaseRecordWidget::ReleaseSlateResources(bool Children){Super::ReleaseSlateResources(Children);Body.Reset();FileStack.Reset();NavigationButtons.Reset();RequestShield.Reset();RecordsScroll.Reset();ShopFundsNotice.Reset();RarePresentationLayer.Reset();TransactionLayer.Reset();ConfirmedAction=nullptr;RenderedFingerprint.Reset();}
 void UProjectCaseRecordWidget::Close()
 {
     auto* Player=GetOwningPlayer();if(auto* Return=ReturnWidget.Get()){Return->SetVisibility(ESlateVisibility::Visible);if(Player){FInputModeGameAndUI Input;Input.SetWidgetToFocus(Return->TakeWidget());Player->SetInputMode(Input);}}
@@ -268,6 +290,8 @@ void UProjectCaseRecordWidget::BeginBodyRebuild()
 void UProjectCaseRecordWidget::RefreshPanel()
 {
     if(!Body)return;auto* R=Records(this);if(!R)return;
+    for(const auto& Entry:NavigationButtons)if(Entry.Value)
+        Entry.Value->SetButtonStyle(&ProjectDFSDUI::ButtonStyle(Entry.Key==Page||(Entry.Key==TEXT("Achievements")&&(Page==TEXT("OnlineAchievements")||Page==TEXT("Import")))));
     if(RequestShield)RequestShield->SetVisibility(R->IsWriting()?EVisibility::Visible:EVisibility::Collapsed);
     if(Page==TEXT("Achievements")||Page==TEXT("OnlineAchievements"))R->RefreshAchievementRates();
     const bool FundsError=InsufficientPoints(R->Status);
@@ -382,14 +406,19 @@ void UProjectCaseRecordWidget::RefreshPanel()
         auto* Replays=GetGameInstance()->GetSubsystem<UProjectMatchReplay>();if(!Replays)return;
         Add(TEXT("저장된 경기 리플레이"),24);Add(TEXT("자동 녹화를 켠 뒤 진행한 경기를 로비에서 재생할 수 있습니다. 보관 한도 10개 / 2GB, 경기당 최대 512MB / 60분입니다."));
         Add(Replays->GetStatus());
-        Body->AddSlot().AutoHeight()[Button(Replays->IsRecordingEnabled()?TEXT("경기 자동 녹화: 켜짐"):TEXT("경기 자동 녹화: 꺼짐"),[Replays]{Replays->SetRecordingEnabled(!Replays->IsRecordingEnabled());},!Replays->IsBusy())];
-        Body->AddSlot().AutoHeight()[Button(TEXT("목록 새로고침"),[Replays]{Replays->RefreshList();},!Replays->IsBusy())];
+        Body->AddSlot().AutoHeight().Padding(0,4,0,10)[SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().AutoWidth().Padding(0,0,8,0)[Button(Replays->IsRecordingEnabled()?TEXT("● 경기 자동 녹화: 켜짐"):TEXT("경기 자동 녹화: 꺼짐"),[Replays]{Replays->SetRecordingEnabled(!Replays->IsRecordingEnabled());},!Replays->IsBusy())]
+            +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("목록 새로고침"),[Replays]{Replays->RefreshList();},!Replays->IsBusy())]];
+        int32 TapeNumber=0;
         for(const auto& Entry:Replays->GetEntries())
         {
-            Add(FString::Printf(TEXT("%s · %d분 %02d초 · %.1f MB"),*Entry.Description,Entry.DurationMs/60000,(Entry.DurationMs/1000)%60,Entry.Bytes/1048576.));
             auto Actions=SNew(SHorizontalBox);
-            Actions->AddSlot().FillWidth(1)[Button(TEXT("재생"),[this,Replays,Name=Entry.Name]{if(Replays->Play(Name))RemoveFromParent();},!Replays->IsBusy()&&Entry.DurationMs>0)];
-            Actions->AddSlot().AutoWidth()[Button(TEXT("삭제"),[Replays,Name=Entry.Name]{Replays->Delete(Name);},!Replays->IsBusy())];Body->AddSlot().AutoHeight()[Actions];
+            Actions->AddSlot().FillWidth(1).VAlign(VAlign_Center)[SNew(SVerticalBox)
+                +SVerticalBox::Slot().AutoHeight()[Label(Entry.Description,19)]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)[Label(FString::Printf(TEXT("%d분 %02d초 · %.1f MB"),Entry.DurationMs/60000,(Entry.DurationMs/1000)%60,Entry.Bytes/1048576.),15)]];
+            Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8,0,4,0)[Button(TEXT("재생"),[this,Replays,Name=Entry.Name]{if(Replays->Play(Name))RemoveFromParent();},!Replays->IsBusy()&&Entry.DurationMs>0)];
+            Actions->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("삭제"),[Replays,Name=Entry.Name]{Replays->Delete(Name);},!Replays->IsBusy())];
+            Body->AddSlot().AutoHeight().Padding(0,5)[ProjectCaseProps::TapeLabel(++TapeNumber,Actions)];
         }return;
     }
     if(Page==TEXT("Archive"))

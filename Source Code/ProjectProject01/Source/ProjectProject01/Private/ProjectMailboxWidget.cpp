@@ -1,6 +1,7 @@
 #include "ProjectMailboxWidget.h"
 #include "ProjectCaseRecords.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCasePaper.h"
 #include "ProjectProject01AuthSubsystem.h"
 #include "ProjectProject01VersionContract.h"
 #include "HttpModule.h"
@@ -140,8 +141,8 @@ TSharedRef<SWidget> UProjectMailboxWidget::RebuildWidget()
     auto Root = SNew(SOverlay)
         + SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(FLinearColor(0, 0, 0, .55f))]
         + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-        [SNew(SBox).WidthOverride(640).MaxDesiredHeight(540)
-            [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"))).BorderBackgroundColor(ProjectDFSDUI::Canvas()).Padding(18)
+        [SNew(SBox).WidthOverride(720).MaxDesiredHeight(600)
+            [SNew(SProjectCaseSheet).Seed(1204).Depth(8.f).Padding(FMargin(26, 24))
                 [SNew(SVerticalBox)
                     + SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[MailText(TEXT("우편함"), 22, ProjectDFSDUI::Text())]

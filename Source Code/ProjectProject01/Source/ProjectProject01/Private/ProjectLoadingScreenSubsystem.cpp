@@ -20,6 +20,9 @@
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/Input/SButton.h"
 #include "Styling/CoreStyle.h"
+#include "ProjectCaseProps.h"
+#include "Rendering/DrawElements.h"
+#include "Widgets/SLeafWidget.h"
 #if !UE_SERVER
 #include "MoviePlayer.h"
 #endif
@@ -30,6 +33,55 @@ namespace ProjectLoading
 	bool IsFrontEnd(const FString& Map)
 	{return Map.Contains(TEXT("TitleLevel")) || Map.Contains(TEXT("LoginLevel")) || Map.Contains(TEXT("LobbyLevel")) ||
 		Map.Contains(TEXT("LeaderBoardTest")) || Map.StartsWith(TEXT("/Engine/")) || Map.IsEmpty();}
+
+	/** One line of the manual per wait. Each holds for both sides and names no key, because keys can be changed. */
+	const TCHAR* ManualLine(const int32 Index)
+	{
+		static const TCHAR* const Lines[] = {
+			TEXT("마네킹은 생존자가 보고 있는 동안 움직이지 못합니다."),
+			TEXT("방화 셔터는 올려서 지나가고, 다시 내릴 수 있습니다."),
+			TEXT("도움, 위험, 위치 핑은 말하지 않아도 동료에게 전해집니다."),
+			TEXT("먼저 탈출하거나 탈락하면 남은 생존자를 관전합니다.")};
+		return Lines[FMath::Abs(Index) % UE_ARRAY_COUNT(Lines)];
+	}
+
+	/** The security room's monitor: a floor plan with camera marks, kept faint and still. Neutral grey only, drawn without any UObject because the map may still be loading. */
+	class SMonitor final : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SMonitor){} SLATE_ARGUMENT(FStatePtr,State) SLATE_END_ARGS()
+		void Construct(const FArguments& Args){State=Args._State;SetVisibility(EVisibility::HitTestInvisible);}
+		virtual FVector2D ComputeDesiredSize(float) const override{return FVector2D(1,1);}
+		virtual int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool) const override
+		{
+			const FLinearColor Tint=Style.GetColorAndOpacityTint();const FVector2D Size(G.GetLocalSize());
+			if(Size.X<320||Size.Y<240)return Layer;
+			const auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+			auto Grey=[&](const float Value,const float Alpha=1.f){return FLinearColor(Value,Value,Value,Alpha)*Tint;};
+			auto Lines=[&](const TArray<FVector2D>& Points,const FLinearColor& Colour,const float Width){FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),Points,ESlateDrawEffect::None,Colour,true,Width);};
+			// With other people in the list the plan keeps clear of their column.
+			const double Left=Size.X*(State.IsValid()&&State->Read().Multiplayer?.27:.10),Right=Size.X*.94;
+			const FVector2D At(Left,Size.Y*.10),Plan(Right-Left,Size.Y*.31); // Ends above the message: nothing is drawn behind words.
+			ProjectCaseProps::PaintFloorPlan(Out,G,Layer,At,Plan,1.f,Grey(.070f,.75f),23);
+			// Cameras: a mark and the two edges of what it sees.
+			for(const FVector4 Camera:{FVector4(.06,.31,.9,.35),FVector4(.94,.31,2.2,.35),FVector4(.50,.72,-1.57,.30)})
+			{
+				const FVector2D Eye=At+FVector2D(Plan.X*Camera.X,Plan.Y*Camera.Y);const double Reach=Plan.Y*Camera.W;
+				TArray<FVector2D> Cone;for(const double Side:{-.38,.38})Cone.Add(Eye+FVector2D(FMath::Cos(Camera.Z+Side),FMath::Sin(Camera.Z+Side))*Reach);
+				Lines({Cone[0],Eye,Cone[1]},Grey(.13f,.8f),1.f);
+				FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(7,7),FSlateLayoutTransform(Eye-FVector2D(3.5,3.5))),White,ESlateDrawEffect::None,Grey(.22f));
+			}
+			// Scan lines and the corners of the picture.
+			for(double Y=2;Y<Size.Y;Y+=5)FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(Size.X,1),FSlateLayoutTransform(FVector2D(0,Y))),White,ESlateDrawEffect::None,FLinearColor(0,0,0,.35f)*Tint);
+			const double E=14,L=26;
+			for(const FVector2D Corner:{FVector2D(E,E),FVector2D(Size.X-E,E),FVector2D(Size.X-E,Size.Y-E),FVector2D(E,Size.Y-E)})
+			{const double X=Corner.X<Size.X*.5?1:-1,Y=Corner.Y<Size.Y*.5?1:-1;Lines({Corner+FVector2D(X*L,0),Corner,Corner+FVector2D(0,Y*L)},Grey(.20f),1.5f);}
+			FSlateDrawElement::MakeText(Out,Layer+2,G.ToPaintGeometry(FVector2D(360,20),FSlateLayoutTransform(FVector2D(28,22))),FString(TEXT("CCTV  ·  서관 층 안내도")),FCoreStyle::GetDefaultFontStyle("Regular",13),ESlateDrawEffect::None,Grey(.34f));
+			return Layer+3;
+		}
+	private:
+		FStatePtr State;
+	};
 
 	class SScreen final : public SCompoundWidget
 	{
@@ -91,7 +143,10 @@ namespace ProjectLoading
                         +SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",13)).ColorAndOpacity(FLinearColor(.7f,.69f,.66f))
                             .AutoWrapText(true).Text_Lambda([Info](){const auto* I=Info();return FText::FromString(I?I->Summary:TEXT(""));})]]];
             }
+			const TSharedRef<SWidget> Tip=SNew(STextBlock).Tag(TEXT("ProjectLoadingTip")).Text(FText::FromString(ManualLine(FMath::Rand()))).Font(FCoreStyle::GetDefaultFontStyle("Regular",16))
+				.ColorAndOpacity(FLinearColor(.56f,.56f,.55f)).AutoWrapText(false).WrapTextAt_Lambda([this](){return MessageWidth()-48.f;}).Justification(ETextJustify::Center);
 			TSharedRef<SOverlay> Layout=SNew(SOverlay)
+				+SOverlay::Slot()[SNew(SMonitor).State(State)]
 				+SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,32,24,0)
 				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(AffixWidth());})[Affixes]]
 				+SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill).Padding(24,0,0,0)
@@ -107,10 +162,11 @@ namespace ProjectLoading
 						return FMargin(0.f, 0.f, 0.f, FMath::Clamp(BottomPadding, 0.f, FMath::Max(0.f, (Height - PeerHeight) * 0.5f)));
 					})[Peers]]
 				+SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(MessageWidth());})
-                [SNew(STextBlock).Tag(TEXT("ProjectLoadingMessage")).Text_Lambda([this](){return FText::FromString(State->Read().Multiplayer?TEXT("모든 참가자가 준비되면 시작됩니다."):TEXT("로딩중입니다. 잠시만 기다려주세요."));})
+				[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0,0,0,.92f)).Padding(FMargin(24,18)).HAlign(HAlign_Center)
+                [SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Tag(TEXT("ProjectLoadingMessage")).Text_Lambda([this](){return FText::FromString(State->Read().Multiplayer?TEXT("모든 참가자가 준비되면 시작됩니다."):TEXT("로딩중입니다. 잠시만 기다려주세요."));})
 				.Font(FCoreStyle::GetDefaultFontStyle("Regular",23)).ColorAndOpacity(FLinearColor(.88f,.87f,.83f))
-				.AutoWrapText(false).WrapTextAt_Lambda([this](){return MessageWidth();}).Justification(ETextJustify::Center)]]
+				.AutoWrapText(false).WrapTextAt_Lambda([this](){return MessageWidth()-48.f;}).Justification(ETextJustify::Center)]
+				+SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0,16,0,0)[Tip]]]
 				+SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24,0,24,OwnBottomInset)
 				[SNew(SBox).WidthOverride_Lambda([this](){return FOptionalSize(OwnWidth());})[Own]];
 			ChildSlot[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::Black)

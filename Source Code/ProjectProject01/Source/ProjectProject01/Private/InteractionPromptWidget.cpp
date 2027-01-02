@@ -6,7 +6,29 @@
 
 #include "Components/TextBlock.h"
 #include "Blueprint/WidgetTree.h"
+#include "ProjectCaseProps.h"
 #include "ProjectGamepad.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
+
+TSharedRef<SWidget> UInteractionPromptWidget::RebuildWidget()
+{
+	if (IsDesignTime()) return Super::RebuildWidget();
+	return SNew(SVerticalBox)
+		// Below the middle, so what the player looks at stays in view.
+		+ SVerticalBox::Slot().FillHeight(.63f)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+		[
+			ProjectCaseProps::LabelTape(SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 12, 0)
+				[ProjectCaseProps::KeyCap(TAttribute<FText>::CreateLambda([this] { return KeyLabel; }), 17)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[SNew(STextBlock).Text_Lambda([this] { return Prompt; }).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 19))
+					.ColorAndOpacity(ProjectDFSDUI::Text()).ShadowOffset(FVector2D(0, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, .85f))])
+		]
+		+ SVerticalBox::Slot().FillHeight(.37f);
+}
 
 
 void UInteractionPromptWidget::ShowInteractionPrompt(const FText& ItemName)
@@ -34,6 +56,15 @@ void UInteractionPromptWidget::ShowInteractionPrompt(const FText& ItemName)
 		Key->SetText(FText::FromString(Pad && Pad->IsUsingGamepad() ? Pad->PadLabel(EProjectPadAction::Interact) : FString(TEXT("F"))));
 	}
 	
+	{
+		// The key is on its own cap, so a text that begins with "F 키: " does not say it twice.
+		const UProjectGamepadSubsystem* Pad = UProjectGamepadSubsystem::Get(this);
+		KeyLabel = FText::FromString(Pad && Pad->IsUsingGamepad() ? Pad->PadLabel(EProjectPadAction::Interact) : FString(TEXT("F")));
+		FString Words = ItemName.ToString();
+		if (Words.RemoveFromStart(TEXT("F 키"))) { Words.TrimStartInline(); Words.RemoveFromStart(TEXT(":")); Words.TrimStartInline(); }
+		if (!Prompt.ToString().Equals(Words)) Prompt = FText::FromString(Words);
+	}
+
 	SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 

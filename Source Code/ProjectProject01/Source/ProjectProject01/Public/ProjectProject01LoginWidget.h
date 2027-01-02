@@ -37,7 +37,7 @@ private:
 	void BuildWidgetTree();
 
 	UPROPERTY(Transient)
-	TObjectPtr<class UBorder> NoticeBackground;
+	TObjectPtr<class UProjectCasePanel> NoticeBackground;
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> NoticeText;
@@ -81,6 +81,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> GoalText;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseKeyTable> KeyTable; // The same keys as ControlsText, as key caps.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> ControlsText;
@@ -109,7 +110,7 @@ private:
 	void RefreshVoiceStatus();
 
 	UPROPERTY(Transient)
-	TObjectPtr<class UBorder> StatusBackground;
+	TObjectPtr<class UProjectCasePanel> StatusBackground;
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> VoiceStatusText;
@@ -805,6 +806,7 @@ private:
 	void SetBusy(bool bInBusy, const FString& Message = FString(), bool bIsError = false);
 
 	FMultiplayTestMatchResult Result;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseReport> Report; // The closing report with its stamp.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> ResultText;
@@ -904,6 +906,7 @@ private:
 	UFUNCTION() void HandleCameraShakeChanged(bool bChecked);
 	UFUNCTION() void HandleSubtitlesChanged(bool bChecked);
 	UFUNCTION() void HandleEnhancedVisualCuesChanged(bool bChecked);
+	UFUNCTION() void HandleMenuMotionReducedChanged(bool bChecked);
 	UFUNCTION() void HandleWindowModeChanged(FString Item, ESelectInfo::Type SelectionType);
 	UFUNCTION() void HandleResolutionChanged(FString Item, ESelectInfo::Type SelectionType);
 	UFUNCTION() void HandleOverallQualityChanged(FString Item, ESelectInfo::Type SelectionType);
@@ -1000,6 +1003,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> CameraShakeCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> SubtitlesCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> EnhancedVisualCuesCheckBox;
+	UPROPERTY(Transient) TObjectPtr<class UCheckBox> MenuMotionReducedCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> WindowModeComboBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> ResolutionComboBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> OverallQualityComboBox;
@@ -1049,6 +1053,7 @@ private:
 	bool bPendingCameraShake = true;
 	bool bPendingSubtitles = true;
 	bool bPendingEnhancedVisualCues = true;
+	bool bPendingMenuMotionReduced = false;
 	FString PendingDirectServerAddress;
 	EWindowMode::Type PendingWindowMode = EWindowMode::WindowedFullscreen;
 	FIntPoint PendingResolution = FIntPoint(1920, 1080);
@@ -1081,6 +1086,7 @@ class PROJECTPROJECT01_API UProjectProject01RoomProfileBinding final : public UO
 {
     GENERATED_BODY()
 public:
+    UPROPERTY(Transient) TObjectPtr<class UProjectCasePanel> Pass; // Heavy frame once this person is ready.
     UPROPERTY(Transient) TObjectPtr<UProjectProject01LobbyWidget> Owner;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> Label;
     FString UserId;
@@ -1096,6 +1102,8 @@ public:
     UPROPERTY(Transient) TObjectPtr<class UButton> Button;
     UPROPERTY(Transient) TObjectPtr<class UTextBlock> Label;
     FString Key, Caption;
+    TArray<FString> Columns; // Public rooms: one value per column of the register.
+    UPROPERTY(Transient) TArray<TObjectPtr<class UTextBlock>> Cells;
     bool bHost=false;
     bool bSelected=false,bStyled=false;
     UFUNCTION() void HandleClicked();
@@ -1242,7 +1250,15 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UButton> MatchBackButton;
     UPROPERTY(Transient) TObjectPtr<class UButton> MatchLogoutButton;
     UPROPERTY(Transient) TObjectPtr<class UButton> ModesLogoutButton;
-    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchStatusText;
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchStatusText; // Elapsed time only, in the place of the start button (user, 2027-01-02).
+    UPROPERTY(Transient) TObjectPtr<class UButton> PublicRoomChoice;
+    UPROPERTY(Transient) TObjectPtr<class UButton> PrivateRoomChoice;
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> RoomVisibilityHint;
+    UFUNCTION() void HandlePublicRoomChosen() { ChooseRoomVisibility(true); }
+    UFUNCTION() void HandlePrivateRoomChosen() { ChooseRoomVisibility(false); }
+    void ChooseRoomVisibility(bool bPublic);
+    TMap<FString,TArray<FString>> PublicRoomColumns;
+    UPROPERTY(Transient) TObjectPtr<class UTextBlock> MatchNoticeText; // Empty unless the search cannot go on.
     UFUNCTION() void HandleLobbySettingsClicked();
     UPROPERTY(Transient) TObjectPtr<class UButton> LobbySettingsButton;
     UPROPERTY(Transient) TObjectPtr<UProjectProject01SettingsWidget> LobbySettingsWidget;
@@ -1568,6 +1584,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UButton> RefreshButton;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseLedger> Ledger; // LeaderboardText, printed in columns.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UMultiLineEditableTextBox> LeaderboardText;

@@ -2,6 +2,7 @@
 
 #include "ProjectMannequinWheel.h"
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCaseProps.h"
 #include "Rendering/DrawElements.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Fonts/FontMeasure.h"
@@ -51,7 +52,7 @@ int32 SProjectMannequinWheel::OnPaint(const FPaintArgs&,const FGeometry& G,const
     {
         const FVector2D P(At.X*Size.X,At.Y*Size.Y);const float R=FMath::Clamp(Height*Size.Y*.5f,24.f,180.f);
         TArray<FVector2D> Ring;for(int32 I=0;I<=48;++I){const float A=2*PI*I/48;Ring.Add(P+FVector2D(FMath::Cos(A),FMath::Sin(A)*1.15f)*R);}
-        FSlateDrawElement::MakeLines(Out,Layer,G.ToPaintGeometry(),Ring,ESlateDrawEffect::None,FLinearColor(.95f,.35f,.25f,.9f),true,3.f);
+        FSlateDrawElement::MakeLines(Out,Layer,G.ToPaintGeometry(),Ring,ESlateDrawEffect::None,ProjectCaseProps::StampRed().CopyWithNewOpacity(.95f),true,3.f);
     }
     ++Layer;
     // A dark ring behind the wheel so it reads over any scene.
@@ -63,14 +64,14 @@ int32 SProjectMannequinWheel::OnPaint(const FPaintArgs&,const FGeometry& G,const
     {
         // Each wedge is a thick arc between the inner and outer radius, with a small gap to its neighbours.
         const bool bOn=Options[I].bEnabled,bHover=I==Hovered&&bOn,bDown=I==Pressed&&bHover;
-        FLinearColor Fill=!bOn?FLinearColor(.08f,.08f,.08f,.75f):bDown?FLinearColor(.45f,.12f,.08f,.95f):bHover?FLinearColor(.95f,.42f,.28f,.95f):FLinearColor(.17f,.16f,.15f,.9f);
+        FLinearColor Fill=!bOn?FLinearColor(.08f,.08f,.08f,.75f):bDown?FLinearColor(.45f,.12f,.08f,.95f):bHover?FLinearColor(.74f,.73f,.70f,.97f):FLinearColor(.085f,.084f,.083f,.92f);
         const float From=-90+I*Step-Step*.5f+1.5f,To=-90+I*Step+Step*.5f-1.5f;const float Mid=(OuterRadius+InnerRadius)*.5f;
         const float Grow=bHover&&!bDown?6.f:0.f; // the lit wedge stands a little proud; pressed sinks back
         FillSector(Out,Layer,G,Center,InnerRadius,OuterRadius+Grow,From,To,Fill);
         const float A=FMath::DegreesToRadians(-90+I*Step);const FVector2D LabelAt=Center+FVector2D(FMath::Cos(A),FMath::Sin(A))*Mid;
         const FSlateFontInfo Font=FCoreStyle::GetDefaultFontStyle(TEXT("Bold"),bHover?15:13);
         const FVector2D TextSize=Measure->Measure(Options[I].Label,Font);
-        const FLinearColor Ink=!bOn?FLinearColor(.4f,.4f,.4f,1.f):bHover&&!bDown?FLinearColor(.06f,.03f,.02f,1.f):ProjectDFSDUI::Text();
+        const FLinearColor Ink=!bOn?FLinearColor(.4f,.4f,.4f,1.f):bHover&&!bDown?FLinearColor(.015f,.015f,.015f,1.f):ProjectDFSDUI::Text();
         FSlateDrawElement::MakeText(Out,Layer+1,G.ToPaintGeometry(TextSize,FSlateLayoutTransform(LabelAt-TextSize*.5f)),Options[I].Label,Font,ESlateDrawEffect::None,Ink);
     }
     // The middle: whom the order is for, on a dark disc so it reads over any scene.
@@ -83,7 +84,7 @@ int32 SProjectMannequinWheel::OnPaint(const FPaintArgs&,const FGeometry& G,const
     // The title, and right under it what the mannequin is doing now; both centred on the disc.
     const FVector2D TitleAt=Center-TitleSize*.5f-FVector2D(0,Now.IsEmpty()?0.f:StatusSize.Y*.5f+1.f);
     FSlateDrawElement::MakeText(Out,Layer+1,G.ToPaintGeometry(TitleSize,FSlateLayoutTransform(TitleAt)),Title,TitleFont,ESlateDrawEffect::None,ProjectDFSDUI::Text());
-    if(!Now.IsEmpty())FSlateDrawElement::MakeText(Out,Layer+1,G.ToPaintGeometry(StatusSize,FSlateLayoutTransform(FVector2D(Center.X-StatusSize.X*.5f,TitleAt.Y+TitleSize.Y+2.f))),Now,StatusFont,ESlateDrawEffect::None,FLinearColor(.95f,.72f,.55f,1.f));
+    if(!Now.IsEmpty())FSlateDrawElement::MakeText(Out,Layer+1,G.ToPaintGeometry(StatusSize,FSlateLayoutTransform(FVector2D(Center.X-StatusSize.X*.5f,TitleAt.Y+TitleSize.Y+2.f))),Now,StatusFont,ESlateDrawEffect::None,FLinearColor(.72f,.72f,.70f,1.f));
     return Layer+2;
 }
 FReply SProjectMannequinWheel::OnMouseMove(const FGeometry& G,const FPointerEvent& E)

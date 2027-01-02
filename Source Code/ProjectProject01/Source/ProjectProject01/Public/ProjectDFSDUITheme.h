@@ -32,6 +32,9 @@ class PROJECTPROJECT01_API UProjectDFSDPageFrame final : public UContentWidget
 public:
 	float ContentWidth = 1120;
     float BottomClearance=32;
+	/** What the sheet is: a plain record, a clipped case folder, or a page of the staff manual. Chosen from the owner when left empty. */
+	FString Heading, FormNumber;
+	bool bManual = false;
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 };
@@ -75,6 +78,14 @@ namespace ProjectDFSDUI
 	PROJECTPROJECT01_API FLinearColor Danger();
 	PROJECTPROJECT01_API const FButtonStyle& TitleButtonStyle();
 	PROJECTPROJECT01_API const FButtonStyle& ButtonStyle(bool bSelected = false);
+	/** Main: the one action a page is for. Risk: deletes, leaves or signs out. Told apart by frame, weight and place, not by a filled colour. */
+	enum class EButtonKind : uint8 { Normal, Main, Risk };
+	PROJECTPROJECT01_API const FButtonStyle& ButtonStyle(EButtonKind Kind);
+	PROJECTPROJECT01_API void Apply(class UButton* Button, EButtonKind Kind);
+	PROJECTPROJECT01_API FLinearColor RiskText();
+	/** A line of a table of contents: plain paper until the pointer or focus is on it. */
+	PROJECTPROJECT01_API const FButtonStyle& IndexStyle();
+	PROJECTPROJECT01_API const FButtonStyle& CardStyle(bool bChosen);
 	PROJECTPROJECT01_API const FEditableTextBoxStyle& InputStyle();
 	PROJECTPROJECT01_API const FComboButtonStyle& ComboButtonStyle();
 	PROJECTPROJECT01_API const FTableRowStyle& RowStyle();
@@ -86,6 +97,10 @@ namespace ProjectDFSDUI
 	PROJECTPROJECT01_API void ApplyTree(class UWidgetTree* Tree);
 	PROJECTPROJECT01_API void FramePage(class UWidgetTree* Tree, float Width);
 	PROJECTPROJECT01_API TSharedRef<class SWidget> FrameSlate(TSharedRef<class SWidget> Content,float Width=1120,float Bottom=32);
+	/** The same place on the burnt store's backdrop, for content that brings its own paper. */
+	PROJECTPROJECT01_API TSharedRef<class SWidget> FrameBare(TSharedRef<class SWidget> Content,float Width=1120,float Bottom=32);
+	/** False when the player turned menu motion off: pages then change at once. */
+	PROJECTPROJECT01_API bool MenuMotion();
 
 	// Analog-horror recording cues. All are static: fixed seeds, no timers, no blinking.
 	PROJECTPROJECT01_API FSlateFontInfo Mono(int32 Size);

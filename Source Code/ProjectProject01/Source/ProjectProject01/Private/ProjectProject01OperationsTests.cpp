@@ -1,4 +1,5 @@
 #include "ProjectProject01LoginWidget.h"
+#include "ProjectCaseHud.h"
 #include "ProjectProject01GameInstance.h"
 #include "ProjectProject01LobbySubsystem.h"
 #include "Dom/JsonObject.h"
@@ -246,7 +247,7 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     Render(Lobby,TEXT("MatchingModes"));TestEqual(TEXT("Lobby opens matching mode chooser"),Lobby->LobbyViewSwitcher->GetActiveWidgetIndex(),4);
     TestNotNull(TEXT("Matching mode chooser has a logout button"),Lobby->ModesLogoutButton.Get());
     TestTrue(TEXT("Mode logout is directly below the mode choices, not in a bottom footer"),
-        Lobby->ModesLogoutButton->GetParent()->GetParent()==Lobby->LobbyViewSwitcher->GetActiveWidget());
+        Lobby->ModesLogoutButton->GetParent()->GetParent()->GetParent()==Lobby->LobbyViewSwitcher->GetActiveWidget());
     TestTrue(TEXT("Leaderboard opens from the matching-mode selection page"),
         Lobby->OpenLeaderboardTestButton->GetParent()==Lobby->ModesLogoutButton->GetParent());
     auto* State=Instance->GetSubsystem<UProjectProject01LobbySubsystem>();
@@ -311,7 +312,9 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     State->CurrentRoom.Members.SetNum(1);
     State->bMatchmaking=true;State->MatchmakingWaiting=1;State->MatchmakingSeconds=175;State->MatchmakingStartedAtSeconds=FPlatformTime::Seconds();
     Lobby->RefreshMatchmakingView();
-    TestTrue(TEXT("Waiting shows elapsed time from zero, not the expiry countdown"),Lobby->MatchStatusText->GetText().ToString().Contains(TEXT("매칭 경과 시간: 0분 00초")) && !Lobby->MatchStatusText->GetText().ToString().Contains(TEXT("남은 대기 시간")));
+    TestTrue(TEXT("Waiting shows elapsed time from zero, not the expiry countdown"),Lobby->MatchStatusText->GetText().ToString()==TEXT("경과 시간 0분 00초"));
+    TestTrue(TEXT("While searching the page says nothing but the elapsed time"),Lobby->MatchNoticeText->GetText().IsEmpty()&&Lobby->MatchNoticeText->GetParent()->GetVisibility()==ESlateVisibility::Collapsed);
+    TestTrue(TEXT("The time takes the start button's place, so nothing moves under the pointer"),Lobby->MatchStartButton->GetVisibility()==ESlateVisibility::Hidden&&Lobby->MatchBackButton->GetVisibility()==ESlateVisibility::Collapsed&&Lobby->MatchCancelButton->IsVisible());
     TestFalse(TEXT("Role preference is locked while searching"),Lobby->RandomMatchRole->GetIsEnabled());
     for(const int32 Elapsed:{59,60,125})
     {
@@ -333,6 +336,7 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     Lobby->RefreshCurrentRoomView();Render(Lobby,TEXT("RandomConfirmed"));
     TestFalse(TEXT("Confirmed match disables cancel and back"),Lobby->MatchCancelButton->GetIsEnabled()||Lobby->MatchBackButton->GetIsEnabled());
     TestFalse(TEXT("Confirmed random match also locks logout until entering gameplay"),Lobby->MatchLogoutButton->GetIsEnabled());
+    TestTrue(TEXT("The lobby is dark behind the count from the first number"),Lobby->StartCountdownPanel->GetBrushColor().A>.85f);
     TestTrue(TEXT("Confirmed countdown reveals only own role"),Lobby->StartCountdownText->GetText().ToString().Contains(TEXT("생존자"))&&!Lobby->StartCountdownText->GetText().ToString().Contains(TEXT("마네킹")));
     TestEqual(TEXT("Random countdown begins at five"),Lobby->GameStartCountdownNumber,5);
     Lobby->CancelGameStartCountdown();State->ForceClearLocalSession();Lobby->HandleOpenMatchClicked();Lobby->RefreshCurrentRoomView();
@@ -375,7 +379,9 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
 	TestTrue(TEXT("Same names bind to distinct stable user IDs"),Lobby->MemberProfileBindings[0]->UserId!=Lobby->MemberProfileBindings[1]->UserId);
 	auto* FirstBinding=Lobby->MemberProfileBindings[0].Get();Lobby->PopulateRoomMemberProfiles({M1,M2},false);
 	TestTrue(TEXT("Polling does not recreate buttons under mouse press"),Lobby->MemberProfileBindings[0]==FirstBinding);
-	auto* MemberContents=CastChecked<USizeBox>(CastChecked<UBorder>(Lobby->MemberProfilePanel->GetChildAt(0))->GetContent());
+	auto* MemberPass=CastChecked<UProjectCasePanel>(CastChecked<UBorder>(Lobby->MemberProfilePanel->GetChildAt(0))->GetContent());
+	TestEqual(TEXT("A waiting person has a plain entry card"),int32(MemberPass->GetState()),int32(UProjectCasePanel::EState::Idle));
+	auto* MemberContents=CastChecked<USizeBox>(MemberPass->GetContent());
 	auto* MemberRow=CastChecked<UHorizontalBox>(MemberContents->GetContent());
 	TestFalse(TEXT("Profile buttons do not expose roles before reveal"),CastChecked<UTextBlock>(MemberRow->GetChildAt(0))->GetText().ToString().Contains(TEXT("Mannequin")));
 	TestEqual(TEXT("Profile button is not always shown; right-click only"),MemberRow->GetChildrenCount(),1);
@@ -419,6 +425,16 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
 				TestTrue(FString::Printf(TEXT("%s: %s is visible without page scrolling at %dx%d"),*Name,*Control->GetName(),Size.X,Size.Y),
 					Control->GetVisibility()!=ESlateVisibility::Collapsed&&Extent.X>1&&Extent.Y>1&&Position.X>=-1&&Position.Y>=-1&&Position.X+Extent.X<=Size.X+1&&Position.Y+Extent.Y<=Size.Y+1);
 			}
+            if(Name==TEXT("FixedBrowser"))for(const auto& Row:Lobby->PublicRoomBindings)
+            {
+                TestEqual(TEXT("A room line has every column of the register"),Row->Cells.Num(),5);
+                for(int32 I=1;I<Row->Cells.Num();++I)
+                {
+                    const auto Before=Row->Cells[I-1]->GetCachedGeometry(),Here=Row->Cells[I]->GetCachedGeometry();
+                    TestTrue(FString::Printf(TEXT("Register column %d starts after the one before it at %dx%d"),I,Size.X,Size.Y),
+                        Here.GetAbsoluteSize().X>20&&Before.GetAbsolutePosition().X+Before.GetAbsoluteSize().X<=Here.GetAbsolutePosition().X+.5);
+                }
+            }
             if(Name.StartsWith(TEXT("FixedHost"))||Name==TEXT("FixedFullRoster"))
             {
                 const double CardHeight=Lobby->MemberProfilePanel->GetChildAt(0)->GetCachedGeometry().GetAbsoluteSize().Y;

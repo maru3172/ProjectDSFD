@@ -2,6 +2,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 #include "MultiplayTestGameMode.h"
+#include "ProjectCaseReport.h"
 #include "ProjectProject01LoginWidget.h"
 #include "MannequinAICharacter.h"
 #include "PlayerCharacter.h"
@@ -119,8 +120,13 @@ bool FProjectMatchTimelineWidgetTest::RunTest(const FString&)
     Widget->HandleTimelineClicked();TestTrue(TEXT("Timeline stays open while the result reveal blocks input"),Widget->bShowingTimeline);
     Widget->NativeTick(FGeometry(),Widget->FadeDurationSeconds);
     Widget->HandleTimelineClicked();TestFalse(TEXT("Summary can be restored"),Widget->bShowingTimeline);
-    TestTrue(TEXT("Summary content is visible again"),Widget->ResultText->GetVisibility()==ESlateVisibility::Visible&&Widget->TimelineFrame->GetVisibility()==ESlateVisibility::Collapsed);
+    TestTrue(TEXT("Summary content is visible again"),Widget->Report->GetVisibility()==ESlateVisibility::HitTestInvisible&&Widget->TimelineFrame->GetVisibility()==ESlateVisibility::Collapsed);
+    Result.Role=TEXT("Mannequin");Result.bSuccess=false;Result.CaptureCount=1;Result.FirstCaptureSeconds=73;Result.AllCapturedSeconds=0;Result.MatchDurationSeconds=128;
+    Widget->ConfigureResult(Result);const auto& Report=Widget->Report->GetReport();
+    TestTrue(TEXT("A player gets the own record with the outcome named in words"),Report.Rows.Num()==4&&Report.Stamp==TEXT("놓침")&&Report.Summary.Contains(TEXT("2분 08초")));
+    TestTrue(TEXT("A time that never happened is a dash, not zero seconds"),Report.Rows.Num()==4&&Report.Rows[2][1]==TEXT("1분 13초")&&Report.Rows[3][1]==TEXT("—"));
     Widget->ConfigureSinglePlayerResult(false);
+    TestTrue(TEXT("Dying alone is a one-line report"),Widget->Report->GetReport().Rows.IsEmpty()&&Widget->Report->GetReport().Stamp==TEXT("미귀환"));
     TestTrue(TEXT("Single player result does not show multiplayer history"),Widget->TimelineButton->GetVisibility()==ESlateVisibility::Collapsed);
     return true;
 }

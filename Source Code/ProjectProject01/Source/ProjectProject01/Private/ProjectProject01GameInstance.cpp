@@ -122,6 +122,7 @@ void UProjectProject01GameUserSettings::SetToDefaults()
 	VFXIntensity = EProjectProject01VFXIntensity::Standard;
 	bSubtitlesEnabled = true;
 	bEnhancedVisualCues = true;
+	bMenuMotionReduced = false;
 	ColorVisionMode = EProjectProject01ColorVisionMode::Normal;
 	ColorVisionSeverity = 5.0f;
 	ScreenFlashScale = 1.0f;

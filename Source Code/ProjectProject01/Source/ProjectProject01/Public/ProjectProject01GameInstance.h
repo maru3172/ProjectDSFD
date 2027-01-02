@@ -78,6 +78,8 @@ public:
 	bool AreSubtitlesEnabled() const { return bSubtitlesEnabled; }
 	UFUNCTION(BlueprintPure, Category="ProjectProject01|Settings|Accessibility")
 	bool AreEnhancedVisualCuesEnabled() const { return bEnhancedVisualCues; }
+	/** Menus then change at once: no file rises out of the pile. */
+	bool IsMenuMotionReduced() const { return bMenuMotionReduced; }
 	UFUNCTION(BlueprintPure, Category="ProjectProject01|Settings|Accessibility")
 	EProjectProject01ColorVisionMode GetColorVisionMode() const { return ColorVisionMode; }
 	UFUNCTION(BlueprintPure, Category="ProjectProject01|Settings|Accessibility")
@@ -147,6 +149,7 @@ public:
 	void SetVFXIntensity(EProjectProject01VFXIntensity Value) { VFXIntensity = Value; }
 	void SetSubtitlesEnabled(bool bValue) { bSubtitlesEnabled = bValue; }
 	void SetEnhancedVisualCuesEnabled(bool bValue) { bEnhancedVisualCues = bValue; }
+	void SetMenuMotionReduced(bool bValue) { bMenuMotionReduced = bValue; }
 	void SetColorVisionMode(EProjectProject01ColorVisionMode Value) { ColorVisionMode = Value; }
 	void SetColorVisionSeverity(float Value) { ColorVisionSeverity = Value; }
 	void SetScreenFlashScale(float Value) { ScreenFlashScale = Value; }
@@ -215,6 +218,9 @@ private:
 
 	UPROPERTY(Config)
 	bool bEnhancedVisualCues = true;
+
+	UPROPERTY(Config)
+	bool bMenuMotionReduced = false;
 
 	UPROPERTY(Config)
 	EProjectProject01ColorVisionMode ColorVisionMode = EProjectProject01ColorVisionMode::Normal;

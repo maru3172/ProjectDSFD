@@ -1,5 +1,7 @@
 #include "ProjectDFSDUITheme.h"
+#include "ProjectCaseProps.h"
 #include "ProjectProject01LoginWidget.h"
+#include "ProjectProject01VoiceSettingsWidget.h"
 #include "ProjectStoreBackdrop.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Button.h"
@@ -84,7 +86,7 @@ namespace
     };
 
     void PaintPaperWear(FSlateWindowElementList& Out,const FGeometry& G,int32 Layer,
-        FVector2D Origin,FVector2D Size,float Scale,FLinearColor Tint,bool Folder,int32 Seed=419)
+        FVector2D Origin,FVector2D Size,float Scale,FLinearColor Tint,bool Folder,int32 Seed=419,bool bBurnt=false)
     {
         if(Size.X<40||Size.Y<60)return;
         FDocumentWear Wear{G,{}, {},Tint};FRandomStream Random(Seed);
@@ -109,7 +111,7 @@ namespace
         const FLinearColor Fiber(.23f,.23f,.23f,.38f),Cut=ProjectDFSDUI::Canvas();
         // Small irregular missing sections, rather than decorative sheets beside the menu.
         TArray<float> LeftCuts,RightCuts;
-        const int32 Tears=Random.RandRange(3,6);
+        const int32 Tears=bBurnt?0:Random.RandRange(3,6);
         for(int32 I=0;I<Tears;++I)
         {
             const bool Left=Random.FRand()<.5f;const float X=Left?0:Size.X,Sign=Left?1.f:-1.f;
@@ -123,10 +125,12 @@ namespace
             Lines({A,B,C,D},Fiber,.65f);
         }
         const FVector2D Corner(Size.X,Folder?22*Scale:0);
+        if(!bBurnt){
         Wear.Triangle(Origin+Corner+FVector2D(-18*Scale,0),Origin+Corner,Origin+Corner+FVector2D(0,17*Scale),FLinearColor(.066f,.066f,.066f,.7f));
         Lines({Corner+FVector2D(-18*Scale,0),Corner+FVector2D(0,17*Scale)},Fiber,.8f);
+        }
         // Worn paper fibres and short water trails are deterministic and deliberately sparse.
-        const int32 Fibers=Random.RandRange(16,25);
+        const int32 Fibers=bBurnt?0:Random.RandRange(16,25);
         for(int32 I=0;I<Fibers;++I)
         {
             const float Y=Random.FRandRange(.08f,.94f)*Size.Y;
@@ -182,18 +186,73 @@ namespace ProjectDFSDUI
 		{
 			auto S=TitleButtonStyle();
 			// Echo the title's charcoal surfaces and warm red response, with a readable resting edge.
-			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.054f,.054f,.054f,.98f),2.f,FLinearColor(.145f,.145f,.145f,.8f),1.f))
-             .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.09f,.09f,.09f),2.f,FLinearColor(.23f,.23f,.23f),1.f))
-             .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.065f,.065f,.065f),2.f,Accent(),1.f))
-			 .SetDisabled(FSlateRoundedBoxBrush(FLinearColor(0.0202f,0.0202f,0.0202f,.85f),2.f,FLinearColor(0.0560f,0.0560f,0.0560f,.6f),1.f));
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.054f,.054f,.054f,.98f),1.f,FLinearColor(.145f,.145f,.145f,.8f),1.f))
+             .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.105f,.085f,.078f),1.f,ProjectCaseProps::StampRed(),1.5f))
+             .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.065f,.065f,.065f),1.f,ProjectCaseProps::StampRed(),1.f))
+			 .SetDisabled(FSlateRoundedBoxBrush(FLinearColor(0.0202f,0.0202f,0.0202f,.85f),1.f,FLinearColor(0.0560f,0.0560f,0.0560f,.6f),1.f));
 			return S;
 		}();
 		static const FButtonStyle Selected=[]
 		{
 			auto S=Normal;
-			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.075f,.075f,.075f),2.f,Accent(),1.5f));return S;
+			// The frame keeps 3:1 against its own ground, so the open tab is found without hunting for it.
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.075f,.075f,.075f),1.f,ProjectCaseProps::StampRed(),2.f));return S;
 		}();
 		return bSelected?Selected:Normal;
+	}
+	FLinearColor RiskText(){return FLinearColor(1,.50f,.40f,1);}
+	const FButtonStyle& ButtonStyle(EButtonKind Kind)
+	{
+		static const FButtonStyle Main=[]
+		{
+			auto S=ButtonStyle();
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.088f,.082f,.080f),1.f,FLinearColor(.66f,.64f,.62f),2.f))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.145f,.075f,.058f),1.f,FLinearColor(.90f,.88f,.86f),2.f));return S;
+		}();
+		static const FButtonStyle Risk=[]
+		{
+			auto S=ButtonStyle();
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.026f,.022f,.021f,.95f),1.f,FLinearColor(.30f,.125f,.095f),1.f))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.115f,.040f,.030f),1.f,ProjectCaseProps::StampRed(),2.f));return S;
+		}();
+		return Kind==EButtonKind::Main?Main:Kind==EButtonKind::Risk?Risk:ButtonStyle();
+	}
+	const FButtonStyle& IndexStyle()
+	{
+		static const FButtonStyle Style=[]
+		{
+			auto S=ButtonStyle();
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.036f,.036f,.036f,.55f),0.f,FLinearColor(.10f,.10f,.10f,.55f),1.f))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.105f,.072f,.062f),0.f,ProjectCaseProps::StampRed(),2.f))
+			 .SetNormalPadding(FMargin(16,11)).SetPressedPadding(FMargin(17,12));return S;
+		}();
+		return Style;
+	}
+	const FButtonStyle& CardStyle(const bool bChosen)
+	{
+		// The paper is drawn behind the button, so only the frame changes: red while pointed at, heavy and pale once chosen.
+		auto Make=[](const FLinearColor& Rest,const float Width)
+		{
+			auto S=ButtonStyle();const FLinearColor Clear(0,0,0,0);
+			S.SetNormal(FSlateRoundedBoxBrush(Clear,0.f,Rest,Width)).SetDisabled(FSlateRoundedBoxBrush(Clear,0.f,Rest,Width))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.16f,.05f,.035f,.35f),0.f,ProjectCaseProps::StampRed(),3.f))
+			 .SetPressed(FSlateRoundedBoxBrush(FLinearColor(0,0,0,.35f),0.f,ProjectCaseProps::StampRed(),3.f))
+			 .SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0,1,0,-1));return S;
+		};
+		static const FButtonStyle Rest=Make(FLinearColor(0,0,0,0),0.f),Chosen=Make(ProjectCaseProps::StampPale(),3.5f);
+		return bChosen?Chosen:Rest;
+	}
+	void Apply(UButton* B,EButtonKind Kind)
+	{
+		if(!B)return;
+		// Keep the padding of compact buttons; only the look changes.
+		auto S=ButtonStyle(Kind);S.SetNormalPadding(B->GetStyle().NormalPadding).SetPressedPadding(B->GetStyle().PressedPadding);
+		B->SetStyle(S);B->SetBackgroundColor(FLinearColor::White);B->SetColorAndOpacity(FLinearColor::White);
+		if(auto* Label=Cast<UTextBlock>(B->GetContent()))
+		{
+			auto Font=Label->GetFont();Font.TypefaceFontName=Kind==EButtonKind::Main?FName(TEXT("Bold")):FName(TEXT("Regular"));Label->SetFont(Font);
+			Label->SetColorAndOpacity(Kind==EButtonKind::Risk?RiskText():Text());
+		}
 	}
 	const FEditableTextBoxStyle& InputStyle()
 	{
@@ -257,8 +316,8 @@ namespace ProjectDFSDUI
 	void Apply(UCheckBox* C)
 	{
 		if(!C)return;auto S=C->GetWidgetStyle();
-		S.UncheckedImage=FSlateRoundedBoxBrush(FLinearColor(0.0110f,0.0110f,0.0110f),2.f,FLinearColor(0.2127f,0.2127f,0.2127f),1.f,FVector2D(20,20));
-		S.UncheckedHoveredImage=FSlateRoundedBoxBrush(Panel(),2.f,Accent(),1.5f,FVector2D(20,20));
+		S.UncheckedImage=FSlateRoundedBoxBrush(FLinearColor(0.0110f,0.0110f,0.0110f),2.f,FLinearColor(0.2127f,0.2127f,0.2127f),1.f,FVector2D(24,24));
+		S.UncheckedHoveredImage=FSlateRoundedBoxBrush(Panel(),2.f,Accent(),1.5f,FVector2D(24,24));
 		S.UncheckedPressedImage=S.UncheckedHoveredImage;
 		S.CheckedImage.TintColor=FLinearColor(.85f,.42f,.29f);S.CheckedHoveredImage.TintColor=Danger();
 		S.CheckedPressedImage.TintColor=Danger();C->SetWidgetStyle(S);
@@ -268,7 +327,12 @@ namespace ProjectDFSDUI
 		if(!Tree)return;
         Tree->ForEachWidget([](UWidget* W)
 		{
-			if(auto* B=Cast<UButton>(W)){if(!Cast<UBorder>(B->GetContent()))Apply(B);}
+			if(auto* B=Cast<UButton>(W))
+			{
+				// A page marks its main and risky buttons itself; the shared pass must not flatten them again.
+				const auto& Resting=B->GetStyle().Normal;
+				if(!Cast<UBorder>(B->GetContent())&&!(Resting==ButtonStyle(EButtonKind::Main).Normal)&&!(Resting==ButtonStyle(EButtonKind::Risk).Normal)&&!(Resting==IndexStyle().Normal))Apply(B);
+			}
 			else if(auto* E=Cast<UEditableTextBox>(W))Apply(E);
 			else if(auto* M=Cast<UMultiLineEditableTextBox>(W))Apply(M);
 			else if(auto* Combo=Cast<UComboBoxString>(W))Apply(Combo);
@@ -422,8 +486,8 @@ TSharedRef<SWidget> UProjectDFSDTapeFrame::RebuildWidget()
 class SProjectDFSDPage final : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SProjectDFSDPage):_Width(1120),_Bottom(32),_WearSeed(419),_Dossier(false){} SLATE_ARGUMENT(float,Width) SLATE_ARGUMENT(float,Bottom) SLATE_ARGUMENT(int32,WearSeed) SLATE_ARGUMENT(bool,Dossier) SLATE_DEFAULT_SLOT(FArguments,Content) SLATE_END_ARGS()
-	void Construct(const FArguments& Args){Width=Args._Width*1.20f;Bottom=Args._Bottom;WearSeed=Args._WearSeed;Dossier=Args._Dossier;ChildSlot[Args._Content.Widget];}
+	SLATE_BEGIN_ARGS(SProjectDFSDPage):_Width(1120),_Bottom(32),_WearSeed(419),_Dossier(false),_Manual(false),_Bare(false){} SLATE_ARGUMENT(bool,Bare) SLATE_ARGUMENT(float,Width) SLATE_ARGUMENT(float,Bottom) SLATE_ARGUMENT(int32,WearSeed) SLATE_ARGUMENT(bool,Dossier) SLATE_ARGUMENT(bool,Manual) SLATE_ARGUMENT(FString,Heading) SLATE_ARGUMENT(FString,FormNumber) SLATE_DEFAULT_SLOT(FArguments,Content) SLATE_END_ARGS()
+	void Construct(const FArguments& Args){Width=Args._Width*1.20f;Bottom=Args._Bottom;WearSeed=Args._WearSeed;Dossier=Args._Dossier;Manual=Args._Manual;Bare=Args._Bare;Heading=Args._Heading;FormNumber=Args._FormNumber;ChildSlot[Args._Content.Widget];}
 	virtual FVector2D ComputeDesiredSize(float)const override{return FVector2D(Width+64,720);}
 	virtual void OnArrangeChildren(const FGeometry& G,FArrangedChildren& Children)const override
 	{
@@ -442,34 +506,53 @@ public:
 		const auto Tint=Style.GetColorAndOpacityTint();
 		ProjectDFSDUI::PaintStoreBackdrop(Out,G,Layer,Tint); // Same abandoned-store backdrop as the single-player save screen.
 		const float Left=FMath::Max(16.f/Dpi,(static_cast<float>(Size.X)-Width*Fit)/2);
+		if(Bare){ProjectDFSDUI::PaintVignette(Out,G,Layer+1,Size,Tint);return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+2,Style,bEnabled);}
 		// Dossiers carry the recording dot in their tab instead of the short accent rule.
-		if(!Dossier)FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(64*Fit,2*Fit),FSlateLayoutTransform(FVector2D(Left+6*Fit,28*Fit))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
+		if(!Dossier&&!Manual&&Heading.IsEmpty())FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(64*Fit,2*Fit),FSlateLayoutTransform(FVector2D(Left+6*Fit,28*Fit))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
         // Restrained file-folder rules and a document header, not a bright paper texture.
         const float Right=FMath::Min(float(Size.X)-16.f/Dpi,Left+Width*Fit);
-        const float FrameLeft=FMath::Max(8.f/Dpi,Left-10*Fit),FrameRight=FMath::Min(float(Size.X)-8.f/Dpi,Right+10*Fit);
+        // The manual keeps a wider binding margin for its punched holes when the screen has room for it.
+        const float FrameLeft=FMath::Max(8.f/Dpi,Left-(Manual?46.f:10.f)*Fit),FrameRight=FMath::Min(float(Size.X)-8.f/Dpi,Right+10*Fit);
         const float FrameBottom=FMath::Max(60.f*Fit,float(Size.Y)-Bottom*Fit);
         // Dossiers share the save covers' raised left tab; settings/login use a simpler sheet.
         const float Top=16*Fit,BodyTop=Dossier?38*Fit:Top;
-        const TArray<FVector2D> Folder=Dossier
-            ?TArray<FVector2D>{{FrameLeft,Top},{FrameLeft+125*Fit,Top},{FrameLeft+143*Fit,BodyTop},{FrameRight,BodyTop},{FrameRight,FrameBottom},{FrameLeft,FrameBottom},{FrameLeft,Top}}
-            :TArray<FVector2D>{{FrameLeft,Top},{FrameRight-16*Fit,Top},{FrameRight,Top+16*Fit},{FrameRight,FrameBottom},{FrameLeft,FrameBottom},{FrameLeft,Top}};
         const FLinearColor Paper=ProjectDFSDUI::Paper();
-        FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(FrameRight-FrameLeft,FrameBottom-BodyTop),FSlateLayoutTransform(FVector2D(FrameLeft,BodyTop))),White,ESlateDrawEffect::None,Paper*Tint);
-        if(Dossier)FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(125*Fit,22*Fit),FSlateLayoutTransform(FVector2D(FrameLeft,Top))),White,ESlateDrawEffect::None,Paper*Tint);
-        FSlateDrawElement::MakeLines(Out,Layer+4,G.ToPaintGeometry(),Folder,ESlateDrawEffect::None,ProjectDFSDUI::PaperEdge()*Tint,true,1.f/Dpi);
-        FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(2*Fit,FMath::Max(1.f,FrameBottom-60*Fit)),FSlateLayoutTransform(FVector2D(FrameLeft+5*Fit,60*Fit))),White,ESlateDrawEffect::None,FLinearColor(.12f,.045f,.035f,.6f)*Tint);
+        const FVector2D Body(FrameLeft,BodyTop),BodySize(FrameRight-FrameLeft,FrameBottom-BodyTop);
+        // What survived the fire: one or two scorched sheets lie under the page, slightly out of line with it.
+        ProjectCaseProps::PaintBurntSheet(Out,G,Layer+2,Body+FVector2D(7,6)*Fit,BodySize,Fit,FLinearColor(.017f,.017f,.017f,1),Tint,WearSeed+31,12.f,.35f);
+        if(Dossier)
+        {
+            const TArray<FVector2D> Tab{{FrameLeft,BodyTop+4*Fit},{FrameLeft,Top},{FrameLeft+125*Fit,Top},{FrameLeft+143*Fit,BodyTop+2*Fit}};
+            FSlateDrawElement::MakeBox(Out,Layer+3,G.ToPaintGeometry(FVector2D(125*Fit,28*Fit),FSlateLayoutTransform(FVector2D(FrameLeft,Top))),White,ESlateDrawEffect::None,Paper*Tint);
+            FSlateDrawElement::MakeLines(Out,Layer+4,G.ToPaintGeometry(),Tab,ESlateDrawEffect::None,ProjectDFSDUI::PaperEdge()*Tint,true,1.f/Dpi);
+        }
+        ProjectCaseProps::PaintBurntSheet(Out,G,Layer+3,Body,BodySize,Fit,Paper,Tint,WearSeed,9.f);
+        if(!Manual)FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(2*Fit,FMath::Max(1.f,FrameBottom-96*Fit)),FSlateLayoutTransform(FVector2D(FrameLeft+14*Fit,72*Fit))),White,ESlateDrawEffect::None,FLinearColor(.12f,.045f,.035f,.6f)*Tint);
         FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(FMath::Max(1.f,Right-Left),1.f/Dpi),FSlateLayoutTransform(FVector2D(Left,47*Fit))),White,ESlateDrawEffect::None,FLinearColor(.10f,.105f,.11f,.8f)*Tint);
-        // Analog tape: fixed scanlines/grain on the sheet, darkened screen edges, and a recording
+        // Analog tape: fixed scanlines/grain inside the burnt edge, darkened screen edges, and a recording
         // header in the band above the content (content starts at 52*Fit, so nothing overlaps).
-        ProjectDFSDUI::PaintTape(Out,G,Layer+4,FVector2D(FrameLeft,BodyTop),FVector2D(FrameRight-FrameLeft,FrameBottom-BodyTop),Fit,Tint,WearSeed+71);
-        PaintPaperWear(Out,G,Layer+5,FVector2D(FrameLeft,16*Fit),FVector2D(FrameRight-FrameLeft,FrameBottom-16*Fit),Fit,Tint,Dossier,WearSeed);
+        const FVector2D Whole(13*Fit,13*Fit);
+        ProjectDFSDUI::PaintTape(Out,G,Layer+4,Body+Whole,BodySize-Whole*2,Fit,Tint,WearSeed+71);
+        PaintPaperWear(Out,G,Layer+5,FVector2D(FrameLeft,16*Fit)+FVector2D(9*Fit,0),FVector2D(FrameRight-FrameLeft-18*Fit,FrameBottom-26*Fit),Fit,Tint,Dossier,WearSeed,true);
+        ProjectCaseProps::PaintDust(Out,G,Layer+5,Body+Whole,BodySize-Whole*2,Fit,Tint,WearSeed+9);
+        if(Manual&&Left-FrameLeft>30*Fit)ProjectCaseProps::PaintHoles(Out,G,Layer+5,FVector2D(FrameLeft+26*Fit,BodyTop+26*Fit),BodySize.Y-52*Fit,Fit,Tint);
+        else if(Dossier)ProjectCaseProps::PaintClip(Out,G,Layer+5,FVector2D(FrameRight-58*Fit,BodyTop-13*Fit),Fit*1.15f,7.f,Tint);
         ProjectDFSDUI::PaintVignette(Out,G,Layer+6,Size,Tint);
         const int32 Channel=int32(uint32(WearSeed)%12u)+1;
-        if(Dossier)ProjectDFSDUI::PaintRecordMarks(Out,G,Layer+6,FrameLeft+12*Fit,Right,19*Fit,Fit,Tint,Channel);
+        if(!Heading.IsEmpty())
+        {
+            // Typed form line: what this paper is on the left, its form number on the right.
+            const FSlateFontInfo Small=FCoreStyle::GetDefaultFontStyle(TEXT("Regular"),11),Typed=ProjectDFSDUI::Mono(11);
+            const auto Measure=FSlateApplication::Get().GetRenderer()->GetFontMeasureService();const FLinearColor Ink=FLinearColor(.62f,.62f,.62f,1)*Tint;
+            const float HeadX=Dossier?FrameLeft+12*Fit:Left,HeadY=(Dossier?19.f:23.f)*Fit;const FVector2D Number=Measure->Measure(FormNumber,Typed),Words=Measure->Measure(Heading,Small);
+            FSlateDrawElement::MakeText(Out,Layer+6,G.ToPaintGeometry(Words,FSlateLayoutTransform(Fit,FVector2D(HeadX,HeadY))),Heading,Small,ESlateDrawEffect::None,Ink);
+            if(Right-HeadX>(Words.X+Number.X+40)*Fit)FSlateDrawElement::MakeText(Out,Layer+6,G.ToPaintGeometry(Number,FSlateLayoutTransform(Fit,FVector2D(Right-Number.X*Fit-(Dossier?70*Fit:0),HeadY))),FormNumber,Typed,ESlateDrawEffect::None,Ink);
+        }
+        else if(Dossier)ProjectDFSDUI::PaintRecordMarks(Out,G,Layer+6,FrameLeft+12*Fit,Right-70*Fit,19*Fit,Fit,Tint,Channel);
         else ProjectDFSDUI::PaintRecordMarks(Out,G,Layer+6,Left+80*Fit,Right,21*Fit,Fit,Tint,Channel);
 		return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+7,Style,bEnabled);
 	}
-private:float Width=1120,Bottom=32;int32 WearSeed=419;bool Dossier=false;
+private:float Width=1120,Bottom=32;int32 WearSeed=419;bool Dossier=false,Manual=false,Bare=false;FString Heading,FormNumber;
 };
 
 ProjectDFSDUI::FPageMetrics ProjectDFSDUI::PageMetrics(const FGeometry& G,float Width)
@@ -541,11 +624,31 @@ TSharedRef<SWidget> UProjectDFSDPageFrame::RebuildWidget()
 {
     const auto* Owner=GetTypedOuter<UUserWidget>();
     const int32 Seed=Owner?int32(FCrc::StrCrc32(*Owner->GetClass()->GetPathName())):419;
-	return SNew(SProjectDFSDPage).Width(ContentWidth).Bottom(BottomClearance).WearSeed(Seed).Dossier(Owner&&Owner->IsA<UProjectProject01LobbyWidget>())[GetContent()?GetContent()->TakeWidget():SNullWidget::NullWidget];
+	// Each window is its own paper from the store: pages of the staff manual, or records of the case.
+	struct FPaper{const UClass* Type;bool bManual;const TCHAR* Heading;const TCHAR* Form;};
+	const FPaper Papers[]={
+		{UProjectProject01SettingsWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  4장 설비 점검표"),TEXT("서식 4-12")},
+		{UProjectProject01SessionMenuWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  2장 근무 중 확인"),TEXT("서식 2-03")},
+		{UProjectProject01SurveyWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  9장 의견 접수"),TEXT("서식 9-01")},
+		{UProjectProject01VoiceSettingsWidget::StaticClass(),true,TEXT("시설 운영 매뉴얼  ·  5장 무전기와 방송"),TEXT("서식 5-02")},
+		{UProjectProject01LoginWidget::StaticClass(),false,TEXT("직원 출입 기록"),TEXT("서식 1-01")},
+		{UProjectProject01LeaderboardWidget::StaticClass(),false,TEXT("탈출 기록 대장"),TEXT("서식 7-05")}};
+	FString PaperHeading=Heading,PaperForm=FormNumber;bool bPaperManual=bManual;
+	if(PaperHeading.IsEmpty()&&Owner)for(const FPaper& Paper:Papers)if(Owner->IsA(Paper.Type)){PaperHeading=Paper.Heading;PaperForm=Paper.Form;bPaperManual=Paper.bManual;break;}
+	return SNew(SProjectDFSDPage).Width(ContentWidth).Bottom(BottomClearance).WearSeed(Seed).Dossier(Owner&&Owner->IsA<UProjectProject01LobbyWidget>()).Manual(bPaperManual).Heading(PaperHeading).FormNumber(PaperForm)[GetContent()?GetContent()->TakeWidget():SNullWidget::NullWidget];
 }
 TSharedRef<SWidget> ProjectDFSDUI::FrameSlate(TSharedRef<SWidget> Content,float Width,float Bottom)
 {
     return SNew(SProjectDFSDPage).Width(Width).Bottom(Bottom).Dossier(true)[Content];
+}
+TSharedRef<SWidget> ProjectDFSDUI::FrameBare(TSharedRef<SWidget> Content,float Width,float Bottom)
+{
+    return SNew(SProjectDFSDPage).Width(Width).Bottom(Bottom).Bare(true)[Content];
+}
+bool ProjectDFSDUI::MenuMotion()
+{
+	const auto* Settings=UProjectProject01GameUserSettings::Get();
+	return !IsValid(Settings)||!Settings->IsMenuMotionReduced();
 }
 
 UProjectDFSDComboBox::UProjectDFSDComboBox(){InitForegroundColor(ProjectDFSDUI::Text());}
@@ -560,14 +663,12 @@ public:
 		const auto Size=G.GetLocalSize();const auto Tint=Style.GetColorAndOpacityTint();const auto* White=FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
 		const float Width=float(Size.X),Height=float(Size.Y),Tab=FMath::Min(135.f,Width*.45f);
 		const FLinearColor Paper=ProjectDFSDUI::Paper(),Edge=ProjectDFSDUI::PaperEdge();
-		FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(FVector2D(Width,FMath::Max(0.f,Height-22)),FSlateLayoutTransform(FVector2D(0,22))),White,ESlateDrawEffect::None,Paper*Tint);
+		ProjectCaseProps::PaintBurntSheet(Out,G,Layer,FVector2D(0,22),FVector2D(Width,FMath::Max(0.f,Height-22)),1.f,Paper,Tint,WearSeed,8.f);
 		FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(FVector2D(Tab,24),FSlateLayoutTransform()),White,ESlateDrawEffect::None,Paper*Tint);
-		const TArray<FVector2D> Outline{{0,0},{Tab,0},{Tab+18,22},{Width,22},{Width,Height},{0,Height},{0,0}};
-		ProjectDFSDUI::PaintTape(Out,G,Layer+1,FVector2D(0,22),FVector2D(Width,FMath::Max(0.f,Height-22)),1.f,Tint,WearSeed+5);
-		FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),Outline,ESlateDrawEffect::None,Edge*Tint,true,1);
-		FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(3,FMath::Max(0.f,Height-48)),FSlateLayoutTransform(FVector2D(9,34))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
-		FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(FMath::Max(0.f,Width-44),1),FSlateLayoutTransform(FVector2D(22,34))),White,ESlateDrawEffect::None,Edge*Tint);
-        PaintPaperWear(Out,G,Layer+2,FVector2D::ZeroVector,Size,1.f,Tint,true,WearSeed);
+		ProjectDFSDUI::PaintTape(Out,G,Layer+1,FVector2D(10,32),FVector2D(Width-20,FMath::Max(0.f,Height-44)),1.f,Tint,WearSeed+5);
+		FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),TArray<FVector2D>{{0,26},{0,0},{Tab,0},{Tab+18,24}},ESlateDrawEffect::None,Edge*Tint,true,1);
+		FSlateDrawElement::MakeBox(Out,Layer+1,G.ToPaintGeometry(FVector2D(FMath::Max(0.f,Width-44),1),FSlateLayoutTransform(FVector2D(22,36))),White,ESlateDrawEffect::None,Edge*Tint);
+        PaintPaperWear(Out,G,Layer+2,FVector2D::ZeroVector,Size,1.f,Tint,true,WearSeed,true);
 		return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+4,Style,Enabled);
 	}
 private:int32 WearSeed=731;
