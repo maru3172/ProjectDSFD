@@ -81,6 +81,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> GoalText;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseKeyTable> KeyTable; // The same keys as ControlsText, as key caps.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> ControlsText;
@@ -905,6 +906,7 @@ private:
 	UFUNCTION() void HandleCameraShakeChanged(bool bChecked);
 	UFUNCTION() void HandleSubtitlesChanged(bool bChecked);
 	UFUNCTION() void HandleEnhancedVisualCuesChanged(bool bChecked);
+	UFUNCTION() void HandleMenuMotionReducedChanged(bool bChecked);
 	UFUNCTION() void HandleWindowModeChanged(FString Item, ESelectInfo::Type SelectionType);
 	UFUNCTION() void HandleResolutionChanged(FString Item, ESelectInfo::Type SelectionType);
 	UFUNCTION() void HandleOverallQualityChanged(FString Item, ESelectInfo::Type SelectionType);
@@ -1001,6 +1003,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> CameraShakeCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> SubtitlesCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UCheckBox> EnhancedVisualCuesCheckBox;
+	UPROPERTY(Transient) TObjectPtr<class UCheckBox> MenuMotionReducedCheckBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> WindowModeComboBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> ResolutionComboBox;
 	UPROPERTY(Transient) TObjectPtr<class UComboBoxString> OverallQualityComboBox;
@@ -1050,6 +1053,7 @@ private:
 	bool bPendingCameraShake = true;
 	bool bPendingSubtitles = true;
 	bool bPendingEnhancedVisualCues = true;
+	bool bPendingMenuMotionReduced = false;
 	FString PendingDirectServerAddress;
 	EWindowMode::Type PendingWindowMode = EWindowMode::WindowedFullscreen;
 	FIntPoint PendingResolution = FIntPoint(1920, 1080);

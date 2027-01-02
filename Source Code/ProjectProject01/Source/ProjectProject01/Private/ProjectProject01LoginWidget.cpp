@@ -10,6 +10,7 @@
 #include "ProjectDFSDBranding.h"
 #include "ProjectCaseFloorPlan.h"
 #include "ProjectCaseHud.h"
+#include "ProjectCaseKeyTable.h"
 #include "ProjectCaseReport.h"
 #include "ProjectDFSDUITheme.h"
 #include "ProjectStoreBackdrop.h"
@@ -385,6 +386,15 @@ namespace ProjectProject01LoginUI
 		return Label;
 	}
 
+	/** Printed line between two entries of the check sheet. */
+	void AddRowRule(UWidgetTree* Tree, UVerticalBox* Root)
+	{
+		USizeBox* Height = Tree->ConstructWidget<USizeBox>(); Height->SetHeightOverride(1.0f);
+		UBorder* Line = Tree->ConstructWidget<UBorder>(); Line->SetBrush(FSlateColorBrush(FLinearColor(.12f, .12f, .12f, .8f)));
+		Height->AddChild(Line);
+		Root->AddChildToVerticalBox(Height)->SetPadding(FMargin(6.0f, 0.0f));
+	}
+
 	USlider* AddSliderRow(
 		UWidgetTree* WidgetTree,
 		UVerticalBox* Root,
@@ -397,12 +407,14 @@ namespace ProjectProject01LoginUI
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
 		if (UVerticalBoxSlot* RowSlot = Root->AddChildToVerticalBox(Row))
 		{
-			RowSlot->SetPadding(FMargin(8.0f, 3.0f));
+			RowSlot->SetPadding(FMargin(8.0f, 7.0f));
 			RowSlot->SetHorizontalAlignment(HAlign_Fill);
 		}
-		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText);
+		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText, 18.0f);
+		AddRowRule(WidgetTree, Root);
 		if (UHorizontalBoxSlot* Slot = Cast<UHorizontalBoxSlot>(Label->Slot))
 		{
+			Slot->SetVerticalAlignment(VAlign_Center);
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		}
 		USlider* Slider = WidgetTree->ConstructWidget<USlider>();
@@ -415,7 +427,8 @@ namespace ProjectProject01LoginUI
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 			Slot->SetPadding(FMargin(8.0f, 0.0f));
 		}
-		OutValueText = AddPlainText(WidgetTree, Row, TEXT("0"));
+		OutValueText = AddPlainText(WidgetTree, Row, TEXT("0"), 18.0f);
+		OutValueText->SetMinDesiredWidth(64.0f); OutValueText->SetJustification(ETextJustify::Right);
 		if (UHorizontalBoxSlot* Slot = Cast<UHorizontalBoxSlot>(OutValueText->Slot))
 		{
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
@@ -428,11 +441,13 @@ namespace ProjectProject01LoginUI
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
 		if (UVerticalBoxSlot* RowSlot = Root->AddChildToVerticalBox(Row))
 		{
-			RowSlot->SetPadding(FMargin(8.0f, 3.0f));
+			RowSlot->SetPadding(FMargin(8.0f, 7.0f));
 		}
-		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText);
+		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText, 18.0f);
+		AddRowRule(WidgetTree, Root);
 		if (UHorizontalBoxSlot* Slot = Cast<UHorizontalBoxSlot>(Label->Slot))
 		{
+			Slot->SetVerticalAlignment(VAlign_Center);
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		}
 		UCheckBox* CheckBox = WidgetTree->ConstructWidget<UCheckBox>();
@@ -445,11 +460,13 @@ namespace ProjectProject01LoginUI
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
 		if (UVerticalBoxSlot* RowSlot = Root->AddChildToVerticalBox(Row))
 		{
-			RowSlot->SetPadding(FMargin(8.0f, 3.0f));
+			RowSlot->SetPadding(FMargin(8.0f, 7.0f));
 		}
-		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText);
+		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText, 18.0f);
+		AddRowRule(WidgetTree, Root);
 		if (UHorizontalBoxSlot* Slot = Cast<UHorizontalBoxSlot>(Label->Slot))
 		{
+			Slot->SetVerticalAlignment(VAlign_Center);
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		}
 		UComboBoxString* Combo = WidgetTree->ConstructWidget<UProjectDFSDComboBox>();
@@ -467,11 +484,13 @@ namespace ProjectProject01LoginUI
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>();
 		if (UVerticalBoxSlot* RowSlot = Root->AddChildToVerticalBox(Row))
 		{
-			RowSlot->SetPadding(FMargin(8.0f, 3.0f));
+			RowSlot->SetPadding(FMargin(8.0f, 7.0f));
 		}
-		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText);
+		UTextBlock* Label = AddPlainText(WidgetTree, Row, LabelText, 18.0f);
+		AddRowRule(WidgetTree, Root);
 		if (UHorizontalBoxSlot* Slot = Cast<UHorizontalBoxSlot>(Label->Slot))
 		{
+			Slot->SetVerticalAlignment(VAlign_Center);
 			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		}
 		UButton* Button = WidgetTree->ConstructWidget<UButton>();
@@ -2756,6 +2775,7 @@ void UProjectProject01GameGuideWidget::RefreshGuideText()
                 *P(EProjectPadAction::PushToTalk),*P(EProjectPadAction::VoiceToggle),*P(EProjectPadAction::SpectatePrev),*P(EProjectPadAction::SpectateNext),*P(EProjectPadAction::Flashlight),
                 *P(EProjectPadAction::Menu))));
     }
+    if(IsValid(KeyTable))KeyTable->SetKeys(ControlsText->GetText().ToString());
 }
 
 void UProjectProject01GameGuideWidget::BuildWidgetTree()
@@ -2775,9 +2795,9 @@ void UProjectProject01GameGuideWidget::BuildWidgetTree()
 		ScreenSlot->SetVerticalAlignment(VAlign_Fill);
 	}
 
-	UBorder* GuidePanel = WidgetTree->ConstructWidget<UBorder>();
-	GuidePanel->SetBrushColor(FLinearColor(0.88f, 0.88f, 0.88f, 0.98f));
-	GuidePanel->SetPadding(FMargin(24.0f));
+	UProjectCasePanel* GuidePanel = WidgetTree->ConstructWidget<UProjectCasePanel>();
+	GuidePanel->Kind = EProjectCasePanel::Notice;
+	GuidePanel->Padding = FMargin(52.0f, 58.0f, 52.0f, 34.0f);
 	GuidePanel->SetVisibility(ESlateVisibility::HitTestInvisible);
 	if (UOverlaySlot* PanelSlot = Overlay->AddChildToOverlay(GuidePanel))
 	{
@@ -2786,13 +2806,18 @@ void UProjectProject01GameGuideWidget::BuildWidgetTree()
 		PanelSlot->SetPadding(FMargin(60.0f));
 	}
 
+	USizeBox* GuideWidth = WidgetTree->ConstructWidget<USizeBox>(); GuideWidth->SetWidthOverride(880.0f);
+	GuidePanel->AddChild(GuideWidth);
 	UVerticalBox* Guide = WidgetTree->ConstructWidget<UVerticalBox>();
-	GuidePanel->AddChild(Guide);
+	GuideWidth->AddChild(Guide);
 	TitleText = ProjectProject01LoginUI::AddLabel(WidgetTree, Guide, TEXT("게임 규칙"), 30.0f);
 	GoalText = ProjectProject01LoginUI::AddLabel(WidgetTree, Guide, TEXT("목표"), 18.0f);
 	GoalText->SetAutoWrapText(true);
 	ControlsText = ProjectProject01LoginUI::AddLabel(WidgetTree, Guide, TEXT("조작키"), 17.0f);
 	ControlsText->SetAutoWrapText(true);
+	ControlsText->GetParent()->SetVisibility(ESlateVisibility::Collapsed); // The words behind the key table.
+	KeyTable = WidgetTree->ConstructWidget<UProjectCaseKeyTable>();
+	Guide->AddChildToVerticalBox(KeyTable)->SetPadding(FMargin(8.0f, 12.0f, 8.0f, 14.0f));
 	UTextBlock* CloseHint = ProjectProject01LoginUI::AddLabel(
 		WidgetTree, Guide, TEXT("화면 아무 곳이나 클릭하면 닫힙니다."), 15.0f);
 	CloseHint->SetJustification(ETextJustify::Center);
@@ -4946,7 +4971,7 @@ void UProjectProject01SettingsWidget::NativeConstruct()
 	Super::NativeConstruct();
 	LoadPendingFromSettings();
 	RefreshAllControls();
-	SetActiveSettingsPage(0);
+	SetActiveSettingsPage(1); // Sound first; the server address is set once, by whoever joins another PC.
 
 	MasterVolumeSlider->OnValueChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleMasterVolumeChanged);
 	SFXVolumeSlider->OnValueChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleSFXVolumeChanged);
@@ -4968,6 +4993,7 @@ void UProjectProject01SettingsWidget::NativeConstruct()
 	CameraShakeCheckBox->OnCheckStateChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleCameraShakeChanged);
 	SubtitlesCheckBox->OnCheckStateChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleSubtitlesChanged);
 	EnhancedVisualCuesCheckBox->OnCheckStateChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleEnhancedVisualCuesChanged);
+	MenuMotionReducedCheckBox->OnCheckStateChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleMenuMotionReducedChanged);
 	WindowModeComboBox->OnSelectionChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleWindowModeChanged);
 	ResolutionComboBox->OnSelectionChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleResolutionChanged);
 	OverallQualityComboBox->OnSelectionChanged.AddUniqueDynamic(this, &UProjectProject01SettingsWidget::HandleOverallQualityChanged);
@@ -5027,6 +5053,7 @@ void UProjectProject01SettingsWidget::NativeDestruct()
 	if (IsValid(CameraShakeCheckBox)) CameraShakeCheckBox->OnCheckStateChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleCameraShakeChanged);
 	if (IsValid(SubtitlesCheckBox)) SubtitlesCheckBox->OnCheckStateChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleSubtitlesChanged);
 	if (IsValid(EnhancedVisualCuesCheckBox)) EnhancedVisualCuesCheckBox->OnCheckStateChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleEnhancedVisualCuesChanged);
+	if (IsValid(MenuMotionReducedCheckBox)) MenuMotionReducedCheckBox->OnCheckStateChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleMenuMotionReducedChanged);
 	if (IsValid(WindowModeComboBox)) WindowModeComboBox->OnSelectionChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleWindowModeChanged);
 	if (IsValid(ResolutionComboBox)) ResolutionComboBox->OnSelectionChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleResolutionChanged);
 	if (IsValid(OverallQualityComboBox)) OverallQualityComboBox->OnSelectionChanged.RemoveDynamic(this, &UProjectProject01SettingsWidget::HandleOverallQualityChanged);
@@ -5105,6 +5132,7 @@ void UProjectProject01SettingsWidget::HandleMotionBlurChanged(const bool bChecke
 void UProjectProject01SettingsWidget::HandleCameraShakeChanged(const bool bChecked) { if (!bRefreshingControls) { bPendingCameraShake = bChecked; ScreenShakeSlider->SetIsEnabled(bChecked); } }
 void UProjectProject01SettingsWidget::HandleSubtitlesChanged(const bool bChecked) { if (!bRefreshingControls) bPendingSubtitles = bChecked; }
 void UProjectProject01SettingsWidget::HandleEnhancedVisualCuesChanged(const bool bChecked) { if (!bRefreshingControls) bPendingEnhancedVisualCues = bChecked; }
+void UProjectProject01SettingsWidget::HandleMenuMotionReducedChanged(const bool bChecked) { if (!bRefreshingControls) bPendingMenuMotionReduced = bChecked; }
 
 void UProjectProject01SettingsWidget::HandleWindowModeChanged(const FString Item, ESelectInfo::Type)
 {
@@ -5261,6 +5289,7 @@ void UProjectProject01SettingsWidget::LoadPendingFromSettings()
 	PendingSensitivity = Settings->GetMouseSensitivity();
 	bPendingSubtitles = Settings->AreSubtitlesEnabled();
 	bPendingEnhancedVisualCues = Settings->AreEnhancedVisualCuesEnabled();
+	bPendingMenuMotionReduced = Settings->IsMenuMotionReduced();
 	PendingColorVisionMode = Settings->GetColorVisionMode();
 	PendingColorVisionSeverity = Settings->GetColorVisionSeverity();
 	PendingScreenFlashScale = Settings->GetScreenFlashScale();
@@ -5305,6 +5334,7 @@ void UProjectProject01SettingsWidget::SetPendingDefaults()
 	PendingSensitivity = 1.0f;
 	bPendingSubtitles = true;
 	bPendingEnhancedVisualCues = true;
+	bPendingMenuMotionReduced = false;
 	PendingColorVisionMode = EProjectProject01ColorVisionMode::Normal;
 	PendingColorVisionSeverity = 5.0f;
 	PendingScreenFlashScale = 1.0f;
@@ -5358,6 +5388,7 @@ void UProjectProject01SettingsWidget::RefreshAllControls()
 	MotionBlurCheckBox->SetIsChecked(bPendingMotionBlur);
 	SubtitlesCheckBox->SetIsChecked(bPendingSubtitles);
 	EnhancedVisualCuesCheckBox->SetIsChecked(bPendingEnhancedVisualCues);
+	MenuMotionReducedCheckBox->SetIsChecked(bPendingMenuMotionReduced);
 	DirectServerAddressInput->SetText(FText::FromString(PendingDirectServerAddress));
     const auto* Auth=GetGameInstance()?GetGameInstance()->GetSubsystem<UProjectProject01AuthSubsystem>():nullptr;
     DirectServerAddressInput->SetIsEnabled(!Auth||Auth->GetAuthState()==EProjectProject01AuthState::SignedOut);
@@ -5516,6 +5547,7 @@ void UProjectProject01SettingsWidget::ApplyPendingSettings()
 	Settings->SetMouseSensitivity(PendingSensitivity);
 	Settings->SetSubtitlesEnabled(bPendingSubtitles);
 	Settings->SetEnhancedVisualCuesEnabled(bPendingEnhancedVisualCues);
+	Settings->SetMenuMotionReduced(bPendingMenuMotionReduced);
 	Settings->SetColorVisionMode(PendingColorVisionMode);
 	Settings->SetColorVisionSeverity(PendingColorVisionSeverity);
 	Settings->SetScreenFlashScale(PendingScreenFlashScale);
@@ -5744,11 +5776,17 @@ void UProjectProject01SettingsWidget::BuildWidgetTree()
 	}
 	UVerticalBox* Root = WidgetTree->ConstructWidget<UVerticalBox>();
 	Background->AddChild(Root);
-	ProjectProject01LoginUI::AddLabel(WidgetTree, Root, TEXT("환경설정"), 30.0f);
+	UHorizontalBox* Head = WidgetTree->ConstructWidget<UHorizontalBox>();
+	Root->AddChildToVerticalBox(Head)->SetPadding(FMargin(8.0f, 8.0f, 8.0f, 0.0f));
+	if (auto* TitleSlot = Cast<UHorizontalBoxSlot>(ProjectProject01LoginUI::AddPlainText(WidgetTree, Head, TEXT("환경설정"), 30.0f)->Slot))
+	{
+		TitleSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill)); TitleSlot->SetVerticalAlignment(VAlign_Center);
+	}
     {
         auto* Achievements=WidgetTree->ConstructWidget<UProjectCaseOpenButton>();Achievements->ReturnWidget=this;
-        auto* Caption=WidgetTree->ConstructWidget<UTextBlock>();Caption->SetText(FText::FromString(TEXT("업적·도전과제 / 로컬 캠페인 기록")));Achievements->AddChild(Caption);
-        Achievements->OnClicked.AddUniqueDynamic(Achievements,&UProjectCaseOpenButton::OpenRecords);Root->AddChildToVerticalBox(Achievements)->SetPadding(FMargin(4));
+        auto* Caption=WidgetTree->ConstructWidget<UTextBlock>();Caption->SetText(FText::FromString(TEXT("업적·도전과제 / 로컬 캠페인 기록")));
+        auto CaptionFont=Caption->GetFont();CaptionFont.Size=16;Caption->SetFont(CaptionFont);Achievements->AddChild(Caption);
+        Achievements->OnClicked.AddUniqueDynamic(Achievements,&UProjectCaseOpenButton::OpenRecords);Head->AddChildToHorizontalBox(Achievements)->SetVerticalAlignment(VAlign_Center);
     }
 	StatusText = ProjectProject01LoginUI::AddLabel(WidgetTree, Root, TEXT("변경 후 적용을 눌러 저장하세요."), 14.0f);
 
@@ -5758,11 +5796,12 @@ void UProjectProject01SettingsWidget::BuildWidgetTree()
 		TabBarSlot->SetPadding(FMargin(4.0f, 2.0f));
 		TabBarSlot->SetHorizontalAlignment(HAlign_Fill);
 	}
-	ServerSettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("서버 연결"));
 	AudioSettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("사운드"));
 	VideoSettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("화면·그래픽"));
 	AccessibilitySettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("접근성"));
 	ControlsSettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("조작"));
+	// Set once by whoever joins another PC, so it comes last.
+	ServerSettingsTabButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, TabBar, TEXT("서버 연결"));
 
 	SettingsPageSwitcher = WidgetTree->ConstructWidget<UWidgetSwitcher>();
 	if (UVerticalBoxSlot* SwitcherSlot = Root->AddChildToVerticalBox(SettingsPageSwitcher))
@@ -5841,6 +5880,7 @@ void UProjectProject01SettingsWidget::BuildWidgetTree()
 	SubtitlesCheckBox = ProjectProject01LoginUI::AddCheckRow(WidgetTree, AccessibilityPage, TEXT("자막 표시"));
 	EnhancedVisualCuesCheckBox = ProjectProject01LoginUI::AddCheckRow(
 		WidgetTree, AccessibilityPage, TEXT("색상 외 형태·문구로 정보 표시"));
+	MenuMotionReducedCheckBox = ProjectProject01LoginUI::AddCheckRow(WidgetTree, AccessibilityPage, TEXT("메뉴 움직임 줄이기"));
 	ColorVisionModeComboBox = ProjectProject01LoginUI::AddComboRow(WidgetTree, AccessibilityPage, TEXT("색각 보정"));
 	ColorVisionModeComboBox->AddOption(TEXT("보정 없음"));
 	ColorVisionModeComboBox->AddOption(TEXT("녹색약 보정"));
@@ -5875,9 +5915,19 @@ void UProjectProject01SettingsWidget::BuildWidgetTree()
 	PadSettingsPanel = WidgetTree->ConstructWidget<UProjectPadSettingsPanel>();
 	ControlsPage->AddChildToVerticalBox(PadSettingsPanel);
 
-	DefaultsButton = ProjectProject01LoginUI::AddButton(WidgetTree, Root, TEXT("설정 초기화"));
-	ApplyButton = ProjectProject01LoginUI::AddButton(WidgetTree, Root, TEXT("적용"));
-	CancelButton = ProjectProject01LoginUI::AddButton(WidgetTree, Root, TEXT("돌아가기"));
+	UHorizontalBox* Actions = WidgetTree->ConstructWidget<UHorizontalBox>();
+	Root->AddChildToVerticalBox(Actions)->SetPadding(FMargin(4.0f, 8.0f, 4.0f, 2.0f));
+	auto AddAction = [&](const TCHAR* Caption)
+	{
+		UButton* Button = ProjectProject01LoginUI::AddTabButton(WidgetTree, Actions, Caption);
+		CastChecked<UHorizontalBoxSlot>(Button->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		if (UTextBlock* Words = Cast<UTextBlock>(Button->GetContent())) Words->SetAutoWrapText(false);
+		return Button;
+	};
+	DefaultsButton = AddAction(TEXT("설정 초기화"));
+	Actions->AddChildToHorizontalBox(WidgetTree->ConstructWidget<USpacer>())->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+	CancelButton = AddAction(TEXT("돌아가기"));
+	ApplyButton = AddAction(TEXT("적용"));
 	VideoConfirmPanel = WidgetTree->ConstructWidget<UVerticalBox>();
 	Root->AddChildToVerticalBox(VideoConfirmPanel);
 	VideoConfirmText = ProjectProject01LoginUI::AddLabel(

@@ -193,3 +193,25 @@ bool FProjectCaseHudTest::RunTest(const FString&)
 	return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "ProjectCaseKeyTable.h"
+#include "ProjectProject01GameInstance.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectCaseKeyTableTest, "ProjectProject01.UITheme.KeyTable",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FProjectCaseKeyTableTest::RunTest(const FString&)
+{
+	const auto Entries = UProjectCaseKeyTable::Parse(TEXT("조작키\nW/A/S/D : 이동 | 마우스 : 시점\n왼쪽 Shift : 달리기\n좌/우 방향키 : 관전 대상 전환\n마우스 우클릭 : 명령 휠\n  휠에서 좌클릭으로 실행"));
+	if (!TestEqual(TEXT("Every key of the text is in the table, the heading is not"), Entries.Num(), 5)) return false;
+	TestEqual(TEXT("Movement is four keys"), Entries[0].Keys.Num(), 4);
+	TestTrue(TEXT("A name with a slash stays one key"), Entries[3].Keys.Num() == 1 && Entries[3].Keys[0] == TEXT("좌/우 방향키"));
+	TestTrue(TEXT("An explaining line stays with its key"), Entries[4].Notes.Num() == 1 && Entries[4].Notes[0] == TEXT("휠에서 좌클릭으로 실행"));
+	auto* Settings = NewObject<UProjectProject01GameUserSettings>();
+	Settings->SetToDefaults();
+	TestFalse(TEXT("Files move by default"), Settings->IsMenuMotionReduced());
+	Settings->SetMenuMotionReduced(true); TestTrue(TEXT("Menu motion can be turned off on its own"), Settings->IsMenuMotionReduced() && Settings->GetScreenShakeScale() > 0);
+	Settings->SetToDefaults(); TestFalse(TEXT("Resetting the settings brings it back"), Settings->IsMenuMotionReduced());
+	return true;
+}
+#endif

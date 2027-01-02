@@ -43,6 +43,20 @@ public:
 			ProjectCaseProps::PaintClip(Out, G, Layer + 1, FVector2D(W - 30, -9), .8f, 5.f, Tint);
 			return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 3, Style, bEnabled);
 		}
+		if (Kind == EProjectCasePanel::Notice)
+		{
+			ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D(8, 7), Size, 1.f, FLinearColor(.017f, .017f, .017f, 1), Tint, 655, 13.f, .6f);
+			ProjectCaseProps::PaintBurntSheet(Out, G, Layer, FVector2D::ZeroVector, Size, 1.f, FLinearColor(.030f, .030f, .030f, 1), Tint, 612, 12.f);
+			ProjectCaseProps::PaintDust(Out, G, Layer + 1, FVector2D(16, 16), Size - FVector2D(32, 32), 1.f, Tint, 613);
+			const FSlateFontInfo Small = FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 14);
+			const FLinearColor Ink = FLinearColor(.58f, .58f, .58f) * Tint;
+			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(420, 22), FSlateLayoutTransform(FVector2D(62, 30))), FString(TEXT("시설 운영 매뉴얼  ·  6장 비상시 행동 요령")), Small, ESlateDrawEffect::None, Ink);
+			FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(FVector2D(90, 22), FSlateLayoutTransform(FVector2D(W - 138, 31))), FString(TEXT("서식 6-01")), ProjectDFSDUI::Mono(13), ESlateDrawEffect::None, Ink);
+			Line({{60, 54}, {W - 60, 54}}, FLinearColor(.20f, .20f, .20f, .8f), 1.f);
+			ProjectCaseProps::PaintTapeStrip(Out, G, Layer + 2, FVector2D(26, 14), FVector2D(118, 30), -36.f, Tint);
+			ProjectCaseProps::PaintTapeStrip(Out, G, Layer + 2, FVector2D(W - 26, 14), FVector2D(118, 30), 34.f, Tint);
+			return SCompoundWidget::OnPaint(Args, G, Rect, Out, Layer + 3, Style, bEnabled);
+		}
 		// Label tape with one cut end.
 		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), White, ESlateDrawEffect::None, FLinearColor(.008f, .008f, .009f, .88f) * Tint);
 		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(FVector2D(W, FMath::Min(4.f, H * .12f)), FSlateLayoutTransform()), White, ESlateDrawEffect::None, FLinearColor(.13f, .13f, .135f, .35f) * Tint);

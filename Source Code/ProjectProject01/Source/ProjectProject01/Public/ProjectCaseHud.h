@@ -12,6 +12,7 @@ enum class EProjectCasePanel : uint8
 	Tape,      // one typed line on label tape: notices
 	Cassette,  // voice: a cassette beside the words, its frame says whether it is recording
 	Checklist, // the mannequin player's status sheet
+	Notice,    // a page of the staff manual taped up: game rules
 };
 
 /**

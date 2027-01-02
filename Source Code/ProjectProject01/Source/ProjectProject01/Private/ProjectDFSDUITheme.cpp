@@ -301,8 +301,8 @@ namespace ProjectDFSDUI
 	void Apply(UCheckBox* C)
 	{
 		if(!C)return;auto S=C->GetWidgetStyle();
-		S.UncheckedImage=FSlateRoundedBoxBrush(FLinearColor(0.0110f,0.0110f,0.0110f),2.f,FLinearColor(0.2127f,0.2127f,0.2127f),1.f,FVector2D(20,20));
-		S.UncheckedHoveredImage=FSlateRoundedBoxBrush(Panel(),2.f,Accent(),1.5f,FVector2D(20,20));
+		S.UncheckedImage=FSlateRoundedBoxBrush(FLinearColor(0.0110f,0.0110f,0.0110f),2.f,FLinearColor(0.2127f,0.2127f,0.2127f),1.f,FVector2D(24,24));
+		S.UncheckedHoveredImage=FSlateRoundedBoxBrush(Panel(),2.f,Accent(),1.5f,FVector2D(24,24));
 		S.UncheckedPressedImage=S.UncheckedHoveredImage;
 		S.CheckedImage.TintColor=FLinearColor(.85f,.42f,.29f);S.CheckedHoveredImage.TintColor=Danger();
 		S.CheckedPressedImage.TintColor=Danger();C->SetWidgetStyle(S);
@@ -632,7 +632,7 @@ TSharedRef<SWidget> ProjectDFSDUI::FrameBare(TSharedRef<SWidget> Content,float W
 bool ProjectDFSDUI::MenuMotion()
 {
 	const auto* Settings=UProjectProject01GameUserSettings::Get();
-	return !IsValid(Settings)||Settings->GetScreenShakeScale()>.01f;
+	return !IsValid(Settings)||!Settings->IsMenuMotionReduced();
 }
 
 UProjectDFSDComboBox::UProjectDFSDComboBox(){InitForegroundColor(ProjectDFSDUI::Text());}
