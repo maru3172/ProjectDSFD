@@ -146,6 +146,7 @@ class PROJECTPROJECT01_API UProjectCaseRecordWidget final : public UUserWidget
 public:
     static UProjectCaseRecordWidget* OpenFor(class APlayerController* Player,const FString& Page=TEXT("Achievements"),UUserWidget* Return=nullptr);
 protected:
+    virtual FReply NativeOnKeyDown(const FGeometry& Geometry,const FKeyEvent& Key) override; // Page Up / Page Down turn to the next file.
     virtual TSharedRef<SWidget> RebuildWidget() override;
     virtual void NativeConstruct() override;
     virtual void NativeDestruct() override;
@@ -172,6 +173,8 @@ private:
     void FinishRarePresentation();
     void Close();
     FString Page=TEXT("Achievements");
+    TSharedPtr<class SProjectCaseFileStack> FileStack; // The pile of seven files; the open one lies in front.
+    TArray<TPair<FString,TSharedPtr<class SButton>>> NavigationButtons;
     FString RenderedFingerprint;
     int32 InvestigationStage=1,InvestigationPiece=1,ArchiveIndex=0;
     bool bOpenedOnline=false;

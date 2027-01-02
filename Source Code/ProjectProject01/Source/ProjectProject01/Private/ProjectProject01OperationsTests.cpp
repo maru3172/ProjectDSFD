@@ -246,7 +246,7 @@ bool FProjectLobbyReadabilityTest::RunTest(const FString&)
     Render(Lobby,TEXT("MatchingModes"));TestEqual(TEXT("Lobby opens matching mode chooser"),Lobby->LobbyViewSwitcher->GetActiveWidgetIndex(),4);
     TestNotNull(TEXT("Matching mode chooser has a logout button"),Lobby->ModesLogoutButton.Get());
     TestTrue(TEXT("Mode logout is directly below the mode choices, not in a bottom footer"),
-        Lobby->ModesLogoutButton->GetParent()->GetParent()==Lobby->LobbyViewSwitcher->GetActiveWidget());
+        Lobby->ModesLogoutButton->GetParent()->GetParent()->GetParent()==Lobby->LobbyViewSwitcher->GetActiveWidget());
     TestTrue(TEXT("Leaderboard opens from the matching-mode selection page"),
         Lobby->OpenLeaderboardTestButton->GetParent()==Lobby->ModesLogoutButton->GetParent());
     auto* State=Instance->GetSubsystem<UProjectProject01LobbySubsystem>();

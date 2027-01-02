@@ -83,6 +83,8 @@ namespace ProjectDFSDUI
 	PROJECTPROJECT01_API const FButtonStyle& ButtonStyle(EButtonKind Kind);
 	PROJECTPROJECT01_API void Apply(class UButton* Button, EButtonKind Kind);
 	PROJECTPROJECT01_API FLinearColor RiskText();
+	/** A line of a table of contents: plain paper until the pointer or focus is on it. */
+	PROJECTPROJECT01_API const FButtonStyle& IndexStyle();
 	PROJECTPROJECT01_API const FEditableTextBoxStyle& InputStyle();
 	PROJECTPROJECT01_API const FComboButtonStyle& ComboButtonStyle();
 	PROJECTPROJECT01_API const FTableRowStyle& RowStyle();
@@ -94,6 +96,10 @@ namespace ProjectDFSDUI
 	PROJECTPROJECT01_API void ApplyTree(class UWidgetTree* Tree);
 	PROJECTPROJECT01_API void FramePage(class UWidgetTree* Tree, float Width);
 	PROJECTPROJECT01_API TSharedRef<class SWidget> FrameSlate(TSharedRef<class SWidget> Content,float Width=1120,float Bottom=32);
+	/** The same place on the burnt store's backdrop, for content that brings its own paper. */
+	PROJECTPROJECT01_API TSharedRef<class SWidget> FrameBare(TSharedRef<class SWidget> Content,float Width=1120,float Bottom=32);
+	/** False when the player turned menu motion off: pages then change at once. */
+	PROJECTPROJECT01_API bool MenuMotion();
 
 	// Analog-horror recording cues. All are static: fixed seeds, no timers, no blinking.
 	PROJECTPROJECT01_API FSlateFontInfo Mono(int32 Size);

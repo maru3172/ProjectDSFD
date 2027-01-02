@@ -86,3 +86,38 @@ bool FProjectCasePropsTest::RunTest(const FString&)
 	return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "ProjectCaseFileStack.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectCaseFileStackTest, "ProjectProject01.UITheme.CaseFileStack",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter | EAutomationTestFlags::NonNullRHI)
+bool FProjectCaseFileStackTest::RunTest(const FString&)
+{
+	int32 Open = 1; bool bMotion = true;
+	TArray<FText> Names; for (const TCHAR* Name : {TEXT("개인 기록"), TEXT("컬렉션"), TEXT("성장 기록"), TEXT("배틀패스"), TEXT("이벤트"), TEXT("리플레이"), TEXT("사건 보관함")}) Names.Add(FText::FromString(Name));
+	TSharedPtr<SProjectCaseFileStack> Pile;
+	const TSharedRef<SWidget> Scene = ProjectDFSDUI::FrameBare(SAssignNew(Pile, SProjectCaseFileStack).Files(Names).Selected_Lambda([&] { return Open; }).Motion_Lambda([&] { return bMotion; })
+		.OnPicked_Lambda([&](const int32 Index) { Open = Index; })
+		[SNew(STextBlock).Text(FText::FromString(TEXT("꾸미기 컬렉션"))).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 24)).ColorAndOpacity(ProjectDFSDUI::Text())], 1080);
+	const FString Directory = FPaths::ProjectSavedDir() / TEXT("UIThemeQA"); IFileManager::Get().MakeDirectory(*Directory, true);
+	FWidgetRenderer Renderer(false); const FIntPoint Size(1280, 720); auto* Target = ProjectUIRenderCapture::Create(Size);
+	auto Shot = [&](const TCHAR* Name, const float Delta)
+	{
+		Renderer.DrawWidget(Target, Scene, 1.f, FVector2D(Size), Delta); FlushRenderingCommands(); TArray<FColor> Pixels;
+		if (!TestTrue(TEXT("The pile can be read"), ProjectUIRenderCapture::Read(Target, Pixels))) return;
+		TArray64<uint8> PNG; FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, PNG); FFileHelper::SaveArrayToFile(PNG, *(Directory / FString::Printf(TEXT("FileStack_%s.png"), Name)));
+	};
+	Shot(TEXT("0_open"), .016f); TestEqual(TEXT("The open file lies in front"), Pile->Front(), 1); TestEqual(TEXT("A file that is already open does not move"), Pile->Lift(), 1.f);
+	Open = 4; Shot(TEXT("1_picked"), .016f); TestEqual(TEXT("The picked file is in front at once, so a click is never waited for"), Pile->Front(), 4); TestTrue(TEXT("It starts inside the pile"), Pile->Lift() < .05f);
+	Shot(TEXT("2_rising"), .05f); const float Half = Pile->Lift(); TestTrue(TEXT("It rises"), Half > .1f && Half < 1.f);
+	Open = 2; Shot(TEXT("3_changed"), .016f); TestEqual(TEXT("Another pick in the middle of a move is taken"), Pile->Front(), 2);
+	for (int32 Step = 0; Step < 8; ++Step) Shot(TEXT("4_settled"), .05f);
+	TestEqual(TEXT("The move ends by itself within half a second"), Pile->Lift(), 1.f);
+	Pile->Flip(1); TestEqual(TEXT("Page Down opens the next file in the fixed order"), Open, 3); Pile->Flip(-1); TestEqual(TEXT("Page Up goes back"), Open, 2);
+	Open = 0; Pile->Flip(-1); TestEqual(TEXT("The first file stays the first"), Open, 0); Open = 6; Pile->Flip(1); TestEqual(TEXT("The last file stays the last"), Open, 6);
+	bMotion = false; Open = 5; Shot(TEXT("5_no_motion"), .016f); TestTrue(TEXT("With menu motion off the file is simply there"), Pile->Front() == 5 && Pile->Lift() == 1.f);
+	Target->ReleaseResource();
+	return true;
+}
+#endif

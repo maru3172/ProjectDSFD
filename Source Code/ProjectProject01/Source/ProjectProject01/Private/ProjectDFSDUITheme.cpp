@@ -216,6 +216,17 @@ namespace ProjectDFSDUI
 		}();
 		return Kind==EButtonKind::Main?Main:Kind==EButtonKind::Risk?Risk:ButtonStyle();
 	}
+	const FButtonStyle& IndexStyle()
+	{
+		static const FButtonStyle Style=[]
+		{
+			auto S=ButtonStyle();
+			S.SetNormal(FSlateRoundedBoxBrush(FLinearColor(.036f,.036f,.036f,.55f),0.f,FLinearColor(.10f,.10f,.10f,.55f),1.f))
+			 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.105f,.072f,.062f),0.f,ProjectCaseProps::StampRed(),2.f))
+			 .SetNormalPadding(FMargin(16,11)).SetPressedPadding(FMargin(17,12));return S;
+		}();
+		return Style;
+	}
 	void Apply(UButton* B,EButtonKind Kind)
 	{
 		if(!B)return;
@@ -305,7 +316,7 @@ namespace ProjectDFSDUI
 			{
 				// A page marks its main and risky buttons itself; the shared pass must not flatten them again.
 				const auto& Resting=B->GetStyle().Normal;
-				if(!Cast<UBorder>(B->GetContent())&&!(Resting==ButtonStyle(EButtonKind::Main).Normal)&&!(Resting==ButtonStyle(EButtonKind::Risk).Normal))Apply(B);
+				if(!Cast<UBorder>(B->GetContent())&&!(Resting==ButtonStyle(EButtonKind::Main).Normal)&&!(Resting==ButtonStyle(EButtonKind::Risk).Normal)&&!(Resting==IndexStyle().Normal))Apply(B);
 			}
 			else if(auto* E=Cast<UEditableTextBox>(W))Apply(E);
 			else if(auto* M=Cast<UMultiLineEditableTextBox>(W))Apply(M);
@@ -460,8 +471,8 @@ TSharedRef<SWidget> UProjectDFSDTapeFrame::RebuildWidget()
 class SProjectDFSDPage final : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SProjectDFSDPage):_Width(1120),_Bottom(32),_WearSeed(419),_Dossier(false),_Manual(false){} SLATE_ARGUMENT(float,Width) SLATE_ARGUMENT(float,Bottom) SLATE_ARGUMENT(int32,WearSeed) SLATE_ARGUMENT(bool,Dossier) SLATE_ARGUMENT(bool,Manual) SLATE_ARGUMENT(FString,Heading) SLATE_ARGUMENT(FString,FormNumber) SLATE_DEFAULT_SLOT(FArguments,Content) SLATE_END_ARGS()
-	void Construct(const FArguments& Args){Width=Args._Width*1.20f;Bottom=Args._Bottom;WearSeed=Args._WearSeed;Dossier=Args._Dossier;Manual=Args._Manual;Heading=Args._Heading;FormNumber=Args._FormNumber;ChildSlot[Args._Content.Widget];}
+	SLATE_BEGIN_ARGS(SProjectDFSDPage):_Width(1120),_Bottom(32),_WearSeed(419),_Dossier(false),_Manual(false),_Bare(false){} SLATE_ARGUMENT(bool,Bare) SLATE_ARGUMENT(float,Width) SLATE_ARGUMENT(float,Bottom) SLATE_ARGUMENT(int32,WearSeed) SLATE_ARGUMENT(bool,Dossier) SLATE_ARGUMENT(bool,Manual) SLATE_ARGUMENT(FString,Heading) SLATE_ARGUMENT(FString,FormNumber) SLATE_DEFAULT_SLOT(FArguments,Content) SLATE_END_ARGS()
+	void Construct(const FArguments& Args){Width=Args._Width*1.20f;Bottom=Args._Bottom;WearSeed=Args._WearSeed;Dossier=Args._Dossier;Manual=Args._Manual;Bare=Args._Bare;Heading=Args._Heading;FormNumber=Args._FormNumber;ChildSlot[Args._Content.Widget];}
 	virtual FVector2D ComputeDesiredSize(float)const override{return FVector2D(Width+64,720);}
 	virtual void OnArrangeChildren(const FGeometry& G,FArrangedChildren& Children)const override
 	{
@@ -480,6 +491,7 @@ public:
 		const auto Tint=Style.GetColorAndOpacityTint();
 		ProjectDFSDUI::PaintStoreBackdrop(Out,G,Layer,Tint); // Same abandoned-store backdrop as the single-player save screen.
 		const float Left=FMath::Max(16.f/Dpi,(static_cast<float>(Size.X)-Width*Fit)/2);
+		if(Bare){ProjectDFSDUI::PaintVignette(Out,G,Layer+1,Size,Tint);return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+2,Style,bEnabled);}
 		// Dossiers carry the recording dot in their tab instead of the short accent rule.
 		if(!Dossier&&!Manual)FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(FVector2D(64*Fit,2*Fit),FSlateLayoutTransform(FVector2D(Left+6*Fit,28*Fit))),White,ESlateDrawEffect::None,ProjectDFSDUI::Accent()*Tint);
         // Restrained file-folder rules and a document header, not a bright paper texture.
@@ -525,7 +537,7 @@ public:
         else ProjectDFSDUI::PaintRecordMarks(Out,G,Layer+6,Left+80*Fit,Right,21*Fit,Fit,Tint,Channel);
 		return SCompoundWidget::OnPaint(Args,G,Rect,Out,Layer+7,Style,bEnabled);
 	}
-private:float Width=1120,Bottom=32;int32 WearSeed=419;bool Dossier=false,Manual=false;FString Heading,FormNumber;
+private:float Width=1120,Bottom=32;int32 WearSeed=419;bool Dossier=false,Manual=false,Bare=false;FString Heading,FormNumber;
 };
 
 ProjectDFSDUI::FPageMetrics ProjectDFSDUI::PageMetrics(const FGeometry& G,float Width)
@@ -612,6 +624,15 @@ TSharedRef<SWidget> UProjectDFSDPageFrame::RebuildWidget()
 TSharedRef<SWidget> ProjectDFSDUI::FrameSlate(TSharedRef<SWidget> Content,float Width,float Bottom)
 {
     return SNew(SProjectDFSDPage).Width(Width).Bottom(Bottom).Dossier(true)[Content];
+}
+TSharedRef<SWidget> ProjectDFSDUI::FrameBare(TSharedRef<SWidget> Content,float Width,float Bottom)
+{
+    return SNew(SProjectDFSDPage).Width(Width).Bottom(Bottom).Bare(true)[Content];
+}
+bool ProjectDFSDUI::MenuMotion()
+{
+	const auto* Settings=UProjectProject01GameUserSettings::Get();
+	return !IsValid(Settings)||Settings->GetScreenShakeScale()>.01f;
 }
 
 UProjectDFSDComboBox::UProjectDFSDComboBox(){InitForegroundColor(ProjectDFSDUI::Text());}

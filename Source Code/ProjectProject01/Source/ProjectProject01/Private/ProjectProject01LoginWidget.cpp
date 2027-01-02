@@ -8,6 +8,8 @@
 #include "ProjectMatchWait.h"
 #include "ProjectLoadingScreenSubsystem.h"
 #include "ProjectDFSDBranding.h"
+#include "ProjectCaseFloorPlan.h"
+#include "ProjectCaseReport.h"
 #include "ProjectDFSDUITheme.h"
 #include "ProjectStoreBackdrop.h"
 #include "ProjectCustomRoomRulesWidget.h"
@@ -227,6 +229,32 @@ namespace ProjectProject01LoginUI
 			Slot->SetPadding(FMargin(6.0f));
 			Slot->SetHorizontalAlignment(HAlign_Fill);
 		}
+		return Button;
+	}
+
+	/** One line of the contents page: number, title, and what it is, in the same columns on every line. */
+	UButton* AddIndexEntry(UWidgetTree* Tree, UVerticalBox* Root, const int32 Number, const FString& Title, const FString& Note)
+	{
+		UButton* Button = Tree->ConstructWidget<UButton>();
+		Button->SetStyle(ProjectDFSDUI::IndexStyle()); Button->SetBackgroundColor(FLinearColor::White);
+		UHorizontalBox* Line = Tree->ConstructWidget<UHorizontalBox>();
+		Button->AddChild(Line);
+		if (auto* LineSlot = Cast<UButtonSlot>(Line->Slot)) LineSlot->SetHorizontalAlignment(HAlign_Fill);
+		auto Cell = [&](const FString& Words, const FSlateFontInfo& Font, const FLinearColor& Colour, const float Width)
+		{
+			UTextBlock* Label = Tree->ConstructWidget<UTextBlock>();
+			Label->SetText(FProjectProject01Localization::Text(Words)); Label->SetFont(Font); Label->SetColorAndOpacity(FSlateColor(Colour));
+			UWidget* Child = Label;
+			if (Width > 0) { USizeBox* Fixed = Tree->ConstructWidget<USizeBox>(); Fixed->SetWidthOverride(Width); Fixed->AddChild(Label); Child = Fixed; }
+			else Label->SetAutoWrapText(true);
+			UHorizontalBoxSlot* Slot = Line->AddChildToHorizontalBox(Child);
+			Slot->SetVerticalAlignment(VAlign_Center);
+			if (Width <= 0) Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		};
+		Cell(FString::Printf(TEXT("%02d"), Number), ProjectDFSDUI::Mono(18), ProjectDFSDUI::RiskText(), 48);
+		Cell(Title, FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 23), ProjectDFSDUI::Text(), 170);
+		Cell(Note, FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 17), FLinearColor(.66f, .66f, .66f), 0);
+		Root->AddChildToVerticalBox(Button)->SetPadding(FMargin(4, 3));
 		return Button;
 	}
 
@@ -4604,7 +4632,54 @@ void UProjectProject01MatchResultWidget::RefreshResultText()
 		if (UTextBlock* Label = Cast<UTextBlock>(TimelineButton->GetChildAt(0)))
 			Label->SetText(bShowingTimeline ? NSLOCTEXT("MatchTimeline","Summary","결과 요약") : NSLOCTEXT("MatchTimeline","Title","경기 타임라인"));
 	}
-	ResultText->SetVisibility(bShowingTimeline ? ESlateVisibility::Collapsed : ESlateVisibility::Visible);
+	if (IsValid(Report))
+	{
+		FProjectCaseReportData Data;
+		Data.Headline = Details.Left(Details.Contains(TEXT("\n")) ? Details.Find(TEXT("\n")) : Details.Len());
+		const bool bMannequinSide = Result.Role.Equals(TEXT("Mannequin"), ESearchCase::IgnoreCase), bObserver = Result.Role == TEXT("Observer");
+		using ProjectCaseReport::Clock;
+		if (!bSinglePlayer) Data.Summary = FString::Printf(TEXT("경기 시간  %s"), *Clock(Result.MatchDurationSeconds));
+		if (bObserver)
+		{
+			Data.Stamp = TEXT("관전 기록"); Data.bGood = true;
+			Data.Columns = {TEXT("이름"), TEXT("역할"), TEXT("결과"), TEXT("기록")};
+			for (const auto& Player : Result.ObservedPlayers)
+			{
+				const bool bMannequin = Player.Role == TEXT("Mannequin");
+				const FString Outcome = Player.Outcome == TEXT("Forfeited") ? TEXT("기권") : bMannequin ? (Player.bSuccess ? TEXT("전원 포획") : TEXT("놓침")) : Player.bSuccess ? TEXT("탈출") : TEXT("미귀환");
+				FString Record = bMannequin ? FString::Printf(TEXT("포획 %d회, 첫 포획 %s, 전원 포획 %s"), Player.CaptureCount, *Clock(Player.FirstCaptureSeconds), *Clock(Player.AllCapturedSeconds))
+					: FString::Printf(TEXT("구출 %d회, 탈출 %s"), Player.RescueCount, Player.bSuccess ? *Clock(Player.EscapeSeconds) : TEXT("—"));
+				if (const FString Cards = ProjectRoguePickSummary(Player.RoguePicks, true); !Cards.IsEmpty()) Record += TEXT("\n") + Cards;
+				Data.Rows.Add({Player.Name, bMannequin ? TEXT("마네킹") : TEXT("생존자"), Outcome, Record});
+			}
+		}
+		else
+		{
+			const bool bForfeit = Result.Outcome == TEXT("Forfeited");
+			Data.bGood = Result.bSuccess && !bForfeit;
+			Data.Stamp = bForfeit ? TEXT("기권") : bSinglePlayer || !bMannequinSide ? (Result.bSuccess ? TEXT("탈출") : TEXT("미귀환")) : Result.bSuccess ? TEXT("전원 포획") : TEXT("놓침");
+			Data.bStruck = !Data.bGood && !bForfeit && !bMannequinSide;
+			if (!bSinglePlayer)
+			{
+				Data.Columns = {TEXT("항목"), TEXT("기록")};
+				Data.Rows.Add({TEXT("역할"), bMannequinSide ? TEXT("마네킹") : TEXT("생존자")});
+				if (bMannequinSide)
+				{
+					Data.Rows.Add({TEXT("붙잡은 횟수"), FString::Printf(TEXT("%d회"), Result.bPlaygroundInfiniteLives ? Result.PlaygroundCatchCount : Result.CaptureCount)});
+					Data.Rows.Add({TEXT("첫 포획"), Clock(Result.FirstCaptureSeconds)});
+					if (!Result.bPlaygroundInfiniteLives) Data.Rows.Add({TEXT("전원 포획"), Clock(Result.AllCapturedSeconds)});
+				}
+				else
+				{
+					Data.Rows.Add({TEXT("동료 구출"), FString::Printf(TEXT("%d회"), Result.RescueCount)});
+					Data.Rows.Add({TEXT("탈출"), Result.bSuccess ? Clock(Result.EscapeSeconds) : FString(TEXT("—"))});
+				}
+			}
+		}
+		Report->SetReport(Data);
+		Report->SetVisibility(bShowingTimeline ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	}
+	ResultText->SetVisibility(ESlateVisibility::Collapsed);
 	if (IsValid(TimelineFrame)) TimelineFrame->SetVisibility(bShowingTimeline ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	if (IsValid(TimelineRows))
 	{
@@ -4747,6 +4822,11 @@ void UProjectProject01MatchResultWidget::BuildWidgetTree()
 	ResultText->SetFont(ResultFont);
 	ResultMenu->AddChildToVerticalBox(ResultText)->SetPadding(FMargin(12.0f));
 
+	// The closing report: the outcome first, then this player's record as a table. ResultText keeps the plain words for waiting states.
+	Report = WidgetTree->ConstructWidget<UProjectCaseReport>();
+	Report->SetVisibility(ESlateVisibility::Collapsed);
+	ResultMenu->AddChildToVerticalBox(Report)->SetPadding(FMargin(4.0f));
+
 	StatusText = WidgetTree->ConstructWidget<UTextBlock>();
 	StatusText->SetText(FProjectProject01Localization::Text(TEXT("결과를 처리하는 중...")));
 	StatusText->SetColorAndOpacity(FSlateColor(FLinearColor::White));
@@ -4760,24 +4840,37 @@ void UProjectProject01MatchResultWidget::BuildWidgetTree()
 	RogueCardsText->SetAutoWrapText(true); RogueCardsText->SetColorAndOpacity(FSlateColor(FLinearColor(.9f,.88f,.84f)));
 	{ FSlateFontInfo CardsFont = RogueCardsText->GetFont(); CardsFont.Size = 17; RogueCardsText->SetFont(CardsFont); }
 	ResultMenu->AddChildToVerticalBox(RogueCardsFrame)->SetPadding(FMargin(12.0f, 4.0f));
-	TimelineButton =ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("경기 타임라인"));
-	TimelineButton->SetVisibility(ESlateVisibility::Collapsed);
 	TimelineFrame = WidgetTree->ConstructWidget<USizeBox>();
-	TimelineFrame->SetWidthOverride(760); TimelineFrame->SetHeightOverride(240);
+	TimelineFrame->SetWidthOverride(860); TimelineFrame->SetHeightOverride(300);
 	TimelineFrame->SetVisibility(ESlateVisibility::Collapsed);
 	UScrollBox* TimelineScroll = WidgetTree->ConstructWidget<UScrollBox>();
 	TimelineFrame->AddChild(TimelineScroll);
 	TimelineRows = WidgetTree->ConstructWidget<UVerticalBox>(); TimelineScroll->AddChild(TimelineRows);
 	ResultMenu->AddChildToVerticalBox(TimelineFrame);
 
-	RuleCodeButton = ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("규칙 코드 복사"));
+	// Actions in one line under the report: leaving on the left, the usual next step on the right.
+	UHorizontalBox* Actions = WidgetTree->ConstructWidget<UHorizontalBox>();
+	ResultMenu->AddChildToVerticalBox(Actions)->SetPadding(FMargin(6.0f, 10.0f, 6.0f, 4.0f));
+	auto AddAction = [&](const TCHAR* Caption, const ProjectDFSDUI::EButtonKind Kind)
+	{
+		UButton* Button = ProjectProject01LoginUI::AddTabButton(WidgetTree, Actions, Caption);
+		CastChecked<UHorizontalBoxSlot>(Button->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+		if (UTextBlock* Label = Cast<UTextBlock>(Button->GetContent())) Label->SetAutoWrapText(false);
+		ProjectDFSDUI::Apply(Button, Kind);
+		return Button;
+	};
+	using ProjectDFSDUI::EButtonKind;
+	LogoutButton = AddAction(TEXT("로그아웃"), EButtonKind::Risk);
+	ReturnToTitleButton = AddAction(TEXT("타이틀로 돌아가기"), EButtonKind::Normal);
+	USpacer* Gap = WidgetTree->ConstructWidget<USpacer>();
+	Actions->AddChildToHorizontalBox(Gap)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+	TimelineButton = AddAction(TEXT("경기 타임라인"), EButtonKind::Normal);
+	TimelineButton->SetVisibility(ESlateVisibility::Collapsed);
+	RuleCodeButton = AddAction(TEXT("규칙 코드 복사"), EButtonKind::Normal);
 	RuleCodeButton->SetVisibility(ESlateVisibility::Collapsed);
-	LeaderboardButton = ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("리더보드"));
-	ReturnToRoomButton = ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("방으로 돌아가기"));
-	LogoutButton = ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("로그아웃"));
-	LoadLastCheckpointButton = ProjectProject01LoginUI::AddButton(
-		WidgetTree, ResultMenu, TEXT("마지막 체크포인트에서 시작"));
-	ReturnToTitleButton = ProjectProject01LoginUI::AddButton(WidgetTree, ResultMenu, TEXT("타이틀로 돌아가기"));
+	LeaderboardButton = AddAction(TEXT("리더보드"), EButtonKind::Normal);
+	ReturnToRoomButton = AddAction(TEXT("방으로 돌아가기"), EButtonKind::Main);
+	LoadLastCheckpointButton = AddAction(TEXT("마지막 체크포인트에서 시작"), EButtonKind::Main);
 }
 
 bool UProjectProject01MatchResultWidget::HasRuleCodeToOffer() const
@@ -8179,12 +8272,21 @@ void UProjectProject01LobbyWidget::BuildWidgetTree()
     auto* Modes=MakeScrollablePanel(); // 4: lobby entry; existing room browser is only under Open Matching.
     ProjectProject01LoginUI::AddLabel(WidgetTree,Modes,TEXT("매칭 방식 선택"),26);
     ProjectProject01LoginUI::AddLabel(WidgetTree,Modes,TEXT("[RECORD 0] _OMINOUS ENTRY"),18)->SetFont(ProjectDFSDUI::Mono(18)); // typewriter record line
-    auto* Random=ProjectProject01LoginUI::AddButton(WidgetTree,Modes,TEXT("랜덤 매칭"));Random->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleRandomMatchClicked);
-    auto* Open=ProjectProject01LoginUI::AddButton(WidgetTree,Modes,TEXT("오픈 매칭"));Open->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleOpenMatchClicked);
-    auto* BotMode=ProjectProject01LoginUI::AddButton(WidgetTree,Modes,TEXT("봇전"));BotMode->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleBotMatchClicked);
-    auto* Tutorial=ProjectProject01LoginUI::AddButton(WidgetTree,Modes,TEXT("튜토리얼"));Tutorial->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleTutorialClicked);
-	OpenLeaderboardTestButton = ProjectProject01LoginUI::AddButton(WidgetTree, Modes, TEXT("리더보드 열기"));
-    ModesLogoutButton=ProjectProject01LoginUI::AddButton(WidgetTree,Modes,TEXT("로그아웃 / 로그인 화면으로"));
+    auto* Sheet=WidgetTree->ConstructWidget<UHorizontalBox>();Modes->AddChildToVerticalBox(Sheet);
+    auto* Contents=WidgetTree->ConstructWidget<UVerticalBox>();auto* ContentsSlot=Sheet->AddChildToHorizontalBox(Contents);ContentsSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    auto* PlanSize=WidgetTree->ConstructWidget<USizeBox>();PlanSize->SetWidthOverride(400);PlanSize->AddChild(WidgetTree->ConstructWidget<UProjectCaseFloorPlan>());
+    Sheet->AddChildToHorizontalBox(PlanSize)->SetPadding(FMargin(26,0,6,0));
+    auto* Random=ProjectProject01LoginUI::AddIndexEntry(WidgetTree,Contents,1,TEXT("랜덤 매칭"),TEXT("혼자 신청해 모르는 두 사람과 경기"));Random->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleRandomMatchClicked);
+    auto* Open=ProjectProject01LoginUI::AddIndexEntry(WidgetTree,Contents,2,TEXT("오픈 매칭"),TEXT("방을 만들거나 골라서 참가"));Open->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleOpenMatchClicked);
+    auto* BotMode=ProjectProject01LoginUI::AddIndexEntry(WidgetTree,Contents,3,TEXT("봇전"),TEXT("난이도를 골라 봇과 경기"));BotMode->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleBotMatchClicked);
+    auto* Tutorial=ProjectProject01LoginUI::AddIndexEntry(WidgetTree,Contents,4,TEXT("튜토리얼"),TEXT("생존자와 마네킹의 조작 배우기"));Tutorial->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleTutorialClicked);
+	auto* Lower=WidgetTree->ConstructWidget<UHorizontalBox>();Modes->AddChildToVerticalBox(Lower)->SetPadding(FMargin(4,18,6,4));
+	OpenLeaderboardTestButton = ProjectProject01LoginUI::AddTabButton(WidgetTree, Lower, TEXT("리더보드 열기"));
+	CastChecked<UHorizontalBoxSlot>(OpenLeaderboardTestButton->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+	Lower->AddChildToHorizontalBox(WidgetTree->ConstructWidget<USpacer>())->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+    ModesLogoutButton=ProjectProject01LoginUI::AddTabButton(WidgetTree,Lower,TEXT("로그아웃 / 로그인 화면으로"));
+	CastChecked<UHorizontalBoxSlot>(ModesLogoutButton->Slot)->SetSize(FSlateChildSize(ESlateSizeRule::Automatic));
+	for(UButton* Small:{OpenLeaderboardTestButton.Get(),ModesLogoutButton.Get()})if(auto* Words=Cast<UTextBlock>(Small->GetContent()))Words->SetAutoWrapText(false);
     ModesLogoutButton->OnClicked.AddUniqueDynamic(this,&ThisClass::HandleLogoutClicked);
 
     // 5: direct code entry only. The public room browser is an inactive sibling page.

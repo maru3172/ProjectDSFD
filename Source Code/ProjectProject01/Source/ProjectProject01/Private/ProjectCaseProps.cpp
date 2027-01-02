@@ -86,7 +86,7 @@ void ProjectCaseProps::PaintBurntSheet(FSlateWindowElementList& Out, const FGeom
 	// A small sheet burns less, so the ground behind its text stays whole.
 	const float Burnt = FMath::Min(Depth * Scale, float(FMath::Min(Size.X, Size.Y)) * .10f);
 	const float Band = Burnt * 2.1f, Corner = Burnt * 1.7f;
-	const FLinearColor Char(.0045f, .0040f, .0038f, Paper.A);
+	const FLinearColor Char(.0085f, .0076f, .0070f, Paper.A);
 
 	TArray<FVector2D> Outer, Inner;
 	TArray<float> Glow;
@@ -141,18 +141,23 @@ void ProjectCaseProps::PaintBurntSheet(FSlateWindowElementList& Out, const FGeom
 	}
 	Mesh.Draw(Out, Layer);
 
-	// What is left of the glow: a broken, dull line that never changes.
+	// A rim of grey ash follows the whole edge, so the paper ends somewhere even on a black ground.
+	{
+		TArray<FVector2D> Rim = Outer; Rim.Add(Outer[0]);
+		Line(Out, Geometry, Layer, Rim, FLinearColor(.105f, .100f, .096f, .55f) * Tint, 1.1f * Scale);
+	}
+	// What is left of the glow: short, dull remains that never change.
 	TArray<FVector2D> Run;
 	auto Flush = [&]
 	{
 		if (Run.Num() > 2)
 		{
-			Line(Out, Geometry, Layer, Run, FLinearColor(.17f, .042f, .020f, .55f) * Tint, 3.2f * Scale);
-			Line(Out, Geometry, Layer, Run, FLinearColor(.42f, .125f, .055f, .70f) * Tint, 1.1f * Scale);
+			Line(Out, Geometry, Layer, Run, FLinearColor(.120f, .030f, .014f, .55f) * Tint, 3.f * Scale);
+			Line(Out, Geometry, Layer, Run, FLinearColor(.270f, .074f, .032f, .60f) * Tint, 1.f * Scale);
 		}
 		Run.Reset();
 	};
-	for (int32 Index = 0; Index < Count; ++Index) { if (Glow[Index] > .60f) Run.Add(Outer[Index]); else Flush(); }
+	for (int32 Index = 0; Index < Count; ++Index) { if (Glow[Index] > .72f) Run.Add(Outer[Index]); else Flush(); }
 	Flush();
 }
 
@@ -326,7 +331,9 @@ public:
 		const FVector2D TextSize = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Words, Font);
 		FSlateDrawElement::MakeText(Out, Layer, G.ToPaintGeometry(TextSize, FSlateLayoutTransform(Centre - TextSize * .5f),
 			FSlateRenderTransform(FQuat2D(FMath::DegreesToRadians(Angle))), FVector2D(.5f, .5f)), Words, Font, ESlateDrawEffect::None, Colour);
-		if (bStruck) Line(Out, G, Layer, {Turn(Centre + FVector2D(-Half.X * .93f, 0), Centre, Angle), Turn(Centre + FVector2D(Half.X * .93f, 0), Centre, Angle)}, Colour, FMath::Max(2.f, Font.Size * .09f));
+		// Crossed out beside the word, not through it: the word has to be read first.
+		if (bStruck) for (const float Side : {-1.f, 1.f})
+			Line(Out, G, Layer, {Turn(Centre + FVector2D(Side * (Half.X + Font.Size * .55f), -Half.Y * .55f * Side), Centre, Angle), Turn(Centre + FVector2D(Side * (Half.X - Font.Size * .30f), Half.Y * .55f * Side), Centre, Angle)}, Colour, FMath::Max(2.f, Font.Size * .08f));
 		return Layer + 1;
 	}
 private:

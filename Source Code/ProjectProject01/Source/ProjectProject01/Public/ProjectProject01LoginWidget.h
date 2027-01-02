@@ -805,6 +805,7 @@ private:
 	void SetBusy(bool bInBusy, const FString& Message = FString(), bool bIsError = false);
 
 	FMultiplayTestMatchResult Result;
+	UPROPERTY(Transient) TObjectPtr<class UProjectCaseReport> Report; // The closing report with its stamp.
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> ResultText;
