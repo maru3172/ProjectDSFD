@@ -9,6 +9,7 @@
 #include "ProjectLoadingScreenSubsystem.h"
 #include "ProjectDFSDBranding.h"
 #include "ProjectCaseFloorPlan.h"
+#include "ProjectCaseHud.h"
 #include "ProjectCaseReport.h"
 #include "ProjectDFSDUITheme.h"
 #include "ProjectStoreBackdrop.h"
@@ -567,9 +568,8 @@ void UProjectProject01TransientNoticeWidget::BuildWidgetTree()
 	}
 	UCanvasPanel* Canvas = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Canvas;
-	NoticeBackground = WidgetTree->ConstructWidget<UBorder>();
-	NoticeBackground->SetBrushColor(FLinearColor(0.02f, 0.02f, 0.025f, 0.84f));
-	NoticeBackground->SetPadding(FMargin(14.0f, 9.0f));
+	NoticeBackground = WidgetTree->ConstructWidget<UProjectCasePanel>();
+	NoticeBackground->Padding = FMargin(18.0f, 9.0f, 16.0f, 9.0f);
 	if (UCanvasPanelSlot* CanvasSlot = Canvas->AddChildToCanvas(NoticeBackground))
 	{
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -628,9 +628,9 @@ void UProjectProject01MannequinStatusWidget::BuildWidgetTree()
 	}
 	UCanvasPanel* Canvas = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Canvas;
-	UBorder* Background = WidgetTree->ConstructWidget<UBorder>();
-	Background->SetBrushColor(FLinearColor(0.08f, 0.015f, 0.015f, 0.84f));
-	Background->SetPadding(FMargin(14.0f, 10.0f));
+	UProjectCasePanel* Background = WidgetTree->ConstructWidget<UProjectCasePanel>();
+	Background->Kind = EProjectCasePanel::Checklist;
+	Background->Padding = FMargin(18.0f, 15.0f, 34.0f, 16.0f);
 	if (UCanvasPanelSlot* CanvasSlot = Canvas->AddChildToCanvas(Background))
 	{
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
@@ -768,9 +768,9 @@ void UProjectProject01VoiceStatusWidget::BuildWidgetTree()
 
 	UCanvasPanel* Canvas = WidgetTree->ConstructWidget<UCanvasPanel>();
 	WidgetTree->RootWidget = Canvas;
-	StatusBackground = WidgetTree->ConstructWidget<UBorder>();
-	StatusBackground->SetBrushColor(FLinearColor(0.03f, 0.03f, 0.04f, 0.88f));
-	StatusBackground->SetPadding(FMargin(14.0f, 10.0f));
+	StatusBackground = WidgetTree->ConstructWidget<UProjectCasePanel>();
+	StatusBackground->Kind = EProjectCasePanel::Cassette;
+	StatusBackground->Padding = FMargin(14.0f, 10.0f, 22.0f, 10.0f);
 	if (UCanvasPanelSlot* CanvasSlot = Canvas->AddChildToCanvas(StatusBackground))
 	{
 		CanvasSlot->SetAnchors(FAnchors(1.0f, 0.0f));
@@ -828,17 +828,13 @@ void UProjectProject01VoiceStatusWidget::RefreshVoiceStatus()
 	if(Key.Equals(LastVoiceStatusKey,ESearchCase::CaseSensitive))return; // text, colour and brush all derive from these
 	LastVoiceStatusKey=Key;
 	VoiceStatusText->SetText(FProjectProject01Localization::Text(Status));
-	VoiceStatusText->SetColorAndOpacity(FSlateColor(
-		bRequestedActive && bReady ? FLinearColor(0.30f, 0.95f, 0.45f, 1.0f)
-		: bRequestedActive ? FLinearColor(1.0f, 0.75f, 0.20f, 1.0f)
-		: FLinearColor(0.70f, 0.70f, 0.70f, 1.0f)));
+	// Weight and frame carry the state; the words name it. Colour alone never does.
+	VoiceStatusText->SetColorAndOpacity(FSlateColor(bRequestedActive ? ProjectDFSDUI::Text() : FLinearColor(0.70f, 0.70f, 0.70f, 1.0f)));
+	FSlateFontInfo StatusFont = VoiceStatusText->GetFont();
+	StatusFont.TypefaceFontName = bRequestedActive ? FName(TEXT("Bold")) : FName(TEXT("Regular"));
+	VoiceStatusText->SetFont(StatusFont);
 	if (IsValid(StatusBackground))
-	{
-		StatusBackground->SetBrushColor(bRequestedActive
-			? (bReady ? FLinearColor(0.03f, 0.20f, 0.07f, 0.90f)
-				: FLinearColor(0.25f, 0.14f, 0.02f, 0.90f))
-			: FLinearColor(0.03f, 0.03f, 0.04f, 0.88f));
-	}
+		StatusBackground->SetState(!bRequestedActive ? UProjectCasePanel::EState::Idle : bReady ? UProjectCasePanel::EState::Live : UProjectCasePanel::EState::Waiting);
 }
 
 bool UProjectProject01ServiceNoticeWidget::Initialize()

@@ -15,6 +15,8 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Components/TextBlock.h"
+#include "Engine/UserInterfaceSettings.h"
 
 /** Everything the screens are made of, on one picture. */
 class SProjectCasePropsBoard final : public SCompoundWidget
@@ -118,6 +120,76 @@ bool FProjectCaseFileStackTest::RunTest(const FString&)
 	Open = 0; Pile->Flip(-1); TestEqual(TEXT("The first file stays the first"), Open, 0); Open = 6; Pile->Flip(1); TestEqual(TEXT("The last file stays the last"), Open, 6);
 	bMotion = false; Open = 5; Shot(TEXT("5_no_motion"), .016f); TestTrue(TEXT("With menu motion off the file is simply there"), Pile->Front() == 5 && Pile->Lift() == 1.f);
 	Target->ReleaseResource();
+	return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "InteractionPromptWidget.h"
+#include "ProjectCaseHud.h"
+#include "ProjectProject01LoginWidget.h"
+#include "ProjectStoreBackdrop.h"
+#include "Widgets/SOverlay.h"
+
+/** A scene to read the panels over: the burnt store, or plain white as the worst case. */
+class SProjectCaseScene final : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SProjectCaseScene) : _Bright(false) {} SLATE_ARGUMENT(bool, Bright) SLATE_END_ARGS()
+	void Construct(const FArguments& Args) { bBright = Args._Bright; }
+	virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool) const override
+	{
+		if (bBright) FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")), ESlateDrawEffect::None, FLinearColor(.72f, .72f, .70f));
+		else ProjectDFSDUI::PaintStoreBackdrop(Out, G, Layer, FLinearColor(2.6f, 2.6f, 2.6f, 1));
+		return Layer + 1;
+	}
+private: bool bBright = false;
+};
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectCaseHudTest, "ProjectProject01.UITheme.InMatch",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter | EAutomationTestFlags::NonNullRHI)
+bool FProjectCaseHudTest::RunTest(const FString&)
+{
+	auto* Prompt = NewObject<UInteractionPromptWidget>(); static_cast<UUserWidget*>(Prompt)->Initialize();
+	Prompt->ShowInteractionPrompt(FText::FromString(TEXT("F 키: 셔터 올리기")));
+	auto* Notice = NewObject<UProjectProject01TransientNoticeWidget>(); static_cast<UUserWidget*>(Notice)->Initialize();
+	Notice->ShowNotice(TEXT("동료가 도움을 요청했습니다"), 3.f, 1.f);
+	auto* Finder = NewObject<UProjectCaseViewfinder>(); static_cast<UUserWidget*>(Finder)->Initialize();
+	auto Panel = [](const EProjectCasePanel Kind, const UProjectCasePanel::EState State, const TCHAR* Words)
+	{
+		auto* P = NewObject<UProjectCasePanel>(); P->Kind = Kind; if (Kind == EProjectCasePanel::Checklist) P->Padding = FMargin(18, 15, 34, 16);
+		auto* Label = NewObject<UTextBlock>(P); Label->SetText(FText::FromString(Words)); auto Font = Label->GetFont(); Font.Size = 16; if (State != UProjectCasePanel::EState::Idle) Font.TypefaceFontName = TEXT("Bold"); Label->SetFont(Font);
+		P->AddChild(Label); P->SetState(State); return P;
+	};
+	auto* Live = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Live, TEXT("보이스: 활성"));
+	auto* Idle = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Idle, TEXT("보이스: 비활성"));
+	auto* Waiting = Panel(EProjectCasePanel::Cassette, UProjectCasePanel::EState::Waiting, TEXT("보이스: 비활성\n연결 중"));
+	auto* Sheet = Panel(EProjectCasePanel::Checklist, UProjectCasePanel::EState::Idle, TEXT("현재 빙의한 마네킹: 3번\n현재 상태: 생존자 추격\n명령 상태: 감지 범위 추격\n전체 AI 데스카운트 소모: 활성\n\n생존자 추격 중: 3번, 7번\n생존자 시야로 정지: 없음"));
+	const FString Directory = FPaths::ProjectSavedDir() / TEXT("UIThemeQA"); IFileManager::Get().MakeDirectory(*Directory, true);
+	FWidgetRenderer Renderer(false);
+	for (const bool bBright : {false, true}) for (const FIntPoint Size : {FIntPoint(1280, 720), FIntPoint(800, 600)})
+	{
+		const TSharedRef<SWidget> Scene = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SProjectCaseScene).Bright(bBright)]
+			+ SOverlay::Slot()[Finder->TakeWidget()] + SOverlay::Slot()[Notice->TakeWidget()] + SOverlay::Slot()[Prompt->TakeWidget()]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24, 92)[Sheet->TakeWidget()]
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(24, 92)[SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Live->TakeWidget()] + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0, 10)[Idle->TakeWidget()] + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Waiting->TakeWidget()]];
+		auto* Target = ProjectUIRenderCapture::Create(Size);
+		const float Dpi = GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(Size);
+		for (int32 Pass = 0; Pass < 3; ++Pass) Renderer.DrawWidget(Target, Scene, Dpi, FVector2D(Size), 0);
+		FlushRenderingCommands(); TArray<FColor> Pixels; if (!TestTrue(TEXT("The match view can be read"), ProjectUIRenderCapture::Read(Target, Pixels))) continue;
+		TArray64<uint8> PNG; FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Pixels, PNG);
+		FFileHelper::SaveArrayToFile(PNG, *(Directory / FString::Printf(TEXT("InMatch_%s_%dx%d.png"), bBright ? TEXT("Bright") : TEXT("Dark"), Size.X, Size.Y)));
+		if (bBright)
+		{
+			// The middle of the view stays free: everything in the central half, above the hint, is still the scene itself.
+			int32 Covered = 0, Looked = 0; const FColor Scenery = Pixels[(Size.Y * 48 / 100) * Size.X + Size.X / 2];
+			for (int32 Y = Size.Y * 40 / 100; Y < Size.Y * 60 / 100; Y += 3) for (int32 X = Size.X * 30 / 100; X < Size.X * 70 / 100; X += 3) { ++Looked; Covered += Pixels[Y * Size.X + X] != Scenery; }
+			TestEqual(TEXT("Nothing covers the middle of the view"), Covered, 0); TestTrue(TEXT("The middle was looked at"), Looked > 500);
+		}
+		Target->ReleaseResource();
+	}
 	return true;
 }
 #endif

@@ -37,7 +37,7 @@ private:
 	void BuildWidgetTree();
 
 	UPROPERTY(Transient)
-	TObjectPtr<class UBorder> NoticeBackground;
+	TObjectPtr<class UProjectCasePanel> NoticeBackground;
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> NoticeText;
@@ -109,7 +109,7 @@ private:
 	void RefreshVoiceStatus();
 
 	UPROPERTY(Transient)
-	TObjectPtr<class UBorder> StatusBackground;
+	TObjectPtr<class UProjectCasePanel> StatusBackground;
 
 	UPROPERTY(Transient)
 	TObjectPtr<class UTextBlock> VoiceStatusText;

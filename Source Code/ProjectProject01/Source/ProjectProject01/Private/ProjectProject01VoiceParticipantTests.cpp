@@ -3,6 +3,7 @@
 #include "ProjectProject01VoiceParticipantControls.h"
 #include "ProjectProject01VoiceChatSubsystem.h"
 #include "ProjectProject01VoiceSettingsWidget.h"
+#include "ProjectCaseHud.h"
 #include "ProjectProject01LoginWidget.h"
 #include "Engine/GameInstance.h"
 #include "Components/Button.h"

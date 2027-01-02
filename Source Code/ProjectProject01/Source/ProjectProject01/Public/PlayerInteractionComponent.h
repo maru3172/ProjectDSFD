@@ -30,6 +30,7 @@ public:
 	
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -57,6 +58,8 @@ private:
 	// 생성된 상호작용 안내 위젯
 	UPROPERTY(Transient)
 	TObjectPtr<UInteractionPromptWidget> InteractionWidget;
+	UPROPERTY(Transient)
+	TObjectPtr<class UProjectCaseViewfinder> Viewfinder; // Faint camcorder corners while playing.
 	bool bUseExternalPrompt = false;
 
 	// 생성할 상호작용 위젯 클래스

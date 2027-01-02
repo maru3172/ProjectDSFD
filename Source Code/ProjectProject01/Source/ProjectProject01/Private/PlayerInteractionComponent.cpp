@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "InteractionInterface.h"
 #include "InteractionPromptWidget.h"
+#include "ProjectCaseHud.h"
 #include "ProjectProject01Elevator.h"
 #include "FireShutterActor.h"
 #include "ProjectMultiplayerRescue.h"
@@ -73,6 +74,15 @@ void UPlayerInteractionComponent::BeginPlay()
 		InteractionWidget->AddToViewport();
 		InteractionWidget->HideInteractionPrompt();
 	}
+	Viewfinder = CreateWidget<UProjectCaseViewfinder>(PlayerController, UProjectCaseViewfinder::StaticClass());
+	if (IsValid(Viewfinder)) Viewfinder->AddToViewport(-5); // Under every panel, hint and menu.
+}
+
+void UPlayerInteractionComponent::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (IsValid(Viewfinder)) Viewfinder->RemoveFromParent();
+	Viewfinder = nullptr;
+	Super::EndPlay(Reason);
 }
 
 void UPlayerInteractionComponent::UseExternalPrompt()
