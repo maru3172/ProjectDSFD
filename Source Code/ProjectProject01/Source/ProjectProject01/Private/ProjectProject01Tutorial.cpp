@@ -144,6 +144,8 @@ void UProjectProject01ObjectiveComponent::OnRep_State()
 		FString Notice=(State.bCompleted ? FString(TEXT("목표를 달성했습니다.")) : FString(TEXT("목표가 갱신되었습니다.")))+TEXT("\n")+State.Title.ToString();
 		if (!AProjectProject01TutorialGameMode::IsTutorialWorld(GetWorld()) && !State.Instructions.IsEmpty()) Notice+=TEXT("\n")+State.Instructions.ToString();
 		HUD->ShowNotice(Notice,2.5f,1.5f);
+		// Below the mannequin player's status board, where notices of a match sit as well.
+		if (const auto* Player=Cast<AMultiplayTestPlayerController>(PC); Player && Player->IsLocalMannequinPlayer()) HUD->SetTopOffset(Player->GetMannequinStatusBottom()+12.f);
 		HUD->AddToViewport(935);
 	}
 }
@@ -1248,7 +1250,9 @@ void UProjectProject01TutorialWidget::NativeTick(const FGeometry& G,float Delta)
 	FullRestartButton->SetVisibility(Result ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	const bool Show=Mode->IsAwaitingRead() || Finish;
 	const auto* Controller=Mode->GetLearnerController();
-	const float Top=Mode->IsMannequinTutorial() && Controller ? Controller->GetMannequinStatusBottom()+16.f : 180.f;
+	// Board, then notice, then goal, one below the other. The notice keeps its room while hidden, so the goal never jumps.
+	const bool bBoard=Mode->IsMannequinTutorial() && Controller;
+	const float Top=bBoard ? Controller->GetMannequinStatusBottom()+124.f : 180.f;
 	if (auto* ObjectiveSlot=Cast<UCanvasPanelSlot>(ObjectiveStack->GetParent()->Slot)) ObjectiveSlot->SetPosition(FVector2D(28,Top));
 	PracticeStatus->SetText(Mode->GetPracticeStatusText());ObjectiveNote->SetVisibility(PracticeStatus->GetText().IsEmpty()?ESlateVisibility::Collapsed:ESlateVisibility::HitTestInvisible);ObjectiveStack->SetVisibility(!Show ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	Panel->SetVisibility(Show ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
